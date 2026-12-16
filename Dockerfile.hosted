@@ -1,0 +1,14 @@
+# Prepared only. Build and remote cutover require explicit hosting approval.
+FROM python:3.11-slim-bookworm
+WORKDIR /app
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PYTHONPATH=/app/backend
+COPY requirements-intelligence.lock ./
+RUN pip install --no-cache-dir --require-hashes -r requirements-intelligence.lock \
+    && PLAYWRIGHT_BROWSERS_PATH=/opt/careerpilot-browsers python -m playwright install --with-deps chromium \
+    && useradd --create-home --uid 10001 appuser
+COPY backend ./backend
+COPY scripts ./scripts
+COPY config ./config
+COPY alembic.ini browser_alembic.ini ./
+USER 10001:10001
+CMD ["python", "scripts/local_mvp.py", "--serve", "--production-review", "--port", "8015", "--campaign-config", "/app/private/hosted/runtime_config.json"]

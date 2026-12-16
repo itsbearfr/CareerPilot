@@ -1,0 +1,80 @@
+{
+  "planning_only": true,
+  "live_runtime_enabled": false,
+  "client_type": "desktop",
+  "authorization_strategy": "separate_explicit_consent_per_capability",
+  "apis_to_prepare": [
+    "drive.googleapis.com",
+    "docs.googleapis.com",
+    "sheets.googleapis.com",
+    "gmail.googleapis.com"
+  ],
+  "initial_capability": "documents_readonly",
+  "capabilities": {
+    "documents_readonly": {
+      "scopes": [
+        "https://www.googleapis.com/auth/documents.readonly"
+      ],
+      "oauth_consent_completed": true,
+      "authorization_recorded": true,
+      "boundary": "Completed one controlled import of exactly three user-supplied Docs on 2026-12-01; IDs private. Interpretation approval and live use remain pending; no reusable or broader read permission.",
+      "controlled_import_completed": true
+    },
+    "tracker_readonly": {
+      "scopes": [
+        "https://www.googleapis.com/auth/spreadsheets.readonly"
+      ],
+      "authorization_recorded": false,
+      "boundary": "fresh approval, exact live tracker link and bounded read ranges"
+    },
+    "resume_and_file_readonly": {
+      "scopes": [
+        "https://www.googleapis.com/auth/drive.readonly"
+      ],
+      "authorization_recorded": false,
+      "boundary": "separate approval of broader Drive read scope and exact approved resume/file IDs",
+      "also_authorizes_reads_for": [
+        "documents_readonly",
+        "tracker_readonly"
+      ],
+      "note": "Do not request redundant Docs/Sheets scopes on this grant; enforce exact file allowlists in code."
+    },
+    "integration_sheet_write": {
+      "scopes": [
+        "https://www.googleapis.com/auth/drive.file"
+      ],
+      "authorization_recorded": true,
+      "boundary": "One app-created CareerPilot Integration Sandbox with fixed private ID/marker; synthetic queue only; no tracker or sharing access.",
+      "oauth_consent_completed": true,
+      "controlled_sandbox_trial_completed": true
+    },
+    "gmail_readonly": {
+      "scopes": [
+        "https://www.googleapis.com/auth/gmail.readonly"
+      ],
+      "authorization_recorded": false,
+      "boundary": "separate mailbox authorization, designated account and one bounded test message/thread"
+    },
+    "gmail_draft": {
+      "scopes": [
+        "https://www.googleapis.com/auth/gmail.compose"
+      ],
+      "authorization_recorded": false,
+      "boundary": "separate scope consent AND approval of one exact real draft and approved attachment",
+      "note": "Scope also permits sending; any future live adapter must omit/deny send methods."
+    }
+  },
+  "forbidden_operations": [
+    "live_tracker_write",
+    "campaign_document_write",
+    "gmail_send",
+    "application_submission",
+    "bear_automation_change",
+    "autonomous_workflow_activation"
+  ],
+  "credential_storage": {
+    "client_json": "ignored private directory only",
+    "tokens": "supported OS credential vault; separate Phase 4.5 namespaces per capability/client/account",
+    "phase2_vault": "preserve unchanged; do not automatically load or broaden"
+  }
+}

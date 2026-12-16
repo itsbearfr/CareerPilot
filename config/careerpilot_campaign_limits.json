@@ -1,0 +1,11 @@
+{
+  "discovery": null,
+  "eligibility": 200,
+  "preparation": 50,
+  "submission": 30,
+  "outreach": 10,
+  "timezone": "Asia/Kolkata",
+  "outreach_weekdays_only": true,
+  "mode": "proposed_sandbox",
+  "live_authorized": false
+}

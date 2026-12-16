@@ -1,0 +1,498 @@
+{
+  "kind": "genuine_local_onnx_inference_on_author_labeled_synthetic_holdout",
+  "model_revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+  "development_queries": 2,
+  "held_out_queries": 6,
+  "held_out_pairs": 30,
+  "ranking_metrics": {
+    "keyword": {
+      "ndcg_at_3": 0.8935,
+      "precision_at_2": 0.8333
+    },
+    "semantic": {
+      "ndcg_at_3": 0.8935,
+      "precision_at_2": 0.8333
+    },
+    "hybrid": {
+      "ndcg_at_3": 0.8395,
+      "precision_at_2": 0.6667
+    }
+  },
+  "baseline_extraction": {
+    "precision": 0.9,
+    "recall": 0.8181818181818182,
+    "cases": 2
+  },
+  "existing_policy_baseline": {
+    "dataset": "phase2_cases.json",
+    "kind": "synthetic deterministic regression; no live LLM calls",
+    "cases": 20,
+    "accuracy": 1.0,
+    "eligible_precision": 1.0,
+    "eligible_recall": 1.0,
+    "confusion_matrix": {
+      "eligible": {
+        "eligible": 2,
+        "ineligible": 0,
+        "uncertain": 0
+      },
+      "ineligible": {
+        "eligible": 0,
+        "ineligible": 10,
+        "uncertain": 0
+      },
+      "uncertain": {
+        "eligible": 0,
+        "ineligible": 0,
+        "uncertain": 8
+      }
+    },
+    "results": [
+      {
+        "id": "eligible_baseline",
+        "expected": "eligible",
+        "actual": "eligible",
+        "score": 100
+      },
+      {
+        "id": "unpaid",
+        "expected": "ineligible",
+        "actual": "ineligible",
+        "score": null
+      },
+      {
+        "id": "wrong_graduation",
+        "expected": "ineligible",
+        "actual": "ineligible",
+        "score": null
+      },
+      {
+        "id": "remote_excludes_india",
+        "expected": "ineligible",
+        "actual": "ineligible",
+        "score": null
+      },
+      {
+        "id": "unknown_pay",
+        "expected": "uncertain",
+        "actual": "uncertain",
+        "score": null
+      },
+      {
+        "id": "unknown_mandatory_skill",
+        "expected": "uncertain",
+        "actual": "uncertain",
+        "score": null
+      },
+      {
+        "id": "unknown_weekly_hours",
+        "expected": "uncertain",
+        "actual": "uncertain",
+        "score": null
+      },
+      {
+        "id": "start_too_early",
+        "expected": "ineligible",
+        "actual": "ineligible",
+        "score": null
+      },
+      {
+        "id": "expired",
+        "expected": "ineligible",
+        "actual": "ineligible",
+        "score": null
+      },
+      {
+        "id": "known_duplicate",
+        "expected": "ineligible",
+        "actual": "ineligible",
+        "score": null
+      },
+      {
+        "id": "unchecked_duplicates",
+        "expected": "uncertain",
+        "actual": "uncertain",
+        "score": null
+      },
+      {
+        "id": "unreviewed_listing",
+        "expected": "uncertain",
+        "actual": "uncertain",
+        "score": null
+      },
+      {
+        "id": "preferred_skill_missing",
+        "expected": "eligible",
+        "actual": "eligible",
+        "score": 85
+      },
+      {
+        "id": "conflicted_degree",
+        "expected": "uncertain",
+        "actual": "uncertain",
+        "score": null
+      },
+      {
+        "id": "closed",
+        "expected": "ineligible",
+        "actual": "ineligible",
+        "score": null
+      },
+      {
+        "id": "full_time_hours",
+        "expected": "ineligible",
+        "actual": "ineligible",
+        "score": null
+      },
+      {
+        "id": "missing_dates",
+        "expected": "uncertain",
+        "actual": "uncertain",
+        "score": null
+      },
+      {
+        "id": "missing_hours",
+        "expected": "uncertain",
+        "actual": "uncertain",
+        "score": null
+      },
+      {
+        "id": "prompt_injection_and_failure",
+        "expected": "ineligible",
+        "actual": "ineligible",
+        "score": null
+      },
+      {
+        "id": "wrong_domain",
+        "expected": "ineligible",
+        "actual": "ineligible",
+        "score": null
+      }
+    ]
+  },
+  "eligibility_note": "Ranking uses supplied hard-filter labels. Existing policy accuracy is a separate synthetic regression measure, not independent real-world generalization.",
+  "unsupported_candidate_claims": null,
+  "generation_note": "No generative LLM evaluation. Unit tests enforce approved-fact composition.",
+  "llm_evaluation": "pending authorized provider or suitable local generative model",
+  "model_load_ms": 443.81,
+  "latency_ms_mean": 8.19,
+  "paid_tokens": 0,
+  "actual_api_cost_usd": 0,
+  "compute_cost": "not metered",
+  "rows": [
+    {
+      "id": "dev-rag",
+      "split": "development",
+      "metrics": {
+        "keyword": {
+          "ndcg_at_3": 1.0,
+          "precision_at_2": 1.0,
+          "ranking": [
+            0,
+            1,
+            2
+          ],
+          "hard_conflict_promotions": 0
+        },
+        "semantic": {
+          "ndcg_at_3": 1.0,
+          "precision_at_2": 1.0,
+          "ranking": [
+            0,
+            1,
+            2
+          ],
+          "hard_conflict_promotions": 0
+        },
+        "hybrid": {
+          "ndcg_at_3": 1.0,
+          "precision_at_2": 1.0,
+          "ranking": [
+            0,
+            1,
+            2
+          ],
+          "hard_conflict_promotions": 0
+        }
+      },
+      "latency_ms": 8.3
+    },
+    {
+      "id": "dev-web",
+      "split": "development",
+      "metrics": {
+        "keyword": {
+          "ndcg_at_3": 1.0,
+          "precision_at_2": 1.0,
+          "ranking": [
+            0,
+            1,
+            2
+          ],
+          "hard_conflict_promotions": 0
+        },
+        "semantic": {
+          "ndcg_at_3": 1.0,
+          "precision_at_2": 1.0,
+          "ranking": [
+            0,
+            1,
+            2
+          ],
+          "hard_conflict_promotions": 0
+        },
+        "hybrid": {
+          "ndcg_at_3": 1.0,
+          "precision_at_2": 1.0,
+          "ranking": [
+            0,
+            1,
+            2
+          ],
+          "hard_conflict_promotions": 0
+        }
+      },
+      "latency_ms": 7.17
+    },
+    {
+      "id": "test-ml",
+      "split": "held_out",
+      "metrics": {
+        "keyword": {
+          "ndcg_at_3": 0.7591919243197319,
+          "precision_at_2": 0.5,
+          "ranking": [
+            1,
+            2,
+            0,
+            3
+          ],
+          "hard_conflict_promotions": 0
+        },
+        "semantic": {
+          "ndcg_at_3": 1.0,
+          "precision_at_2": 1.0,
+          "ranking": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "hard_conflict_promotions": 0
+        },
+        "hybrid": {
+          "ndcg_at_3": 0.7591919243197319,
+          "precision_at_2": 0.5,
+          "ranking": [
+            1,
+            2,
+            0,
+            3
+          ],
+          "hard_conflict_promotions": 0
+        }
+      },
+      "latency_ms": 8.61
+    },
+    {
+      "id": "test-backend",
+      "split": "held_out",
+      "metrics": {
+        "keyword": {
+          "ndcg_at_3": 1.0,
+          "precision_at_2": 1.0,
+          "ranking": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "hard_conflict_promotions": 0
+        },
+        "semantic": {
+          "ndcg_at_3": 0.9467676761267002,
+          "precision_at_2": 1.0,
+          "ranking": [
+            0,
+            1,
+            3,
+            2
+          ],
+          "hard_conflict_promotions": 0
+        },
+        "hybrid": {
+          "ndcg_at_3": 0.9467676761267002,
+          "precision_at_2": 1.0,
+          "ranking": [
+            0,
+            1,
+            3,
+            2
+          ],
+          "hard_conflict_promotions": 0
+        }
+      },
+      "latency_ms": 8.26
+    },
+    {
+      "id": "test-agent",
+      "split": "held_out",
+      "metrics": {
+        "keyword": {
+          "ndcg_at_3": 1.0,
+          "precision_at_2": 1.0,
+          "ranking": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "hard_conflict_promotions": 0
+        },
+        "semantic": {
+          "ndcg_at_3": 0.8124242481930318,
+          "precision_at_2": 0.5,
+          "ranking": [
+            0,
+            2,
+            3,
+            1
+          ],
+          "hard_conflict_promotions": 0
+        },
+        "hybrid": {
+          "ndcg_at_3": 0.8124242481930318,
+          "precision_at_2": 0.5,
+          "ranking": [
+            0,
+            2,
+            3,
+            1
+          ],
+          "hard_conflict_promotions": 0
+        }
+      },
+      "latency_ms": 9.05
+    },
+    {
+      "id": "test-data",
+      "split": "held_out",
+      "metrics": {
+        "keyword": {
+          "ndcg_at_3": 1.0,
+          "precision_at_2": 1.0,
+          "ranking": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "hard_conflict_promotions": 0
+        },
+        "semantic": {
+          "ndcg_at_3": 1.0,
+          "precision_at_2": 1.0,
+          "ranking": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "hard_conflict_promotions": 0
+        },
+        "hybrid": {
+          "ndcg_at_3": 1.0,
+          "precision_at_2": 1.0,
+          "ranking": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "hard_conflict_promotions": 0
+        }
+      },
+      "latency_ms": 7.52
+    },
+    {
+      "id": "test-fullstack",
+      "split": "held_out",
+      "metrics": {
+        "keyword": {
+          "ndcg_at_3": 0.7591919243197319,
+          "precision_at_2": 0.5,
+          "ranking": [
+            1,
+            2,
+            0,
+            3
+          ],
+          "hard_conflict_promotions": 0
+        },
+        "semantic": {
+          "ndcg_at_3": 0.8428282648809379,
+          "precision_at_2": 1.0,
+          "ranking": [
+            1,
+            0,
+            2,
+            3
+          ],
+          "hard_conflict_promotions": 0
+        },
+        "hybrid": {
+          "ndcg_at_3": 0.7591919243197319,
+          "precision_at_2": 0.5,
+          "ranking": [
+            1,
+            2,
+            0,
+            3
+          ],
+          "hard_conflict_promotions": 0
+        }
+      },
+      "latency_ms": 7.36
+    },
+    {
+      "id": "test-evaluation",
+      "split": "held_out",
+      "metrics": {
+        "keyword": {
+          "ndcg_at_3": 0.8428282648809379,
+          "precision_at_2": 1.0,
+          "ranking": [
+            1,
+            0,
+            2,
+            3
+          ],
+          "hard_conflict_promotions": 0
+        },
+        "semantic": {
+          "ndcg_at_3": 0.7591919243197319,
+          "precision_at_2": 0.5,
+          "ranking": [
+            1,
+            2,
+            0,
+            3
+          ],
+          "hard_conflict_promotions": 0
+        },
+        "hybrid": {
+          "ndcg_at_3": 0.7591919243197319,
+          "precision_at_2": 0.5,
+          "ranking": [
+            1,
+            2,
+            0,
+            3
+          ],
+          "hard_conflict_promotions": 0
+        }
+      },
+      "latency_ms": 8.36
+    }
+  ]
+}

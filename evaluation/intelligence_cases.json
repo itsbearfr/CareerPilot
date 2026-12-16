@@ -1,0 +1,307 @@
+{
+  "description": "Author-written synthetic descriptions with genuine local model inference; small fixed illustrative benchmark, not employer eligibility certification. Labels written before model measurement. No private candidate facts.",
+  "cases": [
+    {
+      "id": "dev-rag",
+      "split": "development",
+      "profile": "Python retrieval augmented generation vector search agent evaluation",
+      "jobs": [
+        {
+          "text": "AI engineering intern builds retrieval pipelines and language model assistants using semantic search.",
+          "relevance": 3,
+          "eligible": true
+        },
+        {
+          "text": "Backend internship develops Python REST services and relational databases.",
+          "relevance": 2,
+          "eligible": true
+        },
+        {
+          "text": "Accounting intern prepares tax statements and audits invoices.",
+          "relevance": 0,
+          "eligible": true
+        },
+        {
+          "text": "LLM researcher requires a completed PhD and ten years research experience.",
+          "relevance": 0,
+          "eligible": false
+        }
+      ]
+    },
+    {
+      "id": "dev-web",
+      "split": "development",
+      "profile": "React TypeScript frontend accessible user interfaces HTML CSS",
+      "jobs": [
+        {
+          "text": "Frontend intern builds accessible web interfaces with React and TypeScript.",
+          "relevance": 3,
+          "eligible": true
+        },
+        {
+          "text": "Full stack intern implements web applications and database APIs.",
+          "relevance": 2,
+          "eligible": true
+        },
+        {
+          "text": "Mechanical internship designs hydraulic machinery.",
+          "relevance": 0,
+          "eligible": true
+        },
+        {
+          "text": "Senior frontend architect requires ten years professional experience.",
+          "relevance": 0,
+          "eligible": false
+        }
+      ]
+    },
+    {
+      "id": "test-ml",
+      "split": "held_out",
+      "profile": "Python PyTorch neural network training image classification model evaluation",
+      "jobs": [
+        {
+          "text": "Computer vision internship trains deep learning models for visual recognition and measures generalization.",
+          "relevance": 3,
+          "eligible": true
+        },
+        {
+          "text": "Data science intern analyzes experiments with Python and regression models.",
+          "relevance": 2,
+          "eligible": true
+        },
+        {
+          "text": "Python internship automates spreadsheets for payroll administration.",
+          "relevance": 1,
+          "eligible": true
+        },
+        {
+          "text": "Public relations internship manages event publicity and press releases.",
+          "relevance": 0,
+          "eligible": true
+        },
+        {
+          "text": "Research scientist internship restricted to doctoral candidates.",
+          "relevance": 0,
+          "eligible": false
+        }
+      ]
+    },
+    {
+      "id": "test-backend",
+      "split": "held_out",
+      "profile": "Python FastAPI PostgreSQL REST APIs asynchronous programming",
+      "jobs": [
+        {
+          "text": "Server engineering intern develops asynchronous HTTP services and SQL persistence.",
+          "relevance": 3,
+          "eligible": true
+        },
+        {
+          "text": "Platform intern improves backend reliability and observability for distributed services.",
+          "relevance": 2,
+          "eligible": true
+        },
+        {
+          "text": "Frontend developer creates visual animations and responsive CSS layouts.",
+          "relevance": 1,
+          "eligible": true
+        },
+        {
+          "text": "Fashion internship assists clothing design and fabric selection.",
+          "relevance": 0,
+          "eligible": true
+        },
+        {
+          "text": "Backend intern must work onsite in a foreign country with existing local work authorization.",
+          "relevance": 0,
+          "eligible": false
+        }
+      ]
+    },
+    {
+      "id": "test-agent",
+      "split": "held_out",
+      "profile": "LLM applications tool calling multi agent systems retrieval augmented generation",
+      "jobs": [
+        {
+          "text": "Applied AI intern builds assistants that retrieve documents, invoke tools and coordinate specialized agents.",
+          "relevance": 3,
+          "eligible": true
+        },
+        {
+          "text": "Machine learning intern evaluates classifiers and regression models.",
+          "relevance": 2,
+          "eligible": true
+        },
+        {
+          "text": "Java developer intern builds inventory CRUD screens.",
+          "relevance": 1,
+          "eligible": true
+        },
+        {
+          "text": "Sales intern makes prospecting calls and maintains CRM lead lists.",
+          "relevance": 0,
+          "eligible": true
+        },
+        {
+          "text": "AI intern must pay a mandatory training and onboarding fee.",
+          "relevance": 0,
+          "eligible": false
+        }
+      ]
+    },
+    {
+      "id": "test-data",
+      "split": "held_out",
+      "profile": "SQL pandas Python statistics experiments data analysis visualization",
+      "jobs": [
+        {
+          "text": "Analytics internship cleans datasets, designs statistical experiments and presents charts.",
+          "relevance": 3,
+          "eligible": true
+        },
+        {
+          "text": "Machine learning internship develops tabular prediction models and feature pipelines.",
+          "relevance": 2,
+          "eligible": true
+        },
+        {
+          "text": "Backend internship develops REST endpoints and authentication services.",
+          "relevance": 1,
+          "eligible": true
+        },
+        {
+          "text": "Electrical technician internship repairs motors and factory wiring.",
+          "relevance": 0,
+          "eligible": true
+        },
+        {
+          "text": "Data scientist internship is explicitly unpaid.",
+          "relevance": 0,
+          "eligible": false
+        }
+      ]
+    },
+    {
+      "id": "test-fullstack",
+      "split": "held_out",
+      "profile": "React JavaScript Node SQL web development client server applications",
+      "jobs": [
+        {
+          "text": "Full stack intern creates browser interfaces, HTTP services and persistent relational data models.",
+          "relevance": 3,
+          "eligible": true
+        },
+        {
+          "text": "Frontend internship uses JavaScript and React to implement responsive product screens.",
+          "relevance": 2,
+          "eligible": true
+        },
+        {
+          "text": "Database internship optimizes SQL analytics queries.",
+          "relevance": 1,
+          "eligible": true
+        },
+        {
+          "text": "Biology intern cultures microorganisms and analyzes lab samples.",
+          "relevance": 0,
+          "eligible": true
+        },
+        {
+          "text": "Web engineering internship is restricted to graduates before 2025.",
+          "relevance": 0,
+          "eligible": false
+        }
+      ]
+    },
+    {
+      "id": "test-evaluation",
+      "split": "held_out",
+      "profile": "LLM evaluation hallucination detection reproducible experiments Python statistics",
+      "jobs": [
+        {
+          "text": "AI reliability intern benchmarks language models, measures factual errors and documents experimental failure modes.",
+          "relevance": 3,
+          "eligible": true
+        },
+        {
+          "text": "ML internship runs controlled training experiments and analyzes model metrics.",
+          "relevance": 2,
+          "eligible": true
+        },
+        {
+          "text": "Software QA internship tests mobile screens manually.",
+          "relevance": 1,
+          "eligible": true
+        },
+        {
+          "text": "Marketing internship writes lifestyle advertisements.",
+          "relevance": 0,
+          "eligible": true
+        },
+        {
+          "text": "AI research internship requires full time onsite work during an unavailable college term.",
+          "relevance": 0,
+          "eligible": false
+        }
+      ]
+    }
+  ],
+  "extraction_cases": [
+    {
+      "text": "Python required. SQL preferred. Remote internship. Paid stipend. 2027 graduates only. Duration 6 months.",
+      "gold": [
+        [
+          "required_skill",
+          "Python"
+        ],
+        [
+          "preferred_skill",
+          "SQL"
+        ],
+        [
+          "work_arrangement",
+          "Remote"
+        ],
+        [
+          "compensation",
+          "Paid"
+        ],
+        [
+          "compensation",
+          "stipend"
+        ],
+        [
+          "graduation",
+          "2027 graduates"
+        ],
+        [
+          "duration",
+          "6 months"
+        ]
+      ]
+    },
+    {
+      "text": "Candidates should build retrieval augmented generation systems. Experience with evaluations is essential. India remote.",
+      "gold": [
+        [
+          "required_skill",
+          "retrieval augmented generation"
+        ],
+        [
+          "experience",
+          "evaluations"
+        ],
+        [
+          "location",
+          "India"
+        ],
+        [
+          "work_arrangement",
+          "remote"
+        ]
+      ]
+    }
+  ]
+}

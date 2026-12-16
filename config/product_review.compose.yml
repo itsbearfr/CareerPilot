@@ -1,0 +1,26 @@
+# Linux self-hosted review workspace, via SSH tunnel. Not a production execution cutover.
+# Never apply to the current machine without deployment approval.
+name: careerpilot-product-review
+services:
+  dashboard:
+    profiles: ["review"]
+    image: careerpilot-product:review-candidate
+    build:
+      context: ..
+      dockerfile: Dockerfile.product
+    network_mode: host
+    init: true
+    restart: "no"
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m
+    cap_drop: ["ALL"]
+    security_opt: ["no-new-privileges:true"]
+    volumes:
+      - ../private:/app/private
+      - ../.env:/app/.env:ro
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8013/', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3

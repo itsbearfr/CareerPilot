@@ -1,0 +1,16 @@
+{
+  "name": "CareerPilot Phase 1 — Fixture discovery (inactive)",
+  "active": false,
+  "nodes": [
+    {"parameters": {}, "id": "manual", "name": "Manual verification", "type": "n8n-nodes-base.manualTrigger", "typeVersion": 1, "position": [0, 0]},
+    {"parameters": {"rule": {"interval": [{"field": "days", "triggerAtHour": 9}]}}, "id": "schedule", "name": "Daily discovery", "type": "n8n-nodes-base.scheduleTrigger", "typeVersion": 1.2, "position": [0, 220]},
+    {"parameters": {"method": "POST", "url": "http://api:8000/discovery", "authentication": "genericCredentialType", "genericAuthType": "httpHeaderAuth", "sendBody": true, "specifyBody": "json", "jsonBody": "{\"source_id\":\"demo-greenhouse\"}", "options": {"timeout": 180000}}, "id": "discover", "name": "Discover configured jobs", "type": "n8n-nodes-base.httpRequest", "typeVersion": 4.2, "position": [300, 100]}
+  ],
+  "connections": {
+    "Manual verification": {"main": [[{"node": "Discover configured jobs", "type": "main", "index": 0}]]},
+    "Daily discovery": {"main": [[{"node": "Discover configured jobs", "type": "main", "index": 0}]]}
+  },
+  "settings": {"executionOrder": "v1", "timezone": "Asia/Kolkata"},
+  "pinData": {},
+  "tags": []
+}

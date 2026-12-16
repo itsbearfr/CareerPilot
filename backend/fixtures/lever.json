@@ -1,0 +1,13 @@
+[
+  {
+    "id": "synthetic-lever-1",
+    "text": "Synthetic AI Engineering Intern",
+    "categories": {"location": "India", "allLocations": ["India", "Jaipur"], "commitment": "Intern"},
+    "descriptionPlain": "Synthetic paid internship for local verification only.",
+    "lists": [{"text": "Requirements", "content": "<p>Python and ML fundamentals.</p>"}],
+    "workplaceType": "remote",
+    "salaryRange": {"currency": "INR", "interval": "month", "min": 15000, "max": 25000},
+    "hostedUrl": "https://jobs.lever.co/synthetic/synthetic-lever-1",
+    "applyUrl": "https://jobs.lever.co/synthetic/synthetic-lever-1/apply"
+  }
+]

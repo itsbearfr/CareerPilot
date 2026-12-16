@@ -1,0 +1,15 @@
+{
+  "name": "CareerPilot Phase 4 D - Sandbox response monitoring",
+  "active": false,
+  "nodes": [
+    {"parameters": {}, "id": "manual", "name": "Manual mock mailbox poll", "type": "n8n-nodes-base.manualTrigger", "typeVersion": 1, "position": [0, 0]},
+    {"parameters": {"method": "POST", "url": "http://careerpilot-phase4-sandbox:8000/communications/sandbox/monitor", "authentication": "genericCredentialType", "genericAuthType": "httpHeaderAuth", "options": {"timeout": 30000}}, "id": "monitor", "name": "Mock poll - classify - associate - persist - notify", "type": "n8n-nodes-base.httpRequest", "typeVersion": 4.2, "position": [300, 0]},
+    {"parameters": {"method": "POST", "url": "http://careerpilot-phase4-sandbox:8000/communications/sandbox/monitor", "authentication": "genericCredentialType", "genericAuthType": "httpHeaderAuth", "options": {"timeout": 30000}}, "id": "replay", "name": "Repeat poll verifies notification deduplication", "type": "n8n-nodes-base.httpRequest", "typeVersion": 4.2, "position": [600, 0]}
+  ],
+  "connections": {
+    "Manual mock mailbox poll": {"main": [[{"node": "Mock poll - classify - associate - persist - notify", "type": "main", "index": 0}]]},
+    "Mock poll - classify - associate - persist - notify": {"main": [[{"node": "Repeat poll verifies notification deduplication", "type": "main", "index": 0}]]}
+  },
+  "settings": {"executionOrder": "v1", "timezone": "Asia/Kolkata"},
+  "pinData": {}, "tags": []
+}

@@ -1,0 +1,10 @@
+{
+  "provider": "disabled",
+  "model": "",
+  "paid_authorized": false,
+  "private_remote_authorized": false,
+  "daily_budget_microusd": 0,
+  "input_microusd_per_token": 0,
+  "output_microusd_per_token": 0,
+  "requests_per_minute": 5
+}

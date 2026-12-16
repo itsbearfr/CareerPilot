@@ -84,14 +84,6 @@ Measured held-out NDCG@3: keyword comparator **0.8935**, local embeddings **0.89
 80/20 keyword/semantic blend **0.8395**. The benchmark is small and author-labeled;
 see [evaluation methodology](docs/AI_EVALUATION.md).
 
-## Screenshots
-
-Historical sanitized demonstration of the earlier dashboard, not current campaign data:
-
-![Historical sanitized demonstration](docs/product_complete_home_desktop.png)
-
-The current source includes the simpler Chat / Opportunities / My CV / Updates workspace.
-
 ## Repository map
 
 - `backend/app/`: APIs, matching, browser worker, campaign and outreach controls, workspace.

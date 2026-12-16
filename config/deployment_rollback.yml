@@ -1,0 +1,5 @@
+# Use only after an approved rollback decision. Does not downgrade a database.
+services:
+  api:
+    image: careerpilot-backend:phase45-rollback
+    pull_policy: never

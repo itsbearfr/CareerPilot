@@ -1,0 +1,18 @@
+{
+  "jobs": [{
+    "title": "Synthetic ML Intern",
+    "location": "India",
+    "secondaryLocations": [{"location": "Jaipur"}],
+    "employmentType": "Intern",
+    "isListed": true,
+    "isRemote": true,
+    "workplaceType": "Remote",
+    "descriptionHtml": "<p>Synthetic ML internship. Python required.</p><script>untrusted()</script>",
+    "publishedAt": "2026-12-01T09:00:00+05:30",
+    "jobUrl": "https://jobs.ashbyhq.com/synthetic/synthetic-ashby-1",
+    "applyUrl": "https://jobs.ashbyhq.com/synthetic/synthetic-ashby-1/application",
+    "compensation": {"compensationTierSummary": "Synthetic monthly stipend", "summaryComponents": [
+      {"compensationType": "Salary", "currencyCode": "INR", "currency": "INR", "interval": "1 MONTH", "minValue": 15000, "maxValue": 20000}
+    ]}
+  }]
+}

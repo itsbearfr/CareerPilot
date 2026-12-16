@@ -1,0 +1,36 @@
+{
+  "purpose": "Stage 3 planning only; not consumed by a credential loader or workflow",
+  "minimum_additional_scope": "https://www.googleapis.com/auth/gmail.compose",
+  "google_scope_allows": [
+    "manage drafts",
+    "send emails"
+  ],
+  "proposed_vault_namespace": "CareerPilot.Phase4_5.GmailDraftOnly.v1",
+  "retain_existing_capability_credentials": true,
+  "scope_expansion_authorized": true,
+  "browser_consent_authorized": true,
+  "exact_package_approved": false,
+  "draft_creation_authorized": false,
+  "sending_authorized": false,
+  "future_bounded_operations_after_approval": [
+    "GET users/me/profile with fields=emailAddress to bind the new token to the designated account",
+    "POST users/me/drafts once, with exact approved MIME content and verified attachment bytes",
+    "GET the returned draft ID for content and identifier verification"
+  ],
+  "forbidden_operations": [
+    "users.messages.send",
+    "users.drafts.send",
+    "batch endpoints",
+    "scheduled execution",
+    "automatic retry after uncertain creation",
+    "mailbox-wide enumeration or label modification"
+  ],
+  "creation_recovery_requirement": "Persist a reservation before POST; commit returned IDs after success. On ambiguous outcome, block retry and require separately approved reconciliation. Approval must bind final package hash and expire.",
+  "current_implementation": "Separate compose-consent/profile verifier only; no live draft transport, MIME upload or sending endpoint",
+  "official_sources": [
+    "https://developers.google.com/workspace/gmail/api/auth/scopes",
+    "https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.drafts/create",
+    "https://developers.google.com/workspace/gmail/api/reference/rest/v1/users/getProfile"
+  ],
+  "consent_verified": true
+}

@@ -1,0 +1,7 @@
+# Rehearsal/future explicitly approved paired rollback only. Never downgrades development.
+services:
+  api:
+    image: careerpilot-backend:phase45-rollback
+    pull_policy: never
+    environment:
+      DATABASE_URL: postgresql+psycopg://careerpilot:${POSTGRES_PASSWORD:?Missing local secret}@postgres:5432/careerpilot_rollback_check

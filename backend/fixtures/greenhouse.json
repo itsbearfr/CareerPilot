@@ -1,0 +1,7 @@
+{
+  "jobs": [
+    {"id": 1001, "title": "Software Engineering Intern — SYNTHETIC", "content": "&lt;p&gt;Synthetic fixture: Python and backend development.&lt;/p&gt;", "location": {"name": "Bengaluru, India"}, "absolute_url": "https://example.invalid/jobs/1001", "updated_at": "2026-11-01T00:00:00Z"},
+    {"id": 1002, "title": "Applied AI Intern — SYNTHETIC", "content": "<p>Synthetic fixture: evaluate retrieval systems.</p>", "location": {"name": "Remote"}, "absolute_url": "https://example.invalid/jobs/1002"}
+  ],
+  "meta": {"total": 2}
+}

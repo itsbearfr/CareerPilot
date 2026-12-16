@@ -1,0 +1,80 @@
+{
+  "id": "ethereal-runtime-v1",
+  "approved": false,
+  "method": "GET",
+  "max_requests": 15,
+  "max_attempts_per_url": 1,
+  "timeout_seconds": 15,
+  "min_interval_seconds": 2,
+  "batch_seconds": 300,
+  "max_response_bytes": 2097152,
+  "max_total_bytes": 16777216,
+  "browser_contexts": 1,
+  "render_seconds": 20,
+  "source_sha256": "ee5509532bf0f90e5c1442ea478822b86d960eaddf5ff6b83cb7d16110765af0",
+  "urls": [
+    {
+      "url": "https://etherealsoftech.com/robots.txt",
+      "kind": "policy"
+    },
+    {
+      "url": "https://etherealsoftech.com/internship/",
+      "kind": "document"
+    },
+    {
+      "url": "https://etherealsoftech.com/careers/apply/?role=internship-program&track=ai-ml",
+      "kind": "document"
+    },
+    {
+      "url": "https://etherealsoftech.com/_next/static/chunks/1dt564v0yo44c.js",
+      "kind": "script"
+    },
+    {
+      "url": "https://etherealsoftech.com/_next/static/chunks/08klwp0p-an-s.js",
+      "kind": "script"
+    },
+    {
+      "url": "https://etherealsoftech.com/_next/static/chunks/11-3iyyemz373.js",
+      "kind": "script"
+    },
+    {
+      "url": "https://etherealsoftech.com/_next/static/chunks/turbopack-0_n0m8cmrsdq4.js",
+      "kind": "script"
+    },
+    {
+      "url": "https://etherealsoftech.com/_next/static/chunks/19nrerp_is6kh.js",
+      "kind": "script"
+    },
+    {
+      "url": "https://etherealsoftech.com/_next/static/chunks/1w0hxiv9s_tjh.js",
+      "kind": "script"
+    },
+    {
+      "url": "https://etherealsoftech.com/_next/static/chunks/37f_5zhc2jogu.js",
+      "kind": "script"
+    },
+    {
+      "url": "https://etherealsoftech.com/_next/static/chunks/0go4xup8st2h5.js",
+      "kind": "script"
+    },
+    {
+      "url": "https://etherealsoftech.com/_next/static/chunks/2jocjl39c9m_y.js",
+      "kind": "script"
+    },
+    {
+      "url": "https://etherealsoftech.com/_next/static/chunks/3hozvef9fn7xr.js",
+      "kind": "script"
+    },
+    {
+      "url": "https://etherealsoftech.com/_next/static/chunks/0cz1d0mv5g_q7.js",
+      "kind": "script"
+    },
+    {
+      "url": "https://etherealsoftech.com/_next/static/chunks/2ok_pjv6_e59d.js",
+      "kind": "script"
+    }
+  ],
+  "interactions": [],
+  "post_allowed": false,
+  "upload_allowed": false
+}

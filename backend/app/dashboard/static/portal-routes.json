@@ -1,0 +1,318 @@
+[
+  {
+    "company": "insiderOne AI",
+    "title": "Python Developer Intern",
+    "url": "https://www.insiderone.in/jobs/python-developer-intern-at-insiderone-ai-jaipur-df911053-8379-43ba-8013-76bd14aed1db",
+    "route": "manual_assistance",
+    "reason": "Candidate intervention required: authentication, candidate assessment",
+    "automatic_retry": false,
+    "retain_reservation": false,
+    "submission_authorized": false
+  },
+  {
+    "company": "Ethereal Softech",
+    "title": "AI / ML Internship Program",
+    "url": "https://etherealsoftech.com/careers/apply/?role=internship-program&track=ai-ml",
+    "route": "manual_or_supported_route",
+    "reason": "Record limitation; move automated search to another opportunity.",
+    "automatic_retry": false,
+    "retain_reservation": false,
+    "submission_authorized": false
+  },
+  {
+    "company": "Vestval",
+    "title": "AI Intern",
+    "url": "https://www.vestval.com/careers/ai-intern",
+    "route": "manual_or_supported_route",
+    "reason": "Paid India-compatible AI role; approved inspection could not load the application handler or verify submission/receipt. Manual application remains an option; no further automated inspection queued.",
+    "automatic_retry": false,
+    "retain_reservation": false,
+    "submission_authorized": false,
+    "evidence_checked_at": "2026-12-06T18:42:26+00:00",
+    "evidence_report": "ALTERNATIVE_PORTAL_VERIFICATION.md"
+  },
+  {
+    "company": "ElectroGlobal",
+    "title": "Full Stack & Agentic AI/ML Developer Intern",
+    "url": "https://electroglobal.in/careers/intern-fullstack-ai",
+    "route": "verification_required",
+    "reason": "Portal brand or static controls do not prove execution compatibility.",
+    "automatic_retry": false,
+    "retain_reservation": false,
+    "submission_authorized": false
+  },
+  {
+    "company": "MongoDB",
+    "title": "2027 - AI and People Transformation Intern, NYC",
+    "url": "https://www.mongodb.com/careers/job/?gh_jid=8346138",
+    "route": "verification_required",
+    "reason": "Portal brand or static controls do not prove execution compatibility.",
+    "automatic_retry": false,
+    "retain_reservation": false,
+    "submission_authorized": false
+  },
+  {
+    "company": "MongoDB",
+    "title": "2027 - Software Engineering Intern, AMER",
+    "url": "https://www.mongodb.com/careers/job/?gh_jid=8209134",
+    "route": "verification_required",
+    "reason": "Portal brand or static controls do not prove execution compatibility.",
+    "automatic_retry": false,
+    "retain_reservation": false,
+    "submission_authorized": false
+  },
+  {
+    "company": "MongoDB",
+    "title": "2027 - Software Engineer Intern, Dublin - 6 Month Internship",
+    "url": "https://www.mongodb.com/careers/job/?gh_jid=8258279",
+    "route": "verification_required",
+    "reason": "Portal brand or static controls do not prove execution compatibility.",
+    "automatic_retry": false,
+    "retain_reservation": false,
+    "submission_authorized": false
+  },
+  {
+    "company": "MongoDB",
+    "title": "2027 - Summer Software Engineer Intern, Dublin",
+    "url": "https://www.mongodb.com/careers/job/?gh_jid=8267099",
+    "route": "verification_required",
+    "reason": "Portal brand or static controls do not prove execution compatibility.",
+    "automatic_retry": false,
+    "retain_reservation": false,
+    "submission_authorized": false
+  },
+  {
+    "company": "Databricks",
+    "title": "Data Science Intern (2027 Start)",
+    "url": "https://databricks.com/company/careers/open-positions/job?gh_jid=6866538002",
+    "route": "verification_required",
+    "reason": "Portal brand or static controls do not prove execution compatibility.",
+    "automatic_retry": false,
+    "retain_reservation": false,
+    "submission_authorized": false
+  },
+  {
+    "company": "Databricks",
+    "title": "PhD GenAI Research Scientist Intern",
+    "url": "https://databricks.com/company/careers/open-positions/job?gh_jid=7011263002",
+    "route": "verification_required",
+    "reason": "Portal brand or static controls do not prove execution compatibility.",
+    "automatic_retry": false,
+    "retain_reservation": false,
+    "submission_authorized": false
+  },
+  {
+    "company": "Databricks",
+    "title": "Software Engineering Intern (2027)",
+    "url": "https://databricks.com/company/careers/open-positions/job?gh_jid=6865687002",
+    "route": "verification_required",
+    "reason": "Portal brand or static controls do not prove execution compatibility.",
+    "automatic_retry": false,
+    "retain_reservation": false,
+    "submission_authorized": false
+  },
+  {
+    "company": "Databricks",
+    "title": "Software Engineering Intern (2027 Start) - Aarhus",
+    "url": "https://databricks.com/company/careers/open-positions/job?gh_jid=8133710002",
+    "route": "verification_required",
+    "reason": "Portal brand or static controls do not prove execution compatibility.",
+    "automatic_retry": false,
+    "retain_reservation": false,
+    "submission_authorized": false
+  },
+  {
+    "company": "Databricks",
+    "title": "Software Engineering Intern (2027 Start) - Amsterdam",
+    "url": "https://databricks.com/company/careers/open-positions/job?gh_jid=6866534002",
+    "route": "verification_required",
+    "reason": "Portal brand or static controls do not prove execution compatibility.",
+    "automatic_retry": false,
+    "retain_reservation": false,
+    "submission_authorized": false
+  },
+  {
+    "company": "Databricks",
+    "title": "Software Engineering Intern (2027 Start) - Belgrade",
+    "url": "https://databricks.com/company/careers/open-positions/job?gh_jid=7640764002",
+    "route": "verification_required",
+    "reason": "Portal brand or static controls do not prove execution compatibility.",
+    "automatic_retry": false,
+    "retain_reservation": false,
+    "submission_authorized": false
+  },
+  {
+    "company": "Databricks",
+    "title": "Software Engineering Intern (2027 Start) - Berlin",
+    "url": "https://databricks.com/company/careers/open-positions/job?gh_jid=6866531002",
+    "route": "verification_required",
+    "reason": "Portal brand or static controls do not prove execution compatibility.",
+    "automatic_retry": false,
+    "retain_reservation": false,
+    "submission_authorized": false
+  },
+  {
+    "company": "Databricks",
+    "title": "Software Engineering Intern (2027 Start) - London",
+    "url": "https://databricks.com/company/careers/open-positions/job?gh_jid=8847738002",
+    "route": "verification_required",
+    "reason": "Portal brand or static controls do not prove execution compatibility.",
+    "automatic_retry": false,
+    "retain_reservation": false,
+    "submission_authorized": false
+  },
+  {
+    "company": "Rubrik",
+    "title": "Software Engineer (UI) - Winter Intern",
+    "url": "https://www.rubrik.com/company/careers/departments/job.8413157?gh_jid=8413157",
+    "route": "verification_required",
+    "reason": "Exclude this role: mandatory 2027 graduation and January-May Bangalore onsite terms conflict with the approved profile. Structured questions do not establish browser execution compatibility.",
+    "automatic_retry": false,
+    "retain_reservation": false,
+    "submission_authorized": false,
+    "eligibility_conflicts": [
+      "graduation_year_mismatch",
+      "onsite_january_may_availability_conflict"
+    ],
+    "evidence_checked_at": "2026-12-06T18:42:26+00:00",
+    "evidence_report": "ALTERNATIVE_PORTAL_VERIFICATION.md"
+  },
+  {
+    "company": "Hevo Data",
+    "title": "Associate Software Development Engineer (SDE) Intern",
+    "url": "https://jobs.lever.co/hevodata/993a3ed3-3014-432f-b0f4-28d300d58d9a/apply",
+    "route": "manual_assistance",
+    "reason": "Candidate intervention required: hCaptcha markers; human completion if required",
+    "automatic_retry": false,
+    "retain_reservation": false,
+    "submission_authorized": false
+  },
+  {
+    "company": "MongoDB",
+    "title": "2027 - Finance Intern, San Francisco",
+    "url": "https://www.mongodb.com/careers/job/?gh_jid=8346144",
+    "route": "verification_required",
+    "reason": "Portal brand or static controls do not prove execution compatibility.",
+    "automatic_retry": false,
+    "retain_reservation": false,
+    "submission_authorized": false
+  },
+  {
+    "company": "MongoDB",
+    "title": "2027 - Tax Intern, New York City",
+    "url": "https://www.mongodb.com/careers/job/?gh_jid=8301842",
+    "route": "verification_required",
+    "reason": "Portal brand or static controls do not prove execution compatibility.",
+    "automatic_retry": false,
+    "retain_reservation": false,
+    "submission_authorized": false
+  },
+  {
+    "company": "Databricks",
+    "title": "Product Design Intern (2027 Start)",
+    "url": "https://databricks.com/company/careers/open-positions/job?gh_jid=8787352002",
+    "route": "verification_required",
+    "reason": "Portal brand or static controls do not prove execution compatibility.",
+    "automatic_retry": false,
+    "retain_reservation": false,
+    "submission_authorized": false
+  },
+  {
+    "company": "Databricks",
+    "title": "Product Management Intern (2027) - Amsterdam",
+    "url": "https://databricks.com/company/careers/open-positions/job?gh_jid=8133715002",
+    "route": "verification_required",
+    "reason": "Portal brand or static controls do not prove execution compatibility.",
+    "automatic_retry": false,
+    "retain_reservation": false,
+    "submission_authorized": false
+  },
+  {
+    "company": "Databricks",
+    "title": "Product Management Intern (2027) - Belgrade",
+    "url": "https://databricks.com/company/careers/open-positions/job?gh_jid=8863328002",
+    "route": "verification_required",
+    "reason": "Portal brand or static controls do not prove execution compatibility.",
+    "automatic_retry": false,
+    "retain_reservation": false,
+    "submission_authorized": false
+  },
+  {
+    "company": "Databricks",
+    "title": "Product Management Intern (2027) - Berlin",
+    "url": "https://databricks.com/company/careers/open-positions/job?gh_jid=8145776002",
+    "route": "verification_required",
+    "reason": "Portal brand or static controls do not prove execution compatibility.",
+    "automatic_retry": false,
+    "retain_reservation": false,
+    "submission_authorized": false
+  },
+  {
+    "company": "Rubrik",
+    "title": "Product Growth Intern (MBA), Summer 2027",
+    "url": "https://www.rubrik.com/company/careers/departments/job.8224424?gh_jid=8224424",
+    "route": "verification_required",
+    "reason": "Portal brand or static controls do not prove execution compatibility.",
+    "automatic_retry": false,
+    "retain_reservation": false,
+    "submission_authorized": false
+  },
+  {
+    "company": "Rubrik",
+    "title": "Product Management Intern",
+    "url": "https://www.rubrik.com/company/careers/departments/job.8345283?gh_jid=8345283",
+    "route": "verification_required",
+    "reason": "Portal brand or static controls do not prove execution compatibility.",
+    "automatic_retry": false,
+    "retain_reservation": false,
+    "submission_authorized": false
+  },
+  {
+    "company": "Rubrik",
+    "title": "Product Management Intern (MSP), Winter 2027",
+    "url": "https://www.rubrik.com/company/careers/departments/job.8412766?gh_jid=8412766",
+    "route": "verification_required",
+    "reason": "Portal brand or static controls do not prove execution compatibility.",
+    "automatic_retry": false,
+    "retain_reservation": false,
+    "submission_authorized": false
+  },
+  {
+    "company": "Rubrik",
+    "title": "Product Management Intern (RCV), Summer 2027",
+    "url": "https://www.rubrik.com/company/careers/departments/job.8350601?gh_jid=8350601",
+    "route": "verification_required",
+    "reason": "Portal brand or static controls do not prove execution compatibility.",
+    "automatic_retry": false,
+    "retain_reservation": false,
+    "submission_authorized": false
+  },
+  {
+    "company": "Rubrik",
+    "title": "Sales Engineering Intern (London), Summer 2027",
+    "url": "https://www.rubrik.com/company/careers/departments/job.8351223?gh_jid=8351223",
+    "route": "verification_required",
+    "reason": "Portal brand or static controls do not prove execution compatibility.",
+    "automatic_retry": false,
+    "retain_reservation": false,
+    "submission_authorized": false
+  },
+  {
+    "company": "Graviton Research Capital",
+    "title": "Quantitative Researcher PhD - 2027 Internship ",
+    "url": "https://job-boards.greenhouse.io/gravitonresearchcapital/jobs/8899671002",
+    "route": "verification_required",
+    "reason": "Portal brand or static controls do not prove execution compatibility.",
+    "automatic_retry": false,
+    "retain_reservation": false,
+    "submission_authorized": false
+  },
+  {
+    "url": "https://jobs.lever.co/drivetrain/bc1c17bc-86ac-4f00-a1e3-0eb85aae4fdc/apply",
+    "route": "manual_assistance",
+    "reason": "Current official Lever form observed; dynamic location and CAPTCHA response controls require human handling. Submission/receipt contract not verified.",
+    "submission_authorized": false,
+    "automatic_retry": false,
+    "evidence": "Operational activation public static inspection, December 7 2026"
+  }
+]

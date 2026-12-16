@@ -1,0 +1,13 @@
+# Prepared review-workspace image. Building/deploying is a separate operator action.
+FROM python:3.11-slim-bookworm
+WORKDIR /app
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PYTHONPATH=/app/backend
+COPY requirements-intelligence.lock ./
+RUN pip install --no-cache-dir --require-hashes -r requirements-intelligence.lock
+RUN useradd --create-home --uid 10001 appuser
+COPY backend ./backend
+COPY scripts ./scripts
+COPY config ./config
+COPY alembic.ini browser_alembic.ini ./
+USER appuser
+CMD ["python", "scripts/local_mvp.py", "--serve", "--port", "8013"]

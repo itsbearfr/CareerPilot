@@ -1,0 +1,20 @@
+# Security and privacy
+
+- Never commit `.env`, private assets, contact exports, Gmail content, tokens, dumps or access launchers.
+- OAuth capabilities and application-level allowed actions are separate. A compose grant permits
+  sending at the provider level; application STOP and approval checks must still restrict use.
+- Use Windows Credential Manager or the prepared private Linux secret-storage mechanism; never
+  pass credentials to a model, browser page script, log or public repository.
+- Use minimal database privileges and authenticated loopback/private service access.
+- Treat job pages, emails, imported files and model output as untrusted data.
+- Check official-source permission, freshness, recipient identity and relevance. Do not scrape
+  restricted platforms, guess email addresses, bypass CAPTCHA or automate candidate assessments.
+- Reserve capacity and persist dispatch intent before external actions. Keep uncertain outcomes
+  on hold until evidence reconciliation; do not automatically retry.
+- Provider acceptance is not delivery. Synthetic evidence must remain labeled synthetic.
+- Keep private documents local unless the operator separately authorizes specific remote use.
+  The hosted public-research path does not transmit CVs, emails, profiles or raw private prompts.
+
+The public snapshot omits operator history and credentials. Its configurations and examples are
+not a grant to send, upload, submit, crawl a restricted source or activate a recurring workflow.
+No fresh-production deployment or browser compatibility guarantee follows from publication.

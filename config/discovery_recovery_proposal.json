@@ -1,0 +1,53 @@
+{
+  "status": "proposal_only_requires_explicit_approval",
+  "enabled": false,
+  "providers": [
+    {
+      "id": "lever-recovery-v1",
+      "provider": "lever",
+      "company": "Drivetrain",
+      "maximum_gets": 2,
+      "urls": [
+        "https://api.lever.co/v0/postings/drivetrain?mode=json&skip=0&limit=25",
+        "https://api.lever.co/v0/postings/drivetrain?mode=json&skip=25&limit=25"
+      ],
+      "second_get_condition": "previous page returned exactly 25 records",
+      "page_size": 25
+    },
+    {
+      "id": "ashby-recovery-v1",
+      "provider": "ashby",
+      "company": "Sarvam",
+      "maximum_gets": 1,
+      "urls": [
+        "https://api.ashbyhq.com/posting-api/job-board/sarvam?includeCompensation=true"
+      ],
+      "depends_on_lever_success": false
+    }
+  ],
+  "maximum_combined_api_gets": 3,
+  "budget_transfer": false,
+  "maximum_response_bytes": 2097152,
+  "maximum_combined_bytes": 6291456,
+  "request_deadline_seconds": 10,
+  "provider_deadline_seconds": 60,
+  "owned_process_deadline_seconds_per_provider": 120,
+  "minimum_same_host_interval_seconds": 2,
+  "concurrency": 1,
+  "methods": [
+    "GET"
+  ],
+  "retries": 0,
+  "redirects": false,
+  "policy_basis": "Retained official vendor documentation; fresh policy fetch requires separately enumerated approval",
+  "new_live_sources_enabled": false,
+  "candidate_data_in_scope": false,
+  "alternative_separate_approval": {
+    "company": "HackerRank",
+    "purpose": "Greenhouse compatibility control only; not an eligible application",
+    "maximum_gets": 1,
+    "url": "https://boards-api.greenhouse.io/v1/boards/hackerrank/jobs?content=true",
+    "enabled": false,
+    "evidence": "Official hosted Greenhouse posting in retained Phase 5D evidence; current API board access unverified"
+  }
+}

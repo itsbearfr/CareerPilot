@@ -1,0 +1,9 @@
+# Candidate image selection only. Applying this file requires explicit deployment approval.
+# Existing dry-run, loopback bindings, mock defaults and secrets handling are inherited.
+services:
+  api:
+    image: careerpilot-backend:phase45-candidate
+    pull_policy: never
+  migrate:
+    image: careerpilot-backend:phase45-candidate
+    pull_policy: never

@@ -1,0 +1,93 @@
+{
+  "schema": "phase5d_inspection_proposal_v1",
+  "status": "awaiting_explicit_user_approval",
+  "enabled": false,
+  "approved_at": null,
+  "mode": "static_dom_only",
+  "javascript_enabled": false,
+  "allowed_methods": [
+    "GET"
+  ],
+  "concurrency": 1,
+  "max_attempts_per_target": 2,
+  "max_batch_requests": 24,
+  "max_attempt_requests": 2,
+  "max_response_bytes": 2097152,
+  "max_attempt_bytes": 4194304,
+  "max_batch_bytes": 50331648,
+  "max_request_seconds": 45,
+  "max_attempt_seconds": 60,
+  "max_batch_seconds": 900,
+  "min_same_host_interval_seconds": 10,
+  "allow_redirects": false,
+  "allow_subresources": false,
+  "allow_interactions": false,
+  "targets": [
+    {
+      "id": "P01",
+      "portal": "independent",
+      "company": "TheInterviews.ai",
+      "document_url": "https://www.theinterviews.ai/careers/ai-engineering-intern-voice-agents-india",
+      "allowed_host": "www.theinterviews.ai",
+      "robots_url": "https://www.theinterviews.ai/robots.txt",
+      "max_document_gets_per_attempt": 1,
+      "max_policy_gets_per_attempt": 1,
+      "browser_verification": "pending_approval"
+    },
+    {
+      "id": "P02",
+      "portal": "independent",
+      "company": "Vishwonix",
+      "document_url": "https://www.vishwonix.com/careers/ai-ml-intern",
+      "allowed_host": "www.vishwonix.com",
+      "robots_url": "https://www.vishwonix.com/robots.txt",
+      "max_document_gets_per_attempt": 1,
+      "max_policy_gets_per_attempt": 1,
+      "browser_verification": "pending_approval"
+    },
+    {
+      "id": "P03",
+      "portal": "independent",
+      "company": "Ethereal Softech",
+      "document_url": "https://etherealsoftech.com/internship/",
+      "allowed_host": "etherealsoftech.com",
+      "robots_url": "https://etherealsoftech.com/robots.txt",
+      "max_document_gets_per_attempt": 1,
+      "max_policy_gets_per_attempt": 1,
+      "browser_verification": "pending_approval"
+    },
+    {
+      "id": "P04",
+      "portal": "lever",
+      "company": "Drivetrain",
+      "document_url": "https://jobs.lever.co/drivetrain/bc1c17bc-86ac-4f00-a1e3-0eb85aae4fdc",
+      "allowed_host": "jobs.lever.co",
+      "robots_url": "https://jobs.lever.co/robots.txt",
+      "max_document_gets_per_attempt": 1,
+      "max_policy_gets_per_attempt": 1,
+      "browser_verification": "pending_approval"
+    },
+    {
+      "id": "P05",
+      "portal": "workday",
+      "company": "Salesforce",
+      "document_url": "https://salesforce.wd12.myworkdayjobs.com/en-US/External_Career_Site/job/India---Bangalore/Summer-2027-Intern---Software-Engineer_JR337715",
+      "allowed_host": "salesforce.wd12.myworkdayjobs.com",
+      "robots_url": "https://salesforce.wd12.myworkdayjobs.com/robots.txt",
+      "max_document_gets_per_attempt": 1,
+      "max_policy_gets_per_attempt": 1,
+      "browser_verification": "pending_approval"
+    },
+    {
+      "id": "P06",
+      "portal": "greenhouse",
+      "company": "HackerRank",
+      "document_url": "https://job-boards.greenhouse.io/hackerrank/jobs/8229735",
+      "allowed_host": "job-boards.greenhouse.io",
+      "robots_url": "https://job-boards.greenhouse.io/robots.txt",
+      "max_document_gets_per_attempt": 1,
+      "max_policy_gets_per_attempt": 1,
+      "browser_verification": "pending_approval"
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "target": "careerpilot_applications",
+  "apply_authorized": false,
+  "runtime_login_enabled": false,
+  "public_revision": "0004",
+  "execution_revision": "app_exec_0001",
+  "stop": true,
+  "legacy_outstanding": null,
+  "legacy_contained": false,
+  "runtime_vault": "CareerPilot.ApplicationDatabase.v1",
+  "files": {
+    "01_provision.sql": "32ac29319cc5f99da73cdde45d45abf51958355177d4d742af94893026513b81",
+    "02_canonical_0004.sql": "6c8cd0d44f4b1222c0c64680690c65386c10d72bdefcfff8266dbbb8431606cd",
+    "03_app_exec_0001.sql": "be0dd9092a82256f75e9a9735bf5abe2556000c2d9b8c167c1ad6e58cb02372d",
+    "04_restricted_access.sql": "765cc38932f3e965ca4d6999d84825f986336c028ed195b0b092e8a3456b39a0"
+  }
+}

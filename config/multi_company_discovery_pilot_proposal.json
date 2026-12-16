@@ -1,0 +1,252 @@
+{
+  "status": "proposal_only_requires_explicit_approval",
+  "enabled": false,
+  "sources": [
+    {
+      "company": "MongoDB",
+      "cohort": "global_technology_india_eligibility_to_verify",
+      "adapter": "greenhouse",
+      "board": "mongodb",
+      "region": "global",
+      "provenance": "Retained Dec 2 source_runs.json records successful board normalization; current access unverified",
+      "maximum_gets": 1,
+      "urls": [
+        "https://boards-api.greenhouse.io/v1/boards/mongodb/jobs?content=false"
+      ],
+      "policy_basis": "Retained public Greenhouse Job Board API use; metadata GET only; stop if restrictions unknown",
+      "description_coverage": "metadata_only_no_inferred_requirements"
+    },
+    {
+      "company": "Databricks",
+      "cohort": "global_technology_india_eligibility_to_verify",
+      "adapter": "greenhouse",
+      "board": "databricks",
+      "region": "global",
+      "provenance": "Retained Dec 2 source_runs.json records successful board normalization; current access unverified",
+      "maximum_gets": 1,
+      "urls": [
+        "https://boards-api.greenhouse.io/v1/boards/databricks/jobs?content=false"
+      ],
+      "policy_basis": "Retained public Greenhouse Job Board API use; metadata GET only; stop if restrictions unknown",
+      "description_coverage": "metadata_only_no_inferred_requirements"
+    },
+    {
+      "company": "Rubrik",
+      "cohort": "global_technology_india_eligibility_to_verify",
+      "adapter": "greenhouse",
+      "board": "rubrik",
+      "region": "global",
+      "provenance": "Retained Dec 2 source_runs.json records successful board normalization; current access unverified",
+      "maximum_gets": 1,
+      "urls": [
+        "https://boards-api.greenhouse.io/v1/boards/rubrik/jobs?content=false"
+      ],
+      "policy_basis": "Retained public Greenhouse Job Board API use; metadata GET only; stop if restrictions unknown",
+      "description_coverage": "metadata_only_no_inferred_requirements"
+    },
+    {
+      "company": "Graviton Research Capital",
+      "cohort": "india_technology",
+      "adapter": "greenhouse",
+      "board": "gravitonresearchcapital",
+      "region": "global",
+      "provenance": "Retained Dec 2 source_runs.json records successful board normalization; current access unverified",
+      "maximum_gets": 1,
+      "urls": [
+        "https://boards-api.greenhouse.io/v1/boards/gravitonresearchcapital/jobs?content=false"
+      ],
+      "policy_basis": "Retained public Greenhouse Job Board API use; metadata GET only; stop if restrictions unknown",
+      "description_coverage": "metadata_only_no_inferred_requirements"
+    },
+    {
+      "company": "AlphaGrep",
+      "cohort": "india_technology",
+      "adapter": "greenhouse",
+      "board": "alphagrepsecurities",
+      "region": "global",
+      "provenance": "Retained Dec 2 source_runs.json records successful board normalization; current access unverified",
+      "maximum_gets": 1,
+      "urls": [
+        "https://boards-api.greenhouse.io/v1/boards/alphagrepsecurities/jobs?content=false"
+      ],
+      "policy_basis": "Retained public Greenhouse Job Board API use; metadata GET only; stop if restrictions unknown",
+      "description_coverage": "metadata_only_no_inferred_requirements"
+    },
+    {
+      "company": "Hevo Data",
+      "cohort": "india_technology",
+      "adapter": "lever",
+      "board": "hevodata",
+      "region": "global",
+      "provenance": "Retained Dec 2 official jobs.lever.co/hevodata/993a3ed3-3014-432f-b0f4-28d300d58d9a/apply; canonical slug differs from legacy review label hevo-data",
+      "maximum_gets": 2,
+      "urls": [
+        "https://api.lever.co/v0/postings/hevodata?mode=json&skip=0&limit=25",
+        "https://api.lever.co/v0/postings/hevodata?mode=json&skip=25&limit=25"
+      ],
+      "second_get_condition": "first page valid and exactly 25 records",
+      "policy_basis": "Retained official Lever public API documentation; access unverified"
+    },
+    {
+      "company": "Celebal Technologies",
+      "cohort": "jaipur_rajasthan",
+      "adapter": "official_html_read_only",
+      "board": null,
+      "source_key": "celebal",
+      "maximum_gets": 2,
+      "urls": [
+        "https://www.celebaltech.com/robots.txt",
+        "https://www.celebaltech.com/careers"
+      ],
+      "provenance": {
+        "retained_url": "https://www.celebaltech.com/careers",
+        "observed_at": "2026-12-02T13:40:42.314430+00:00",
+        "http_status": 200,
+        "retained_content_sha256": "eb5add020629c1b87602df54eba4eb8e056b794e234b940962c65b86fe1b6f52"
+      },
+      "policy_basis": "Fetch exact robots first; apply longest matching rules and source delays before document; no redirects or third URL",
+      "employer_identity_independently_verified": false
+    },
+    {
+      "company": "Avyukta",
+      "cohort": "jaipur_rajasthan",
+      "adapter": "official_html_read_only",
+      "board": null,
+      "source_key": "avyukta",
+      "maximum_gets": 2,
+      "urls": [
+        "https://www.avyukta.in/robots.txt",
+        "https://www.avyukta.in/careers/"
+      ],
+      "provenance": {
+        "retained_url": "https://www.avyukta.in/careers/",
+        "observed_at": "2026-12-02T13:40:44.099792+00:00",
+        "http_status": 200,
+        "retained_content_sha256": "4212a782ac20066ff0a174cf58a3d9c935f17f860ef815f5111d20b697c19dd7"
+      },
+      "policy_basis": "Fetch exact robots first; apply longest matching rules and source delays before document; no redirects or third URL",
+      "employer_identity_independently_verified": false
+    },
+    {
+      "company": "Ethereal Softech",
+      "cohort": "jaipur_rajasthan",
+      "adapter": "official_html_read_only",
+      "board": null,
+      "source_key": "ethereal",
+      "maximum_gets": 2,
+      "urls": [
+        "https://etherealsoftech.com/robots.txt",
+        "https://etherealsoftech.com/internship/"
+      ],
+      "provenance": {
+        "retained_url": "https://etherealsoftech.com/internship/",
+        "observed_at": "2026-12-02T13:40:34.679243+00:00",
+        "http_status": 200,
+        "retained_content_sha256": "63be39770bcfba52855ee84979cae69d333b09feaecaa912a2f3643210bf3035"
+      },
+      "policy_basis": "Fetch exact robots first; apply longest matching rules and source delays before document; no redirects or third URL",
+      "employer_identity_independently_verified": false
+    },
+    {
+      "company": "insiderOne AI",
+      "cohort": "jaipur_rajasthan",
+      "adapter": "official_html_read_only",
+      "board": null,
+      "source_key": "insiderone",
+      "maximum_gets": 2,
+      "urls": [
+        "https://www.insiderone.in/robots.txt",
+        "https://www.insiderone.in/jobs/python-developer-intern-at-insiderone-ai-jaipur-df911053-8379-43ba-8013-76bd14aed1db"
+      ],
+      "provenance": {
+        "retained_url": "https://www.insiderone.in/jobs/python-developer-intern-at-insiderone-ai-jaipur-df911053-8379-43ba-8013-76bd14aed1db",
+        "observed_at": "2026-12-02T13:40:35.940506+00:00",
+        "http_status": 200,
+        "retained_content_sha256": "b4372c19b4eb57c26c8152e674b5b58b21d3606748762c7ee4a1d4402eac3e0b"
+      },
+      "policy_basis": "Fetch exact robots first; apply longest matching rules and source delays before document; no redirects or third URL",
+      "employer_identity_independently_verified": false
+    },
+    {
+      "company": "ElectroGlobal",
+      "cohort": "jaipur_rajasthan",
+      "adapter": "official_html_read_only",
+      "board": null,
+      "source_key": "electroglobal",
+      "maximum_gets": 2,
+      "urls": [
+        "https://electroglobal.in/robots.txt",
+        "https://electroglobal.in/careers/intern-fullstack-ai"
+      ],
+      "provenance": {
+        "retained_url": "https://electroglobal.in/careers/intern-fullstack-ai",
+        "observed_at": "2026-12-02T13:40:37.851036+00:00",
+        "http_status": 200,
+        "retained_content_sha256": "c42eed5d561fd3dc57dbd4aab6a46c295acaf12db361a23a9fa0f2778bf41995"
+      },
+      "policy_basis": "Fetch exact robots first; apply longest matching rules and source delays before document; no redirects or third URL",
+      "employer_identity_independently_verified": false
+    },
+    {
+      "company": "Vestval",
+      "cohort": "india_remote_leads",
+      "adapter": "official_html_read_only",
+      "board": null,
+      "source_key": "vestval",
+      "maximum_gets": 2,
+      "urls": [
+        "https://www.vestval.com/robots.txt",
+        "https://www.vestval.com/careers/ai-intern"
+      ],
+      "provenance": {
+        "retained_url": "https://www.vestval.com/careers/ai-intern",
+        "observed_at": "2026-12-02T13:44:20.050358+00:00",
+        "http_status": 200,
+        "retained_content_sha256": "6ae67340d53a4badb76ed449c207271e50c72038032239748d3828ce976a9332"
+      },
+      "policy_basis": "Fetch exact robots first; apply longest matching rules and source delays before document; no redirects or third URL",
+      "employer_identity_independently_verified": false
+    }
+  ],
+  "companies": 12,
+  "maximum_gets": 19,
+  "maximum_response_bytes": 2097152,
+  "maximum_total_bytes": 39845888,
+  "maximum_batch_seconds": 600,
+  "api_request_seconds": 10,
+  "document_policy_request_seconds": 30,
+  "minimum_api_host_interval_seconds": 2,
+  "minimum_document_host_interval_seconds": 10,
+  "concurrency": 1,
+  "attempts_per_url": 1,
+  "retries": 0,
+  "redirects": false,
+  "allowed_methods": [
+    "GET"
+  ],
+  "browser_sessions": 0,
+  "script_fetches": 0,
+  "form_actions": 0,
+  "follow_discovered_links": false,
+  "additional_detail_reads": false,
+  "candidate_assets": false,
+  "production_activation": false,
+  "source_budgets_nontransferable": true,
+  "eligibility_evaluation_maximum": 200,
+  "reuse_only": [
+    {
+      "company": "Sarvam",
+      "adapter": "ashby",
+      "board": "sarvam",
+      "freshness": "completed recovery snapshot only; no new GET",
+      "new_gets": 0
+    }
+  ],
+  "excluded": [
+    "Drivetrain retry",
+    "TheInterviews.ai resource expansion",
+    "Workday resource expansion",
+    "HackerRank control",
+    "previously denied Ashby boards"
+  ]
+}

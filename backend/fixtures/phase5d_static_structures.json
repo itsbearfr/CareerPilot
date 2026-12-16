@@ -1,0 +1,23 @@
+{
+  "provenance": "Synthetic structural reconstructions from approved Phase 5D observations; no employer page copies or candidate values.",
+  "cases": [
+    {
+      "id": "visual_required_without_native_flag",
+      "html": "<h1>Synthetic internship</h1><form><label>Candidate name *<input type='text'></label><label>Email *<input type='email'></label><label>Consent<input type='checkbox' required></label><button>Submit</button></form>",
+      "native_required": [false, false, true],
+      "aria_required": [null, null, null]
+    },
+    {
+      "id": "native_required_and_multiformat_file",
+      "html": "<h1>Synthetic ML role</h1><form><label>Name<input required aria-required='true'></label><label>Resume<input type='file' required aria-required='true' accept='.pdf,.doc,.docx'></label><button>Submit</button></form>",
+      "native_required": [true, true],
+      "aria_required": ["true", "true"]
+    },
+    {
+      "id": "aria_combobox_and_unlabelled_auxiliary",
+      "html": "<h1>Synthetic application</h1><form><label>Availability<input role='combobox' aria-required='true'></label><input required><input type='file' accept='.pdf,.doc,.docx,.txt,.rtf'><button>Submit</button></form>",
+      "native_required": [false, true, false],
+      "aria_required": ["true", null, null]
+    }
+  ]
+}

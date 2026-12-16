@@ -1,0 +1,49 @@
+{
+  "sources": [
+    {
+      "id": "synthetic-lever",
+      "adapter": "lever",
+      "board": "synthetic",
+      "company": "Synthetic Co",
+      "mode": "fixture"
+    },
+    {
+      "id": "synthetic-ashby",
+      "adapter": "ashby",
+      "board": "synthetic",
+      "company": "Synthetic Co",
+      "mode": "fixture"
+    },
+    {
+      "id": "drivetrain-proposed",
+      "adapter": "lever",
+      "board": "drivetrain",
+      "company": "Drivetrain",
+      "mode": "live",
+      "live_enabled": false,
+      "region": "global",
+      "provenance": "Phase 5D public listing; API smoke approval pending",
+      "max_requests": 3,
+      "page_size": 100
+    },
+    {
+      "id": "sarvam-proposed",
+      "adapter": "ashby",
+      "board": "sarvam",
+      "company": "Sarvam",
+      "mode": "live",
+      "live_enabled": false,
+      "provenance": "Previously indexed public Ashby company path; current API accessibility UNVERIFIED",
+      "max_requests": 1
+    },
+    {
+      "id": "lever-eu-example",
+      "adapter": "lever",
+      "board": "synthetic",
+      "company": "Synthetic EU example - not a real source",
+      "mode": "live",
+      "live_enabled": false,
+      "region": "eu"
+    }
+  ]
+}

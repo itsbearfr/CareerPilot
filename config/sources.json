@@ -1,0 +1,11 @@
+{
+  "sources": [
+    {
+      "id": "demo-greenhouse",
+      "adapter": "greenhouse",
+      "board": "careerpilot-demo",
+      "company": "CareerPilot Synthetic Demo",
+      "mode": "fixture"
+    }
+  ]
+}

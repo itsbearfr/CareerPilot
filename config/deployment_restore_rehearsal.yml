@@ -1,0 +1,12 @@
+# Planning artifact only: an existing approved backup must be restored to this NEW DB first.
+services:
+  migrate:
+    image: careerpilot-backend:phase45-candidate
+    pull_policy: never
+    environment:
+      DATABASE_URL: postgresql+psycopg://careerpilot:${POSTGRES_PASSWORD:?Missing local secret}@postgres:5432/careerpilot_restore_check
+  api:
+    image: careerpilot-backend:phase45-rollback
+    pull_policy: never
+    environment:
+      DATABASE_URL: postgresql+psycopg://careerpilot:${POSTGRES_PASSWORD:?Missing local secret}@postgres:5432/careerpilot_restore_check

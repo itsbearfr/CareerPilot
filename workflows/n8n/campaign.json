@@ -1,0 +1,16 @@
+{
+  "name": "CareerPilot authorized campaign — inactive",
+  "active": false,
+  "nodes": [
+    {"parameters": {}, "id": "manual", "name": "Operator trigger", "type": "n8n-nodes-base.manualTrigger", "typeVersion": 1, "position": [0, 0]},
+    {"parameters": {"rule": {"interval": [{"field": "hours", "hoursInterval": 1}]}}, "id": "schedule", "name": "Authorized hourly progression", "type": "n8n-nodes-base.scheduleTrigger", "typeVersion": 1.2, "position": [0, 220]},
+    {"parameters": {"method": "POST", "url": "={{ $env.CAREERPILOT_CAMPAIGN_ENDPOINT }}", "authentication": "genericCredentialType", "genericAuthType": "httpHeaderAuth", "sendHeaders": true, "headerParameters": {"parameters": [{"name": "Origin", "value": "={{ $env.CAREERPILOT_PRIVATE_ORIGIN }}"}]}, "options": {"timeout": 600000}}, "id": "cycle", "name": "Run authorized campaign", "type": "n8n-nodes-base.httpRequest", "typeVersion": 4.2, "position": [300, 100]}
+  ],
+  "connections": {
+    "Operator trigger": {"main": [[{"node": "Run authorized campaign", "type": "main", "index": 0}]]},
+    "Authorized hourly progression": {"main": [[{"node": "Run authorized campaign", "type": "main", "index": 0}]]}
+  },
+  "settings": {"executionOrder": "v1", "timezone": "Asia/Kolkata"},
+  "pinData": {},
+  "tags": []
+}

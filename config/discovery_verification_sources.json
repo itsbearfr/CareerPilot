@@ -1,0 +1,15 @@
+{
+  "mode": "isolated_public_discovery",
+  "sources": [
+    {"id": "mongodb-review", "adapter": "greenhouse", "board": "mongodb", "company": "MongoDB", "mode": "live"},
+    {"id": "databricks-review", "adapter": "greenhouse", "board": "databricks", "company": "Databricks", "mode": "live"},
+    {"id": "rubrik-review", "adapter": "greenhouse", "board": "rubrik", "company": "Rubrik", "mode": "live"},
+    {"id": "graviton-review", "adapter": "greenhouse", "board": "gravitonresearchcapital", "company": "Graviton Research Capital", "mode": "live"},
+    {"id": "alphagrep-review", "adapter": "greenhouse", "board": "alphagrepsecurities", "company": "AlphaGrep", "mode": "live"}
+  ],
+  "max_board_requests": 5,
+  "max_evaluations": 200,
+  "max_packages": 9,
+  "activate_schedules": false,
+  "publish_to_bear": false
+}

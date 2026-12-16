@@ -1,0 +1,71 @@
+{
+  "id": "alternative-portals-v1",
+  "approved": false,
+  "max_gets": 8,
+  "max_attempts_per_url": 1,
+  "batch_seconds": 300,
+  "request_timeout_seconds": 15,
+  "max_response_bytes": 2097152,
+  "max_total_bytes": 16777216,
+  "min_interval_seconds": 2,
+  "browser_contexts": 1,
+  "render_seconds": 20,
+  "interactions": [],
+  "urls": [
+    {
+      "id": "V0",
+      "url": "https://www.vestval.com/robots.txt",
+      "method": "GET",
+      "kind": "policy"
+    },
+    {
+      "id": "V1",
+      "url": "https://www.vestval.com/careers/ai-intern",
+      "method": "GET",
+      "kind": "listing"
+    },
+    {
+      "id": "V2",
+      "url": "https://www.vestval.com/careers",
+      "method": "GET",
+      "kind": "application_document"
+    },
+    {
+      "id": "V3",
+      "url": "https://www.vestval.com/assets/index-DbDfNytR.js",
+      "method": "GET",
+      "kind": "observed_script"
+    },
+    {
+      "id": "R0",
+      "url": "https://www.rubrik.com/robots.txt",
+      "method": "GET",
+      "kind": "policy"
+    },
+    {
+      "id": "R1",
+      "url": "https://www.rubrik.com/company/careers/departments/job.8413157?gh_jid=8413157",
+      "method": "GET",
+      "kind": "listing"
+    },
+    {
+      "id": "G0",
+      "url": "https://boards-api.greenhouse.io/robots.txt",
+      "method": "GET",
+      "kind": "policy"
+    },
+    {
+      "id": "G1",
+      "url": "https://boards-api.greenhouse.io/v1/boards/rubrik/jobs/8413157?questions=true",
+      "method": "GET",
+      "kind": "job_detail_questions"
+    }
+  ],
+  "groups_independent": true,
+  "notes": [
+    "No Ethereal retry",
+    "No Hevo CAPTCHA or insiderOne authentication visits",
+    "No Gmail/tracker access",
+    "No redirect following or discovered dependency fetching"
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "status": "proposal_only",
+  "enabled": false,
+  "maximum_gets": 4,
+  "maximum_total_bytes": 8388608,
+  "maximum_response_bytes": 2097152,
+  "required_outer_deadline_seconds": 120,
+  "urls": [
+    "https://api.lever.co/v0/postings/drivetrain?mode=json&skip=0&limit=100",
+    "https://api.lever.co/v0/postings/drivetrain?mode=json&skip=100&limit=100",
+    "https://api.lever.co/v0/postings/drivetrain?mode=json&skip=200&limit=100",
+    "https://api.ashbyhq.com/posting-api/job-board/sarvam?includeCompensation=true"
+  ],
+  "pagination": "second and third Lever pages only if previous page had exactly 100 records",
+  "ashby_accessibility": "unverified",
+  "automatic_retries": false,
+  "allowed_methods": [
+    "GET"
+  ]
+}

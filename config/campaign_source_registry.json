@@ -1,0 +1,116 @@
+{
+  "sources": [
+    {
+      "id": "product-enterpret",
+      "url": "https://job-boards.greenhouse.io/enterpret/jobs/7723230003",
+      "enabled": true,
+      "mechanism": "greenhouse"
+    },
+    {
+      "id": "product-drivetrain",
+      "url": "https://jobs.lever.co/drivetrain?team=Engineering",
+      "enabled": true,
+      "mechanism": "lever"
+    },
+    {
+      "id": "product-freehire-india",
+      "url": "https://freehire.me/openapi.yaml",
+      "enabled": true,
+      "mechanism": "freehire"
+    },
+    {
+      "id": "product-freehire-remote",
+      "url": "https://freehire.me/openapi.yaml",
+      "enabled": true,
+      "mechanism": "freehire"
+    },
+    {
+      "id": "sarthzk-internship-tracker",
+      "url": "https://github.com/Sarthzk/internship-tracker/blob/main/LICENSE",
+      "enabled": false,
+      "mechanism": "github_tracker"
+    },
+    {
+      "id": "backdoor-ai",
+      "url": "https://backdoorai.app/",
+      "enabled": false,
+      "mechanism": "unverified_public_interface",
+      "status": "public_company_sample_imported_no_vacancy_feed",
+      "reason": "Public free sheet sampled for company leads only. No contact clearance, personalized API, CV transfer or Gmail delegation.",
+      "public_sheet": "https://docs.google.com/spreadsheets/d/1ItFNdah1jXuDc4iZf9a37L736ZJflSB7US9RiDjpp8k/edit#gid=47994240",
+      "companies_sampled": 25,
+      "sheet_modified_at": "2026-06-10T05:31:05.061Z"
+    },
+    {
+      "id": "ashby",
+      "url": "https://api.ashbyhq.com/posting-api/job-board/",
+      "enabled": false,
+      "mechanism": "supported_public_board_adapter",
+      "status": "current_policy_endpoint_http_401_no_retry",
+      "checked_at": "2026-12-15T21:46:05.963889+00:00"
+    },
+    {
+      "id": "yc",
+      "url": "https://www.workatastartup.com/",
+      "enabled": false,
+      "mechanism": "permitted_interface_required",
+      "status": "written_automated_access_permission_or_approved_feed_required",
+      "policy_url": "https://www.ycombinator.com/legal"
+    },
+    {
+      "id": "wellfound",
+      "url": "https://wellfound.com/",
+      "enabled": false,
+      "mechanism": "permitted_interface_required",
+      "status": "written_automated_access_permission_or_approved_feed_required",
+      "policy_url": "https://wellfound.com/terms"
+    },
+    {
+      "id": "linkedin",
+      "url": "https://www.linkedin.com/jobs/",
+      "enabled": false,
+      "mechanism": "permitted_interface_required",
+      "status": "no_authenticated_or_prohibited_scraping"
+    },
+    {
+      "id": "internshala",
+      "url": "https://internshala.com/",
+      "enabled": false,
+      "mechanism": "permitted_interface_required",
+      "status": "no_authenticated_or_prohibited_scraping"
+    },
+    {
+      "id": "unstop",
+      "url": "https://unstop.com/",
+      "enabled": false,
+      "mechanism": "permitted_interface_required",
+      "status": "no_authenticated_or_prohibited_scraping"
+    },
+    {
+      "id": "product-hevodata",
+      "url": "https://jobs.lever.co/hevodata",
+      "enabled": true,
+      "mechanism": "lever",
+      "status": "verified_public_api_hourly",
+      "verified_at": "2026-12-15T21:46:05.963889+00:00"
+    },
+    {
+      "id": "product-gravitonresearchcapital",
+      "url": "https://job-boards.greenhouse.io/gravitonresearchcapital",
+      "enabled": true,
+      "mechanism": "greenhouse",
+      "status": "verified_public_api_hourly",
+      "verified_at": "2026-12-15T21:46:05.963889+00:00"
+    },
+    {
+      "id": "product-alphagrepsecurities",
+      "url": "https://job-boards.greenhouse.io/alphagrepsecurities",
+      "enabled": true,
+      "mechanism": "greenhouse",
+      "status": "verified_public_api_hourly",
+      "verified_at": "2026-12-15T21:46:05.963889+00:00"
+    }
+  ],
+  "sarthzk_blocker": "Written data-use permission required; no listing data retrieved.",
+  "freehire_use": "Private personal use only; no republishing or /go requests."
+}

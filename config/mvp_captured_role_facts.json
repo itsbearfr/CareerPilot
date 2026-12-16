@@ -1,0 +1,45 @@
+{
+  "Ethereal Softech": {
+    "is_internship": [true, "A paid, on-site internship in Jaipur"],
+    "paid": [true, "Every intern receives a monthly stipend"],
+    "domain": ["AI Engineering", "AI / ML"],
+    "work_mode": ["onsite", "It is on-site at our Jaipur office"],
+    "work_country": ["India", "Jaipur"],
+    "degrees": [["bachelor"], "B.Tech"],
+    "preferred_skills": [["Python"], "AI / ML Python"],
+    "growth_evidence": ["mentored by senior engineers", "mentored by senior engineers"]
+  },
+  "insiderOne AI": {
+    "is_internship": [true, "paid, full-time, 6-month internship"],
+    "paid": [true, "paid, full-time, 6-month internship"],
+    "domain": ["Backend", "Build small API endpoints in Python"],
+    "work_mode": ["remote", "remote, for people living in or near Jaipur"],
+    "remote_countries": [["India"], "Jaipur, India"],
+    "work_country": ["India", "Jaipur, India"],
+    "duration_months": [6, "6-month internship"],
+    "mandatory_skills": [["Python", "SQL", "Git"], "A Python project we can read, on GitHub or as files. Basic SQL and Git."],
+    "growth_evidence": ["an engineer reviewing every change", "an engineer reviewing every change"]
+  },
+  "ElectroGlobal": {
+    "is_internship": [true, "Internship Program"],
+    "paid": [true, "Stipend + PPO Opportunity"],
+    "domain": ["AI Engineering", "Full Stack & Agentic AI/ML Developer Intern"],
+    "work_mode": ["onsite", "In-Office"],
+    "work_country": ["India", "Jaipur, Rajasthan"],
+    "duration_months": [3, "Duration: 3 Months"],
+    "degrees": [["bachelor"], "B.Tech / B.E."],
+    "preferred_skills": [["Python", "Git"], "Python"],
+    "growth_evidence": ["experienced engineers", "experienced engineers"]
+  },
+  "Vestval": {
+    "is_internship": [true, "AI Intern Internship"],
+    "paid": [true, "All Vestval internships carry a monthly stipend"],
+    "domain": ["AI Engineering", "AI Intern"],
+    "work_mode": ["remote", "Remote (India)"],
+    "remote_countries": [["India"], "Remote (India)"],
+    "work_country": ["India", "Remote (India)"],
+    "mandatory_skills": [["Python"], "Required skills Python proficiency"],
+    "preferred_skills": [["LangChain"], "LangChain/LlamaIndex-style tooling"],
+    "growth_evidence": ["Pipeline into our applied AI engineering team", "Pipeline into our applied AI engineering team"]
+  }
+}
