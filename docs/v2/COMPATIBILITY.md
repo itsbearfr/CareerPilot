@@ -1,0 +1,77 @@
+# Compatibility contract
+
+Reference: `d1ea084b6347c0fa12b77b518a29bb863c726258`, Phase 0 LOCAL.
+No runtime files, existing assertions, dependency locks, migrations, grants, policy
+defaults or routes were changed. New fixtures and characterization are synthetic.
+
+## Required preservation
+
+| Surface | Contract to preserve | Evidence / regression anchor |
+| --- | --- | --- |
+| Discovery identity | provider/board/external ID/fixture tuple; original observation time; supplemental run evidence | `models.Job`, `repositories.jobs`; `test_postgres`, `test_discovery_expansion_postgres` |
+| Product identity | digest of case-folded company + application URL; retain saved/dismissed/package references | `dashboard.product.key`; `test_product_dashboard`, `test_v2_baseline` |
+| Assistant identity | raw job URL/context ID, conversation ID and result snapshot/ordinal resolution | `assistant.conversation`; `test_conversation_context`, `test_workspace_live_catalog` |
+| Search differences | product retains non-intern/closed rows; chat filters, caps at eight and labels 24-hour freshness; API paginates provider rows | `test_v2_baseline`; do not force all callers to return the same list silently |
+| Matching | strict reviewed API uses eligible/uncertain/ineligible; application policy uses potentially_eligible; missing facts are not conflicts | `test_matching`, `test_application_policy_v2`, `test_investigation` |
+| Tracks | `summer_2027`, `six_month_remote`; keep historical fixture `summer` where used | discovery projector, product host and matching schemas |
+| Application lifecycle | existing statuses, actor/owner, event ID, version, package/approval hash, claim lease and receipt | `test_application_domain`, `test_application_postgres`, `test_browser_worker` |
+| Application versus enquiry | outreach without a vacancy is not a submitted application; manual handoffs preserve evidence class | `applications.assisted`, `outreach.execution_ledger`, `test_final_integration` |
+| Budgets | shared authoritative reservations; limits are ceilings; holds survive expiry/restart; IST daily accounting | `test_campaign_budgets`, `test_campaign_renewal`, `test_outreach_stages` |
+| STOP | separate application/outreach controls and epochs; block new actions without erasing accepted evidence | `test_campaign_execution`, `test_controlled_outreach_executor` |
+| Uncertainty | committed intent without proof remains held; no retry or invented receipt; reconciliation consumes existing identity | `test_browser_submission`, `test_controlled_outreach_executor`, `test_workspace_chat_actions` |
+| Contacts | approved official evidence, relevance, freshness, redirects/robots, company duplicate and opt-out holds | `test_incremental_contacts`, `test_campaign_contact_discovery`, `test_campaign_monitoring_contacts` |
+| Shared verification | one durable UTC-hour batch, two companies/six GETs/three per host; interruptions consume window | `test_workspace_chat_actions`, `test_outreach_every_day` |
+| Follow-ups | original thread, Day 4/9, maximum two, 09–18 IST, one due per cycle, current monitoring; preserve both operating-day paths | `test_campaign_followups`, `test_outreach_every_day` |
+| Typed chat | separate default-off consent; at most four shared turns; private stored material excluded | `test_workspace_chat_actions`, `test_conversation_context` |
+| Public research | no private CV/profile/email/raw private question in public provider; public captured job evidence only | `assistant.conversation.public_payload`; sentinel tests |
+| Résumés | hash-bound originals, approved base and version history; generated PDF/DOCX remains a draft | `test_assistant_workspace`, `test_campaign_attachments` |
+| Schemas | public 0005, browser_0002, outreach_0002, pilot_0001; keep independent version tables and guarded downgrades | `test_v2_baseline`, existing DB/migration tests |
+| Legacy SQL bundle | exact reviewed 0004 + app_exec_0001 hashes and NOLOGIN/STOP defaults | `config/application_ledger/manifest.json`, `test_operational_readiness` |
+| Release | explicit allowlist; linked Markdown cannot widen it; original baseline manifest immutable | `test_portfolio_release`; no private/generated operational artifacts |
+
+## Hosts, auth and UI
+
+The four launch modes are mapped in [current architecture](CURRENT_ARCHITECTURE.md).
+Keep `--initialize-disposable`, `--serve`, `--production-review`, `--campaign-config`,
+`--assistant-workspace` and the permitted 8011–8020 port range. Keep the default product
+port 8013, research port 8016, controlled-host convention 8015 and discovery port 8000.
+The PowerShell launchers consume separately provisioned private configuration; they
+are not clean demo bootstraps.
+
+Preserve `/`, `/developer`, `/static`, existing product/workspace assets and compatibility
+routers. Login uses a fragment bootstrap and POST `/login`, rotates an HttpOnly,
+SameSite=Strict `cp_local` cookie, and expires after 43,200 seconds. Host must exactly
+match `127.0.0.1:<port>`; mutation Origin must equal that origin. Method/body limits,
+CSP, no-store, nosniff, no-referrer and sanitized errors remain. Session renewal through
+the private bootstrap must still work. Production review rejects synthetic routes.
+The campaign key only authorizes the existing cycle endpoint at the HTTP boundary;
+derived workspace keys only cover preview/request/prepare. Neither replaces domain grants.
+
+JavaScript rendering tests establish text escaping and labels, not layout. The retained
+Playwright tests establish only their specific synthetic journeys/viewport assertions.
+Keep conversation history, safe lists, role context, consent labels and policy-sensitive
+limit labels across future UI work.
+
+## Configuration and serialized forms
+
+Preserve environment names in `core.config.Settings`, `.env.example`, Compose files and
+launchers: `DATABASE_URL`, `TEST_DATABASE_URL`, `DISCOVERY_API_KEY`, `SOURCE_CONFIG`,
+`DRY_RUN`, `TIMEZONE`, `BROWSER_TEST_DATABASE_URL`, `OUTREACH_DATABASE_URL`,
+`PILOT_DATABASE_URL`, `PLAYWRIGHT_BROWSERS_PATH`, `CAREERPILOT_APPLICATION_DATABASE_URL`,
+`CAREERPILOT_SERVER_VAULT_DIR`, `CAREERPILOT_SERVER_VAULT_KEY_FILE` and existing n8n
+endpoint/origin variables. Existing model consent/budget/provider fields are independent.
+No new runtime V2 flag exists in Phase 0.
+
+Preserve strict Pydantic request fields, JSON snapshots, source configuration versions,
+campaign manifests, package hashes, MIME hashes, ledger history, Sheets event/version
+envelopes and n8n inputs. See [API and workflow contracts](API_CONTRACTS.md).
+
+## Rollback
+
+Phase 0 changes documentation, synthetic tests and opt-in verification scripts only.
+Revert its local commit to remove the additions; there are no persistent migrations or
+runtime flags to roll back. Stop/remove only the named Phase 0 disposable container.
+Keep generated evidence under ignored `private/phase0`; do not restore operational
+databases from these fixtures. The original workspace, baseline source bytes and historic
+release manifest remain unchanged. Any future Phase 1 rollback must retain legacy callers
+and cannot regenerate IDs or discard newly written user state.

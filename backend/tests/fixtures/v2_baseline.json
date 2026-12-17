@@ -1,0 +1,28 @@
+{
+  "fixture_version": "phase0-v1",
+  "synthetic": true,
+  "now": "2026-12-17T10:00:00+00:00",
+  "query": "Find Python internships in India",
+  "contact": {"company": "Baseline Labs", "email": "recruiting@baseline.invalid", "verified": false},
+  "inbox": [
+    {"id": "sandbox-phase0-inbox-1", "threadId": "sandbox-phase0-thread-1", "sender": "recruiting@baseline.invalid", "subject": "Synthetic interview invitation", "body": "Please review an interview on 2026-12-21 at 10:00 Asia/Kolkata. This fixture is not delivery evidence.", "date_header": "Thu, 17 Dec 2026 10:00:00 +0000", "internalDate": "1797501600000"}
+  ],
+  "catalog": [
+    {"source": "greenhouse", "board": "baseline", "external_id": "python-1", "is_fixture": true, "company": "Baseline Labs", "title": "Python Backend Intern", "location": "Remote, India", "work_mode": "remote", "application_url": "https://baseline.invalid/jobs/python-1", "observed_at": "2026-12-17T09:00:00+00:00", "description": "Synthetic Python and SQL internship. Monthly stipend INR 30000. Confirm employer terms before applying.", "matching": [{"track": "summer_2027", "alignment_score": 80, "categories": {"missing_employer_information": ["duration_unconfirmed"]}}]},
+    {"source": "lever", "board": "baseline", "external_id": "unknown-2", "is_fixture": true, "company": "Unknown Pay Labs", "title": "Python Intern", "location": "India", "application_url": "https://unknown-pay.invalid/jobs/2", "observed_at": "2026-12-15T09:00:00+00:00", "description": "Synthetic Python role. Compensation is not specified.", "matching": [{"track": "summer_2027", "alignment_score": 70, "categories": {"missing_employer_information": ["stipend_unconfirmed"]}}]},
+    {"source": "ashby", "board": "baseline", "external_id": "conflict-3", "is_fixture": true, "company": "Conflict Labs", "title": "Python Intern", "location": "US only", "application_url": "https://conflict.invalid/jobs/3", "observed_at": "2026-12-17T09:00:00+00:00", "matching": [{"track": "summer_2027", "alignment_score": 99, "categories": {"explicit_hard_failures": ["work_authorization"]}}]},
+    {"source": "greenhouse", "board": "baseline", "external_id": "closed-4", "is_fixture": true, "company": "Closed Labs", "title": "Python Intern", "location": "India", "application_url": "https://closed.invalid/jobs/4", "observed_at": "2026-12-17T09:00:00+00:00", "closed": true, "matching": [{"track": "summer_2027", "alignment_score": 90, "categories": {}}]},
+    {"source": "lever", "board": "baseline", "external_id": "senior-5", "is_fixture": true, "company": "Senior Labs", "title": "Senior Python Engineer", "location": "India", "application_url": "https://senior.invalid/jobs/5", "observed_at": "2026-12-17T09:00:00+00:00", "matching": [{"track": "summer_2027", "alignment_score": 95, "categories": {}}]}
+  ],
+  "expected": {
+    "product_rows": 5,
+    "product_eligibility": ["potentially_eligible", "potentially_eligible", "ineligible", "potentially_eligible", "potentially_eligible"],
+    "chat_urls": ["https://baseline.invalid/jobs/python-1", "https://unknown-pay.invalid/jobs/2"],
+    "chat_freshness": ["seen_within_24_hours", "recheck_required"],
+    "health": {"status": "ok", "dry_run": true},
+    "auth_error": {"detail": "Valid X-API-Key required"},
+    "schema_error": {"detail": "Invalid request schema"},
+    "source_error": {"detail": "Unknown configured source"},
+    "heads": {"alembic.ini": "0005", "browser_alembic.ini": "browser_0002", "outreach_alembic.ini": "outreach_0002", "pilot_alembic.ini": "pilot_0001"}
+  }
+}

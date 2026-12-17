@@ -1,0 +1,31 @@
+# Technical debt from the measured baseline
+
+Priorities are implementation order, not authority to activate anything.
+
+| Priority | Finding and supporting source | Consequence | Owning phase / safe treatment |
+| --- | --- | --- | --- |
+| P0 | execution/approval/uncertainty state spans application, budget and outreach ledgers | a careless extraction could duplicate a consequential action | all phases: reuse existing executors, hashes, locks, STOP and holds; keep these out of the first extraction |
+| P1 | product imports across assistant, discovery and campaigns; `PlanningState` is shared | read-only features depend on UI-owned modules and broad locks | Phase 1: extract opportunity read projection first, adapters preserve output shapes |
+| P1 | provider tuple, URL, company/URL hash and UUID identities coexist | aliases and cache references can break saved items and history | Phase 1: additive identity object with legacy aliases; no ID rewrite/backfill |
+| P1 | strict matching, investigation, application policy and campaign readiness use different semantics | a generic score risks silently granting authority or excluding unknowns | Phase 1/5: name outputs separately and characterize each caller |
+| P1 | browser-side filters, chat lexical ranking and product preparation checks diverge | user sees different result sets for superficially similar requests | Phase 1 preserve characterized differences; Phase 5 introduces separately versioned search semantics |
+| P1 | test modules import each other's fixtures; 113 database-dependent cases lack integration markers | a nominal unit run may skip or unexpectedly need PostgreSQL; subset order matters | Phase 12 or separately scoped harness improvement: fixture ownership and dependency tagging; do not conceal baseline failures |
+| P1 | shared test database and directory assumptions | parallel pytest processes can corrupt fixture assumptions; fresh clean runs need schema and output directories | Phase 0 runner validates isolated owner/purpose; serialize suites; document prerequisites |
+| P1 | Docker intelligence lock omits assistant extras (`pypdf`, `python-docx`, `reportlab`) | document tooling in product/hosted images is not proven by the successful uv install | later packaging validation: synchronize optional image requirements in its own change, test image locally before activation |
+| P2 | one `PlanningState("operator")` JSON stores chats/documents/reports/preferences/contact windows | lock contention, growing payloads, no tenant isolation or fine-grained ownership | Phase 2/6/13A: incremental relational ownership, one writer, resumable backfill; retain unknown fields |
+| P2 | discovery fetch and row-by-row upsert occur inside source transaction | network duration holds a transaction; repeated updates issue per-row SQL | Phase 4/9 after benchmark: bounded fetch/ingestion boundary, prove lock and audit semantics |
+| P2 | `LiveCatalog` bounded at 3,000; product API returns whole projection | large lists increase Python copying, response size and client work | Phase 1/3/4: additive paginated reads, preserve legacy array response |
+| P2 | `Workspace.chat` mixes context, commands, retrieval, provider gating and persistence | difficult isolated testing and extension | Phase 6: bounded orchestrator over existing deterministic commands, not a new sender |
+| P2 | static portal routes and historical public-source examples | source compatibility can drift; source presence does not establish live readiness | Phase 4: provenance/freshness and explicitly permitted verification |
+| P2 | hard-coded tracks, role regexes and profile-specific fields | onboarding arbitrary candidates/tracks is incomplete | Phase 2/5: versioned tracks and preferences, keep old identifiers |
+| P2 | startup/worker paths depend on private folders and Windows process ownership | clean/local and prepared Linux behavior differ | Phase 9/14: configurable paths and platform-specific tests; no deployment claim now |
+| P2 | canonical head 0005 versus older 0004 comments and SQL bundle | developers can choose the wrong migration boundary | documentation clarifies ownership now; do not rewrite historical SQL hashes |
+| P2 | few UI browser journeys, Node rendering covers only selected functions | no broad keyboard/accessibility/mobile guarantee | Phase 3/14: extend genuine browser coverage with synthetic fixtures |
+| P2 | small author-labeled AI evaluation and missing distributed model assets | no defensible ranking-quality improvement claim | Phase 12: retain held-out labels, compare shared fixtures, report absent model evaluation |
+| P3 | no CI workflow in current tracked tree | developer checks rely on manual orchestration | Phase 12: equivalent locked local/CI matrix; no live keys/providers |
+| P3 | no general job queue, calendar sync, multi-user ownership or modern frontend | later product roadmap needs incremental services | owning phases only; do not add empty scaffolding in Phase 1 |
+
+The baseline preserves conservative holds even when they reduce throughput. Performance
+work must not release uncertain reservations, shorten authority checks or turn a feature
+flag into consent. Baseline test failures and environmental limitations are recorded in
+[regression results](REGRESSION_BASELINE.md), separately from this design-debt list.
