@@ -21,6 +21,10 @@ def release(tmp_path, monkeypatch):
     monkeypatch.setattr(module, "ROOT", tmp_path)
     monkeypatch.setattr(module.subprocess, "run", lambda *a, **k: SimpleNamespace(stdout=""))
     (tmp_path / "private").mkdir()
+    (tmp_path / "config").mkdir()
+    (tmp_path / "config/publication_allowlist.json").write_text(
+        json.dumps(["README.md", ".env.example"])
+    )
     (tmp_path / "README.md").write_text("# Synthetic release\n")
     (tmp_path / ".env").write_text("PRIVATE_OPERATOR_VALUE=must-not-export")
     (tmp_path / ".env.example").write_text("EXAMPLE=configure-locally")
@@ -68,3 +72,28 @@ def test_version_cannot_be_a_path(release, monkeypatch, version):
     monkeypatch.setattr(sys, "argv", [str(SCRIPT), "--version", version])
     with pytest.raises(SystemExit):
         release.arguments()
+
+
+@pytest.mark.parametrize(
+    "name",
+    [
+        "../outside",
+        "private/file.json",
+        "MASTER_PROMPT.md",
+        ".env",
+        ".env.local",
+        "C:/secret",
+        "private\\file.json",
+    ],
+)
+def test_publication_boundary_rejects_private_paths(release, name):
+    (release.ROOT / "config/publication_allowlist.json").write_text(json.dumps([name]))
+    with pytest.raises(ValueError):
+        release.publication_paths()
+
+
+def test_existing_unapproved_link_does_not_expand_export(release, monkeypatch):
+    (release.ROOT / "README.md").write_text("[Operator](operator.md)")
+    (release.ROOT / "operator.md").write_text("Local-only evidence")
+    monkeypatch.setattr(sys, "argv", [str(SCRIPT), "--audit-only"])
+    assert release.main() == 1

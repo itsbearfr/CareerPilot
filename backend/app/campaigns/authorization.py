@@ -91,6 +91,7 @@ class Manifest(StrictModel):
     preparation_limit: int = Field(default=50, ge=0, le=50)
     application_limit: int = Field(default=30, ge=0, le=30)
     outreach_limit: int = Field(default=10, ge=0, le=30)
+    outreach_weekdays_only: bool = True
     timezone: Literal["Asia/Kolkata"] = "Asia/Kolkata"
     application_budget_scope: Literal["careerpilot_prospective_only"] = (
         "careerpilot_prospective_only"
@@ -112,6 +113,8 @@ class Manifest(StrictModel):
             value.pop("followup_policy", None)
         if not self.outreach_resume_hashes:
             value.pop("outreach_resume_hashes", None)
+        if self.outreach_weekdays_only:
+            value.pop("outreach_weekdays_only", None)  # Preserve historical grant hashes.
         return value
 
     @model_validator(mode="after")
@@ -121,7 +124,7 @@ class Manifest(StrictModel):
         legacy_followup_policy = {
             "days_from_original": [4, 9],
             "max_followups": 2,
-            "weekday_only": True,
+            "weekday_only": self.outreach_weekdays_only,
             "hour_start_ist": 9,
             "hour_end_ist": 18,
             "monitor_max_age_seconds": 300,

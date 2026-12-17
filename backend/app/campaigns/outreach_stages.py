@@ -291,3 +291,75 @@ def set_operator_ceiling(s, account, target, approval, *, monitoring, now):
     c.epoch += 1
     ledger.event(s, account, "outreach_operator_ceiling_amended", receipt, now=now)
     return receipt
+
+
+def set_operating_days(s, account, approval, *, monitoring, now):
+    """Operator-only all-days amendment. Does not resume, renew or reset capacity."""
+    from app.applications.domain import digest
+
+    ledger.lock(s)
+    c = ledger.control(s, account)
+    require(c.stopped, "stop_required_for_days_amendment")
+    current = ledger.accounting(s, account, now)
+    old = c.data["prospective_policy"]
+    require(
+        approval.get("approved") is True
+        and approval.get("actor") == "user"
+        and approval.get("action") == "allow_outreach_every_day"
+        and approval.get("weekday_only") is False
+        and approval.get("limit") == current["limit"] == 20
+        and old.get("operator_ceiling") == 20
+        and approval.get("expires_at") == old["expires_at"]
+        and approval.get("account_sha256") == ledger.account_key(account)
+        and isinstance(approval.get("approval_sha256"), str)
+        and len(approval["approval_sha256"]) == 64
+        and all(x in "0123456789abcdef" for x in approval["approval_sha256"]),
+        "explicit_exact_days_approval_required",
+    )
+    history = c.data.get("operating_days_history", [])
+    if history and history[-1].get("operator_approval") == approval:
+        require(old.get("weekday_only") is False, "days_replay_conflict")
+        return {**history[-1], "replayed": True}
+    require(approval.get("previous_policy_sha256") == digest(old), "days_policy_changed")
+    observed = datetime.fromisoformat(monitoring.get("at", "1970-01-01T00:00:00+00:00"))
+    require(
+        monitoring.get("status") == "complete"
+        and monitoring.get("coverage_gaps") == 0
+        and timedelta(0) <= now - observed <= timedelta(minutes=15),
+        "current_monitoring_required_for_days_change",
+    )
+    rows = list(s.scalars(select(Operation).where(Operation.account == c.account)))
+    require(
+        not any(
+            r.status in {"reserved", "dispatching", "uncertain"}
+            or r.data.get("delivery") == "delayed"
+            for r in rows
+        ),
+        "unresolved_dispatch_or_delivery_blocks_days_change",
+    )
+    require(
+        all(
+            r.status == "accepted" and r.data.get("monitoring", {}).get("followup_stop") is True
+            for r in rows
+            if r.data.get("delivery") == "bounced"
+        ),
+        "bounce_suppression_must_remain_active",
+    )
+    receipt = {
+        "at": now.isoformat(),
+        "operator_approval": approval,
+        "previous_policy_sha256": digest(old),
+        "weekday_only": False,
+        "limit": current["limit"],
+        "consumption_preserved": True,
+        "monitoring_sha256": digest(monitoring),
+        "automatic_stage_health_cleared": False,
+    }
+    c.data = {
+        **c.data,
+        "prospective_policy": {**old, "weekday_only": False},
+        "operating_days_history": [*history, receipt],
+    }
+    c.epoch += 1
+    ledger.event(s, account, "outreach_operating_days_amended", receipt, now=now)
+    return receipt

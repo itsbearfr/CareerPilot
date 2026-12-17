@@ -1,0 +1,2 @@
+# Preserve exact source and manifest bytes across worktrees; no mass normalization.
+* -text

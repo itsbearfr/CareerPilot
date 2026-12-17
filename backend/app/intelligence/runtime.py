@@ -17,6 +17,7 @@ from app.intelligence.local import LocalStructuredProvider
 from app.intelligence.tasks import (
     PROMPT_VERSION,
     SYSTEM,
+    CareerConversation,
     Conversation,
     Extraction,
     TailoringPlan,
@@ -37,6 +38,7 @@ class ModelConfig(StrictModel):
     private_remote_authorized: bool = False
     free_hosted_authorized: bool = False
     zero_retention_confirmed: bool = False
+    typed_chat_authorized: bool = False
     requests_per_day: int = Field(default=60, ge=1, le=500)
     daily_budget_microusd: int = Field(default=0, ge=0, le=100_000_000)
     input_microusd_per_token: float = Field(default=0, ge=0)
@@ -56,9 +58,11 @@ class Intelligence:
         self.provider_lock = Lock()
 
     def run(self, task, payload, *, private=False, retry_failed_local=False):
-        if task not in {"extract", "write", "chat", "tailor"}:
+        if task not in {"extract", "write", "chat", "career_chat", "tailor"}:
             raise ValueError("unknown_intelligence_task")
         config = self.config
+        if task == "career_chat" and not config.typed_chat_authorized:
+            return self.fallback(task, payload, "typed_chat_not_authorized")
         if config.provider == "disabled" or self.provider is None:
             return self.fallback(task, payload, "provider_disabled")
         if config.provider == "groq":
@@ -85,6 +89,7 @@ class Intelligence:
             "extract": Extraction,
             "write": WritingPlan,
             "chat": Conversation,
+            "career_chat": CareerConversation,
             "tailor": TailoringPlan,
         }[task]
         # Overestimate tokens using UTF-8 bytes plus schema/system overhead. No raw inputs in audit.
@@ -209,7 +214,7 @@ class Intelligence:
                 usage = getattr(self.provider, "last_usage", None)
             if task == "extract":
                 value.grounded(payload["source"])
-            elif task == "chat":
+            elif task in {"chat", "career_chat"}:
                 value.grounded(payload["sources"])
             elif task == "tailor":
                 value.grounded(payload)

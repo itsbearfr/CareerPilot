@@ -208,7 +208,11 @@ class SendApproval(StrictModel):
             and self.expires_at - self.starts_at <= timedelta(minutes=30),
             "approval_expired",
         )
-        require(now.astimezone(IST).weekday() < 5, "outreach_weekday_required")
+        require(
+            now.astimezone(IST).weekday() < 5
+            or (self.campaign_authority or {}).get("weekday_only") is False,
+            "outreach_weekday_required",
+        )
         require(
             self.starts_at.astimezone(IST).date() == now.astimezone(IST).date(),
             "approval_day_expired",

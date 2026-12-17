@@ -14,7 +14,7 @@ def intent(question):
         q,
     )
     if action:
-        count = int(action[1]) if action[1] else None
+        count = int(action[1]) if action[1] else 1
         tail = q[action.end() :].strip().strip(".!?")
         target = re.sub(r"^(?:to|for)\s+", "", tail)
         target = (
@@ -31,8 +31,14 @@ def intent(question):
         )
         return {"kind": "send", "count": count, "target": target}
     if re.search(
-        r"(?:updates?|status|happened|sent|repl(?:y|ies|ied)|follow.?up|"
-        r"interviews?|assessments?|budget|catch me up|email activity)",
+        r"\b(?:what is|what are|explain|difference between|teach me|"
+        r"how (?:do|can|should) i|help me (?:prepare|learn|improve))\b",
+        q,
+    ) and not re.search(r"\b(?:sent|outreach|follow.?up|budget|emails?|mails?)\b", q):
+        return {"kind": "conversation"}
+    if re.search(
+        r"\b(?:updates?|status|happened|sent|repl(?:y|ies|ied)|follow.?up|"
+        r"interviews?|assessments?|budget|catch me up|email activity)\b",
         q,
     ):
         return {"kind": "updates"}

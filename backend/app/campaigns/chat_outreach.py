@@ -17,12 +17,15 @@ from app.outreach.execution_models import Operation
 
 
 class Preview(StrictModel):
-    count: int = Field(default=1, ge=1, le=5)
+    count: int = Field(default=1, ge=1, le=20)
     target: str = Field(default="", max_length=150)
 
 
-class Request(Preview):
+class Prepare(Preview):
     operation_id: str = Field(pattern=r"^[a-zA-Z0-9_-]{16,100}$")
+
+
+class Request(Prepare):
     selection_hash: str = Field(pattern=r"^[a-f0-9]{64}$")
 
 
@@ -36,10 +39,15 @@ def plan(host, request, now=None):
             "reason": "chat_outreach_not_activated",
         }
     status = host.status()
-    if not status.get("outreach_active") or now.astimezone(ZoneInfo("Asia/Kolkata")).weekday() >= 5:
-        return {"status": "held", "candidates": [], "sent": 0, "reason": "stop_expiry_or_weekend"}
+    if not status.get("outreach_active"):
+        return {"status": "held", "candidates": [], "sent": 0, "reason": "stop_or_expiry"}
     with host.sessions.begin() as s:
         manifest, _ = authority(s, BUDGET, "outreach", now)
+        if now.astimezone(ZoneInfo("Asia/Kolkata")).weekday() >= 5 and (
+            getattr(manifest, "outreach_weekdays_only", True)
+            or status.get("outreach_weekdays_only", True)
+        ):
+            return {"status": "held", "candidates": [], "sent": 0, "reason": "weekday_only_policy"}
         data = state(s).data
         queued = deepcopy(data.get("outreach_candidates", []))
         held = {
@@ -87,7 +95,11 @@ def plan(host, request, now=None):
         "sent": 0,
         "reason": "fresh_per_send_checks_required"
         if selected
-        else "no_fresh_enrolled_contact_or_capacity",
+        else (
+            "daily_capacity_exhausted"
+            if status.get("remaining", 0) <= 0
+            else "no_fresh_verified_contact"
+        ),
         "remaining": status.get("remaining"),
         "selection_hash": selection_hash,
         "candidates": [
@@ -105,6 +117,89 @@ def plan(host, request, now=None):
 
 def public_plan(value):
     return {k: v for k, v in value.items() if not k.startswith("_")}
+
+
+def prepare(host, request):
+    """Explicit send commands may refresh contacts; this endpoint never sends mail."""
+    with host.sessions.kw["bind"].connect() as connection:
+        locked = connection.scalar(
+            text("SELECT pg_try_advisory_lock(hashtextextended('autonomous-hourly-host',0))")
+        )
+        connection.commit()
+        if not locked:
+            return {"status": "busy", "sent": 0, "reason": "hourly_campaign_already_running"}
+        try:
+            fingerprint = digest(request.model_dump())
+            with host.sessions.begin() as s:
+                row = state(s)
+                old = row.data.get("chat_outreach_preparations", {}).get(request.operation_id)
+                if old:
+                    require(old["request_hash"] == fingerprint, "chat_request_identity_conflict")
+                    return old.get("result") or {
+                        "status": "held",
+                        "sent": 0,
+                        "reason": "verification_interrupted_no_send",
+                    }
+            selection = plan(host, request)
+            if selection.get("reason") != "no_fresh_verified_contact":
+                return public_plan(selection)
+            require(
+                host.config.get("incremental_contact_verification") is True,
+                "contact_verification_not_activated",
+            )
+            with host.sessions.begin() as s:
+                row = state(s)
+                entry = {
+                    "request_hash": fingerprint,
+                    "status": "verifying",
+                    "at": datetime.now(UTC).isoformat(),
+                }
+                row.data = {
+                    **row.data,
+                    "chat_outreach_preparations": {
+                        **row.data.get("chat_outreach_preparations", {}),
+                        request.operation_id: entry,
+                    },
+                }
+                row.version += 1
+            try:
+                from app.campaigns.contact_verification import verify_window
+
+                check = verify_window(host)
+                host.enroll_contacts()  # Verified facts and existing campaign authority only.
+                result = public_plan(plan(host, request))
+                result["verification"] = {
+                    k: check[k]
+                    for k in ("status", "checked", "verified", "requests", "next_check_at")
+                    if k in check
+                }
+                if (
+                    not result.get("candidates")
+                    and result.get("reason") == "no_fresh_verified_contact"
+                ):
+                    result["reason"] = (
+                        "verification_hourly_budget_used"
+                        if check.get("status") == "deferred"
+                        else "verification_no_eligible_contact"
+                    )
+            except Exception:
+                result = {"status": "held", "sent": 0, "reason": "verification_unavailable_no_send"}
+            with host.sessions.begin() as s:
+                row = state(s)
+                row.data = {
+                    **row.data,
+                    "chat_outreach_preparations": {
+                        **row.data.get("chat_outreach_preparations", {}),
+                        request.operation_id: {**entry, "status": "complete", "result": result},
+                    },
+                }
+                row.version += 1
+            return result
+        finally:
+            connection.execute(
+                text("SELECT pg_advisory_unlock(hashtextextended('autonomous-hourly-host',0))")
+            )
+            connection.commit()
 
 
 def execute(host, request):
@@ -220,6 +315,10 @@ def install(app, host_factory):
     @app.post("/api/workflows/outreach-preview")
     def preview(body: Preview):
         return public_plan(plan(host_factory(), body))
+
+    @app.post("/api/workflows/outreach-prepare")
+    def prepare_request(body: Prepare):
+        return prepare(host_factory(), body)
 
     @app.post("/api/workflows/outreach-request")
     def request(body: Request):

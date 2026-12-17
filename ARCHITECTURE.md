@@ -80,3 +80,29 @@ fallback or an external-action retry.
 Docker assets and migration histories are included. Runtime secrets, grants, private records and
 scheduled execution state are not. Backups, restore rehearsal, restricted roles, loopback authentication,
 health checks and paired rollback are operator responsibilities before a production change.
+
+## Preserved pre-V2 implementation
+
+Conversation IDs isolate chats and retain selected-role context. Company names, saved URLs
+and result ordinals resolve only to known sources; ambiguous requests ask for clarification.
+Public-job explanations use question-specific prompts. CV-fit and campaign-status answers
+use local evidence. Typed Groq chat requires separate consent, defaults off, and shares only
+the typed question, up to four previously shared turns, and optional captured public job text.
+Stored CVs, profiles, email and operational tool results remain excluded. Model output cannot
+authorize or execute actions.
+
+Explicit outreach commands accept 1–20 messages (one when unnumbered), bounded by the
+installed campaign's remaining capacity. Preview does not verify or send. Empty-queue
+preparation shares the hourly lock and durable verification window with scheduled work:
+at most two companies, six GET requests and three requests per host per UTC clock hour.
+Interruptions consume the window. Exact contact evidence, freshness, suppression, approvals,
+attachment hashes, idempotency and uncertain-outcome holds remain mandatory.
+
+Weekday-only policy remains the backward-compatible default. All-days operation requires
+explicit authority in both campaign and execution policies. The amendment preserves limits,
+expiry, consumption and STOP. Day 4/Day 9 follow-ups retain their maximum of two, 09:00–18:00
+IST window and at most one due attempt per cycle. This source checkpoint grants no live authority.
+
+The existing frontend retains conversation history, role discussion, safe text/list rendering,
+consent labels and policy-sensitive limit labels. The PowerShell launchers read separately
+provisioned private configuration; public installation contains no runtime credentials or models.

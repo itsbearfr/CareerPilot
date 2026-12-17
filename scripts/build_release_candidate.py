@@ -10,75 +10,37 @@ from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
-TEXT = {
-    ".py",
-    ".md",
-    ".js",
-    ".cjs",
-    ".css",
-    ".html",
-    ".json",
-    ".sql",
-    ".toml",
-    ".ini",
-    ".yml",
-    ".yaml",
-    ".txt",
-    ".lock",
-    ".mako",
-}
-DOCS = {
-    "AI_EVALUATION.md",
-    "CONTINUOUS_OPERATION.md",
-    "PORTFOLIO_HANDOVER.md",
-    "PRODUCT_RUNBOOK.md",
-    "COMPLETION_20261209.md",
-    "RUNTIME_RESUME_20261209.md",
-    "INTERVIEW_GUIDE.md",
-    "PRODUCT_COMPLETION.md",
-    "CAMPAIGN_RUNTIME_RESUME.md",
-    "AUTOMATION_OPERATION_20261210.md",
-    "AUTOMATION_OBJECTIVES.md",
-    "HOSTED_OPERATION_READINESS.md",
-    "V1_RELEASE.md",
-    "V1_OPERATIONAL_HANDOVER.md",
-    "DEMO_VIDEO_SCRIPT.md",
-    "intelligence_evaluation.json",
-}
-ROOT_FILES = {
-    "README.md",
-    "ARCHITECTURE.md",
-    "PROJECT_SPEC.md",
-    "PROGRESS.md",
-    "ROADMAP.md",
-    "pyproject.toml",
-    "uv.lock",
-    "requirements.lock",
-    "requirements-intelligence.lock",
-    "Dockerfile",
-    "Dockerfile.product",
-    "Dockerfile.hosted",
-    ".dockerignore",
-    ".gitignore",
-    ".env.example",
-    "docker-compose.yml",
-    "docker-compose.review.yml",
-    "Dockerfile.review",
-    "alembic.ini",
-    "browser_alembic.ini",
-    "pilot_alembic.ini",
-    "outreach_alembic.ini",
-}
-EXCLUDE = {
-    "private",
-    ".git",
-    ".venv",
-    "__pycache__",
-    ".pytest_cache",
-    ".ruff_cache",
-    "node_modules",
-    ".uv-cache",
-}
+EXCLUDE = {"private", ".git", ".venv", "__pycache__", "node_modules"}
+
+
+def publication_paths():
+    """Only reviewed repository-relative paths may enter an export."""
+    path = ROOT / "config/publication_allowlist.json"
+    names = json.loads(path.read_text("utf-8"))
+    if not isinstance(names, list) or any(not isinstance(n, str) for n in names):
+        raise ValueError("invalid_publication_allowlist")
+    if len(names) != len(set(names)):
+        raise ValueError("duplicate_publication_path")
+    for name in names:
+        rel = Path(name)
+        if (
+            rel.is_absolute()
+            or ".." in rel.parts
+            or any(p in EXCLUDE for p in rel.parts)
+            or "\\" in name
+            or ":" in name
+            or name == "MASTER_PROMPT.md"
+            or name == "RELEASE_MANIFEST.json"
+            or rel.name == ".env"
+            or (rel.name.startswith(".env.") and rel.name != ".env.example")
+        ):
+            raise ValueError("private_or_unsafe_publication_path")
+        target = ROOT / rel
+        if target.is_symlink() or not target.resolve().is_relative_to(ROOT.resolve()):
+            raise ValueError("unsafe_publication_target")
+        if not target.is_file():
+            raise ValueError("missing_publication_file")
+    return names
 
 
 def needles():
@@ -98,6 +60,8 @@ def scan(raw, personal):
     return any(v in text for v in personal) or bool(
         re.search(
             r"gocspx-[a-z0-9_-]{15,}|sk-proj-[a-z0-9_-]{30,}|"
+            r"gsk_[a-z0-9]{20,}|gh[pousr]_[a-z0-9]{25,}|github_pat_[a-z0-9_]{30,}|"
+            r"ya29\.[a-z0-9_-]{20,}|"
             r"-----begin (?:rsa |ec |openssh )?private key-----",
             text,
         )
@@ -123,7 +87,7 @@ def main():
     args = arguments()
     personal = needles()
     out = ROOT / "private/portfolio_release"
-    out.mkdir(exist_ok=True)
+    out.mkdir(parents=True, exist_ok=True)
     objects = subprocess.run(
         [
             "git",
@@ -148,28 +112,11 @@ def main():
         if scan(raw, personal):
             findings.append({"kind": "git_object", "id": oid})
     files = {}
-    for path in ROOT.rglob("*"):
-        rel = path.relative_to(ROOT)
-        if not path.is_file() or path.is_symlink() or any(p in EXCLUDE for p in rel.parts):
-            continue
-        allowed = (
-            len(rel.parts) == 1
-            and path.name in ROOT_FILES
-            or rel.parts[0] in {"backend", "config", "scripts", "workflows", "evaluation"}
-            and path.suffix in TEXT
-            or rel.parts[0] == "docs"
-            and (
-                path.name in DOCS
-                or path.name
-                in {"product_complete_home_desktop.png", "product_complete_home_mobile.png"}
-            )
-        )
-        if not allowed:
-            continue
-        raw = path.read_bytes()
+    for name in publication_paths():
+        raw = (ROOT / name).read_bytes()
         if scan(raw, personal):
-            findings.append({"kind": "release_file", "path": rel.as_posix()})
-        files[rel.as_posix()] = raw
+            findings.append({"kind": "release_file", "path": name})
+        files[name] = raw
     # Include linked public Markdown so the handover does not ship broken local docs.
     # Private references are never followed, even when a public report mentions one.
     pending = [name for name in files if name.endswith(".md")]
@@ -193,14 +140,8 @@ def main():
             key = rel.as_posix()
             if key in files:
                 continue
-            if not path.is_file():
-                missing.add(key)
-                continue
-            raw = path.read_bytes()
-            if scan(raw, personal):
-                findings.append({"kind": "linked_document", "path": key})
-            files[key] = raw
-            pending.append(key)
+            # Links never expand the reviewed publication boundary.
+            missing.add(key)
     report = {
         "git_objects_checked": checked,
         "git_objects_total": len(objects),
@@ -208,7 +149,7 @@ def main():
         "findings": findings,
         "published": False,
         "missing_linked_documents": sorted(missing),
-        "images": "Sanitized home demonstration screenshots; not current runtime evidence",
+        "images": "No screenshots approved in this checkpoint",
         "version": args.version,
         "audit_only": args.audit_only,
         "git_history_empty": not objects,

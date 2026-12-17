@@ -3,7 +3,7 @@
 
 import json
 from concurrent.futures import ThreadPoolExecutor
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from threading import Event
 from types import SimpleNamespace
 
@@ -46,7 +46,7 @@ def test_opportunities_are_database_answers_without_a_model(workspace):
     assert workspace.chat("give me updates")["mode"] == "authoritative_backend_query"
 
 
-def test_explicit_send_is_idempotent_and_no_count_is_preview(workspace):
+def test_explicit_send_defaults_to_one_and_is_idempotent(workspace):
     calls = []
     workspace.outreach_command = lambda **kw: (
         calls.append(kw)
@@ -55,14 +55,13 @@ def test_explicit_send_is_idempotent_and_no_count_is_preview(workspace):
             "sent": 1 if kw["execute"] else 0,
         }
     )
-    assert workspace.chat("Send emails")["outreach_action"]["status"] == "preview"
+    assert workspace.chat("Send emails")["outreach_action"]["status"] == "held"
     key = "fictional-request-0001"
-    assert workspace.chat("Send 1 email", operation_id=key)["outreach_action"]["sent"] == 1
-    assert workspace.chat("Send 1 email", operation_id=key)["outreach_action"][
+    assert workspace.chat("Send emails", operation_id=key)["outreach_action"]["sent"] == 1
+    assert workspace.chat("Send emails", operation_id=key)["outreach_action"][
         "replayed_without_dispatch"
     ]
-    assert len(calls) == 2
-    assert not calls[0]["execute"] and calls[1]["execute"]
+    assert len(calls) == 1 and calls[0]["execute"] and calls[0]["count"] == 1
     with pytest.raises(ValueError, match="identity_conflict"):
         workspace.chat("Send 2 emails", operation_id=key)
 
@@ -144,6 +143,46 @@ def test_free_groq_daily_limit_and_private_gate(db):
         service.run("chat", {**payload, "question": "different"})["reason"] == "hosted_daily_limit"
     )
     assert len(model.payloads) == 1
+
+
+def test_typed_chat_is_separately_gated_audited_cached_and_bounded(db):
+    class Advice:
+        def __init__(self):
+            self.payloads = []
+
+        def assess(self, payload, schema):
+            self.payloads.append(payload)
+            return {
+                "paragraphs": [
+                    {"text": "Practice explaining your project tradeoffs.", "source_ids": []}
+                ],
+                "missing_evidence": [],
+            }
+
+    model = Advice()
+    payload = {"question": "How can I prepare?", "sources": [], "conversation": []}
+    off = Intelligence(db, groq_config(), model)
+    assert off.run("career_chat", payload)["reason"] == "typed_chat_not_authorized"
+    assert not model.payloads
+    on = Intelligence(db, groq_config(typed_chat_authorized=True, requests_per_day=1), model)
+    assert on.run("career_chat", payload, private=True)["reason"] == "private_content_stays_local"
+    assert on.run("career_chat", payload)["mode"] == "groq"
+    assert on.run("career_chat", payload)["cached"] is True
+    assert (
+        on.run("career_chat", {**payload, "question": "Different"})["reason"]
+        == "hosted_daily_limit"
+    )
+    assert len(model.payloads) == 1
+
+
+def test_chat_conversation_identifiers_survive_api_and_new_chat_is_isolated(workspace):
+    workspace.chat("What happened today?", conversation_id="fictional-session-0001")
+    assert workspace.read()["chat"][-1]["conversation_id"] == "fictional-session-0001"
+    from app.assistant.api import Chat
+
+    assert Chat(question="Hello", conversation_id="fictional-session-0002").conversation_id
+    with pytest.raises(ValueError):
+        Chat(question="Hello", conversation_id="../../bad")
 
 
 @pytest.mark.parametrize(
@@ -398,3 +437,144 @@ def test_real_plan_respects_freshness_capacity_and_interrupted_request_holds(
     assert not chat_outreach.plan(host, request, now)["candidates"]
     host.config["workspace_outreach_commands_enabled"] = False
     assert chat_outreach.plan(host, request, now)["status"] == "disabled"
+
+
+def test_explicit_send_twenty_uses_existing_command_without_changing_limit(workspace):
+    calls = []
+    workspace.outreach_command = lambda **kw: calls.append(kw) or {"status": "held", "sent": 0}
+    workspace.chat("Send 20 emails with my resume", operation_id="daily-command-twenty")
+    assert len(calls) == 1 and calls[0]["count"] == 20 and calls[0]["target"] == ""
+    workspace.chat("Send 21 emails", operation_id="daily-command-overlimit")
+    assert len(calls) == 1
+
+
+def test_empty_send_refreshes_once_but_preview_never_verifies(tmp_path):
+    path = tmp_path / "key.json"
+    path.write_text(json.dumps({"key": "k" * 40}))
+    calls = []
+
+    def respond(request):
+        calls.append(request.url.path)
+        assert request.url.host == "127.0.0.1" and request.url.port == 8015
+        if request.url.path.endswith("preview"):
+            return httpx.Response(
+                200,
+                json={"status": "held", "candidates": [], "reason": "no_fresh_verified_contact"},
+            )
+        if request.url.path.endswith("prepare"):
+            return httpx.Response(
+                200,
+                json={"candidates": [{"company": "example.invalid"}], "selection_hash": "a" * 64},
+            )
+        assert json.loads(request.content)["selection_hash"] == "a" * 64
+        return httpx.Response(200, json={"status": "completed", "sent": 1})
+
+    bridge = OutreachBridge(
+        path, lambda **kw: httpx.Client(transport=httpx.MockTransport(respond), **kw)
+    )
+    assert (
+        bridge(count=1, target="", operation_id="fictional-request", execute=False)["status"]
+        == "held"
+    )
+    assert len(calls) == 1
+    assert bridge(count=1, target="", operation_id="fictional-request", execute=True)["sent"] == 1
+    assert [p.rsplit("-", 1)[-1] for p in calls] == ["preview", "preview", "prepare", "request"]
+
+
+def test_prepare_is_durable_and_never_sends(workspace, db, monkeypatch):
+    from app.campaigns import contact_verification
+
+    host = host_for(db)
+    host.config["incremental_contact_verification"] = True
+    checks, enrolled = [], []
+    host.enroll_contacts = lambda: enrolled.append(True)
+    host.send_candidate = lambda _: pytest.fail("preparation must not send")
+    monkeypatch.setattr(
+        chat_outreach,
+        "plan",
+        lambda *a: {
+            "status": "held",
+            "candidates": [],
+            "reason": "no_fresh_verified_contact",
+            "remaining": 20,
+        },
+    )
+    monkeypatch.setattr(
+        contact_verification,
+        "verify_window",
+        lambda *a: (
+            checks.append(True)
+            or {"status": "complete", "checked": 2, "verified": 0, "requests": 6}
+        ),
+    )
+    request = chat_outreach.Prepare(operation_id="prepare-only-fictional")
+    result = chat_outreach.prepare(host, request)
+    assert result["reason"] == "verification_no_eligible_contact"
+    assert chat_outreach.prepare(host, request) == result
+    assert len(checks) == len(enrolled) == 1
+    with pytest.raises(ApplicationError, match="identity_conflict"):
+        chat_outreach.prepare(host, request.model_copy(update={"count": 2}))
+
+
+def test_preparation_and_hourly_verification_share_window_across_restart(
+    workspace, db, monkeypatch
+):
+    from app.campaigns import contact_verification, store
+
+    host = host_for(db)
+    checks = []
+    monkeypatch.setattr(store, "authority", lambda *a: None)
+    monkeypatch.setattr(
+        contact_verification,
+        "verify_next",
+        lambda *a, **kw: (
+            checks.append(True)
+            or {"status": "complete", "checked": 2, "verified": 0, "requests": 6}
+        ),
+    )
+    now = datetime(2026, 12, 17, 2, 30, tzinfo=UTC)
+    assert contact_verification.verify_window(host, now=now)["requests"] == 6
+    assert (
+        contact_verification.verify_window(host_for(db), now=now + timedelta(minutes=20))[
+            "requests"
+        ]
+        == 0
+    )
+    assert len(checks) == 1
+
+    def crash(*a, **kw):
+        checks.append(True)
+        raise SystemExit("fictional interruption")
+
+    monkeypatch.setattr(contact_verification, "verify_next", crash)
+    with pytest.raises(SystemExit):
+        contact_verification.verify_window(host, now=now + timedelta(hours=1))
+    assert (
+        contact_verification.verify_window(host_for(db), now=now + timedelta(hours=1, minutes=10))[
+            "requests"
+        ]
+        == 0
+    )
+    assert len(checks) == 2
+
+
+def test_prepare_shares_existing_dispatch_lock(workspace, db, monkeypatch):
+    host = host_for(db)
+    monkeypatch.setattr(chat_outreach, "plan", lambda *a: pytest.fail("locked preparation"))
+    from sqlalchemy import text
+
+    with db.kw["bind"].connect() as c:
+        c.execute(text("SELECT pg_advisory_lock(hashtextextended('autonomous-hourly-host',0))"))
+        c.commit()
+        try:
+            assert (
+                chat_outreach.prepare(
+                    host, chat_outreach.Prepare(operation_id="prepare-locked-fictional")
+                )["status"]
+                == "busy"
+            )
+        finally:
+            c.execute(
+                text("SELECT pg_advisory_unlock(hashtextextended('autonomous-hourly-host',0))")
+            )
+            c.commit()

@@ -381,6 +381,57 @@ def select_due(contacts, records, now, *, excluded_domains=()):
     return selected
 
 
+def verify_window(host, *, reads=None, now=None):
+    """One shared bounded batch per hour, for scheduled and explicit chat requests.
+
+    Claim before network; a crash consumes this window, not permission to retry.
+    Legacy cycle evidence seeds the cooldown when first activating this guard.
+    Callers hold the existing hourly advisory lock throughout verification.
+    """
+    from app.applications.production import BUDGET
+    from app.campaigns.store import authority
+
+    now = now or datetime.now(UTC)
+    with host.sessions.begin() as s:
+        authority(s, BUDGET, "discover", now)
+        row = state(s)
+        previous = row.data.get("contact_verification_window", {})
+        stamps = [previous.get("started_at")]
+        for report in [] if previous else row.data.get("operational_reports", [])[-2:]:
+            check = report.get("contact_verification", {})
+            if check.get("checked", 0) or check.get("requests", 0):
+                stamps.append(report.get("at"))
+        for stamp in filter(None, stamps):
+            try:
+                at = datetime.fromisoformat(stamp)
+                require(at.tzinfo is not None, "verification_window_invalid")
+            except (TypeError, ValueError):
+                return {"status": "held", "reason": "verification_window_invalid", "requests": 0}
+            period = now.replace(minute=0, second=0, microsecond=0)
+            if at >= period:
+                return {
+                    "status": "deferred",
+                    "reason": "verification_hourly_budget_used",
+                    "next_check_at": (
+                        max(at, period).replace(minute=0, second=0, microsecond=0)
+                        + timedelta(hours=1)
+                    ).isoformat(),
+                    "requests": 0,
+                }
+        window = {"started_at": now.isoformat(), "status": "in_progress"}
+        row.data = {**row.data, "contact_verification_window": window}
+        row.version += 1
+    result = verify_next(host, reads=reads, now=now)
+    with host.sessions.begin() as s:
+        row = state(s)
+        row.data = {
+            **row.data,
+            "contact_verification_window": {**window, "status": "complete", "result": result},
+        }
+        row.version += 1
+    return result
+
+
 def verify_next(host, *, reads=None, now=None):
     now = now or datetime.now(UTC)
     with host.sessions() as s:

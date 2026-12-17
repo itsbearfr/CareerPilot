@@ -57,6 +57,7 @@ class OperationalHost:
                 "outreach_active": not c.stopped and current,
                 "scope": "careerpilot_prospective_only",
                 "daily_limit": p.get("limit", 10),
+                "outreach_weekdays_only": p.get("weekday_only") is not False,
                 "remaining": max(0, p.get("limit", 10) - used) if current else 0,
                 "accepted": sum(r.status == "accepted" for r in rows),
                 "initial_emails": sum(
@@ -312,7 +313,7 @@ class OperationalHost:
                     == ledger.account_key(self.config["outreach_package"]["account"])
                 )
             ).all()
-            schedule = planned(rows, manifest.expires_at)
+            schedule = planned(rows, manifest.expires_at, manifest.followup_policy)
             outcomes = process_due(self, rows, schedule, manifest)
         with self.sessions.begin() as s:
             row = state(s)
@@ -353,9 +354,9 @@ class OperationalHost:
             report["discovery"] = {"status": "source_or_budget_exception"}
         if self.config.get("incremental_contact_verification"):
             try:
-                from app.campaigns.contact_verification import verify_next
+                from app.campaigns.contact_verification import verify_window
 
-                report["contact_verification"] = verify_next(self)
+                report["contact_verification"] = verify_window(self)
             except Exception:
                 report["contact_verification"] = {"status": "verification_unavailable"}
         # Failures in one channel or track never grant authority to, or stop, another.

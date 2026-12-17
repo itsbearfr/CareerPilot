@@ -30,6 +30,7 @@ class Chat(StrictModel):
     question: str = Field(min_length=1, max_length=3000)
     context_id: str | None = Field(default=None, max_length=2000)
     operation_id: str | None = Field(default=None, pattern=r"^[a-zA-Z0-9_-]{16,100}$")
+    conversation_id: str | None = Field(default=None, pattern=r"^[a-zA-Z0-9_-]{16,100}$")
 
 
 class Approval(StrictModel):
@@ -139,10 +140,12 @@ def install(app, sessions, profile, config=None):
                 "private_remote_authorized": (
                     workspace.intelligence.config.private_remote_authorized
                 ),
+                "typed_chat_authorized": workspace.intelligence.config.typed_chat_authorized,
                 "note": "Embeddings are retrieval only, not a generative model.",
             },
             "embedding_available": workspace.embedder is not None,
             "chat_outreach_connected": workspace.outreach_command is not None,
+            "conversation_context_enabled": True,
             "upload_limit_bytes": limit,
             "application_automation": "parked",
             "checked_at": datetime.now(UTC).isoformat(),
@@ -150,7 +153,9 @@ def install(app, sessions, profile, config=None):
 
     @app.post("/api/product/assistant/chat")
     def chat(body: Chat):
-        return invoke(workspace.chat, body.question, body.context_id, body.operation_id)
+        return invoke(
+            workspace.chat, body.question, body.context_id, body.operation_id, body.conversation_id
+        )
 
     @app.post("/api/product/assistant/upload")
     async def upload(request: Request):

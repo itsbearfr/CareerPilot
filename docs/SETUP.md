@@ -43,3 +43,14 @@ Keep external-action STOPs active until those requirements and destination permi
 Paid hosting and paid inference are optional decisions, not included services. Local operation
 requires an awake, online host. Restore plans must preserve accepted receipts and uncertainty;
 never restore old state and resend an already accepted or uncertain operation.
+
+## Preserved launchers and tests
+
+`scripts/open_research_workspace.ps1` and `scripts/start_local_qwen.ps1` require separately
+provisioned private configuration and assets. They are operator launchers, not clean-demo
+bootstrap commands. Do not run them against an existing deployment during development.
+
+Regression anchors additionally include `test_conversation_context.py`,
+`test_outreach_every_day.py`, `test_workspace_chat_actions.py`, and `workspace_language.cjs`.
+Use an isolated PostgreSQL container with its own loopback port and disposable
+`careerpilot_test` database; never reuse the operator database or environment file.

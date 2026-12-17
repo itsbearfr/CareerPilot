@@ -90,3 +90,7 @@ is claimed. Follow-ups remain subject to reply and delivery holds. The campaign 
 Use the three current bullets and five-minute script in [the demo guide](DEMO.md).
 They separate observed operational results from synthetic recovery tests and do not claim that
 embeddings improved ranking. Keep private candidate data and mailbox evidence out of recordings.
+
+Discuss conversation isolation, separately gated typed chat, shared verification budgets and
+policy-aware follow-ups using synthetic fixtures. Describe implementation separately from
+provider outcomes. See [pre-V2 checkpoint](PRE_V2_CHECKPOINT.md).

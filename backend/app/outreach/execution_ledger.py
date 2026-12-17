@@ -355,6 +355,7 @@ def accounting(s, account, now):
             "known_cp_additional": 0,
             "legacy_external_upper_bound": None,
             "limit": p["limit"],
+            "weekday_only": p.get("weekday_only") is not False,
         }
     b = Baseline.model_validate(c.data["baseline"])
     b.check(now)
@@ -378,6 +379,10 @@ def gates(s, package, approval, raw, now, authority_sessions=None, assets=None):
     c = control(s, package.account)
     require(not c.stopped, "emergency_stop_active")
     b = accounting(s, package.account, now)
+    require(
+        now.astimezone(IST).weekday() < 5 or b.get("weekday_only") is False,
+        "outreach_weekday_required",
+    )
     require(
         b["account"] == package.account
         and b["sha256"] == approval.baseline_sha256

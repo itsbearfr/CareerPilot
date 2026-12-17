@@ -10,3 +10,7 @@ Keep models advisory and validate factual output against approved evidence. Do n
 private CVs, emails, profiles or raw private prompts through the public research provider.
 Do not apply persistent migrations, restart deployed services or activate schedules without authority.
 Distinguish synthetic tests from real provider outcomes and targeted counts from full-suite results.
+
+Preserve the conversation context, separately authorized typed-chat mode, shared contact
+verification window and both weekday/all-days policy paths. Extend these implementations
+in future work; do not recreate them. V2 Phase 0 has not begun. Read docs/PRE_V2_CHECKPOINT.md.

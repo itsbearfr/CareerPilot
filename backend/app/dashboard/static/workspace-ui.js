@@ -4,6 +4,7 @@ const $ = id => document.getElementById(id);
 const A = "/api/product/assistant";
 let data = {}, assistant = {}, operations = {}, alerts = [], portalRoutes = [];
 let currentView = "chat", currentPage = 1, jobScope = "active", busy = false;
+let conversationId = crypto.randomUUID();
 let mutation = Promise.resolve(), noticeTimer, catalogPolling = false, pendingChat = null;
 const icons = {
   chat: "M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9H13a8.5 8.5 0 0 1 8 8v.5Z",
@@ -196,6 +197,22 @@ function jobExplanation(j) {
   if (j.job?.url) root.append(link(j.job.url, "Original listing ↗"), el("p", "Captured " + fmt(j.job.captured_at), "caption")); return root;
 }
 function draftLinks(g) { const a = el("div", undefined, "actions"); a.append(link(A + "/download/" + g.id + "/pdf", "Download PDF", "download-link primary"), link(A + "/download/" + g.id + "/docx", "Word document", "download-link")); return a; }
+function chatProse(text) {
+  const root = el("div", undefined, "safe-text");
+  // Model text is never HTML. Support simple lists/emphasis using text nodes only.
+  let value = String(text || "");
+  if ((value.match(/ \* /g) || []).length > 1) value = value.replace(/ \* /g, "\n• ");
+  let list = null;
+  for (const line of value.split(/\n+/).filter(x => x.trim())) {
+    const bullet = line.match(/^\s*(?:[-*•]|\d+[.)])\s+(.+)$/);
+    let node;
+    if (bullet) { if (!list) { list = el("ul"); root.append(list); } node = el("li"); list.append(node); }
+    else { list = null; node = el("p"); root.append(node); }
+    const parts = (bullet ? bullet[1] : line).split(/(\*\*[^*\n]+\*\*)/);
+    for (const part of parts) node.append(part.startsWith("**") && part.endsWith("**") ? el("strong", part.slice(2, -2)) : document.createTextNode(part));
+  }
+  return root;
+}
 function answerCard(question, result) {
   const c = el("article", undefined, "conversation"), a = el("div", undefined, "answer"); c.append(el("p", question, "question")); const brand = el("div", undefined, "answer-brand"); brand.append(icon("spark"), document.createTextNode("CareerPilot")); a.append(brand);
   if (result.outreach_action) {
@@ -209,8 +226,8 @@ function answerCard(question, result) {
     a.append(box);
   } else if (result.records) {
     const r = result.records, m = el("div", undefined, "summary-metrics");
-    a.append(el("p", r.query_window?.startsWith("Today") ? "Here’s your activity today." : "Here’s what your campaign records show."));
-    metrics(m, [[r.accepted_today ?? "—", "Sent today"], [r.effective_ceiling ?? "—", "Weekday limit"], [r.followups_sent ?? "—", "Follow-ups, all time"]]); a.append(m);
+    a.append(chatProse(result.text || "Here’s what your campaign records show."));
+    metrics(m, [[r.accepted_today ?? "—", "Sent today"], [r.effective_ceiling ?? "—", (r.outreach_weekdays_only === false ? "Daily limit" : "Weekday limit")], [r.followups_sent ?? "—", "Follow-ups, all time"]]); a.append(m);
     a.append(el("p", r.outreach_stop ? "Outreach is paused." : "Outreach is enabled. Each company still needs fresh contact and duplicate checks."));
     if (!r.fresh_monitoring) a.append(el("p", "Reply monitoring needs a fresh check. The absence of a recorded reply is not confirmation of no reply.", "caption"));
     const names = [...new Set((r.outreach_records || []).map(x => x.company))];
@@ -218,11 +235,12 @@ function answerCard(question, result) {
     a.append(button("See email activity", () => { view("updates"); updateTab("email"); }, "text-button"));
     a.append(detail("Full activity details", el("p", "Sent means Gmail acceptance, not confirmed delivery. Application submissions: " + (r.portal_submitted ?? "unknown") + "."), el("p", "Daily limit includes follow-ups. Verified contact records are not a cleared sending queue."), lines((r.outreach_records || []).map(x => x.company + " · " + (x.status === "accepted" ? "Sent" : label(x.status)) + " · " + (x.delivery === "unknown" ? "Delivery unconfirmed" : label(x.delivery))))));
   } else if (result.model_result?.paragraphs?.length) {
-    result.model_result.paragraphs.forEach(p => a.append(el("p", p.text, "safe-text")));
+    result.model_result.paragraphs.forEach(p => a.append(chatProse(p.text)));
     if (result.model_result.missing_evidence?.length) a.append(detail("What still needs checking", lines(result.model_result.missing_evidence)));
-  } else a.append(el("p", result.text || "Please review the source information below.", "safe-text"));
+  } else a.append(chatProse(result.text || "Please review the source information below."));
+  if (result.privacy_note) a.append(el("p", result.privacy_note, "caption"));
   if (result.job_explanation) a.append(detail("Job breakdown", jobExplanation(result.job_explanation)));
-  if (result.opportunities?.length) { const list = el("div", undefined, "inline-results"); result.opportunities.slice(0, 5).forEach(j => { const row = el("div", undefined, "inline-result"); row.append(link(j.application_url, j.company + " · " + j.title), el("p", j.location || "Location unconfirmed"), el("small", (j.open_status || "Current opening not rechecked") + " · Seen " + fmt(j.observed_at, true))); if (j.requirements_to_check?.length) row.append(detail("Before you apply", lines(j.requirements_to_check))); row.append(link(j.application_url, "Open employer application ↗", "caption")); list.append(row); }); a.append(list); }
+  if (result.opportunities?.length) { const list = el("div", undefined, "inline-results"); result.opportunities.slice(0, 5).forEach(j => { const row = el("div", undefined, "inline-result"); row.append(link(j.application_url, j.company + " · " + j.title), el("p", j.location || "Location unconfirmed"), el("small", (j.open_status || "Current opening not rechecked") + " · Seen " + fmt(j.observed_at, true))); if (j.requirements_to_check?.length) row.append(detail("Before you apply", lines(j.requirements_to_check.map(reasonText)))); row.append(link(j.application_url, "Open employer application ↗", "caption"), button("Discuss this role", () => { selectContext(j.application_url, j.company + " · " + j.title); $("chat-question").value = "Explain this role"; $("chat-question").focus(); }, "text-button")); list.append(row); }); a.append(list); }
   if (result.generated) a.append(draftLinks(result.generated), detail("Changes in this draft", lines(result.generated.change_summary)), el("p", "Draft for your review. Your outreach attachment is unchanged.", "caption"));
   if (result.prospects?.length) a.append(detail("Companies to explore (not advertised vacancies)", lines(result.prospects.map(x => x.company || x.name || x.official_website || "Company details unconfirmed"))));
   a.append(sources(result.sources), el("small", "Checked " + fmt(result.checked_at))); c.append(a); return c;
@@ -230,7 +248,8 @@ function answerCard(question, result) {
 function showConversation(question, answer) { $("chat").classList.add("chat-compact"); $("chat-new").hidden = false; $("chat-history").append(answerCard(question, answer)); }
 function renderHistory() {
   const root = $("history-list"); root.replaceChildren();
-  [...(assistant.chat || [])].reverse().forEach(item => { const b = button("", () => { $("chat-history").replaceChildren(); showConversation(item.question, item.answer); $("history-dialog").close(); view("chat"); }, "history-item"); b.append(el("span", item.question), el("small", fmt(item.answer.checked_at))); root.append(b); });
+  const seen = new Set();
+  [...(assistant.chat || [])].reverse().filter(item => { const id = item.conversation_id || "legacy"; if (seen.has(id)) return false; seen.add(id); return true; }).forEach(item => { const b = button("", () => { conversationId = item.conversation_id || "legacy"; $("chat-context").value = item.answer.context_id || ""; $("chat-history").replaceChildren(); (assistant.chat || []).filter(t => (t.conversation_id || "legacy") === conversationId).forEach(t => showConversation(t.question, t.answer)); $("history-dialog").close(); view("chat"); }, "history-item"); b.append(el("span", item.question), el("small", fmt(item.answer.checked_at))); root.append(b); });
   if (!root.children.length) empty(root, "Your conversations will appear here.");
 }
 function renderDocuments() {
@@ -274,7 +293,7 @@ function renderOperations() {
   const r = operations, active = r.outreach_stop === false && r.expiry && new Date(r.expiry) > new Date();
   $("campaign-short").replaceChildren(el("span", undefined, "dot " + (active ? "live" : "warn")), document.createTextNode(active ? "Your outreach is active" : "Outreach needs attention"));
   $("campaign-caption").textContent = (r.accepted_today ?? "—") + " / " + (r.effective_ceiling ?? "—") + " emails today · " + (r.fresh_monitoring ? "Replies checked recently" : "Reply monitoring needs a check");
-  metrics($("outreach-stats"), [[r.accepted_today ?? "—", "Sent today"], [r.effective_ceiling ?? "—", "Weekday limit"], [r.accepted_total ?? "—", "Sent, all time"]]);
+  metrics($("outreach-stats"), [[r.accepted_today ?? "—", "Sent today"], [r.effective_ceiling ?? "—", (r.outreach_weekdays_only === false ? "Daily limit" : "Weekday limit")], [r.accepted_total ?? "—", "Sent, all time"]]);
   $("email-summary").textContent = (r.outreach_remaining ?? "Unknown") + " slots remaining today, including follow-ups. This is capacity, not a list of cleared recipients.";
   let verification = $("contact-readiness");
   if (!verification) { verification = el("div", undefined, "card"); verification.id = "contact-readiness"; $("email-summary").after(verification); }
@@ -282,7 +301,7 @@ function renderOperations() {
   held.forEach(x => reasons.set(x.reason, (reasons.get(x.reason) || 0) + 1));
   verification.replaceChildren(el("h3", "Why a company may not be ready"), el("p", "An available email slot is not a verified recipient. Each company needs current official contact evidence, a relevant reason to contact them, and fresh history and opt-out checks."));
   if (checks.length) verification.append(el("p", checks.length + " saved contact checks · " + held.length + " awaiting verification. Previously verified evidence also needs refreshing before use.", "caption"), detail("What is holding contact checks", lines([...reasons].sort((a, b) => b[1] - a[1]).map(([reason, count]) => count + " · " + reasonText(reason)))));
-  verification.append(el("p", "Scheduled checks continue automatically. Your approved résumé remains attached to suitable enquiries; the weekday limit includes follow-ups.", "caption"));
+  verification.append(el("p", "Scheduled checks continue automatically. Your approved résumé remains attached to suitable enquiries; the daily limit includes follow-ups.", "caption"));
   const root = $("contacts"); root.replaceChildren();
   [...(r.outreach_records || [])].sort((a, b) => (b.accepted_at || "").localeCompare(a.accepted_at || "")).forEach(x => {
     const row = el("div", undefined, "activity-row"), symbol = el("div", undefined, "company-mark"); symbol.append(icon("mail")); const body = el("div", undefined, "activity-body");
@@ -297,8 +316,8 @@ function renderOperations() {
   if (!messages.children.length) empty(messages, "No synchronized responses to show. Monitoring coverage appears in Settings.");
   $("followup-list").replaceChildren();
   (r.followups || []).forEach(f => { const parent = (r.outreach_records || []).find(x => x.id === f.parent_operation_id); const blocked = parent?.delivery === "bounced" || parent?.monitoring?.followup_stop; setting($("followup-list"), (parent?.company || "Company") + " · Follow-up " + f.sequence, blocked ? "Stopped — response or suppression" : fmt(f.due_at) + " · " + label(f.status)); });
-  $("drafts").replaceChildren(el("p", "Your existing Vestval draft remains unsent and unchanged.", "caption"));
-  const settings = $("campaign-settings"); settings.replaceChildren(); setting(settings, "Outreach", active ? "Active" : "Paused / unavailable"); setting(settings, "Weekday email limit", r.effective_ceiling ?? "Unknown"); setting(settings, "Campaign ends", fmt(r.expiry)); setting(settings, "Application automation", r.application_stop ? "Paused" : "Check campaign service"); setting(settings, "Last recorded cycle", fmt(r.data_current_through));
+  $("drafts").replaceChildren(el("p", "Drafts require explicit approval before dispatch.", "caption"));
+  const settings = $("campaign-settings"); settings.replaceChildren(); setting(settings, "Outreach", active ? "Active" : "Paused / unavailable"); setting(settings, r.outreach_weekdays_only === false ? "Daily email limit" : "Weekday email limit", r.effective_ceiling ?? "Unknown"); setting(settings, "Campaign ends", fmt(r.expiry)); setting(settings, "Application automation", r.application_stop ? "Paused" : "Check campaign service"); setting(settings, "Last recorded cycle", fmt(r.data_current_through));
   const tech = $("technical-details"); tech.replaceChildren(el("p", modelLabel()), el("p", "Operational totals come from the campaign ledgers. History and unknown legacy activity are preserved."), el("p", r.fresh_monitoring ? "Current coverage for monitored campaign threads is complete." : "Monitoring is stale or incomplete; unseen replies may exist."), technical("Current safeguards", {application_stop: r.application_stop, outreach_stop: r.outreach_stop, scope: r.budget_scope, holds: r.hold_reason, source_status: r.source_status}));
 }
 function updateTab(name) {
@@ -326,7 +345,7 @@ async function refreshAlerts() {
   if (!("Notification" in window) || Notification.permission !== "granted") return;
   for (const a of alerts.filter(x => !x.test && !x.browser_claimed)) { const claim = await api(A + "/alerts", {action: "claim", id: a.id}); if (claim.claimed) { try { new Notification("CareerPilot: " + label(a.kind), {body: "Open your private workspace to review the request.", tag: a.id}); } catch { notice("Browser popup unavailable. The update is saved here."); } } }
 }
-function modelLabel() { return assistant.model?.available ? (assistant.model.local_only ? "Local AI · Private documents stay on this laptop" : "Groq · Public research only · Your CV and emails stay local") : "AI setup pending · Updates, internship links and saved documents still work"; }
+function modelLabel() { return assistant.model?.available ? (assistant.model.local_only ? "Local AI · Private documents stay on this laptop" : assistant.model.typed_chat_authorized ? "Groq · Typed chat shared · Stored CV and emails stay local" : "Groq · Public job explanations only · Typed chat, CV and emails stay local") : "AI setup pending · Updates, internship links and saved documents still work"; }
 async function refreshAssistant() { assistant = await api(A); $("assistant-model").textContent = modelLabel(); renderDocuments(); renderHistory(); }
 async function reload() {
   const values = await Promise.all([api("/api/product"), api(A), api(A + "/operations"), api("/static/portal-routes.json")]);
@@ -355,10 +374,10 @@ async function refreshLiveData() {
 $("chat-form").onsubmit = async e => {
   e.preventDefault(); if (busy || !$("chat-question").value.trim()) return;
   busy = true; const b = e.target.querySelector("button[type=submit]"); b.disabled = true; $("chat-busy").hidden = false;
-  try { const q = $("chat-question").value; if (!pendingChat || pendingChat.question !== q) pendingChat = {question: q, operation_id: crypto.randomUUID()}; const request = {question: q, context_id: $("chat-context").value || null}; if (assistant.chat_outreach_connected) request.operation_id = pendingChat.operation_id; const r = await api(A + "/chat", request); pendingChat = null; showConversation(q, r); $("chat-question").value = ""; assistant.chat = [...(assistant.chat || []), {question: q, answer: r}].slice(-12); renderHistory(); if (r.generated) await refreshAssistant(); $("chat-history").lastElementChild.scrollIntoView({block: "start", behavior: "smooth"}); } catch (err) { notice(err.message); } finally { busy = false; b.disabled = false; $("chat-busy").hidden = true; }
+  try { const q = $("chat-question").value; if (!pendingChat || pendingChat.question !== q) pendingChat = {question: q, operation_id: crypto.randomUUID()}; const request = {question: q, context_id: $("chat-context").value || null}; if (assistant.conversation_context_enabled && conversationId !== "legacy") request.conversation_id = conversationId; if (assistant.chat_outreach_connected) request.operation_id = pendingChat.operation_id; const r = await api(A + "/chat", request); pendingChat = null; showConversation(q, r); $("chat-question").value = ""; assistant.chat = [...(assistant.chat || []), {question: q, answer: r, conversation_id: r.conversation_id || conversationId}].slice(-60); renderHistory(); if (r.generated) await refreshAssistant(); $("chat-history").lastElementChild.scrollIntoView({block: "start", behavior: "smooth"}); } catch (err) { notice(err.message); } finally { busy = false; b.disabled = false; $("chat-busy").hidden = true; }
 };
 $("chat-question").onkeydown = e => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); $("chat-form").requestSubmit(); } };
-$("chat-new").onclick = () => { $("chat-history").replaceChildren(); $("chat").classList.remove("chat-compact"); $("chat-new").hidden = true; $("chat-question").value = ""; $("chat-question").focus(); };
+$("chat-new").onclick = () => { if (busy) return; conversationId = crypto.randomUUID(); pendingChat = null; $("chat-context").value = ""; $("context-toggle").replaceChildren(icon("link"), document.createTextNode("Add a job")); $("chat-history").replaceChildren(); $("chat").classList.remove("chat-compact"); $("chat-new").hidden = true; $("chat-question").value = ""; $("chat-question").focus(); };
 $("chat-history-open").onclick = () => $("history-dialog").showModal();
 $("context-toggle").onclick = () => { $("context-panel").hidden = !$("context-panel").hidden; $("context-toggle").setAttribute("aria-expanded", String(!$("context-panel").hidden)); };
 $("chat-context").onchange = () => $("context-toggle").replaceChildren(icon("link"), document.createTextNode($("chat-context").value ? "Job added" : "Add a job"));

@@ -41,6 +41,23 @@ class OutreachBridge:
                         "reason": "campaign_chat_bridge_not_active",
                     }
                 plan = preview.json()
+                if (
+                    execute
+                    and not plan.get("candidates")
+                    and plan.get("reason") == "no_fresh_verified_contact"
+                ):
+                    prepared = client.post(
+                        BASE + "/api/workflows/outreach-prepare",
+                        json={"count": count, "target": target, "operation_id": operation_id},
+                        headers=headers,
+                    )
+                    if prepared.status_code != 200:
+                        return {
+                            "status": "held",
+                            "sent": 0,
+                            "reason": "verification_unavailable_no_send",
+                        }
+                    plan = prepared.json()
                 if not execute or not plan.get("candidates"):
                     return plan
                 dispatch_started = True

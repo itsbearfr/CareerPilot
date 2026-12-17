@@ -116,6 +116,10 @@ def snapshot(sessions, outreach_sessions=None, now=None):
                 (r.data.get("prospective_policy", {}).get("limit", 10) for r in controls), default=0
             )
             result["outreach_stop"] = any(c.stopped for c in controls) if controls else True
+            result["outreach_weekdays_only"] = not controls or any(
+                c.data.get("prospective_policy", {}).get("weekday_only") is not False
+                for c in controls
+            )
             result["accepted_total"] = s.scalar(
                 select(func.count()).select_from(Operation).where(Operation.status == "accepted")
             )
@@ -172,9 +176,12 @@ def snapshot(sessions, outreach_sessions=None, now=None):
                 max(0, result["effective_ceiling"] - used) if len(rows) < 1000 else None
             )
             result["weekday_sending_day"] = day.weekday() < 5
+            result["sending_day_allowed"] = (
+                not result["outreach_weekdays_only"] or day.weekday() < 5
+            )
             result["sendable_capacity_today"] = (
                 result["outreach_remaining"]
-                if day.weekday() < 5 and not result["outreach_stop"]
+                if result["sending_day_allowed"] and not result["outreach_stop"]
                 else 0
             )
             result["budget_scope"] = (

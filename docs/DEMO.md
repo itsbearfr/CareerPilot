@@ -21,3 +21,8 @@ Truthful résumé bullets:
 
 Live Gmail acceptance and follow-up workflows have operator evidence. No real autonomous portal
 submission, guaranteed delivery, response rate or generalized AI accuracy gain is claimed.
+
+Extend the synthetic demonstration with two isolated chats, a role-specific pay question, a
+local CV-fit answer, disabled/enabled typed-chat consent, and a fake empty-queue refresh.
+Demonstrate weekday and explicitly authorized all-days policies with a fixed fixture clock.
+Never run the private workspace launcher to record a public demonstration.

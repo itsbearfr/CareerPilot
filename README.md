@@ -74,11 +74,8 @@ Open the generated `private/mvp-8013/OPEN_DASHBOARD.html`. Keep it private. See
 
 ## Verification
 
-The retained last full-suite checkpoint passed **1,609 tests**. Later changes used targeted
-regressions; counts are not added together. The latest contact-verification checks passed
-**68 tests**, with two PostgreSQL integration cases excluded from that run. Offline JavaScript
-rendering checks passed. Browser verification and operator activation of those latest fixes
-remain pending; publication does not perform deployment.
+See [pre-V2 checkpoint](docs/PRE_V2_CHECKPOINT.md) for current preservation validation.
+Historical suite results are not current test results or production activation evidence.
 
 Measured held-out NDCG@3: keyword comparator **0.8935**, local embeddings **0.8935**,
 80/20 keyword/semantic blend **0.8395**. The benchmark is small and author-labeled;
@@ -107,3 +104,29 @@ AI accuracy improvement is claimed without corresponding evidence.
 This public snapshot contains no campaign authorization. All real external actions require
 the operator's own credentials, current permissions, explicit scope and safety checks.
 No software license has been selected; third-party components retain their own licenses.
+
+## Preserved pre-V2 implementation
+
+Conversation IDs isolate chats and retain selected-role context. Company names, saved URLs
+and result ordinals resolve only to known sources; ambiguous requests ask for clarification.
+Public-job explanations use question-specific prompts. CV-fit and campaign-status answers
+use local evidence. Typed Groq chat requires separate consent, defaults off, and shares only
+the typed question, up to four previously shared turns, and optional captured public job text.
+Stored CVs, profiles, email and operational tool results remain excluded. Model output cannot
+authorize or execute actions.
+
+Explicit outreach commands accept 1–20 messages (one when unnumbered), bounded by the
+installed campaign's remaining capacity. Preview does not verify or send. Empty-queue
+preparation shares the hourly lock and durable verification window with scheduled work:
+at most two companies, six GET requests and three requests per host per UTC clock hour.
+Interruptions consume the window. Exact contact evidence, freshness, suppression, approvals,
+attachment hashes, idempotency and uncertain-outcome holds remain mandatory.
+
+Weekday-only policy remains the backward-compatible default. All-days operation requires
+explicit authority in both campaign and execution policies. The amendment preserves limits,
+expiry, consumption and STOP. Day 4/Day 9 follow-ups retain their maximum of two, 09:00–18:00
+IST window and at most one due attempt per cycle. This source checkpoint grants no live authority.
+
+The existing frontend retains conversation history, role discussion, safe text/list rendering,
+consent labels and policy-sensitive limit labels. The PowerShell launchers read separately
+provisioned private configuration; public installation contains no runtime credentials or models.

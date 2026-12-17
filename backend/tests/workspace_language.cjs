@@ -28,7 +28,12 @@ function section(start, end) {
 vm.runInContext(section("function el(", "const titles ="), context);
 vm.runInContext(section("function jobCard(", "function renderDiscover("), context);
 vm.runInContext(section("function renderAlerts(", "function notificationStatus("), context);
+vm.runInContext(section("function chatProse(", "function answerCard("), context);
 vm.runInContext(`
+const rich = chatProse("Skills: * Python * **SQL** * <script>alert(1)</script>");
+assert(rich.children[1].tag === "ul");
+assert(rich.textContent.includes("<script>alert(1)</script>"));
+assert(!rich.textContent.includes("**SQL**"));
 const codes = ["candidate_exact_dates", "candidate_weekly_hours", "employer_exact_dates", "employer_hours", "mandatory_employer_terms_not_fully_reviewed", "stipend_unconfirmed", "summer_2027_intake_unconfirmed"];
 const card = jobCard({company:"Example Labs", title:"AI Intern", application_url:"https://example.invalid/job", matching:{information_gaps:codes}, observed_at:"2026-12-16"});
 assert(codes.every(code => !card.textContent.includes(code)));

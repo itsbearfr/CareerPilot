@@ -18,3 +18,8 @@
 The public snapshot omits operator history and credentials. Its configurations and examples are
 not a grant to send, upload, submit, crawl a restricted source or activate a recurring workflow.
 No fresh-production deployment or browser compatibility guarantee follows from publication.
+
+Typed-chat consent is separate from public research consent and defaults off. Typed private
+information is shared if the user explicitly enables that mode. Stored private documents and
+operational records are never included by that consent. This capability is not a new AI-quality
+benchmark; historical embedding measurements remain unchanged.

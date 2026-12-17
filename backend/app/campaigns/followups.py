@@ -23,6 +23,9 @@ ACCEPTANCE_POLICY = {
     **POLICY,
     "delivery_basis": "gmail_acceptance_and_current_clear_thread",
 }
+DAILY_POLICY = {**POLICY, "weekday_only": False}
+DAILY_ACCEPTANCE_POLICY = {**ACCEPTANCE_POLICY, "weekday_only": False}
+SUPPORTED_POLICIES = (POLICY, ACCEPTANCE_POLICY, DAILY_POLICY, DAILY_ACCEPTANCE_POLICY)
 FOLLOWUP_BODY = (
     "Hello,\n\nI am following up on my internship enquiry below. "
     "If there may be a suitable opportunity, I would appreciate any guidance "
@@ -33,9 +36,9 @@ FOLLOWUP_BODY = (
 
 def delivery_eligible(parent, policy):
     """Acceptance can permit a follow-up; it never establishes actual delivery."""
-    if policy == POLICY:
+    if policy in (POLICY, DAILY_POLICY):
         return parent.get("delivery") == "delivered"
-    if policy != ACCEPTANCE_POLICY:
+    if policy not in (ACCEPTANCE_POLICY, DAILY_ACCEPTANCE_POLICY):
         return False
     receipt = parent.get("receipt", {})
     return (
@@ -46,7 +49,8 @@ def delivery_eligible(parent, policy):
     )
 
 
-def schedule(parent, expires_at):
+def schedule(parent, expires_at, policy=POLICY):
+    require(policy in SUPPORTED_POLICIES, "followup_not_authorized")
     original = datetime.fromisoformat(parent["began_at"]).astimezone(IST)
     result = []
     for sequence, days in enumerate((4, 9), 1):
@@ -55,7 +59,7 @@ def schedule(parent, expires_at):
             due = (due + timedelta(days=1)).replace(hour=9, minute=0, second=0, microsecond=0)
         elif due.hour < 9:
             due = due.replace(hour=9, minute=0, second=0, microsecond=0)
-        while due.weekday() >= 5:
+        while policy["weekday_only"] and due.weekday() >= 5:
             due += timedelta(days=1)
         result.append(
             {
@@ -71,7 +75,7 @@ def validate_parent(s, package, approval, now, manifest):
     """Called under the existing ledger lock before reserve/dispatch; no alternate send path."""
     reply = package.reply
     require(
-        reply is not None and manifest.followup_policy in (POLICY, ACCEPTANCE_POLICY),
+        reply is not None and manifest.followup_policy in SUPPORTED_POLICIES,
         "followup_not_authorized",
     )
     require(now < manifest.expires_at, "followup_campaign_expired")
@@ -101,12 +105,12 @@ def validate_parent(s, package, approval, now, manifest):
     )
     require(delivery_eligible(p, manifest.followup_policy), "followup_delivery_unconfirmed")
     # The acceptance amendment changes eligibility only; never rewrite delivery status.
-    due = schedule(p, manifest.expires_at)[reply["sequence"] - 1]
+    due = schedule(p, manifest.expires_at, manifest.followup_policy)[reply["sequence"] - 1]
     local = now.astimezone(IST)
     require(
         due["status"] == "scheduled"
         and datetime.fromisoformat(due["due_at"]) <= now
-        and local.weekday() < 5
+        and (not manifest.followup_policy["weekday_only"] or local.weekday() < 5)
         and 9 <= local.hour < 18,
         "followup_not_due_or_expired",
     )
@@ -135,12 +139,12 @@ def validate_parent(s, package, approval, now, manifest):
     return parent
 
 
-def planned(rows, expires_at):
+def planned(rows, expires_at, policy=POLICY):
     result = []
     for row in rows:
         if row.status != "accepted" or row.data["package"].get("reply"):
             continue
-        for entry in schedule(row.data, expires_at):
+        for entry in schedule(row.data, expires_at, policy):
             result.append(
                 {
                     "parent_operation_id": row.id,
@@ -155,9 +159,9 @@ def planned(rows, expires_at):
 def process_due(host, rows, entries, manifest):
     from datetime import UTC
 
-    if not host.config.get("followups_enabled") or manifest.followup_policy not in (
-        POLICY,
-        ACCEPTANCE_POLICY,
+    if (
+        not host.config.get("followups_enabled")
+        or manifest.followup_policy not in SUPPORTED_POLICIES
     ):
         return []
     existing = {r.id for r in rows}

@@ -79,6 +79,33 @@ class Conversation(StrictModel):
         return self
 
 
+class AdviceParagraph(StrictModel):
+    text: str = Field(min_length=1, max_length=1800)
+    source_ids: list[str] = Field(default_factory=list, max_length=8)
+
+
+class CareerConversation(StrictModel):
+    """General career advice is labelled as advice, not fresh employer or execution evidence."""
+
+    paragraphs: list[AdviceParagraph] = Field(min_length=1, max_length=6)
+    missing_evidence: list[str] = Field(default_factory=list, max_length=6)
+
+    def grounded(self, sources):
+        ids = {s["id"] for s in sources}
+        for p in self.paragraphs:
+            if not set(p.source_ids) <= ids:
+                raise ValueError("unknown_conversation_source")
+            if re.search(
+                r"\b(?:i|we)(?:'ve| have)?\s+(?:already\s+)?"
+                r"(?:sent|submitted|uploaded|scheduled|reserved|emailed|changed your|"
+                r"updated your)\b",
+                p.text,
+                re.I,
+            ):
+                raise ValueError("model_claimed_external_action")
+        return self
+
+
 class SectionPriority(StrictModel):
     section: str = Field(min_length=1, max_length=40)
     cv_quote: str = Field(min_length=1, max_length=500)

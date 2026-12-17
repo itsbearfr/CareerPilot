@@ -204,7 +204,11 @@ def create_dashboard(
                 campaign_factory is not None
                 and request.method == "POST"
                 and request.url.path
-                in {"/api/workflows/outreach-preview", "/api/workflows/outreach-request"}
+                in {
+                    "/api/workflows/outreach-preview",
+                    "/api/workflows/outreach-request",
+                    "/api/workflows/outreach-prepare",
+                }
                 and secrets.compare_digest(
                     request.headers.get("x-workspace-key", ""), scoped_key(campaign_trigger_key)
                 )

@@ -9,7 +9,7 @@ from datetime import timedelta
 from app.applications.domain import digest
 from app.campaigns.authorization import render_answer, require
 from app.campaigns.store import authority
-from app.outreach.execution_domain import SendApproval, mime, sha
+from app.outreach.execution_domain import IST, SendApproval, mime, sha
 
 
 def read_authority(session, budget_id, now, expected=None, authority_sessions=None):
@@ -93,6 +93,11 @@ def permission(
     c = control(session, package.account)
     b = accounting(session, package.account, now)
     require(manifest.outreach_limit > 0, "campaign_outreach_disabled")
+    require(
+        now.astimezone(IST).weekday() < 5
+        or (not manifest.outreach_weekdays_only and b.get("weekday_only") is False),
+        "outreach_weekday_required",
+    )
     if package.reply:
         from types import SimpleNamespace
 
@@ -150,6 +155,7 @@ def permission(
         expires_at=min(now + timedelta(minutes=10), manifest.expires_at, b["expires_at"]),
         campaign_authority={
             **fence,
+            **({"weekday_only": False} if not manifest.outreach_weekdays_only else {}),
             "contact": contact_evidence,
             "recipes": recipes,
             **(
@@ -178,7 +184,9 @@ def revalidate(session, package, approval, now, authority_sessions=None, assets=
     )
     require(
         expected.package_sha256 == approval.package_sha256
-        and expected.raw_sha256 == approval.raw_sha256,
+        and expected.raw_sha256 == approval.raw_sha256
+        and expected.campaign_authority.get("weekday_only", True)
+        == binding.get("weekday_only", True),
         "outreach_campaign_binding_changed",
     )
     return manifest.outreach_limit

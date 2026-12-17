@@ -83,3 +83,8 @@ has limited context and does not replace technical qualification checks. No pgve
 is needed for the present catalogue: bounded batched comparisons and a process cache are enough.
 Add persistent vectors/vector indexes only when measured catalogue scale or query latency
 justifies them. Long descriptions are currently truncated and sparse descriptions are labeled.
+
+Typed-chat consent is separate from public research consent and defaults off. Typed private
+information is shared if the user explicitly enables that mode. Stored private documents and
+operational records are never included by that consent. This capability is not a new AI-quality
+benchmark; historical embedding measurements remain unchanged.
