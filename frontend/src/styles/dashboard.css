@@ -1,0 +1,678 @@
+.welcome {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: clamp(207px, 16.4vw, 245px);
+}
+.welcome-copy {
+  position: relative;
+  z-index: 1;
+}
+.date,
+.summary,
+.role-meta,
+.role-meta span,
+.role-footer,
+.due,
+.section-top,
+.section-top a,
+.day-heading,
+.skills,
+.command,
+.prompts,
+.prompts button,
+.filters,
+.pagination,
+.pagination > div,
+.search-field {
+  display: flex;
+  align-items: center;
+}
+.date {
+  font-size: var(--small);
+  font-weight: 500;
+  gap: 8px;
+  color: var(--secondary);
+}
+.welcome h1 {
+  font-size: clamp(34px, 3.12vw, 46px);
+  font-weight: 620;
+  letter-spacing: -0.048em;
+  margin: 13px 0;
+}
+.welcome h1 span {
+  color: transparent;
+  background: linear-gradient(100deg, light-dark(#3364cc, #78bdff) 5%, light-dark(#7543c8, #b388ff) 86%);
+  background-clip: text;
+}
+.summary {
+  display: block;
+  text-wrap: balance;
+  line-height: 1.65;
+  color: var(--secondary);
+  font-size: clamp(14px, 1.1vw, 16px);
+}
+.summary strong {
+  white-space: nowrap;
+  font-weight: 550;
+}
+.ribbon {
+  position: absolute;
+  right: 0;
+  top: 0;
+  width: 44%;
+  height: 100%;
+  pointer-events: none;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
+  place-items: center;
+  isolation: isolate;
+}
+.ribbon:before {
+  content: '';
+  position: absolute;
+  inset: 13% 2%;
+  background: radial-gradient(ellipse at 58% 52%, #735aff45, transparent 70%);
+  z-index: -1;
+  filter: blur(18px);
+}
+.ribbon canvas {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  min-width: 0;
+  object-fit: contain;
+  filter: drop-shadow(0 7px 18px #485bff22);
+}
+.composer {
+  position: relative;
+}
+.command {
+  height: 65px;
+  gap: 16px;
+  padding: 0 12px 0 22px;
+  border-radius: 19px;
+  border: 1px solid transparent;
+  background:
+    linear-gradient(105deg, light-dark(#fff, #1c1e31), light-dark(#f9faff, #1a1a2c)) padding-box,
+    linear-gradient(118deg, #8fa9ff9e, #c8caff3d 38%, #a785fa88) border-box;
+  box-shadow:
+    0 5px 32px light-dark(#6254ef0f, #5644df19),
+    inset 0 1px #fff1;
+}
+.spark {
+  color: var(--accent);
+}
+.command input,
+.search-field input {
+  width: 0;
+  flex: 1;
+  height: 100%;
+  min-width: 0;
+  font-size: 16px;
+  letter-spacing: -0.01em;
+}
+.command input:focus,
+.search-field input:focus {
+  outline: none;
+}
+.command:focus-within,
+.search-field:focus-within {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+input::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+.command kbd {
+  padding: 2px 8px;
+}
+.send {
+  background: linear-gradient(135deg, #7d91ff, #7959e8 70%);
+  width: 40px;
+  height: 40px;
+  flex: none;
+  color: #fff;
+  box-shadow:
+    inset 0 1px 1px #fff5,
+    0 2px 10px #6552d933;
+  border-radius: 13px;
+  display: grid;
+  place-items: center;
+}
+.send:enabled:hover {
+  filter: brightness(1.13);
+}
+.prompts {
+  flex-wrap: wrap;
+  gap: 9px;
+  margin-top: 15px;
+}
+.prompts button {
+  font-size: var(--small);
+  gap: 8px;
+  min-height: 34px;
+  padding: 5px 13px;
+  justify-content: center;
+  color: var(--secondary);
+  background: var(--quiet);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+}
+.prompts button svg {
+  color: var(--accent);
+}
+.prompts button:hover {
+  background: var(--hover);
+  color: var(--text);
+  border-color: var(--edge);
+}
+.overview-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.95fr) minmax(277px, 1fr);
+  gap: clamp(23px, 2.5vw, 36px);
+  margin-top: 38px;
+}
+.overview-grid > section,
+.role-info {
+  min-width: 0;
+}
+.section-top,
+.role-footer,
+.day-heading,
+.pagination {
+  justify-content: space-between;
+}
+.section-top {
+  min-height: 30px;
+  margin-bottom: 16px;
+  gap: 7px;
+}
+.section-top a {
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 550;
+  color: var(--accent);
+  padding: 5px 0 5px 5px;
+}
+.section-top a:hover {
+  text-decoration: underline;
+}
+.up-next .section-top a {
+  color: var(--secondary);
+}
+.role-list {
+  container-type: inline-size;
+  display: grid;
+  gap: var(--gap);
+}
+.role-card {
+  position: relative;
+  min-width: 0;
+  padding: var(--pad);
+  transition:
+    border-color var(--ease),
+    background var(--ease);
+}
+.role-card:hover {
+  background: var(--elevated);
+  border-color: var(--edge);
+}
+.role-main {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+.role-info {
+  flex: 1;
+}
+.stretched {
+  text-align: left;
+  letter-spacing: inherit;
+  font-weight: inherit;
+}
+.stretched:after {
+  position: absolute;
+  inset: 0;
+  content: '';
+  border-radius: var(--radius);
+}
+.role-meta {
+  margin-top: 5px;
+  flex-wrap: wrap;
+  gap: 4px 9px;
+  font-size: var(--small);
+  color: var(--muted);
+}
+.role-meta strong {
+  font-weight: 500;
+  color: var(--secondary);
+}
+.role-meta span {
+  gap: 4px;
+}
+.dot {
+  height: 3px;
+  width: 3px;
+  border-radius: 50%;
+  background: var(--muted);
+}
+.company-mark {
+  flex: none;
+  width: 46px;
+  height: 46px;
+  display: grid;
+  place-items: center;
+  border-radius: 13px;
+  background: linear-gradient(145deg, #a391ff, #6650ec 85%);
+  box-shadow: inset 0 1px #fff4;
+  color: white;
+}
+.company-mark[data-mark='1'] {
+  background: linear-gradient(140deg, #80f1ce, #20caab);
+  color: #123d43;
+}
+.company-mark[data-mark='2'] {
+  background: linear-gradient(145deg, #ffab6e, #fd612e);
+}
+.company-mark[data-mark='3'] {
+  background: #cce7ff;
+  color: #205ef8;
+}
+.company-mark[data-mark='4'] {
+  background: #f4d8ff;
+  color: #8344ad;
+}
+.company-mark[data-mark='5'] {
+  background: #244dec;
+}
+.save {
+  position: relative;
+  min-width: 32px;
+  height: 34px;
+  color: var(--muted);
+  display: grid;
+  place-items: center;
+  margin: -5px -5px 0 -4px;
+  border-radius: 9px;
+}
+.save:hover,
+.save.saved {
+  color: var(--accent);
+}
+.save:hover {
+  background: var(--active);
+}
+.role-footer {
+  margin-top: 16px;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding-left: 60px;
+}
+.skills {
+  gap: 7px;
+  flex-wrap: wrap;
+}
+.skills li {
+  padding: 4px 9px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--secondary);
+  background: var(--quiet);
+}
+.due {
+  color: var(--muted);
+  font-size: 12px;
+  gap: 6px;
+  white-space: nowrap;
+}
+.due.urgent {
+  color: var(--warning);
+}
+.agenda {
+  padding: var(--pad) clamp(17px, 1.6vw, 25px);
+}
+.day-heading {
+  font-size: 13px;
+  color: var(--muted);
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 13px;
+}
+.day-heading strong {
+  font-size: 14px;
+}
+.timeline {
+  padding-top: 18px;
+}
+.timeline li {
+  position: relative;
+}
+.timeline li:not(:last-child):before {
+  content: '';
+  position: absolute;
+  left: 17px;
+  width: 1px;
+  background: var(--line);
+  top: 40px;
+  bottom: 4px;
+}
+.timeline button {
+  display: flex;
+  align-items: flex-start;
+  gap: 13px;
+  width: 100%;
+  text-align: left;
+  border-radius: 10px;
+}
+.timeline li + li {
+  padding-top: 0;
+}
+.timeline li:not(:last-child) {
+  padding-bottom: 22px;
+}
+.event-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 35px;
+  aspect-ratio: 1;
+  border-radius: 11px;
+  background: var(--active);
+  color: var(--accent);
+}
+.event-icon[data-kind='Deadline'] {
+  background: color-mix(in srgb, var(--warning) 12%, transparent);
+  color: var(--warning);
+}
+.event-icon[data-kind='Draft'] {
+  background: #638fff22;
+  color: light-dark(#2465bf, #8dbaff);
+}
+.event-icon[data-kind='Approval'] {
+  background: #32d6a51b;
+  color: var(--success);
+}
+.event-body {
+  display: flex;
+  flex-direction: column;
+  font-size: var(--small);
+  gap: 2px;
+  color: var(--secondary);
+}
+.event-time {
+  font-size: 12px;
+  color: var(--muted);
+  font-weight: 500;
+}
+.event-body strong {
+  font-size: 14px;
+  font-weight: 550;
+}
+.event-arrow {
+  color: var(--muted);
+  margin: auto 0 auto auto;
+  opacity: 0;
+}
+.timeline button:hover .event-arrow,
+.timeline button:focus-visible .event-arrow {
+  opacity: 1;
+}
+.timeline button:hover strong {
+  color: var(--accent);
+}
+.filters {
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.filters select,
+.search-field {
+  background: var(--surface);
+  border: 1px solid var(--edge);
+  border-radius: 12px;
+  min-height: 48px;
+  padding: 0 15px;
+}
+.search-field {
+  flex: 1;
+  color: var(--muted);
+  gap: 10px;
+  min-width: 0;
+}
+.search-field input {
+  height: 46px;
+  color: var(--text);
+  font-size: 15px;
+}
+.pagination {
+  color: var(--secondary);
+  gap: 10px;
+  margin-bottom: 16px;
+  min-height: 36px;
+  flex-wrap: wrap;
+  font-size: var(--small);
+}
+.pagination > div {
+  gap: 5px;
+}
+@media (max-width: 1160px) {
+  .overview-grid {
+    gap: 20px;
+    grid-template-columns: minmax(0, 1.7fr) minmax(260px, 1fr);
+  }
+  .role-footer {
+    padding-left: 0;
+  }
+  .role-main {
+    gap: 10px;
+  }
+  .welcome-copy {
+    max-width: 59%;
+  }
+  .ribbon {
+    right: -2%;
+  }
+}
+@container (max-width: 490px) {
+  .role-main {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: start;
+  }
+  .role-info {
+    grid-row: 1;
+    grid-column: 2;
+  }
+  .role-main .badge {
+    grid-column: 2;
+    justify-self: start;
+    grid-row: 2;
+  }
+  .role-main .save {
+    grid-column: 3;
+    grid-row: 1;
+  }
+  .role-main .company-mark {
+    grid-column: 1;
+    grid-row: 1;
+    justify-self: start;
+  }
+  .role-main .badge {
+    font-size: 11px;
+    padding-inline: 6px;
+  }
+}
+@media (max-width: 740px) {
+  .overview-grid {
+    grid-template-columns: 1fr;
+    margin-top: 26px;
+    gap: 26px;
+  }
+  .welcome {
+    min-height: 192px;
+  }
+  .welcome-copy {
+    max-width: none;
+    width: 100%;
+  }
+  .welcome h1 {
+    font-size: clamp(27px, 6vw, 35px);
+  }
+  .summary {
+    max-width: 74%;
+    font-size: 14px;
+  }
+  .ribbon {
+    width: 30%;
+    height: 100px;
+    top: 8px;
+    right: -5px;
+  }
+  .welcome h1 {
+    margin: 18px 0 8px;
+  }
+  .prompts button,
+  .save,
+  .section-top a {
+    min-height: 42px;
+  }
+  .save {
+    width: 42px;
+    margin: -8px -9px 0 -6px;
+  }
+  .command {
+    height: 58px;
+    padding: 0 9px 0 16px;
+    gap: 11px;
+  }
+  .send {
+    height: 40px;
+    width: 40px;
+  }
+  .command kbd {
+    display: none;
+  }
+  .section-top {
+    margin-bottom: 8px;
+  }
+}
+@media (min-width: 551px) and (max-width: 700px) {
+  .overview .prompts {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media (max-width: 550px) {
+  .welcome {
+    min-height: auto;
+    padding: 26px 0 22px;
+  }
+  .date {
+    font-size: 12px;
+    min-height: 22px;
+  }
+  .welcome h1 {
+    margin-top: 25px;
+    font-size: clamp(26px, 7.55vw, 34px);
+  }
+  .summary {
+    max-width: 100%;
+    font-size: 14px;
+  }
+  .ribbon {
+    width: min(36%, 150px);
+    height: 76px;
+    top: 0;
+    right: -4px;
+  }
+  .prompts {
+    display: grid;
+    grid-template-columns: auto auto;
+    gap: 7px;
+    margin-top: 12px;
+  }
+  .prompts button {
+    font-size: 12px;
+    padding: 5px 6px;
+    gap: 5px;
+  }
+  .role-main {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: 0 11px;
+  }
+  .role-main .badge {
+    grid-row: 2;
+    grid-column: 2;
+    justify-self: start;
+    margin-top: 8px;
+    font-size: 11px;
+    padding: 3px 7px;
+  }
+  .role-main .save {
+    grid-row: 1;
+    grid-column: 3;
+  }
+  .company-mark {
+    width: 39px;
+    height: 39px;
+    border-radius: 11px;
+  }
+  .company-mark svg {
+    width: 28px;
+  }
+  .role-meta {
+    font-size: 12px;
+    gap: 2px 6px;
+  }
+  .role-meta svg {
+    display: none;
+  }
+  .role-footer {
+    margin-top: 13px;
+  }
+  .skills {
+    gap: 5px;
+  }
+  .skills li {
+    padding: 4px 7px;
+    font-size: 11px;
+  }
+  .filters {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .filters select {
+    font-size: 14px;
+  }
+}
+@media (max-width: 365px) {
+  .prompts button {
+    font-size: 11.5px;
+    gap: 3px;
+    padding-inline: 3px;
+  }
+  .prompts button svg {
+    width: 13px;
+  }
+  .section-top h2 {
+    font-size: 16px;
+  }
+  .command {
+    padding-left: 12px;
+    gap: 8px;
+  }
+  .command input {
+    font-size: 15px;
+  }
+  .role-meta .dot {
+    display: none;
+  }
+  .role-meta {
+    align-items: start;
+    flex-direction: column;
+  }
+}

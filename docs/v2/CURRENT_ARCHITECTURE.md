@@ -48,9 +48,10 @@ inventory plus traced execution paths, not a claim of live-provider verification
 | Controlled campaign/review host | `scripts/local_mvp.py --serve --production-review --port 8015 [--campaign-config ...] [--assistant-workspace]` | existing application ledger at 0005; restricted execution/control ledger and private assets | no initialization; restricted routes; campaign factory/grants/STOP required; machine credentials scoped to specific paths |
 
 The default app is a modular Python monolith with separate one-shot browser workers
-and document extraction children. There is no Celery, Redis, LangGraph or Next.js
-implementation in this snapshot. Those are future phases, not missing startup prerequisites.
-Native HTML/CSS/JavaScript provides product, workspace and developer interfaces.
+and document extraction children. Celery, Redis and LangGraph are not prerequisites.
+Native HTML/CSS/JavaScript provides the established product, workspace and developer
+interfaces. The approved Vue 3, Vite and TypeScript client replaces the Next.js
+proposal. The optional local shell is described below.
 
 `Dockerfile` installs `requirements.lock` and runs the discovery API.
 `Dockerfile.product` and `Dockerfile.hosted` install `requirements-intelligence.lock`.
@@ -617,3 +618,14 @@ assistant's unscoped opportunity branch uses the same mandatory preferences.
 The company registry supplies observations. The matching engine and preparation
 preview read the evidence without changing package history. The assistant
 document registry participates in the same transaction as new résumé references.
+
+## Phase 3A Aurora
+
+The isolated [Vue client](FRONTEND_ARCHITECTURE.md) builds to frontend/dist.
+The profiles demo accepts --aurora for an optional /v2/ mount on loopback
+port 8017. The default-off switch requires a simulation host. FastAPI checks
+the existing session for the HTML and static assets. Hash navigation keeps
+legacy URLs and /api/v2/setup distinct. A standalone Vite preview on port
+4173 serves only compiled demonstration assets. Neither mode reads profile
+records, calls a provider or offers execution commands. The existing Python,
+worker, PostgreSQL, n8n and hosted launch paths keep their dependencies.

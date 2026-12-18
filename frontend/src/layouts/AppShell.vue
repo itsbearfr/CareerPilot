@@ -1,0 +1,128 @@
+<script setup lang="ts">
+import { computed, defineAsyncComponent, onMounted, onUnmounted, watch, nextTick } from 'vue'
+import { useRoute } from 'vue-router'
+import { PanelLeft, Menu, Search, Bell, Sparkles, FlaskConical } from '@lucide/vue'
+import { useDemo } from '@/api/demo'
+import { useWorkspace } from '@/stores/workspace'
+import { useDisplay } from '@/composables/display'
+import QueryState from '@/components/ui/QueryState.vue'
+import { Button } from '@/components/ui/button'
+import Sidebar from './Sidebar.vue'
+
+const Panels = defineAsyncComponent(() => import('./Panels.vue'))
+const { data, isError } = useDemo()
+// A failed dynamic import may be cached for the lifetime of the document.
+function reloadDemo() {
+  window.location.reload()
+}
+const store = useWorkspace()
+const { collapsed } = useDisplay()
+const route = useRoute()
+const label = computed(() => String(route.name ?? 'Overview'))
+function skip() {
+  document.getElementById('main')?.focus()
+}
+function shortcuts(e: KeyboardEvent) {
+  if (!data.value || store.panel || e.isComposing || e.altKey) return
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+    e.preventDefault()
+    store.open('search')
+  } else if (
+    e.key === '/' &&
+    !(e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement)
+  ) {
+    e.preventDefault()
+    const field = document.querySelector<HTMLInputElement>('#command')
+    if (field) field.focus()
+    else store.open('assistant')
+  }
+}
+function resize() {
+  if (store.panel === 'menu' && window.innerWidth > 900) store.close()
+}
+onMounted(() => {
+  window.addEventListener('keydown', shortcuts)
+  window.addEventListener('resize', resize)
+})
+onUnmounted(() => {
+  window.removeEventListener('keydown', shortcuts)
+  window.removeEventListener('resize', resize)
+})
+watch(
+  () => route.path,
+  async () => {
+    store.close()
+    await nextTick()
+    document.getElementById('main')?.focus({ preventScroll: true })
+  },
+)
+</script>
+<template>
+  <a class="skip" href="#main" @click.prevent="skip">Skip to content</a>
+  <div class="shell" :class="{ collapsed }">
+    <aside class="desktop-sidebar"><Sidebar :name="data?.name ?? 'Demo user'" /></aside>
+    <div class="workspace">
+      <header class="topbar">
+        <div class="flex items-center gap-3">
+          <Button
+            variant="ghost"
+            size="icon"
+            class="desktop-only"
+            :aria-label="collapsed ? 'Expand sidebar' : 'Collapse sidebar'"
+            :aria-expanded="!collapsed"
+            @click="collapsed = !collapsed"
+            ><PanelLeft :size="19"
+          /></Button>
+          <Button
+            variant="ghost"
+            size="icon"
+            class="mobile-only"
+            aria-label="Open navigation"
+            @click="store.open('menu')"
+            ><Menu :size="20"
+          /></Button>
+          <span class="divider"></span><span class="crumb">{{ label }}</span>
+        </div>
+        <div class="tools">
+          <span class="demo-tag" title="Synthetic demonstration data"
+            ><FlaskConical :size="14" />Demo<span> data</span></span
+          >
+          <button
+            class="quick-search"
+            title="Quick search"
+            aria-keyshortcuts="Control+k Meta+k"
+            @click="store.open('search')"
+          >
+            <Search :size="16" /><span>Search</span><kbd>Ctrl K</kbd>
+          </button>
+          <Button
+            variant="ghost"
+            size="icon"
+            class="notify"
+            aria-label="Notifications"
+            @click="store.open('updates')"
+            ><Bell :size="19" /><i v-if="!store.viewedUpdates"></i
+          ></Button>
+          <Button
+            variant="ghost"
+            size="icon"
+            class="mobile-only"
+            aria-label="Open AI Assistant"
+            @click="store.open('assistant')"
+            ><Sparkles :size="19"
+          /></Button>
+        </div>
+      </header>
+      <main id="main" tabindex="-1">
+        <RouterView v-if="data" v-slot="{ Component }"
+          ><component :is="Component" :key="route.path" :data="data"
+        /></RouterView>
+        <QueryState v-else :failed="isError" @retry="reloadDemo" />
+      </main>
+    </div>
+    <Panels v-if="store.panel && data" :data="data" />
+    <div class="toast-region" role="status">
+      <span v-if="store.toast">{{ store.toast }}</span>
+    </div>
+  </div>
+</template>

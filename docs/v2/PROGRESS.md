@@ -95,5 +95,16 @@ search and read-only preparation review. The feature remains disabled by default
 The final complete suite passed 1,859 cases with zero failures, errors, skips or
 deselections. All 1,824 old case identities were retained. No external readiness
 claim or production rollout follows. See the [report](PHASE_2_REPORT.md),
-[local guide](ONBOARDING.md) and [future Phase 3 requirements](PHASE_3_PLAN.md).
-Stop here. Phase 3 has not begun.
+[local guide](ONBOARDING.md) and [Phase 3 plan](PHASE_3_PLAN.md).
+This was the final Phase 2 checkpoint.
+
+## Phase 3A local checkpoint and stop
+
+Phase 2 ended at 4f5bb3f8048ddfef6759db74e567f1220b068465. Phase 3A adds
+the approved [Vue frontend](FRONTEND_ARCHITECTURE.md), [Aurora design](DESIGN_SYSTEM.md)
+and default-off authenticated simulation mount. All 1,859 existing cases
+were retained. The full suite passed 1,861 tests. Nine Vitest cases and
+eight Playwright cases passed, including automated accessibility checks.
+See the [report](PHASE_3A_REPORT.md) and [client baseline](FRONTEND_PERFORMANCE.md).
+This is a synthetic prototype with no live authority. [Phase 3B](PHASE_3B_PLAN.md)
+is planning only and has not started.

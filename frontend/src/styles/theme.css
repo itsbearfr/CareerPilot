@@ -1,0 +1,213 @@
+@import 'tailwindcss' source('../');
+:root {
+  color-scheme: dark;
+  --bg: light-dark(#f5f6fb, #0c0d15);
+  --nav: light-dark(#ffffffbe, #10111beb);
+  --surface: light-dark(#ffffffc9, #181a27b8);
+  --elevated: light-dark(#fff, #1b1d2b);
+  --field: light-dark(#fff, #171a2a);
+  --quiet: light-dark(#2621470a, #e3e0ff0c);
+  --hover: light-dark(#5547b510, #dad7ff14);
+  --line: light-dark(#3c42781c, #d9ddff1c);
+  --edge: light-dark(#44497835, #cacdfc36);
+  --text: light-dark(#1b1f34, #f2f3fc);
+  --secondary: light-dark(#4f5772, #b4b7cf);
+  --muted: light-dark(#60677d, #999eb9);
+  --accent: light-dark(#5946ba, #b7a7ff);
+  --active: light-dark(#e9e6ff, #9380ff26);
+  --success: light-dark(#087156, #61dfba);
+  --warning: light-dark(#965000, #ffba79);
+  --error: light-dark(#a02949, #ff99b4);
+  --focus: light-dark(#4432bf, #aabaff);
+  --tint: light-dark(#6146e915, #5a38cb25);
+  --ice: light-dark(#74dffd28, #207ad81c);
+  --shadow: 0 8px 24px light-dark(#3f3f8008, #0000000c);
+  --float-shadow: 0 24px 90px #06052140;
+  --font: 'Segoe UI Variable Text', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --small: 13px;
+  --body: 14px;
+  --title: 20px;
+  --radius-sm: 9px;
+  --radius: 16px;
+  --pad: 20px;
+  --gap: 14px;
+  --ease: 160ms cubic-bezier(0.2, 0.7, 0.3, 1);
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
+}
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+:root[data-theme='system'] {
+  color-scheme: light dark;
+}
+body {
+  margin: 0;
+  font-size: var(--body);
+  line-height: 1.45;
+}
+button,
+a,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+button,
+a,
+select {
+  cursor: pointer;
+  touch-action: manipulation;
+}
+button:disabled {
+  cursor: default;
+}
+a,
+button {
+  transition:
+    background var(--ease),
+    color var(--ease),
+    border-color var(--ease);
+}
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+[tabindex='0']:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+}
+button,
+a {
+  -webkit-tap-highlight-color: transparent;
+}
+main:focus {
+  outline: none;
+}
+svg {
+  flex: none;
+}
+.lucide {
+  stroke-width: 1.75;
+}
+h1,
+h2,
+h3,
+strong {
+  font-weight: 600;
+  color: var(--text);
+}
+h1 {
+  font-size: 32px;
+  letter-spacing: -0.04em;
+  line-height: 1.17;
+}
+h2 {
+  font-size: var(--title);
+  letter-spacing: -0.028em;
+  line-height: 1.35;
+}
+h3 {
+  font-size: 17px;
+  letter-spacing: -0.018em;
+  line-height: 1.36;
+}
+kbd {
+  font: 12px var(--font);
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  line-height: 1.4;
+  padding: 1px 5px;
+  color: var(--muted);
+  background: var(--quiet);
+}
+.glass {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+[data-slot='button'] {
+  border-radius: var(--radius-sm);
+  font-size: var(--body);
+  font-weight: 500;
+}
+.action-solid {
+  background: #644edf;
+  color: white;
+}
+.action-solid:hover {
+  background: #5741ca;
+}
+.action-ghost {
+  color: var(--secondary);
+}
+.action-ghost:hover,
+.action-outline:hover {
+  background: var(--hover);
+  color: var(--text);
+}
+.action-outline {
+  background: var(--quiet);
+  border: 1px solid var(--edge);
+}
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--accent);
+  border-radius: 999px;
+  padding: 4px 10px;
+  background: var(--active);
+  white-space: nowrap;
+}
+.badge[data-tone='good'] {
+  color: var(--success);
+  background: color-mix(in srgb, var(--success) 10%, transparent);
+}
+.badge[data-tone='warn'] {
+  color: var(--warning);
+  background: color-mix(in srgb, var(--warning) 10%, transparent);
+}
+.skip {
+  position: fixed;
+  top: -80px;
+  left: 10px;
+  z-index: 10;
+  padding: 12px;
+  background: var(--elevated);
+  border-radius: 8px;
+}
+.skip:focus {
+  top: 8px;
+}
+@media (max-width: 600px) {
+  :root {
+    --title: 18px;
+    --pad: 15px;
+    --gap: 12px;
+  }
+  h1 {
+    font-size: 26px;
+  }
+  h3 {
+    font-size: 16px;
+  }
+  input,
+  select {
+    font-size: 16px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}

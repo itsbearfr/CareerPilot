@@ -93,7 +93,10 @@ def create_dashboard(
     campaign_trigger_key=None,
     assistant_config=None,
     profiles_enabled=False,
+    aurora_enabled=False,
 ):
+    if aurora_enabled and (production_review or campaign_factory is not None):
+        raise ValueError("aurora_requires_local_simulation")
     if profiles_enabled and (production_review or campaign_factory is not None):
         raise ValueError("profiles_require_local_simulation")
     url = engine.url
@@ -201,7 +204,9 @@ def create_dashboard(
             return JSONResponse({"detail": "bounded_request_required"}, status_code=413)
         if request.method != "GET" and request.headers.get("origin") != origin:
             return JSONResponse({"detail": "same_origin_required"}, status_code=403)
-        if request.url.path.startswith("/api/"):
+        if request.url.path.startswith("/api/") or (
+            aurora_enabled and (request.url.path == "/v2" or request.url.path.startswith("/v2/"))
+        ):
             valid = secrets.compare_digest(request.cookies.get("cp_local", ""), cookie_token)
             machine = (
                 campaign_factory is not None
@@ -281,6 +286,11 @@ def create_dashboard(
             "cp_local", cookie_token, httponly=True, samesite="strict", max_age=43200
         )
         return response
+
+    if aurora_enabled:
+        from app.dashboard.aurora import install as install_aurora
+
+        install_aurora(app)
 
     @app.get("/")
     def index():

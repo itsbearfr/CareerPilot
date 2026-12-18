@@ -28,6 +28,7 @@ tokens.json
 *.eml
 OPEN_DASHBOARD.html
 node_modules/
+frontend/
 .next/
 out/
 playwright-report/

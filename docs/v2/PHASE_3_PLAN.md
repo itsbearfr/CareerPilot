@@ -1,12 +1,20 @@
-# Phase 3 requirements for a future selection
+# Phase 3 plan
 
-Phase 3 has not started. Preserve the local profile flag, tested compatibility APIs,
-legacy navigation, assistant context, authorization and all receipt and hold rules.
+The approved Phase 3A architecture replaces the Next.js proposal with Vue 3,
+Vite, strict TypeScript, Vue Router, Tailwind CSS and shadcn-vue. Pinia owns
+transient interface state. TanStack Vue Query owns reads. Lucide Vue and
+Motion Vue support icons and restrained transitions. FastAPI remains the
+only application backend. See [frontend architecture](FRONTEND_ARCHITECTURE.md).
 
-1. Establish an opt-in same-origin workspace with accessible navigation and mobile
-   layouts. Extend the existing authenticated host with the planned Next.js, TypeScript,
-   Tailwind and shadcn/ui client only after separate selection. Preserve cookie,
-   origin, CSP, expiry and no-store rules. Keep developer tools and legacy routes.
+1. Phase 3A establishes an opt-in local Aurora shell and dashboard with accessible
+   navigation and mobile layouts. The compiled client is available on the authenticated
+   simulation host. Its data is wholly synthetic. Cookie, origin, CSP, expiry, no-store,
+   legacy routes and private bootstrap rules stay in place.
+
+The remaining scope is prospective. [Phase 3B](PHASE_3B_PLAN.md) requires separate
+selection. Preserve the local profile flag, compatibility APIs, legacy navigation,
+assistant context, authorization and all receipt and hold rules.
+
 2. Deliver Home, Discover, Applications, profile and settings first. Use the new
    typed profile API for onboarding, history and editing. Display the actual
    source time, missing evidence, profile revision and pending proposals.

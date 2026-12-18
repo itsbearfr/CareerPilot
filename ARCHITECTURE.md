@@ -106,3 +106,11 @@ IST window and at most one due attempt per cycle. This source checkpoint grants 
 The existing frontend retains conversation history, role discussion, safe text/list rendering,
 consent labels and policy-sensitive limit labels. The PowerShell launchers read separately
 provisioned private configuration; public installation contains no runtime credentials or models.
+
+## Optional local Aurora client
+
+The approved Phase 3A [Vue 3, Vite and TypeScript frontend](docs/v2/FRONTEND_ARCHITECTURE.md)
+supersedes the proposed Next.js client. FastAPI remains the application backend.
+The profiles demo can mount a compiled synthetic dashboard at /v2/ behind its
+existing session. The switch defaults off. Legacy interfaces, database services,
+workers and execution controls do not depend on Node.js or this build.
