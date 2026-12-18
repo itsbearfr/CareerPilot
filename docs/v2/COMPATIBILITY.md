@@ -104,3 +104,20 @@ Keep generated evidence under ignored `private/phase0`; do not restore operation
 databases from these fixtures. The original workspace, baseline source bytes and historic
 release manifest remain unchanged. Any future Phase 1 rollback must retain legacy callers
 and cannot regenerate IDs or discard newly written user state.
+
+## Phase 2 boundary
+
+Default-off startup does not load the candidate schema or expose V2 endpoints.
+Either existing dashboard layout can opt in on a local simulation. Machine keys,
+campaign runtimes and production review cannot enable profile APIs. The four old
+heads, public 0005 requirement, legacy planning JSON, profile projection, application
+history, campaign identity, track aliases and verified attachment hashes remain in
+their existing formats. Disabling the flag retains both sets of records. See the
+[migration guide](MIGRATION_GUIDE.md) for rollback and divergence handling.
+
+The opt-in personal search and unscoped local opportunity chat apply current
+preference filters. Saved and dismissed identities and shared sort order are
+unchanged. Legacy Discover remains separately available. No change to selected
+conversation context, typed sharing consent, contact verification windows, operating
+days, STOP, budgets, uncertain outcomes or the outbox. Published API response
+fields are preserved. Portal route data is fresh on each new projection.

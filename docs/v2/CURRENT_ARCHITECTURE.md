@@ -599,3 +599,21 @@ plus non-Python assets and entrypoints. Empty package markers are included in co
 - `workflows/n8n/discovery.json`
 - `workflows/n8n/outreach_sandbox.json`
 - `workflows/n8n/responses_sandbox.json`
+
+## Phase 2 local extension
+
+The dashboard composes app.profiles only when explicitly enabled on simulation.
+The existing product and assistant hosts expose the same My profile link and
+authenticated /api/v2/setup document. Browser assets use the current static mount,
+native form controls, same-origin fetch and no external dependencies.
+[Profile architecture](PROFILE_ARCHITECTURE.md) describes the Core repository,
+revision lifecycle, optional schema and read-only adapters. [Onboarding](ONBOARDING.md)
+covers the dedicated synthetic launcher.
+
+Product formatting now runs outside the locked read transaction. Route evidence
+is indexed once per synchronous projection. Phase 2 personal search filters the
+current catalogue before the existing ranking and pagination service. The local
+assistant's unscoped opportunity branch uses the same mandatory preferences.
+The company registry supplies observations. The matching engine and preparation
+preview read the evidence without changing package history. The assistant
+document registry participates in the same transaction as new résumé references.

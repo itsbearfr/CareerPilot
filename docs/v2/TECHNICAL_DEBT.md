@@ -51,3 +51,24 @@ The baseline preserves conservative holds even when they reduce throughput. Perf
 work must not release uncertain reservations, shorten authority checks or turn a feature
 flag into consent. Baseline test failures and environmental limitations are recorded in
 [regression results](REGRESSION_BASELINE.md), separately from this design-debt list.
+
+## Phase 2 reassessment
+
+Per-listing portal file reads and the long planning lock during formatting are
+resolved. Large overview responses, repeated policy projection, row-wise ingestion
+and host-dependent browser tail latency remain. The [measurements](PHASE_2_PERFORMANCE.md)
+do not establish production capacity.
+
+Local profiles have one operator, bounded per-profile snapshots and complete history
+reads. Large histories will require pagination and a retention policy. The file store
+and SQL transaction cannot commit atomically. A failed write can leave an unreferenced
+private hash file. Never remove such files without checking all references. Legacy
+source drift needs human review. The importer compares CV identities and hashes
+without validating old file contents. Keep backups and live migrations out of the demo.
+
+Extraction is a heading and line heuristic. Source text needs review, especially
+multi-column layouts. No OCR, repository verification, company enrichment, exchange
+conversion or inferred cross-border permission. Employer metadata rarely covers all
+new preference fields. Unavailable signals stay unscored until the planned ranking
+phase. Full accessibility, browsers beyond local Chromium and real providers remain
+unverified.

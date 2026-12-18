@@ -291,6 +291,11 @@ class Profiles:
 
     def change(self, body, *, upload=None):
         with self.sessions.begin() as s:
+            if upload is not None:
+                # Same lock order as the importer. File parsing already finished.
+                from app.repositories.planning import state
+
+                state(s)
             self.lock(s)
             view = self.read_in(s)
             if not view or view.version != body.expected_version:
@@ -308,7 +313,7 @@ class Profiles:
                 snap = m.Snapshot(**view.model_dump(include=set(m.Snapshot.model_fields)))
                 reason = type(body).__name__
                 if upload is not None:
-                    key, proposals = upload()
+                    key, proposals = upload(s, view)
                     if any(r.sha256 == key for r in view.resumes):
                         return view
                     if len(view.resumes) >= 100:

@@ -373,3 +373,28 @@ A skill or project is a claim with kind and value. Project details belong under 
 The server assigns identity, source and status. See app/profiles/schemas.py for exact
 limits and [migration instructions](MIGRATION_GUIDE.md) for the separate import digest.
 Legacy endpoint methods and response shapes remain available.
+
+### Guided onboarding and local preparation
+
+- GET /api/v2/setup returns the authenticated HTML page. Only enabled hosts link to it.
+  Static JavaScript and CSS contain no private data or credentials.
+- GET /api/v2/readiness reports optional model availability, captured listing count,
+  file limit, presence of a separate host projection and local-only integration state.
+- POST /api/v2/resumes?expected_version=1 takes raw PDF or DOCX bytes and a URL-encoded
+  X-Document-Name header. The actual filename is replaced by a generic local label.
+  The existing assistant upload limit also bounds the streamed body. It returns the
+  current profile with proposed facts and SHA-256 version references. A duplicate
+  checks blob integrity and keeps the same version. The registry remains unapproved.
+- POST /api/v2/preview accepts the expected profile version, a legacy job key and an
+  optional existing campaign track. It returns a local matching review, verified
+  skills, missing evidence, original projection hash when available and preparation
+  blockers. Submission authority is always false. Without an existing policy the
+  response reports no matching preparation policy. No job preparation command,
+  budget reservation, application history or package is written.
+
+A profile view contains version, revision, preference_version, timezone, facts,
+windows, preferences, onboarding, completeness, resumes and associations. Version is
+the concurrency token. Revision identifies a factual snapshot. Preference_version
+identifies the search inputs. All dates are ISO 8601. Instants are normalized to UTC.
+The application handles 409 by asking the reader to review or reload. It never
+silently resubmits an uncertain command.

@@ -1,12 +1,19 @@
 """Single-operator routes mounted only on the authenticated disposable dashboard."""
 
-from fastapi import APIRouter, HTTPException, Query
+from pathlib import Path
+from urllib.parse import unquote
+
+from fastapi import APIRouter, HTTPException, Query, Request
 from fastapi.exceptions import RequestValidationError
+from fastapi.responses import FileResponse
 from fastapi.routing import APIRoute
 from pydantic import ValidationError
+from starlette.concurrency import run_in_threadpool
 
 from app.profiles import schemas as m
+from app.profiles.advice import Advice, Preview, preview
 from app.profiles.database import ready
+from app.profiles.documents import upload
 from app.profiles.migration import Backfill
 from app.profiles.search import Page, Search, for_chat, search
 from app.profiles.store import Conflict, Profiles
@@ -131,5 +138,44 @@ def install(app, sessions, engine, projection):
     def matches(body: Search) -> Page:
         app.state.refresh_catalog()
         return search(profiles, app.state.catalog, body)
+
+    @router.get("/setup")
+    def setup():
+        return FileResponse(Path(__file__).with_name("setup.html"))
+
+    @router.post("/resumes")
+    async def resume(request: Request, expected_version: int = Query(ge=1)) -> m.View:
+        limit = app.state.assistant_upload_limit
+        data = bytearray()
+        async for chunk in request.stream():
+            if len(data) + len(chunk) > limit:
+                raise HTTPException(413, "document_size_limit")
+            data.extend(chunk)
+        name = unquote(request.headers.get("x-document-name", ""))
+        return await run_in_threadpool(
+            upload,
+            profiles,
+            app.state.assistant,
+            m.Write(expected_version=expected_version),
+            bytes(data),
+            name,
+        )
+
+    @router.post("/preview")
+    def preparation(body: Preview) -> Advice:
+        from app.dashboard.product import prepare
+
+        return preview(
+            current(), body, app.state.catalog, projection or {}, app.state.reviews, prepare
+        )
+
+    @router.get("/readiness")
+    def readiness() -> m.Readiness:
+        return m.Readiness(
+            approved_projection=bool(projection and projection.get("candidate")),
+            model_available=app.state.assistant.intelligence.provider is not None,
+            upload_limit=app.state.assistant_upload_limit,
+            listings=len(app.state.catalog),
+        )
 
     app.include_router(router)

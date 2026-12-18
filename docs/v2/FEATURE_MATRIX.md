@@ -130,3 +130,17 @@ synthetic. Existing operator evidence described in the README was not inspected,
 or imported. Real Gmail, live crawlers, paid inference, production schemas and schedules
 remain outside this baseline. A private-configuration requirement does not mean the
 source is missing; a tested adapter does not mean its current external service is ready.
+
+## Phase 2 local additions
+
+| Capability | Implementation | Verification boundary |
+| --- | --- | --- |
+| Profiles and evidence | Versioned claims, replace/reject/confirm, comparison and restore | Synthetic PostgreSQL and typed API |
+| Availability | Multiple independently confirmed intervals and legacy identifiers | No campaign creation |
+| Preferences | Versioned hard filters, advisory signals and review bucket | Existing ranking, limited by captured fields |
+| First run | Blank, local résumé or synthetic demo | Chromium desktop and mobile layouts |
+| Résumé proposals | Local PDF/DOCX worker and hash-addressed versions | No OCR or automated verification |
+| Migration | Dry run, reservation, atomic copy and integrity check | Disposable databases only |
+| Local integration | Chat filters, company hints, matching and scratch preparation | No real provider or external action |
+
+See [onboarding](ONBOARDING.md) and [performance comparisons](PHASE_2_PERFORMANCE.md).

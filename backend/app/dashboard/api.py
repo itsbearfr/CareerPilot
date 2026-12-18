@@ -194,6 +194,7 @@ def create_dashboard(
         maximum = (
             app.state.assistant_upload_limit
             if request.url.path == "/api/product/assistant/upload"
+            or (profiles_enabled and request.url.path == "/api/v2/resumes")
             else 1_048_576
         )
         if not length.isdigit() or int(length) > maximum:
@@ -283,9 +284,15 @@ def create_dashboard(
 
     @app.get("/")
     def index():
-        return FileResponse(
-            STATIC / ("workspace.html" if assistant_config is not None else "product.html")
-        )
+        path = STATIC / ("workspace.html" if assistant_config is not None else "product.html")
+        if profiles_enabled:
+            from fastapi.responses import HTMLResponse
+
+            link = '<a class="text-button" href="/api/v2/setup">My profile</a>'
+            return HTMLResponse(path.read_text("utf-8").replace(
+                '<div class="top-actions">', '<div class="top-actions">' + link, 1
+            ))
+        return FileResponse(path)
 
     @app.get("/developer")
     def developer():

@@ -337,3 +337,12 @@ class Migration(Model):
 class ImportRequest(Model):
     apply: bool = Field(False, strict=True)
     source_sha256: str | None = Field(None, pattern=r"^[0-9a-f]{64}$")
+
+
+class Readiness(Model):
+    approved_projection: bool
+    model_available: bool
+    upload_limit: int
+    listings: int
+    campaign_authorized: bool = False
+    gmail_connected: bool = False

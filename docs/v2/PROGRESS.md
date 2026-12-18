@@ -86,3 +86,14 @@ See [profile lifecycle](PROFILE_ARCHITECTURE.md) and [migration guide](MIGRATION
 The first new database tests detected a timezone-dependent digest. Canonical UTC
 instants fixed the mismatch. No legacy writer, live authority or production migration
 was switched. Guided onboarding is the next local checkpoint.
+
+## Phase 2C local checkpoint and stop
+
+Phase 2B is 29853365c15076b5aa6b3f7bbca2b0ed56bf3740. The commit containing this entry
+completes local Phase 2 with guided onboarding, bounded resume proposals, personal
+search and read-only preparation review. The feature remains disabled by default.
+The final complete suite passed 1,859 cases with zero failures, errors, skips or
+deselections. All 1,824 old case identities were retained. No external readiness
+claim or production rollout follows. See the [report](PHASE_2_REPORT.md),
+[local guide](ONBOARDING.md) and [future Phase 3 requirements](PHASE_3_PLAN.md).
+Stop here. Phase 3 has not begun.

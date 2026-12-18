@@ -45,17 +45,24 @@ class Workspace:
 
     def change(self, fn):
         with self.sessions.begin() as s:
-            row = state(s)  # Existing PostgreSQL advisory lock; no new authority store.
-            data = deepcopy(row.data.get("assistant", {}))
-            result = fn(data)
-            row.data = {**row.data, "assistant": data}
-            row.version += 1
+            return self.change_in(s, fn)
+
+    @staticmethod
+    def change_in(session, fn):
+        row = state(session)  # Existing PostgreSQL advisory lock; no new authority store.
+        data = deepcopy(row.data.get("assistant", {}))
+        result = fn(data)
+        row.data = {**row.data, "assistant": data}
+        row.version += 1
         return result
 
     def upload(self, raw, filename, kind="cv"):
         if kind not in {"cv", "jd", "research"}:
             raise ValueError("unsupported_document_kind")
         extracted = documents.extract_bounded(raw, filename, self.upload_limit)
+        return self.register_document(raw, filename, kind, extracted)
+
+    def register_document(self, raw, filename, kind, extracted, *, session=None):
         blob = documents.write_original(self.root, raw, filename)
         key = documents.sha(raw)
 
@@ -93,7 +100,7 @@ class Workspace:
             )
             return row
 
-        return self.change(save)
+        return self.change(save) if session is None else self.change_in(session, save)
 
     def approve_base(self, key, expected_hash, reviewed_changes):
         def approve(data):
