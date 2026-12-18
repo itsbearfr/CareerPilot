@@ -81,6 +81,7 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--initialize-disposable", action="store_true")
     p.add_argument("--serve", action="store_true")
+    p.add_argument("--profiles", action="store_true", help="Opt in to local candidate profiles")
     p.add_argument(
         "--production-review",
         action="store_true",
@@ -94,6 +95,8 @@ def main():
         help="Explicitly activate document/chat workspace on the approved campaign host",
     )
     a = p.parse_args()
+    if a.profiles and a.production_review:
+        raise ValueError("profiles_require_local_simulation")
     if a.campaign_config and not a.production_review:
         raise ValueError("campaign_host_requires_production_ledger")
     os.chdir(ROOT)
@@ -121,6 +124,10 @@ def main():
         engine = create_engine(parsed, hide_parameters=True, connect_args={"connect_timeout": 5})
     else:
         engine = engine_for_mvp(a.initialize_disposable)
+        if a.profiles and a.initialize_disposable:
+            from app.profiles.database import upgrade
+
+            upgrade(engine)
     if not a.serve:
         engine.dispose()
         print("Disposable MVP database ready; deployed databases and services untouched.")
@@ -207,6 +214,7 @@ def main():
         campaign_factory=campaign_factory,
         campaign_trigger_key=trigger_key,
         assistant_config=assistant_config,
+        profiles_enabled=a.profiles,
     )
     if campaign_factory:
         app.state.campaign_status = campaign_factory(app, app.state.sessions).status

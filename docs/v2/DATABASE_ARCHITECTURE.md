@@ -126,3 +126,12 @@ concurrent/recovery tests run on disposable state. This is not an operator-data 
 restore rehearsal or multi-user backfill test. Historical irreversible journal downgrades
 remain deliberately unavailable. Future migration tests must retain accepted receipts,
 uncertain holds and the original authoritative writer.
+
+## Phase 2 additive branch
+
+The four heads above are unchanged. The explicit disposable-only
+profiles_alembic.ini branch at candidate_0001 requires the public 0005 head.
+Its independent version table and all nine new tables are in candidate_local.
+See the [ER diagram and key boundaries](PROFILE_ARCHITECTURE.md) and
+[backfill and disable procedure](MIGRATION_GUIDE.md). The historical JSON and
+immutable document references remain readable. No application ledger is copied.

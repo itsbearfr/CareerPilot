@@ -340,3 +340,36 @@ dependent; these declarations are not permission to execute them.
 | `scripts/verify_milestone2_public.py:21` | `p.add_argument('--owned-child', action='store_true', help=argparse.SUPPRESS)` |
 | `scripts/verify_real_discovery.py:69` | `parser.add_argument('--initialize-review-database', action='store_true')` |
 | `scripts/verify_recovery_offline.py:195` | `p.add_argument('--verify-offline', action='store_true')` |
+
+## Opt-in local profile API
+
+All paths below are relative to /api/v2. Existing loopback host, login cookie,
+expiry, same-origin write checks and no-store headers apply. Campaign machine keys
+do not unlock these paths. This opt-in is refused on the production or campaign host.
+JSON writes require a bounded Content-Length up to 1 MiB. Validation returns a
+sanitized 422, stale or conflicting commands 409, oversized bodies 413 and
+unexpected failures a generic 500. No client-supplied owner or verification fields.
+
+| Method and path | Contract |
+| --- | --- |
+| GET /profile | Current typed view, or null before creation |
+| POST /profile | mode blank, resume or demo and optional IANA timezone |
+| PUT /profile | Propose claims, optionally replace one active fact by ID or update timezone |
+| POST /profile/review | Atomic decisions with ID, confirm or reject, optional typed correction |
+| GET /profile/skills, /profile/projects | Typed facts including their review states |
+| GET /profile/evidence, /profile/completeness | Verified evidence only, or missing fields and pending count |
+| GET /profile/versions, /profile/compare?first=1&second=2 | Revision summaries or both snapshots with fact changes |
+| POST /profile/restore | Copy revision into a new snapshot |
+| GET or PUT /preferences | Read or replace the full preferences object |
+| GET /preferences/versions | Independent preference history |
+| GET or PUT /availability | Read or replace up to 32 windows |
+| GET or POST /onboarding | Read or advance step, explicit confirm for completion |
+| GET /legacy, POST /migration | Transition preview and dry-run-first backfill |
+| POST /search | Browser query plus matches or review bucket, shared order and saved state |
+
+Existing-profile writes require expected_version from the latest view. Every successful
+edit returns a new complete view. Search may pin expected_version to reject stale results.
+A skill or project is a claim with kind and value. Project details belong under project.
+The server assigns identity, source and status. See app/profiles/schemas.py for exact
+limits and [migration instructions](MIGRATION_GUIDE.md) for the separate import digest.
+Legacy endpoint methods and response shapes remain available.

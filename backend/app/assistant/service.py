@@ -587,7 +587,10 @@ class Workspace:
         elif clarification and not operational:
             answer = {"mode": "clarification", "text": clarification, "sources": []}
         elif route["kind"] == "opportunities" and not context_id and not operational:
-            answer = opportunity_answer(self.catalog, question)
+            catalog = self.catalog
+            if hasattr(self, "local_search"):
+                catalog = self.local_search(catalog)
+            answer = opportunity_answer(catalog, question)
         elif context_id and re.search(
             r"(?:generate|make|create|tailor).*(?:cv|resum|résum)|(?:cv|resum|résum).*suitable", q
         ):

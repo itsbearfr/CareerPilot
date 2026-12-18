@@ -72,3 +72,17 @@ Starting point 29d910745dc773e3bd3d09539f7285d329c6e089. One portal evidence sna
 per projection, shorter read transactions and no second deep copy of returned page rows.
 See [four benchmark runs and limits](PHASE_2_PERFORMANCE.md). No schema or execution
 change in this checkpoint. Phase 2B follows a successful complete regression check.
+
+## Phase 2B local checkpoint
+
+Phase 2A commit 6cd00eacc8538fb51569c9206cfd8deab8207a49 passed 117 targeted
+cases and then 1,826 in a complete fresh run. The first full attempt had one Chromium
+startup failure. The unchanged rerun preserved every Phase 1 case by XML identity.
+
+Default-off authenticated candidate storage, version comparison and restore, personal
+search, configurable windows and the resumable legacy importer are covered by 101
+targeted passes including 22 profile cases. The test count overlaps previous runs.
+See [profile lifecycle](PROFILE_ARCHITECTURE.md) and [migration guide](MIGRATION_GUIDE.md).
+The first new database tests detected a timezone-dependent digest. Canonical UTC
+instants fixed the mismatch. No legacy writer, live authority or production migration
+was switched. Guided onboarding is the next local checkpoint.

@@ -92,7 +92,10 @@ def create_dashboard(
     campaign_factory=None,
     campaign_trigger_key=None,
     assistant_config=None,
+    profiles_enabled=False,
 ):
+    if profiles_enabled and (production_review or campaign_factory is not None):
+        raise ValueError("profiles_require_local_simulation")
     url = engine.url
     if (
         url.database
@@ -158,6 +161,10 @@ def create_dashboard(
     from app.assistant.api import install as install_assistant
 
     install_assistant(app, sessions, profile, assistant_config)
+    if profiles_enabled:
+        from app.profiles.api import install as install_profiles
+
+        install_profiles(app, sessions, engine, profile)
     if campaign_factory is not None:
         from app.applications.production import BUDGET
         from app.campaigns.product_host import install_routes
@@ -179,6 +186,10 @@ def create_dashboard(
             return JSONResponse({"detail": "loopback_host_required"}, status_code=403)
         if request.method not in {"GET", "POST", "PUT"}:
             return JSONResponse({"detail": "method_not_allowed"}, status_code=405)
+        if request.url.path.startswith("/api/v2/") and request.method != "GET" and (
+            "content-length" not in request.headers or "transfer-encoding" in request.headers
+        ):
+            return JSONResponse({"detail": "bounded_request_required"}, status_code=413)
         length = request.headers.get("content-length", "0")
         maximum = (
             app.state.assistant_upload_limit
