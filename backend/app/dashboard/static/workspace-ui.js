@@ -1,4 +1,5 @@
 "use strict";
+const discoverSearch = new OpportunitySearch(api);
 
 const $ = id => document.getElementById(id);
 const A = "/api/product/assistant";
@@ -41,7 +42,7 @@ function notice(message) { clearTimeout(noticeTimer); $("notice").textContent = 
 async function api(path, body) {
   const r = await fetch(path, {method: body === undefined ? "GET" : "POST", headers: body === undefined ? {} : {"Content-Type": "application/json"}, body: body === undefined ? undefined : JSON.stringify(body)});
   if (r.status === 401) throw Error("Your session expired. Reopen the private CareerPilot launcher.");
-  const d = await r.json(); if (!r.ok) throw Error(typeof d.detail === "string" ? label(d.detail) : "Please check the entered information."); return d;
+  const d = await r.json(); if (!r.ok) { const error = Error(typeof d.detail === "string" ? label(d.detail) : "Please check the entered information."); error.code = d.detail; throw error; } return d;
 }
 function button(text, fn, cls) { const b = el("button", text, cls); b.type = "button"; b.onclick = async () => { b.disabled = true; try { await fn(); } catch (e) { notice(e.message); } finally { b.disabled = false; } }; return b; }
 function link(url, text, cls) {
@@ -147,13 +148,10 @@ document.querySelectorAll("[data-open]").forEach(n => n.onclick = () => $(n.data
 document.querySelectorAll("[data-close]").forEach(n => n.onclick = () => $(n.dataset.close).close());
 document.querySelectorAll("dialog").forEach(d => d.addEventListener("click", e => { if (e.target === d) { const r = d.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) d.close(); } }));
 function action(name, payload) {
-  mutation = mutation.catch(() => {}).then(async () => { await api("/api/product/actions", {action: name, expected_version: data.version, payload}); data = await api("/api/product"); renderDiscover(); renderProfile(); }); return mutation;
+  mutation = mutation.catch(() => {}).then(async () => { await api("/api/product/actions", {action: name, expected_version: data.version, payload}); data = await api("/api/product"); await renderDiscover(); renderProfile(); }); return mutation;
 }
-function match(j) {
-  const m = j.matching?.find(x => x.track === $("track").value)?.application_policy;
-  const r = portalRoutes.find(x => x.url === j.application_url);
-  return m && r?.eligibility_conflicts?.length ? {...m, eligibility: "ineligible", preparation_permitted: false, eligibility_allows_authorized_submission: false, hard_conflicts: [...new Set([...(m.hard_conflicts || []), ...r.eligibility_conflicts])]} : m;
-}
+function match(j) { return j.matching?.find(x => x.track === $("track").value)?.application_policy; }
+
 function selectContext(id, title) {
   for (const key of ["chat-context", "tailor-context"]) { const c = $(key); if (!Array.from(c.options).some(o => o.value === id)) c.append(new Option(title, id)); c.value = id; }
   $("context-panel").hidden = false; $("context-toggle").setAttribute("aria-expanded", "true"); $("context-toggle").replaceChildren(icon("link"), document.createTextNode("Job added"));
@@ -179,15 +177,21 @@ function jobCard(j) {
 function renderDiscover() {
   const status = data.catalog_status;
   $("catalog-freshness").textContent = status?.state === "database_read" ? "Auto-updates · Checked " + fmt(status.checked_at) : status?.state === "unavailable" ? "Database unavailable · showing last snapshot" : "Captured listings · details may change";
-  const q = $("job-search").value.toLowerCase().trim();
-  let rows = (data.jobs || []).filter(j => j.relevant);
-  rows = rows.filter(j => $("hidden-filter").value === "only" ? (data.dismissed || []).includes(j.key) : !(data.dismissed || []).includes(j.key) && (jobScope !== "saved" || (data.saved || []).includes(j.key)));
-  rows = rows.filter(j => (!q || [j.company, j.title, j.location].join(" ").toLowerCase().includes(q)) && (!$("eligibility-filter").value || match(j)?.eligibility === $("eligibility-filter").value) && (!$("stipend-filter").value || (j.stipend || "unknown") === $("stipend-filter").value) && (!$("mode-filter").value || (j.work_mode || "unknown") === $("mode-filter").value) && (!$("duration-filter").value || String(j.duration_months ?? "unknown") === $("duration-filter").value) && (match(j)?.score ?? 0) >= Number($("score-filter").value || 0));
-  rows.sort((a, b) => Number(match(b)?.preparation_permitted || false) - Number(match(a)?.preparation_permitted || false) || (match(b)?.score || 0) - (match(a)?.score || 0));
-  const pages = Math.max(1, Math.ceil(rows.length / 8)); currentPage = Math.max(1, Math.min(currentPage, pages));
-  $("result-count").textContent = rows.length + " opportunities"; $("page-number").textContent = currentPage + " of " + pages; $("previous").disabled = currentPage === 1; $("next").disabled = currentPage === pages;
-  $("discover-list").replaceChildren(...rows.slice((currentPage - 1) * 8, currentPage * 8).map(jobCard)); if (!rows.length) empty($("discover-list"), "No matches here yet. Try a broader search or different filters.");
+  return discoverSearch.run({view: "workspace", text: $("job-search").value,
+    track: $("track").value, scope: $("hidden-filter").value === "only" ? "dismissed" : jobScope === "saved" ? "saved" : "active",
+    eligibility: $("eligibility-filter").value, stipend: $("stipend-filter").value,
+    work_mode: $("mode-filter").value, duration: $("duration-filter").value,
+    min_score: Number($("score-filter").value || 0), page: currentPage, page_size: 8,
+    expected_version: data.version}, result => {
+      currentPage = result.page;
+      $("result-count").textContent = result.total + " opportunities";
+      $("page-number").textContent = currentPage + " of " + result.pages;
+      $("previous").disabled = currentPage === 1; $("next").disabled = currentPage === result.pages;
+      $("discover-list").replaceChildren(...result.items.map(jobCard));
+      if (!result.total) empty($("discover-list"), "No matches here yet. Try a broader search or different filters.");
+    }, error => notice(error.message), pending => $("discover-list").setAttribute("aria-busy", String(pending)), () => api("/api/product"), snapshot => { data = snapshot; });
 }
+
 function sources(items) {
   const ul = el("ul", undefined, "source-list");
   (items || []).forEach((s, i) => { const li = el("li"); li.append(link(s.url, s.title || s.reference || "Source " + (i + 1)), el("small", [label(s.status || "record"), s.reference, s.freshness || s.version].filter(Boolean).join(" · "))); ul.append(li); }); return detail("Sources & details", ul);
@@ -348,10 +352,12 @@ async function refreshAlerts() {
 function modelLabel() { return assistant.model?.available ? (assistant.model.local_only ? "Local AI · Private documents stay on this laptop" : assistant.model.typed_chat_authorized ? "Groq · Typed chat shared · Stored CV and emails stay local" : "Groq · Public job explanations only · Typed chat, CV and emails stay local") : "AI setup pending · Updates, internship links and saved documents still work"; }
 async function refreshAssistant() { assistant = await api(A); $("assistant-model").textContent = modelLabel(); renderDocuments(); renderHistory(); }
 async function reload() {
+  // Alert synchronization can advance planning state; read its complete snapshot afterwards.
+  await refreshAlerts();
   const values = await Promise.all([api("/api/product"), api(A), api(A + "/operations"), api("/static/portal-routes.json")]);
   [data, assistant, operations, portalRoutes] = values; $("login").hidden = true; $("workspace").hidden = false;
   $("assistant-model").textContent = modelLabel();
-  renderDiscover(); renderDocuments(); renderHistory(); renderProfile(); renderOperations(); await refreshAlerts();
+  await renderDiscover(); renderDocuments(); renderHistory(); renderProfile(); renderOperations();
 }
 async function refreshLiveData() {
   if (document.hidden || catalogPolling || busy) return;
@@ -359,7 +365,7 @@ async function refreshLiveData() {
   try {
     const [fresh, activity] = await Promise.all([api("/api/product"), api(A + "/operations")]);
     data = fresh; operations = activity;
-    renderDiscover(); renderOperations();
+    await renderDiscover(); renderOperations();
     // Keep selected context and form edits intact while adding newly discovered jobs.
     for (const key of ["chat-context", "tailor-context"]) {
       const select = $(key), ids = new Set([...select.options].map(o => o.value));
@@ -401,6 +407,14 @@ document.querySelectorAll("#discover input,#discover select").forEach(n => n.oni
 $("previous").onclick = () => { currentPage--; renderDiscover(); }; $("next").onclick = () => { currentPage++; renderDiscover(); };
 $("reload").onclick = async () => { const b = $("reload"); b.disabled = true; try { await reload(); notice("Workspace refreshed. No new crawl or email was triggered."); } catch (e) { notice(e.message); } finally { b.disabled = false; } };
 (async () => {
-  try { const token = location.hash.slice(1); if (token) { history.replaceState(null, "", "/"); await api("/login", {token}); } await reload(); view("chat"); setInterval(() => { refreshAlerts().catch(() => {}); refreshLiveData(); }, 60000); document.addEventListener("visibilitychange", () => { if (!document.hidden) refreshLiveData(); }); }
+  try {
+    const token = location.hash.slice(1);
+    if (token) { history.replaceState(null, "", "/"); await api("/login", {token}); }
+    // Select the default before loading so a later response cannot undo navigation.
+    view("chat");
+    await reload();
+    setInterval(() => { refreshAlerts().catch(() => {}); refreshLiveData(); }, 60000);
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) refreshLiveData(); });
+  }
   catch (e) { $("login").hidden = false; $("login-message").textContent = e.message; }
 })();

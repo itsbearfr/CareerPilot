@@ -1,5 +1,34 @@
 # Compatibility contract
 
+## Phase 1 additions
+
+The Phase 0 reference below is historical. Phase 1 preserves legacy `jobs`, `key`,
+`relevant`, `project`, `evaluation_key`, `LiveCatalog`, `PlanningState`, `ProductBase`,
+`initialize` and `state` imports through adapters/re-exports. Shared planning persistence
+keeps the exact metadata/table/lock/defaults. Existing API envelopes, keys, package hashes,
+source tuples, cache hashes, migrations and execution controls remain unchanged.
+
+One authenticated read-only route is additive: `POST /api/product/opportunities/query`.
+Legacy clients continue using their existing routes; the three browser Discover views use
+this typed query to preserve their captured filter/order behavior. No new runtime flag,
+mandatory dependency or `/api/v2` interface is needed for the validated internal extraction.
+No opt-in external capability is activated. UI design, selectors and controls are retained.
+
+Canonical `opportunity:v1:` identities are internal/additive; they are never substituted
+into old payloads, saved keys, package hashes or stored records. Provider identities remain
+separate across sources and fixture/production/unknown classification. URL normalization
+is an alias, not permission to merge rows. Ambiguous references return all candidates.
+
+Read queries can request an expected planning version. The browser reloads the complete
+snapshot once on a stale read and repeats only that query; existing mutation preconditions
+and no-uncertain-external-retry rules remain intact. Query response ordering remains stable.
+Workspace initialization synchronizes alerts before reading the full product snapshot so
+its first search uses the resulting version. Later concurrent changes still use the guard.
+
+Rollback: revert the Phase 1 commit as one unit, including paired UI/helper assets and
+allowlist/manifest. There are no migrations, flags or user-data transformations to undo.
+Existing saved roles, histories, grants, holds and document hashes remain readable by Phase 0.
+
 Reference: `d1ea084b6347c0fa12b77b518a29bb863c726258`, Phase 0 LOCAL.
 No runtime files, existing assertions, dependency locks, migrations, grants, policy
 defaults or routes were changed. New fixtures and characterization are synthetic.

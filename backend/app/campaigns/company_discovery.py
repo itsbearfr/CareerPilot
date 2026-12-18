@@ -6,7 +6,7 @@ from urllib.parse import urlsplit
 
 from app.applications.domain import digest
 from app.campaigns.prospects import normalized_company
-from app.dashboard.product import relevant
+from app.opportunities.projections import relevant
 
 HOSTS = {
     "greenhouse": {"boards.greenhouse.io", "job-boards.greenhouse.io"},

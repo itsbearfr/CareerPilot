@@ -1,5 +1,31 @@
 # API, state and workflow contracts
 
+## Phase 1 additive read query
+
+`POST /api/product/opportunities/query` adds one route (69 explicit definitions total).
+It uses the existing loopback Host, session cookie, expiry, same-origin, body limits and
+sanitized-error middleware in every product host mode. Campaign/workspace machine keys
+cannot access it. No middleware bypass or execution endpoint was introduced.
+
+Body: `BrowserQuery`, frozen with extra fields forbidden. `view` is product/workspace;
+text/company/role/location are bounded strings; track retains existing names;
+scope is all/active/saved/dismissed;
+work_mode/stipend/duration/eligibility retain existing categorical filters; min_score is
+finite; page >= 1; page_size 1–200 (default 8); optional expected_version >= 1.
+Defaults preserve current UI behavior; it does not add monthly-pay or semantic ranking.
+
+Response: `version`, `items` (unchanged legacy projected row shape), parallel `identities`,
+`total`, `page`, `pages`. Identity entries retain canonical_id, source, board, external_id,
+fixture classification, database_id, original/canonical URLs, legacy_key and exact aliases.
+No new IDs are written into persisted records or the old `/api/product` response.
+
+Unauthorized access returns 401; wrong Host/Origin 403; invalid/unknown fields 422
+`invalid_request_schema`; mismatched requested version 409 `stale_version_reload`.
+The query reads planning state without creating it or acquiring its write lock, and can
+refresh the existing read-only catalogue. It never invokes discovery, models, preparation,
+reservations or transport. UI stale-read recovery performs one complete snapshot reload;
+it never retries a mutation or external action. Historical contracts below remain intact.
+
 Baseline `d1ea084b6347c0fa12b77b518a29bb863c726258`. The source has 68 explicit route
 definitions. Router mounting creates additional effective paths; static mounts and
 framework-generated OpenAPI/docs routes are not included in that count. No `/api/v2`

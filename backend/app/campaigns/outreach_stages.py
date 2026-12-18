@@ -16,7 +16,7 @@ def adjust(host, monitoring, *, now):
     from app.applications.production import BUDGET
     from app.campaigns.execution import control as application_control
     from app.campaigns.store import activate_production, authority
-    from app.dashboard.product import state
+    from app.repositories.planning import state
 
     account = host.config["outreach_package"]["account"]
     approval = host.config["staged_outreach_approval_sha256"]

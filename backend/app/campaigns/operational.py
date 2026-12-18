@@ -17,11 +17,11 @@ from app.campaigns.cycle import tick
 from app.campaigns.outreach import permission
 from app.campaigns.product_host import services
 from app.campaigns.store import authority
-from app.dashboard.product import state
 from app.integrations.gmail_controlled_send import ControlledGmail, load_capability
 from app.outreach import execution_ledger as ledger
 from app.outreach.execution_domain import MessagePackage
 from app.outreach.execution_models import Operation
+from app.repositories.planning import state
 
 
 class OperationalHost:

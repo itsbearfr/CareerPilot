@@ -7,9 +7,9 @@ from sqlalchemy import func, select, text
 
 from app.applications.production import BUDGET, capacity
 from app.campaigns.store import current
-from app.dashboard.product import PlanningState
 from app.models import Application, IncomingCommunication, RecruiterContact
 from app.outreach.execution_models import Control, Legacy, Operation
+from app.repositories.planning import PlanningState
 
 IST = ZoneInfo("Asia/Kolkata")
 

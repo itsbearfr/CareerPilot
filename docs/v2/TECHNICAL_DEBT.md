@@ -1,5 +1,27 @@
 # Technical debt from the measured baseline
 
+## Phase 1 disposition
+
+Opportunity projection/query ownership and relevance filtering are extracted into
+`app.opportunities`; pure reads no longer import dashboard modules. The legacy planning
+model/accessor now lives in `repositories.planning` without changing its broad JSON lock.
+Provider identity and legacy aliases are explicit, and 48 captured JavaScript query cases
+anchor centralized filters. Campaign admission, application policy and strict matching
+retain named, intentionally different interpretations rather than a new generic score.
+
+Remaining debt includes the singleton JSON/version coupling, full-catalogue projection per
+read, row-by-row ingestion, bounded legacy UI coverage, unmarked DB tests and image extras.
+Moving browser filtering to the server adds request work, measured in the Phase 1 report.
+Workspace startup now synchronizes alerts before reading planning state, avoiding an
+immediate stale-query reload. Legitimate later concurrent changes retain bounded read recovery.
+An interleaved profile also found 500 existing static-route JSON reads per 500-row projection;
+any future snapshot/cache optimization must retain current route evidence and dispatch checks.
+Existing malformed chat input `observed_at: null` raises AttributeError; missing/invalid
+string timestamps retain their prior unverified-freshness behavior. Fixing null tolerance
+or the legacy discovery availability-provenance mutation requires separate compatibility
+work; neither was silently changed during extraction. The historical findings below remain
+the baseline rationale, with extraction-related ownership portions addressed in Phase 1.
+
 Priorities are implementation order, not authority to activate anything.
 
 | Priority | Finding and supporting source | Consequence | Owning phase / safe treatment |

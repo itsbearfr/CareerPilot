@@ -12,7 +12,7 @@ from datetime import UTC, datetime
 from app.applications.budgets import reserve, settle
 from app.applications.domain import ApplicationError, Owner, digest
 from app.campaigns.store import authority
-from app.dashboard.product import state
+from app.repositories.planning import state
 
 
 @dataclass

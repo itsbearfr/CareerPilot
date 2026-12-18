@@ -17,8 +17,10 @@ from app.campaigns.authorization import ApplicationScope, require, validate_appl
 from app.campaigns.cycle import Services, tick
 from app.campaigns.execution import admit, publish_results
 from app.campaigns.store import authority
-from app.dashboard.product import jobs, state
 from app.models import Application
+from app.opportunities.search import campaign_policy, matching_for
+from app.opportunities.service import campaign_opportunities
+from app.repositories.planning import state
 
 
 def services(
@@ -53,20 +55,15 @@ def services(
     def discover():
         if refresh:
             app.state.discovery_refresh()  # Existing rate limits, source evidence and ingestion.
-        return [
-            {**j, "track": track, "evidence_sha256": digest(j)}
-            for j in jobs(app.state.catalog)
-            if j["relevant"]
-        ]
+        return campaign_opportunities(app.state.catalog, track)
 
     def evaluate(job):
         require(
             not job.get("original_employer_verification_required"),
             "original_employer_verification_required",
         )
-        matching = next((m for m in job.get("matching", []) if m["track"] == track), None)
+        matching = matching_for(job, track)
         require(matching is not None, "eligibility_evidence_missing")
-        decision = matching["application_policy"]
         route = job.get("portal_route", {}).get("route")
         require(
             route
@@ -78,11 +75,7 @@ def services(
             },
             "portal_requires_intervention",
         )
-        return {
-            **decision,
-            "score": matching.get("alignment_score", 0),
-            "eligibility": "ineligible" if decision["hard_conflicts"] else "eligible",
-        }
+        return campaign_policy(matching)
 
     def prepare(job, decision):
         now = datetime.now(UTC)

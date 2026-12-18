@@ -5,6 +5,7 @@ from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
 from app.models import DiscoveryRun, Job
+from app.opportunities.identity import provider_key
 from app.schemas import NormalizedJob
 
 
@@ -39,7 +40,7 @@ class JobRepository:
     def upsert(self, jobs: list[NormalizedJob]) -> tuple[int, int]:
         inserted = updated = 0
         # Collapse duplicate IDs within a response. Last observed payload wins.
-        unique = {(j.source, j.board, j.external_id, j.is_fixture): j for j in jobs}
+        unique = {provider_key(j): j for j in jobs}
         for job in unique.values():
             values = job.model_dump(exclude={"source_metadata"})
             values["application_url"] = str(job.application_url)

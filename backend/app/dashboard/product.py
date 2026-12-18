@@ -2,105 +2,41 @@
 
 import re
 from copy import deepcopy
+from dataclasses import asdict
 from datetime import UTC, datetime
-
-from sqlalchemy import JSON, Integer, String, text
-from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 from app.applications.domain import digest
 from app.applications.planning_budget import completed, ledger
-from app.matching.application_policy import catalog_policy
+from app.opportunities.identity import legacy_key
+from app.opportunities.projections import project_catalog
+from app.opportunities.projections import relevant as _relevant
+from app.opportunities.schemas import BrowserQuery, OpportunityQuery, SavedState
+from app.opportunities.search import policy_for, query_projected
+from app.opportunities.service import OpportunityService
 
-
-class ProductBase(DeclarativeBase):
-    pass
-
-
-class PlanningState(ProductBase):
-    __tablename__ = "planning_state"
-    __table_args__ = {"schema": "dashboard_local"}
-    id: Mapped[str] = mapped_column(String(30), primary_key=True)
-    version: Mapped[int] = mapped_column(Integer)
-    data: Mapped[dict] = mapped_column(JSON)
-
-
-def initialize(engine):
-    if engine.url.database not in {"careerpilot_test", "careerpilot_mvp_test"}:
-        raise ValueError("disposable_product_database_required")
-    with engine.begin() as c:
-        if c.scalar(text("select current_database()")) != engine.url.database:
-            raise ValueError("product_database_mismatch")
-        c.execute(text("CREATE SCHEMA IF NOT EXISTS dashboard_local"))
-        ProductBase.metadata.create_all(c)
-
-
-def state(session):
-    session.execute(text("SELECT pg_advisory_xact_lock(710051229)"))
-    row = session.get(PlanningState, "operator")
-    if row is None:
-        row = PlanningState(
-            id="operator",
-            version=1,
-            data={
-                "saved": [],
-                "dismissed": [],
-                "packages": [],
-                "preferences": {},
-                "preference_versions": [],
-                "events": [],
-                "planning_stopped": True,
-                "last_run": None,
-            },
-        )
-        session.add(row)
-        session.flush()
-    return row
+# Compatibility exports retain existing imports and SQLAlchemy metadata identity.
+from app.repositories.planning import (  # noqa: F401
+    PlanningState,
+    ProductBase,
+    initialize,
+    state,
+)
 
 
 def key(job):
-    return digest({"company": job["company"].casefold(), "url": job["application_url"]})
+    return legacy_key(job)
 
 
 def relevant(job):
-    return bool(
-        re.search(r"\bintern(?:ship)?\b", job.get("title", ""), re.I)
-        and re.search(
-            r"software|\bsde\b|\bai\b|\bml\b|machine|deep learning|data scien|python|"
-            r"backend|full.?stack|engineer|developer",
-            job.get("title", ""),
-            re.I,
-        )
-    )
+    return _relevant(job)
 
 
 def jobs(catalog):
-    from app.browser.routing import for_job
-
-    result = []
-    for j in catalog_policy(catalog):
-        routing = for_job(j)
-        # New observed hard requirements supersede metadata-only catalog triage.
-        # The immutable catalog and historical packages are not rewritten.
-        conflicts = routing.get("eligibility_conflicts", [])
-        if conflicts:
-            j["eligibility"] = "ineligible"
-            for evaluation in j.get("matching", []):
-                policy = evaluation["application_policy"]
-                policy.update(
-                    eligibility="ineligible",
-                    preparation_permitted=False,
-                    eligibility_allows_authorized_submission=False,
-                    hard_conflicts=sorted(set(policy["hard_conflicts"] + conflicts)),
-                    explanation="Fresh employer requirements conflict with approved profile facts",
-                )
-        result.append({**j, "key": key(j), "relevant": relevant(j), "portal_route": routing})
-    return result
+    return project_catalog(catalog)
 
 
 def prepare(data, job, track, reviews, profile, now):
-    decision = next(
-        (m["application_policy"] for m in job.get("matching", []) if m["track"] == track), None
-    )
+    decision = policy_for(job, track)
     if not decision or not decision["preparation_permitted"]:
         raise ValueError("explicit_conflict_or_unevaluated")
     previous = next(
@@ -289,17 +225,11 @@ def mutate(session, action, expected_version, payload, catalog, reviews, profile
         targets = (
             [selected]
             if action == "prepare"
-            else [
-                j
-                for j in all_jobs
-                if j["relevant"]
-                and j["portal_route"]["route"] not in {"hold_uncertain", "restricted_skip"}
-                and j["key"] not in data["dismissed"]
-                and any(
-                    m["track"] == track and m["application_policy"]["preparation_permitted"]
-                    for m in j.get("matching", [])
-                )
-            ][:50]
+            else query_projected(
+                all_jobs,
+                OpportunityQuery(view="planning", track=track, scope="active", page_size=50),
+                state=SavedState.from_data(data), now=datetime.fromisoformat(now),
+            ).items
         )
         for job in targets:
             package, created = prepare(data, job, track, reviews, profile, now)
@@ -386,6 +316,22 @@ def install(app, sessions, engine, *, profile=None, history=None):
                 "policy": "application_policy_v2",
                 "independent": independent,
             }
+
+    @app.post("/api/product/opportunities/query")
+    def opportunities(body: BrowserQuery):
+        # Read-only: no planning lock/create, discovery refresh, evaluation or reservation.
+        if hasattr(app.state, "refresh_catalog"):
+            app.state.refresh_catalog()
+        with sessions() as s:
+            row = s.get(PlanningState, "operator")
+            version, data = (row.version, row.data) if row else (1, {})
+            if body.expected_version is not None and body.expected_version != version:
+                raise HTTPException(409, "stale_version_reload")
+            query = OpportunityQuery.model_validate(body.model_dump(exclude={"expected_version"}))
+            result = OpportunityService(lambda: app.state.catalog).query(
+                query, SavedState.from_data(data)
+            )
+            return {"version": version, **asdict(result)}
 
     @app.post("/api/product/actions")
     def action(body: Action):

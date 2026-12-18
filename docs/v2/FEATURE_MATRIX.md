@@ -1,5 +1,15 @@
 # Feature preservation matrix
 
+Phase 1 adds F69 below; all 68 historical capability groups and their live-readiness limits
+remain. Opportunity ownership moves from dashboard product/discovery and assistant intents
+to `app.opportunities`; `assistant.catalog` and dashboard helpers remain compatibility paths.
+Planning persistence moves unchanged to `repositories.planning`. No execution feature is
+removed, newly authorized or relabeled as live-verified.
+
+| ID / feature and purpose | Source owner | API / entrypoint | DB / external dependencies | Status / evidence tests | Limitation / compatibility requirement | V2 phase |
+| --- | --- | --- | --- | --- | --- | --- |
+| F69 Shared opportunity identity/projection/query | `opportunities/`, `repositories/planning.py`; legacy adapters | `/api/product/opportunities/query`, Python service | existing J/P; no new provider | local parity/API/browser verification recorded in Phase 1 report | preserve caller modes, old IDs/hashes, stable order and no action authority | 1 |
+
 Baseline `d1ea084b6347c0fa12b77b518a29bb863c726258`; source-traced and tested locally.
 The 68 capabilities below cover existing runtime areas and explicitly identify missing
 roadmap capabilities. A passing synthetic test is not a live-provider outcome.

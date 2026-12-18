@@ -1,8 +1,9 @@
 """Small deterministic chat routes. Source documents never become commands."""
 
 import re
-from datetime import UTC, datetime, timedelta
-from urllib.parse import urlsplit
+from datetime import UTC, datetime
+
+from app.opportunities.service import chat_opportunities
 
 
 def intent(question):
@@ -55,55 +56,7 @@ def intent(question):
 
 def opportunity_answer(catalog, question, *, now=None):
     """Captured links with freshness, not a claim that every portal is open/eligible."""
-    from app.assistant.retrieval import words
-    from app.dashboard.product import jobs
-
-    now = now or datetime.now(UTC)
-    terms = words(question)
-    choices = []
-    for job in jobs(catalog):
-        if not job.get("relevant") or job.get("eligibility") == "ineligible":
-            continue
-        url = job.get("application_url", "")
-        parsed = urlsplit(url)
-        if parsed.scheme != "https" or not parsed.hostname or parsed.username or parsed.password:
-            continue
-        if re.search(r"jaipur|rajasthan", question, re.I) and not re.search(
-            r"jaipur|rajasthan", job.get("location") or "", re.I
-        ):
-            continue
-        if job.get("closed") or job.get("link_status") in {"closed", "removed"}:
-            continue
-        try:
-            observed = datetime.fromisoformat(job.get("observed_at", "").replace("Z", "+00:00"))
-            fresh = observed.tzinfo is not None and timedelta(0) <= now - observed <= timedelta(
-                hours=24
-            )
-        except (TypeError, ValueError):
-            fresh = False
-        policies = [m.get("application_policy", {}) for m in job.get("matching", [])]
-        gaps = sorted({str(g) for p in policies for g in p.get("information_gaps", [])})
-        item = {
-            k: job.get(k)
-            for k in ("company", "title", "location", "application_url", "observed_at")
-        }
-        item.update(
-            eligibility=job.get("eligibility", "unconfirmed"),
-            requirements_to_check=gaps[:4],
-            freshness="seen_within_24_hours" if fresh else "recheck_required",
-            application_route="Open employer page and apply yourself; no portal action performed",
-            open_status="Recently listed; check employer page"
-            if fresh
-            else "Current opening unverified",
-        )
-        relevance = len(
-            terms & words(" ".join(str(job.get(k, "")) for k in ("company", "title", "location")))
-        )
-        choices.append(
-            ((relevance, fresh, max((p.get("score", 0) for p in policies), default=0)), item)
-        )
-    choices.sort(key=lambda pair: pair[0], reverse=True)
-    result = [item for _, item in choices[:8]]
+    result = chat_opportunities(catalog, question, now or datetime.now(UTC))
     return {
         "mode": "catalog_query",
         "opportunities": result,

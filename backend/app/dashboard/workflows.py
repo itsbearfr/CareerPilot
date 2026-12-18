@@ -13,7 +13,7 @@ from sqlalchemy import select, text
 from app.applications import assisted
 from app.applications.domain import digest
 from app.dashboard import communication
-from app.dashboard.product import jobs, mutate, state
+from app.dashboard.product import mutate
 from app.intelligence.runtime import configured
 from app.intelligence.semantic import LocalEmbeddings, hybrid
 from app.intelligence.tasks import WritingPlan, compose
@@ -24,6 +24,8 @@ from app.models import (
     InferenceRecord,
     QueueOutbox,
 )
+from app.opportunities.projections import project_catalog as jobs
+from app.repositories.planning import state
 
 ROOT = Path(__file__).resolve().parents[3]
 

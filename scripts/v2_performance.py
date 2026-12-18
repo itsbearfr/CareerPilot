@@ -192,8 +192,14 @@ def run():
                         page.goto(origin + "/#" + token)
                     loaded.value.finished()
                     page.locator("#workspace").wait_for(state="visible")
+                    page.locator("#discover-list[aria-busy=false]").wait_for(state="attached")
                     page.locator('[data-view="discover"]').click()
-                    page.locator("#job-search").fill("Python")
+                    with page.expect_response(
+                        lambda r: r.url.endswith("/api/product/opportunities/query")
+                        and r.status == 200
+                    ):
+                        page.locator("#job-search").fill("Python")
+                    page.locator("#discover-list[aria-busy=false]").wait_for(state="attached")
                     assert page.locator("#result-count").inner_text() == "500 opportunities"
                     assert page.locator("#discover-list > *").count() == 8
                     assert queries[0] - before >= 11

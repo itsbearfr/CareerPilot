@@ -113,7 +113,7 @@ def install(app, sessions, profile, config=None):
         refresh_catalog()
         data = workspace.read()
         from app.assistant.documents import comparison
-        from app.dashboard.product import relevant
+        from app.opportunities.projections import relevant
 
         base = data.get("documents", {}).get(data.get("base_id"), {})
         for row in data.get("documents", {}).values():

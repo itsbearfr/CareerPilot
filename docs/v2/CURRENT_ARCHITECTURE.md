@@ -1,4 +1,36 @@
-# Current architecture: Phase 0
+# Current architecture and historical Phase 0 inventory
+
+## Phase 1 extraction (LOCAL)
+
+The historical baseline inventory below remains anchored to its original source. Phase 1
+extracts `app.opportunities` with identity, projection, typed query/result structures,
+caller-specific filtering/ranking, discovery projection and the existing `LiveCatalog`.
+`repositories.planning` owns the unchanged singleton model, lock and state accessor;
+`dashboard.product` re-exports the old symbols. No schema or execution ownership changes.
+
+```mermaid
+flowchart LR
+  UI[Legacy browser controls] --> HTTP[Authenticated product query adapter]
+  HTTP --> O[OpportunityService / typed queries]
+  Chat[Assistant intents and fallback] --> O
+  Campaign[Campaign discovery adapter] --> O
+  Product[Legacy product jobs wrapper] --> Projection[Shared projection and policy adapters]
+  O --> Projection
+  O --> Identity[Provider identity plus legacy aliases]
+  Projection --> Policy[Existing matching policy and passive portal routing]
+  Discovery[Charged discovery orchestration] --> Pure[Extracted discovery projection]
+  Catalog[Shared LiveCatalog / legacy import] --> Repo[Existing jobs and planning repositories]
+  HTTP --> Repo
+  Execution[Existing execution services] --> Repo
+```
+
+The domain has no dashboard, FastAPI or campaign import. Its input is an injected catalogue
+snapshot/clock; stored reads keep injected sessions. Browser JavaScript only gathers query
+controls, coordinates requests and renders returned rows. Product/chat/fallback/campaign/
+planning query modes preserve their intentional differences and stable catalogue-order ties.
+Pure routing still reads the existing public static route configuration; that asset's
+location is retained. Compatibility and remaining persistence coupling are detailed in
+[the Phase 1 report](PHASE_1_REPORT.md).
 
 Inspected baseline: `d1ea084b6347c0fa12b77b518a29bb863c726258`, branch
 `careerpilot-v2`, 2026-12-17. The initial tracked tree has 383 files, 285 Python

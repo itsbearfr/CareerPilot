@@ -19,8 +19,8 @@ from app.adapters.duplicates import duplicate_reviews
 from app.adapters.registry import AdapterRegistry
 from app.browser import passive
 from app.browser.inspection import robots_policy
-from app.dashboard.product import relevant
 from app.models import DiscoveryRun, Job
+from app.opportunities.projections import relevant
 from app.repositories.jobs import JobRepository
 
 

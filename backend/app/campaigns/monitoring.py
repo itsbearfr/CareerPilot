@@ -13,12 +13,12 @@ from app.applications.domain import digest
 from app.applications.production import BUDGET
 from app.campaigns.authorization import require
 from app.campaigns.store import authority
-from app.dashboard.product import state
 from app.integrations.gmail_controlled_send import BASE, load_capability
 from app.models import CommunicationNotification, IncomingCommunication
 from app.outreach import execution_ledger as ledger
 from app.outreach.execution_models import Operation
 from app.outreach.historical_review import analyze, normalize
+from app.repositories.planning import state
 
 ID = re.compile(r"^[A-Za-z0-9_-]{1,128}$")
 

@@ -21,8 +21,8 @@ from app.browser.inspection import robots_policy
 from app.campaigns.authorization import require
 from app.campaigns.contact_http import CanonicalRedirect, fetch
 from app.campaigns.prospects import SERVICE
-from app.dashboard.product import state
 from app.models import RecruiterContact
+from app.repositories.planning import state
 
 HIRING = re.compile(r"^(careers?|jobs?|hr|recruit(?:ing|ment)?|talent|hiring)@", re.I)
 TECH = re.compile(

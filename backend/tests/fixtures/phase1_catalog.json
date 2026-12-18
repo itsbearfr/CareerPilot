@@ -1,0 +1,739 @@
+{
+  "synthetic": true,
+  "now": "2026-12-17T10:00:00+00:00",
+  "catalog": [
+    {
+      "source": "greenhouse",
+      "board": "baseline",
+      "external_id": "python-1",
+      "is_fixture": true,
+      "company": "Baseline Labs",
+      "title": "Python Backend Intern",
+      "location": "Remote, India",
+      "work_mode": "remote",
+      "application_url": "https://baseline.invalid/jobs/python-1",
+      "observed_at": "2026-12-17T09:00:00+00:00",
+      "description": "Synthetic Python and SQL internship. Monthly stipend INR 30000. Confirm employer terms before applying.",
+      "matching": [
+        {
+          "track": "summer_2027",
+          "alignment_score": 80,
+          "categories": {
+            "missing_employer_information": [
+              "duration_unconfirmed"
+            ]
+          }
+        },
+        {
+          "track": "six_month_remote",
+          "alignment_score": 50,
+          "categories": {
+            "temporary_availability_mismatches": [
+              "six_month_duration_mismatch"
+            ]
+          }
+        }
+      ],
+      "stipend": "paid",
+      "duration_months": 3,
+      "published_at": "2026-12-01T00:00:00+00:00"
+    },
+    {
+      "source": "lever",
+      "board": "baseline",
+      "external_id": "unknown-2",
+      "is_fixture": true,
+      "company": "Unknown Pay Labs",
+      "title": "Python Intern",
+      "location": "India",
+      "application_url": "https://unknown-pay.invalid/jobs/2",
+      "observed_at": "2026-12-15T09:00:00+00:00",
+      "description": "Synthetic Python role. Compensation is not specified.",
+      "matching": [
+        {
+          "track": "summer_2027",
+          "alignment_score": 70,
+          "categories": {
+            "missing_employer_information": [
+              "stipend_unconfirmed"
+            ]
+          }
+        },
+        {
+          "track": "six_month_remote",
+          "alignment_score": 51,
+          "categories": {}
+        }
+      ],
+      "stipend": "unknown",
+      "duration_months": null,
+      "published_at": "2026-12-01T00:00:00+00:00"
+    },
+    {
+      "source": "ashby",
+      "board": "baseline",
+      "external_id": "conflict-3",
+      "is_fixture": true,
+      "company": "Conflict Labs",
+      "title": "Python Intern",
+      "location": "US only",
+      "application_url": "https://conflict.invalid/jobs/3",
+      "observed_at": "2026-12-17T09:00:00+00:00",
+      "matching": [
+        {
+          "track": "summer_2027",
+          "alignment_score": 99,
+          "categories": {
+            "explicit_hard_failures": [
+              "work_authorization"
+            ]
+          }
+        },
+        {
+          "track": "six_month_remote",
+          "alignment_score": 52,
+          "categories": {}
+        }
+      ],
+      "stipend": "paid",
+      "duration_months": 6,
+      "published_at": "2026-12-01T00:00:00+00:00"
+    },
+    {
+      "source": "greenhouse",
+      "board": "baseline",
+      "external_id": "closed-4",
+      "is_fixture": true,
+      "company": "Closed Labs",
+      "title": "Python Intern",
+      "location": "India",
+      "application_url": "https://closed.invalid/jobs/4",
+      "observed_at": "2026-12-17T09:00:00+00:00",
+      "closed": true,
+      "matching": [
+        {
+          "track": "summer_2027",
+          "alignment_score": 90,
+          "categories": {}
+        },
+        {
+          "track": "six_month_remote",
+          "alignment_score": 53,
+          "categories": {}
+        }
+      ],
+      "stipend": "unpaid",
+      "duration_months": 6,
+      "published_at": "2026-12-01T00:00:00+00:00"
+    },
+    {
+      "source": "lever",
+      "board": "baseline",
+      "external_id": "senior-5",
+      "is_fixture": true,
+      "company": "Senior Labs",
+      "title": "Senior Python Engineer",
+      "location": "India",
+      "application_url": "https://senior.invalid/jobs/5",
+      "observed_at": "2026-12-17T09:00:00+00:00",
+      "matching": [
+        {
+          "track": "summer_2027",
+          "alignment_score": 95,
+          "categories": {}
+        },
+        {
+          "track": "six_month_remote",
+          "alignment_score": 54,
+          "categories": {}
+        }
+      ],
+      "stipend": "paid",
+      "duration_months": 3,
+      "published_at": "2026-12-01T00:00:00+00:00"
+    },
+    {
+      "source": "greenhouse",
+      "board": "baseline",
+      "external_id": "tie-a",
+      "is_fixture": true,
+      "company": "Tie Labs",
+      "title": "Python Intern",
+      "location": "Remote, India",
+      "work_mode": "remote",
+      "application_url": "https://baseline.invalid/jobs/tie-a",
+      "observed_at": "2026-12-17T09:00:00+00:00",
+      "description": "Synthetic Python and SQL internship. Monthly stipend INR 30000. Confirm employer terms before applying.",
+      "matching": [
+        {
+          "track": "summer_2027",
+          "alignment_score": 80,
+          "categories": {
+            "missing_employer_information": [
+              "duration_unconfirmed"
+            ]
+          }
+        },
+        {
+          "track": "six_month_remote",
+          "alignment_score": 50,
+          "categories": {
+            "temporary_availability_mismatches": [
+              "six_month_duration_mismatch"
+            ]
+          }
+        }
+      ],
+      "stipend": "paid",
+      "duration_months": 6,
+      "published_at": "2026-12-01T00:00:00+00:00"
+    },
+    {
+      "source": "greenhouse",
+      "board": "baseline",
+      "external_id": "tie-b",
+      "is_fixture": true,
+      "company": "Tie Labs",
+      "title": "Python Intern",
+      "location": "Remote, India",
+      "work_mode": "remote",
+      "application_url": "https://baseline.invalid/jobs/tie-b",
+      "observed_at": "2026-12-17T09:00:00+00:00",
+      "description": "Synthetic Python and SQL internship. Monthly stipend INR 30000. Confirm employer terms before applying.",
+      "matching": [
+        {
+          "track": "summer_2027",
+          "alignment_score": 80,
+          "categories": {
+            "missing_employer_information": [
+              "duration_unconfirmed"
+            ]
+          }
+        },
+        {
+          "track": "six_month_remote",
+          "alignment_score": 50,
+          "categories": {
+            "temporary_availability_mismatches": [
+              "six_month_duration_mismatch"
+            ]
+          }
+        }
+      ],
+      "stipend": "paid",
+      "duration_months": 6,
+      "published_at": "2026-12-01T00:00:00+00:00"
+    },
+    {
+      "source": "greenhouse",
+      "board": "baseline",
+      "external_id": "jaipur",
+      "is_fixture": true,
+      "company": "City Labs",
+      "title": "Python Backend Intern",
+      "location": "Jaipur, Rajasthan",
+      "work_mode": "onsite",
+      "application_url": "https://baseline.invalid/jobs/jaipur",
+      "observed_at": "2026-12-17T09:00:00+00:00",
+      "description": "Synthetic Python and SQL internship. Monthly stipend INR 30000. Confirm employer terms before applying.",
+      "matching": [
+        {
+          "track": "summer_2027",
+          "alignment_score": 80,
+          "categories": {
+            "missing_employer_information": [
+              "duration_unconfirmed"
+            ]
+          }
+        },
+        {
+          "track": "six_month_remote",
+          "alignment_score": 50,
+          "categories": {
+            "temporary_availability_mismatches": [
+              "six_month_duration_mismatch"
+            ]
+          }
+        }
+      ],
+      "stipend": "paid",
+      "duration_months": 3,
+      "published_at": "2026-12-01T00:00:00+00:00"
+    },
+    {
+      "source": "greenhouse",
+      "board": "baseline",
+      "external_id": "missing",
+      "is_fixture": true,
+      "company": "Missing Labs",
+      "title": "Python Backend Intern",
+      "location": null,
+      "work_mode": null,
+      "application_url": "https://baseline.invalid/jobs/missing",
+      "description": "Synthetic Python and SQL internship. Monthly stipend INR 30000. Confirm employer terms before applying.",
+      "matching": [],
+      "stipend": null,
+      "duration_months": null,
+      "published_at": "2026-12-01T00:00:00+00:00"
+    },
+    {
+      "source": "greenhouse",
+      "board": "baseline",
+      "external_id": "future",
+      "is_fixture": true,
+      "company": "Future Labs",
+      "title": "Python Backend Intern",
+      "location": "Remote, India",
+      "work_mode": "remote",
+      "application_url": "https://baseline.invalid/jobs/future",
+      "observed_at": "2026-12-18T10:00:00Z",
+      "description": "Synthetic Python and SQL internship. Monthly stipend INR 30000. Confirm employer terms before applying.",
+      "matching": [
+        {
+          "track": "summer_2027",
+          "alignment_score": 80,
+          "categories": {
+            "missing_employer_information": [
+              "duration_unconfirmed"
+            ]
+          }
+        },
+        {
+          "track": "six_month_remote",
+          "alignment_score": 50,
+          "categories": {
+            "temporary_availability_mismatches": [
+              "six_month_duration_mismatch"
+            ]
+          }
+        }
+      ],
+      "stipend": "paid",
+      "duration_months": 3,
+      "published_at": "2026-12-01T00:00:00+00:00"
+    },
+    {
+      "source": "greenhouse",
+      "board": "baseline",
+      "external_id": "naive",
+      "is_fixture": true,
+      "company": "Naive Labs",
+      "title": "Python Backend Intern",
+      "location": "Remote, India",
+      "work_mode": "remote",
+      "application_url": "https://baseline.invalid/jobs/naive",
+      "observed_at": "2026-12-17T09:00:00",
+      "description": "Synthetic Python and SQL internship. Monthly stipend INR 30000. Confirm employer terms before applying.",
+      "matching": [
+        {
+          "track": "summer_2027",
+          "alignment_score": 80,
+          "categories": {
+            "missing_employer_information": [
+              "duration_unconfirmed"
+            ]
+          }
+        },
+        {
+          "track": "six_month_remote",
+          "alignment_score": 50,
+          "categories": {
+            "temporary_availability_mismatches": [
+              "six_month_duration_mismatch"
+            ]
+          }
+        }
+      ],
+      "stipend": "paid",
+      "duration_months": 3,
+      "published_at": "2026-12-01T00:00:00+00:00"
+    },
+    {
+      "source": "greenhouse",
+      "board": "baseline",
+      "external_id": "bad-date",
+      "is_fixture": true,
+      "company": "Date Labs",
+      "title": "Python Backend Intern",
+      "location": "Remote, India",
+      "work_mode": "remote",
+      "application_url": "https://baseline.invalid/jobs/bad-date",
+      "observed_at": "not-a-date",
+      "description": "Synthetic Python and SQL internship. Monthly stipend INR 30000. Confirm employer terms before applying.",
+      "matching": [
+        {
+          "track": "summer_2027",
+          "alignment_score": 80,
+          "categories": {
+            "missing_employer_information": [
+              "duration_unconfirmed"
+            ]
+          }
+        },
+        {
+          "track": "six_month_remote",
+          "alignment_score": 50,
+          "categories": {
+            "temporary_availability_mismatches": [
+              "six_month_duration_mismatch"
+            ]
+          }
+        }
+      ],
+      "stipend": "paid",
+      "duration_months": 3,
+      "published_at": "2026-12-01T00:00:00+00:00"
+    },
+    {
+      "source": "greenhouse",
+      "board": "baseline",
+      "external_id": "removed",
+      "is_fixture": true,
+      "company": "Removed Labs",
+      "title": "Python Backend Intern",
+      "location": "Remote, India",
+      "work_mode": "remote",
+      "application_url": "https://baseline.invalid/jobs/removed",
+      "observed_at": "2026-12-17T09:00:00+00:00",
+      "description": "Synthetic Python and SQL internship. Monthly stipend INR 30000. Confirm employer terms before applying.",
+      "matching": [
+        {
+          "track": "summer_2027",
+          "alignment_score": 80,
+          "categories": {
+            "missing_employer_information": [
+              "duration_unconfirmed"
+            ]
+          }
+        },
+        {
+          "track": "six_month_remote",
+          "alignment_score": 50,
+          "categories": {
+            "temporary_availability_mismatches": [
+              "six_month_duration_mismatch"
+            ]
+          }
+        }
+      ],
+      "stipend": "paid",
+      "duration_months": 3,
+      "published_at": "2026-12-01T00:00:00+00:00",
+      "link_status": "removed"
+    },
+    {
+      "source": "greenhouse",
+      "board": "baseline",
+      "external_id": "http",
+      "is_fixture": true,
+      "company": "Protocol Labs",
+      "title": "Python Backend Intern",
+      "location": "Remote, India",
+      "work_mode": "remote",
+      "application_url": "http://protocol.invalid/job",
+      "observed_at": "2026-12-17T09:00:00+00:00",
+      "description": "Synthetic Python and SQL internship. Monthly stipend INR 30000. Confirm employer terms before applying.",
+      "matching": [
+        {
+          "track": "summer_2027",
+          "alignment_score": 80,
+          "categories": {
+            "missing_employer_information": [
+              "duration_unconfirmed"
+            ]
+          }
+        },
+        {
+          "track": "six_month_remote",
+          "alignment_score": 50,
+          "categories": {
+            "temporary_availability_mismatches": [
+              "six_month_duration_mismatch"
+            ]
+          }
+        }
+      ],
+      "stipend": "paid",
+      "duration_months": 3,
+      "published_at": "2026-12-01T00:00:00+00:00"
+    },
+    {
+      "source": "greenhouse",
+      "board": "baseline",
+      "external_id": "userinfo",
+      "is_fixture": true,
+      "company": "Userinfo Labs",
+      "title": "Python Backend Intern",
+      "location": "Remote, India",
+      "work_mode": "remote",
+      "application_url": "https://synthetic@userinfo.invalid/job",
+      "observed_at": "2026-12-17T09:00:00+00:00",
+      "description": "Synthetic Python and SQL internship. Monthly stipend INR 30000. Confirm employer terms before applying.",
+      "matching": [
+        {
+          "track": "summer_2027",
+          "alignment_score": 80,
+          "categories": {
+            "missing_employer_information": [
+              "duration_unconfirmed"
+            ]
+          }
+        },
+        {
+          "track": "six_month_remote",
+          "alignment_score": 50,
+          "categories": {
+            "temporary_availability_mismatches": [
+              "six_month_duration_mismatch"
+            ]
+          }
+        }
+      ],
+      "stipend": "paid",
+      "duration_months": 3,
+      "published_at": "2026-12-01T00:00:00+00:00"
+    },
+    {
+      "source": "greenhouse",
+      "board": "baseline",
+      "external_id": "route-conflict",
+      "is_fixture": true,
+      "company": "Route Labs",
+      "title": "Python Backend Intern",
+      "location": "Remote, India",
+      "work_mode": "remote",
+      "application_url": "https://baseline.invalid/jobs/route-conflict",
+      "observed_at": "2026-12-17T09:00:00+00:00",
+      "description": "Synthetic Python and SQL internship. Monthly stipend INR 30000. Confirm employer terms before applying.",
+      "matching": [
+        {
+          "track": "summer_2027",
+          "alignment_score": 80,
+          "categories": {
+            "missing_employer_information": [
+              "duration_unconfirmed"
+            ]
+          }
+        },
+        {
+          "track": "six_month_remote",
+          "alignment_score": 50,
+          "categories": {
+            "temporary_availability_mismatches": [
+              "six_month_duration_mismatch"
+            ]
+          }
+        }
+      ],
+      "stipend": "paid",
+      "duration_months": 3,
+      "published_at": "2026-12-01T00:00:00+00:00"
+    },
+    {
+      "source": "greenhouse",
+      "board": "baseline",
+      "external_id": "route-hold",
+      "is_fixture": true,
+      "company": "Hold Labs",
+      "title": "Python Backend Intern",
+      "location": "Remote, India",
+      "work_mode": "remote",
+      "application_url": "https://baseline.invalid/jobs/route-hold",
+      "observed_at": "2026-12-17T09:00:00+00:00",
+      "description": "Synthetic Python and SQL internship. Monthly stipend INR 30000. Confirm employer terms before applying.",
+      "matching": [
+        {
+          "track": "summer_2027",
+          "alignment_score": 80,
+          "categories": {
+            "missing_employer_information": [
+              "duration_unconfirmed"
+            ]
+          }
+        },
+        {
+          "track": "six_month_remote",
+          "alignment_score": 50,
+          "categories": {
+            "temporary_availability_mismatches": [
+              "six_month_duration_mismatch"
+            ]
+          }
+        }
+      ],
+      "stipend": "paid",
+      "duration_months": 3,
+      "published_at": "2026-12-01T00:00:00+00:00"
+    },
+    {
+      "source": "greenhouse",
+      "board": "baseline",
+      "external_id": "route-manual",
+      "is_fixture": true,
+      "company": "Manual Labs",
+      "title": "Python Backend Intern",
+      "location": "Remote, India",
+      "work_mode": "remote",
+      "application_url": "https://baseline.invalid/jobs/route-manual",
+      "observed_at": "2026-12-17T09:00:00+00:00",
+      "description": "Synthetic Python and SQL internship. Monthly stipend INR 30000. Confirm employer terms before applying.",
+      "matching": [
+        {
+          "track": "summer_2027",
+          "alignment_score": 80,
+          "categories": {
+            "missing_employer_information": [
+              "duration_unconfirmed"
+            ]
+          }
+        },
+        {
+          "track": "six_month_remote",
+          "alignment_score": 50,
+          "categories": {
+            "temporary_availability_mismatches": [
+              "six_month_duration_mismatch"
+            ]
+          }
+        }
+      ],
+      "stipend": "paid",
+      "duration_months": 3,
+      "published_at": "2026-12-01T00:00:00+00:00"
+    },
+    {
+      "source": "greenhouse",
+      "board": "baseline",
+      "external_id": "six",
+      "is_fixture": true,
+      "company": "Track Labs",
+      "title": "Python Backend Intern",
+      "location": "Remote, India",
+      "work_mode": "remote",
+      "application_url": "https://baseline.invalid/jobs/six",
+      "observed_at": "2026-12-17T09:00:00+00:00",
+      "description": "Synthetic Python and SQL internship. Monthly stipend INR 30000. Confirm employer terms before applying.",
+      "matching": [
+        {
+          "track": "six_month_remote",
+          "alignment_score": 100,
+          "categories": {}
+        }
+      ],
+      "stipend": "paid",
+      "duration_months": 6,
+      "published_at": "2026-12-01T00:00:00+00:00"
+    },
+    {
+      "source": "greenhouse",
+      "board": "baseline",
+      "external_id": "unpaid",
+      "is_fixture": true,
+      "company": "Pay Labs",
+      "title": "Python Backend Intern",
+      "location": "Remote, India",
+      "work_mode": "remote",
+      "application_url": "https://baseline.invalid/jobs/unpaid",
+      "observed_at": "2026-12-17T09:00:00+00:00",
+      "description": "Synthetic Python and SQL internship. Monthly stipend INR 30000. Confirm employer terms before applying.",
+      "matching": [
+        {
+          "track": "summer_2027",
+          "alignment_score": 80,
+          "categories": {
+            "missing_employer_information": [
+              "duration_unconfirmed"
+            ]
+          }
+        },
+        {
+          "track": "six_month_remote",
+          "alignment_score": 50,
+          "categories": {
+            "temporary_availability_mismatches": [
+              "six_month_duration_mismatch"
+            ]
+          }
+        }
+      ],
+      "stipend": "unpaid",
+      "duration_months": 3,
+      "published_at": "2026-12-01T00:00:00+00:00"
+    },
+    {
+      "source": "lever",
+      "board": "baseline",
+      "external_id": "source-alias",
+      "is_fixture": true,
+      "company": "Baseline Labs",
+      "title": "Python Backend Intern",
+      "location": "Remote, India",
+      "work_mode": "remote",
+      "application_url": "https://baseline.invalid/jobs/python-1",
+      "observed_at": "2026-12-17T09:00:00+00:00",
+      "description": "Synthetic Python and SQL internship. Monthly stipend INR 30000. Confirm employer terms before applying.",
+      "matching": [
+        {
+          "track": "summer_2027",
+          "alignment_score": 80,
+          "categories": {
+            "missing_employer_information": [
+              "duration_unconfirmed"
+            ]
+          }
+        },
+        {
+          "track": "six_month_remote",
+          "alignment_score": 50,
+          "categories": {
+            "temporary_availability_mismatches": [
+              "six_month_duration_mismatch"
+            ]
+          }
+        }
+      ],
+      "stipend": "paid",
+      "duration_months": 3,
+      "published_at": "2026-12-01T00:00:00+00:00"
+    }
+  ],
+  "routes": [
+    {
+      "url": "https://baseline.invalid/jobs/route-conflict",
+      "route": "verification_required",
+      "reason": "Portal brand or static controls do not prove execution compatibility.",
+      "automatic_retry": false,
+      "retain_reservation": false,
+      "submission_authorized": false,
+      "eligibility_conflicts": [
+        "graduation_year_mismatch"
+      ]
+    },
+    {
+      "url": "https://baseline.invalid/jobs/route-hold",
+      "route": "hold_uncertain",
+      "reason": "Retain reservation; reconcile evidence manually; no retry.",
+      "automatic_retry": false,
+      "retain_reservation": true,
+      "submission_authorized": false
+    },
+    {
+      "url": "https://baseline.invalid/jobs/route-manual",
+      "route": "manual_assistance",
+      "reason": "Candidate intervention required: personal_confirmation",
+      "automatic_retry": false,
+      "retain_reservation": false,
+      "submission_authorized": false
+    }
+  ],
+  "state": {
+    "saved": [
+      "f66bbbc274767739dd87468c9bfa8ca88b1a5d043670f03ac218a308493468d1",
+      "9cc02c437ac801b98d1ee7291971e4db3c8b2652d1ff65e476436b282ea87ff2"
+    ],
+    "dismissed": [
+      "478282628e971b7a7d59c78acf76df9ccd8bbbf2a8ebb7c9af1effc3c21ccf64",
+      "9e34daf22e89572366d994bc5982a52bdcd356fc85ec8864f3e526b5d4a6b48a"
+    ]
+  }
+}

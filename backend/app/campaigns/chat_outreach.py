@@ -11,9 +11,9 @@ from app.applications.domain import digest
 from app.applications.production import BUDGET
 from app.campaigns.authorization import require
 from app.campaigns.store import authority
-from app.dashboard.product import state
 from app.matching.schemas import StrictModel
 from app.outreach.execution_models import Operation
+from app.repositories.planning import state
 
 
 class Preview(StrictModel):

@@ -3,10 +3,7 @@
 import re
 
 from app.intelligence.tasks import baseline_extract
-
-
-def words(text):
-    return set(re.findall(r"[a-z][a-z0-9+#.]{1,}", text.casefold()))
+from app.opportunities.search import words as words
 
 
 def retrieve(question, sources, embedder=None, limit=8):

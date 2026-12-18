@@ -10,8 +10,8 @@ from app.applications.domain import digest
 from app.assistant import conversation, documents, notifications, retrieval
 from app.assistant.model_status import failure_message
 from app.assistant.operations import snapshot
-from app.dashboard.product import PlanningState, state
 from app.intelligence.runtime import configured
+from app.repositories.planning import PlanningState, state
 
 
 class Workspace:
@@ -756,26 +756,9 @@ class Workspace:
                 answer["job_explanation"] = self.explain(context_id)
             if re.search(r"intern|startup|jaipur|opportunit", q):
                 terms = retrieval.words(question)
-                from app.dashboard.product import jobs
+                from app.opportunities.service import conversation_choices
 
-                eligible = [j for j in jobs(self.catalog) if j.get("eligibility") != "ineligible"]
-                eligible = [j for j in eligible if j.get("relevant")]
-                if "jaipur" in q or "rajasthan" in q:
-                    eligible = [
-                        j
-                        for j in eligible
-                        if re.search(r"jaipur|rajasthan", j.get("location") or "", re.I)
-                    ]
-                choices = sorted(
-                    eligible,
-                    key=lambda j: len(
-                        terms
-                        & retrieval.words(
-                            " ".join(str(j.get(k, "")) for k in ["company", "title", "location"])
-                        )
-                    ),
-                    reverse=True,
-                )
+                choices = conversation_choices(self.catalog, question)
                 answer["opportunities"] = [
                     {
                         k: j.get(k)

@@ -1,83 +1,67 @@
 # CareerPilot V2 progress
 
-- Selected run: **Phase 0 only, LOCAL**, completed 2026-12-17 (Asia/Calcutta).
-- Branch: `careerpilot-v2`; initially clean at
-  `d1ea084b6347c0fa12b77b518a29bb863c726258`.
-- Status: **Phase 0 complete. Phase 1 prepared, not started.**
-- Changed behavior, existing assertions, APIs, policies, dependencies, migrations and
-  runtime feature flags: **none**.
+## Selected phase and checkpoint
 
-## Delivered baseline
+- **Phase 1 complete locally on 2026-12-18.**
+- Working checkout `D:\CareerPilot-V2`, existing branch `careerpilot-v2`.
+- Starting verified Phase 0 checkpoint: `1efa4fddb33960dfa46eadc1eedf26e8113da389`.
+- Historical application baseline: `d1ea084b6347c0fa12b77b518a29bb863c726258`.
+- Phase 0 completed 2026-12-17: 1,733/1,733 passed in 549.39 seconds. Its regression,
+  performance and original Phase 1 plan remain unchanged. Original raw evidence is retained
+  under ignored `private/phase1/phase0-evidence`.
 
-The [architecture inventory](CURRENT_ARCHITECTURE.md) maps all 383 baseline tracked files,
-including 285 Python modules, four launch modes, lifecycle/data-flow diagrams and actual
-call paths. The [feature matrix](FEATURE_MATRIX.md) covers 68 capabilities with source,
-entrypoint, dependencies, status, tests, limitations, compatibility and owning V2 phase.
-[API contracts](API_CONTRACTS.md) inventory 68 route definitions, request models, errors,
-CLI flags and n8n inputs. [Database architecture](DATABASE_ARCHITECTURE.md) records tables,
-relationships, ownership and four independent migration chains.
+## Implemented scope
 
-Added eight characterization cases, a fixed-clock synthetic listing/contact/inbox fixture,
-a disposable-database-guarded regression runner and an opt-in performance harness. Existing
-application/uncertainty, UI, conversation, contact-window, weekday/all-days and typed-chat
-regressions remain intact. Ten V2 documents and four test/tool/fixture files were added;
-only the publication allowlist and current release manifest were modified. Private logs,
-screenshots, cache, environment and operational artifacts are excluded from the checkpoint.
+Shared `app.opportunities` owns additive provider/legacy identity, projection, evidence,
+typed queries, filters, stable ranking, freshness, saved-state interpretation and bounded
+catalogue reads. `repositories.planning` retains the identical model, defaults and lock.
+Imports of dashboard product fell from 17 to 2; all 14 non-dashboard callers are removed.
+Legacy wrappers preserve keys, hashes, API envelopes, conversation context, both tracks,
+typed-chat consent, shared contact windows and weekday/all-days policy paths.
 
-## Actual validation
+Existing browser views use one additive authenticated read adapter. No UI redesign,
+mandatory dependency, schema migration, new runtime flag or execution authority was added.
+The browser synchronizes alerts before reading its initial snapshot; later stale reads can
+refresh that complete snapshot once. Mutation guards and uncertain-action holds remain.
 
-- Fresh Python 3.11.8 environment: 77 frozen packages installed; offline sync, dependency
-  compatibility and both frozen Docker lock exports passed without dependency changes.
-- Final collection: **1,733 cases**. Complete run: **1,733 passed, 0 failed, 0 skipped,
-  0 deselected, 0 errors**, 549.39 seconds across 75 test files.
-- Initial original-suite run: 1,724 passed, one existing clean-checkout directory
-  prerequisite failure, 500.59 seconds. The runner supplies the ignored output parent;
-  no application fix or existing test change was made. This failure remains documented.
-- Final focused characterization/release check: **23 passed**, 0 failed/skipped/deselected,
-  0.93 seconds. It overlaps the full suite and is not added to its count.
-- Python syntax (288 files), Ruff, nine JS/CJS syntax checks, two PowerShell parsers and
-  the Node rendering check passed. Four migration heads and existing migration/recovery,
-  concurrency, API, mock-provider and local Chromium cases passed in the complete suite.
-- Release audit: 396 reviewed files, no credential-pattern findings or missing linked
-  public Markdown. Historical public-baseline manifest and runtime source bytes preserved.
-- Full reproduction, per-file counts, initial failure and unavailable checks are in
-  [REGRESSION_BASELINE.md](REGRESSION_BASELINE.md).
+## Verification and remaining risks
 
-The corrected [synthetic performance run](PERFORMANCE_BASELINE.md) used 500 listings:
-product API p50/p95 131.957/263.748 ms; desktop full load/search 314.181/344.067 ms;
-mobile 293.472/315.457 ms; DOCX extraction 647.608/714.519 ms. A repeat discovery update
-used 1,502 SQL statements. Browser runs had zero external requests, JS errors or horizontal
-overflow; screenshots were visually inspected. These are local synthetic results, not
-provider latency, ranking quality or production capacity.
+- First full suite: **1,824 passed**, 0 failures/errors/skips/deselections, 560.01 seconds.
+  XML identity comparison proves all 1,733 original cases plus 91 new cases ran.
+- Final new-case review: **91 passed in 9.88 seconds**. The subsequent startup-order fix
+  passed **6 API/browser cases in 8.61 seconds**. The second full run passed **1,824/1,824**
+  in 630.69 seconds with zero failures, errors, skips or deselections.
+- After that run, moved the default Chat selection before loading to preserve early Discover
+  clicks. Strengthened the new browser regression and benchmark readiness checks. **91/91**
+  focused cases passed in 36.42 seconds on fresh Windows PostgreSQL 17.12. The two full
+  runs used disposable Docker PostgreSQL 17.12. Targeted counts overlap the full runs.
+- Ruff, 300 Python syntax checks, 11 JS/CJS syntax checks, both Node checks and AST
+  preservation/dependency review passed. Existing tests/assertions remain unchanged.
+- The first benchmark exposed an avoidable startup reload (35 browser SQL statements).
+  Reordering alert synchronization reduced it to 23 vs 21 in Phase 0. The comparable
+  benchmark preceded the final navigation fix. Desktop/mobile load and search remained
+  69.4%/110.0% slower, concurrent read batches 34.9% slower. Product reads used 11 SQL
+  statements and repeat discovery used 1,502. See the performance report for all p95s.
+- The publication audit found no credential patterns or missing public documents across
+  415 files and 684 Git objects. The release manifest was regenerated from reviewed files.
+- Local screenshots are synthetic and ignored. Live providers, deployed images, exhaustive
+  accessibility and production capacity are not verified. No real external action occurred.
 
-## Risks, compatibility and next step
+Remaining debt: broad planning JSON/version lock, full-catalogue/route-file work, row-wise
+upserts, hard-coded tracks and legacy malformed-null timestamp/provenance behavior.
+See [implementation report](PHASE_1_REPORT.md), [performance](PHASE_1_PERFORMANCE.md),
+[compatibility](COMPATIBILITY.md) and [technical debt](TECHNICAL_DEBT.md).
 
-[Technical debt](TECHNICAL_DEBT.md) prioritizes preserving execution authority, extracting
-UI-owned read projections, retaining identity aliases and separating match/readiness
-semantics. Shared planning JSON/locks, row-by-row ingestion, test-marker gaps, missing
-assistant extras in the Docker intelligence lock and limited UI coverage remain.
-MiniLM assets, connected providers, fresh hosted images and production deployment were
-not available/activated for this local baseline. The existing TestClient deprecation warning
-remains. No private configuration or live external success is inferred from passing mocks.
+Rollback is a complete revert of the Phase 1 commit, with paired UI assets and publication
+metadata. No database downgrade, data deletion or hash regeneration is needed. Do not reset
+user work or restart deployed services. Original operator working files remain untouched.
 
-[Compatibility requirements](COMPATIBILITY.md) preserve routes, serialized forms, IDs,
-conversation context, typed-chat consent, shared verification windows, both operating-day
-policies, exact approvals, budgets, STOP, leases, outbox and uncertain holds.
-The [Phase 1 plan](PHASE_1_PLAN.md) begins with opportunity listing/search, pure projections
-and legacy adapters, adds parity tests before extraction, and leaves execution ownership
-unchanged. The baseline is ready for that separately selected local phase; it does not
-authorize deployment or any real send, submission, paid inference or schedule activation.
+The temporary native cluster and runtime were removed. Docker was offline on resumption.
+Removal of the earlier stopped Docker test container remains unconfirmed. See the report
+for its exact identity. Do not start deployed services for cleanup.
 
-The verified Phase 0 memory-backed PostgreSQL container was stopped and removed after
-validation. Existing deployed services were left untouched. The original workspace's
-working files were not changed; the existing worktree/junction was reused.
-
-Rollback: revert this documentation/test/tool checkpoint. There are no persistent
-migrations, runtime flags or application data changes to reverse. Ignored local evidence
-can remain private. Do not restore operational databases from synthetic fixtures.
-
-Local checkpoint reference: the commit containing this progress record on `careerpilot-v2`,
-with subject `phase 0: establish CareerPilot V2 architecture, compatibility and regression baseline`.
-Resolve its SHA with `git log -1 --format=%H -- docs/v2/PROGRESS.md`; its parent is the
-baseline SHA above. No push or merge is part of this run. **Stop here; await explicit
-Phase 1 selection.**
+The local checkpoint is the commit containing this entry on `careerpilot-v2` with subject
+`phase 1: extract shared opportunity services and preserve legacy application contracts`.
+Resolve it with `git log -1 --format=%H --grep="^phase 1: extract shared opportunity services"`.
+No push or merge. **Stop after Phase 1.** The [Phase 2 plan](PHASE_2_PLAN.md) requires
+separate selection. No Phase 2 implementation has begun.
