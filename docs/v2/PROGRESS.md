@@ -65,3 +65,10 @@ The local checkpoint is the commit containing this entry on `careerpilot-v2` wit
 Resolve it with `git log -1 --format=%H --grep="^phase 1: extract shared opportunity services"`.
 No push or merge. **Stop after Phase 1.** The [Phase 2 plan](PHASE_2_PLAN.md) requires
 separate selection. No Phase 2 implementation has begun.
+
+## Phase 2A selected locally on 2026-12-18
+
+Starting point 29d910745dc773e3bd3d09539f7285d329c6e089. One portal evidence snapshot
+per projection, shorter read transactions and no second deep copy of returned page rows.
+See [four benchmark runs and limits](PHASE_2_PERFORMANCE.md). No schema or execution
+change in this checkpoint. Phase 2B follows a successful complete regression check.

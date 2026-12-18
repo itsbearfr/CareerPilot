@@ -1,5 +1,13 @@
 """Portal routing is independent of eligibility scores and action authorization."""
 
+import json
+from contextlib import contextmanager
+from contextvars import ContextVar
+from copy import deepcopy
+from pathlib import Path
+
+_snapshot: ContextVar[dict | None] = ContextVar("portal_routes", default=None)
+
 
 def route(
     *,
@@ -45,12 +53,26 @@ def route(
     }
 
 
-def for_job(job):
-    # Published structural evidence only; this projection cannot authorize execution.
-    import json
-    from pathlib import Path
+def _routes():
+    path = Path(__file__).parents[1] / "dashboard/static/portal-routes.json"
+    index = {}
+    for row in json.loads(path.read_text("utf-8")):
+        index.setdefault(row["url"], row)  # Preserve the first published match.
+    return index
 
-    rows = json.loads(
-        (Path(__file__).parents[1] / "dashboard/static/portal-routes.json").read_text("utf-8")
-    )
-    return next((r for r in rows if r["url"] == job.get("application_url")), route())
+
+@contextmanager
+def route_snapshot():
+    """One structural evidence file per synchronous projection, including nested calls."""
+    token = _snapshot.set(_routes())
+    try:
+        yield
+    finally:
+        _snapshot.reset(token)
+
+
+def for_job(job):
+    # Standalone reads always load fresh evidence. Never share nested conflicts across jobs.
+    routes = _snapshot.get()
+    row = (routes if routes is not None else _routes()).get(job.get("application_url"))
+    return deepcopy(row) if row is not None else route()

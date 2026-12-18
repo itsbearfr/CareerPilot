@@ -19,10 +19,18 @@ def relevant(job):
 
 
 def project_catalog(catalog):
-    from app.browser.routing import for_job
+    from app.browser.routing import for_job, route_snapshot
 
+    rows = catalog_policy(catalog)
+    if not rows:
+        return []
+    with route_snapshot():
+        return _project(rows, for_job)
+
+
+def _project(rows, for_job):
     result = []
-    for j in catalog_policy(catalog):
+    for j in rows:
         routing = for_job(j)
         # New observed hard requirements supersede metadata-only catalog triage.
         # The immutable catalog and historical packages are not rewritten.

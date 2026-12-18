@@ -296,10 +296,10 @@ def install(app, sessions, engine, *, profile=None, history=None):
             from app.applications.production import capacity
 
             current_capacity = capacity(s) if app.state.production_review else None
-            return {
+            catalog = app.state.catalog
+            snapshot = {
                 "version": row.version,
                 **row.data,
-                "jobs": jobs(app.state.catalog),
                 "catalog_status": getattr(app.state, "catalog_status", None),
                 "profile": profile,
                 "history": history,
@@ -316,6 +316,10 @@ def install(app, sessions, engine, *, profile=None, history=None):
                 "policy": "application_policy_v2",
                 "independent": independent,
             }
+        # The planning version and its JSON belong to the same locked read.
+        # Project the captured catalogue only after returning the connection.
+        snapshot["jobs"] = jobs(catalog)
+        return snapshot
 
     @app.post("/api/product/opportunities/query")
     def opportunities(body: BrowserQuery):
@@ -327,11 +331,17 @@ def install(app, sessions, engine, *, profile=None, history=None):
             version, data = (row.version, row.data) if row else (1, {})
             if body.expected_version is not None and body.expected_version != version:
                 raise HTTPException(409, "stale_version_reload")
-            query = OpportunityQuery.model_validate(body.model_dump(exclude={"expected_version"}))
-            result = OpportunityService(lambda: app.state.catalog).query(
-                query, SavedState.from_data(data)
-            )
-            return {"version": version, **asdict(result)}
+            saved = SavedState.from_data(data)
+        query = OpportunityQuery.model_validate(body.model_dump(exclude={"expected_version"}))
+        result = OpportunityService(lambda: app.state.catalog).query(query, saved)
+        return {
+            "version": version,
+            "items": result.items,
+            "identities": [asdict(identity) for identity in result.identities],
+            "total": result.total,
+            "page": result.page,
+            "pages": result.pages,
+        }
 
     @app.post("/api/product/actions")
     def action(body: Action):
