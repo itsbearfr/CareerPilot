@@ -181,3 +181,126 @@
     flex-shrink: 0;
   }
 }
+
+.brief,
+.bar,
+.brief-row,
+.facts {
+  display: grid;
+  gap: 12px;
+}
+.brief {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  padding: var(--pad);
+  margin-top: 22px;
+}
+.brief > div {
+  max-height: 230px;
+  overflow: auto;
+  padding: 5px;
+}
+.brief-row {
+  gap: 4px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.brief-row span,
+.source-line,
+.facts dt,
+.hint {
+  font-size: var(--small);
+  color: var(--muted);
+}
+.source-line {
+  margin-top: 12px;
+}
+.bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+.text-action,
+a.brief-row:hover {
+  color: var(--accent);
+  font-weight: 600;
+}
+.text-action {
+  padding: 7px;
+  min-height: 40px;
+}
+.text-action:hover {
+  text-decoration: underline;
+}
+.facts {
+  grid-template-columns: minmax(80px, 1fr) minmax(0, 2fr);
+  overflow-wrap: anywhere;
+}
+.brief select,
+.studio :is(input:not([type='checkbox']), textarea, select) {
+  padding: 9px 12px;
+  border: 1px solid var(--edge);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--text);
+  max-width: 100%;
+  min-width: 0;
+  min-height: 44px;
+}
+.studio {
+  display: grid;
+  gap: var(--gap);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.studio .glass {
+  padding: var(--pad);
+  min-width: 0;
+}
+.studio label {
+  display: grid;
+  gap: 6px;
+  font-size: var(--small);
+  color: var(--secondary);
+}
+.fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(188px, 100%), 1fr));
+  gap: 14px;
+}
+.cluster {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.studio button:not(.save, .stretched, .lookup, .text-action, [data-slot]) {
+  background: var(--quiet);
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  min-height: 44px;
+}
+.studio button:hover:not(:disabled) {
+  border-color: var(--accent);
+}
+.studio button:is([aria-pressed='true'], .primary) {
+  background: var(--active);
+  color: var(--accent);
+}
+.studio button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+.studio [role='alert'] {
+  color: var(--error);
+}
+@media (max-width: 740px) {
+  .brief {
+    grid-template-columns: 1fr;
+  }
+  .studio .glass {
+    padding: 14px;
+  }
+}

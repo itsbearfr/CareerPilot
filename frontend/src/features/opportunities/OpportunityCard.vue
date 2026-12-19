@@ -46,6 +46,19 @@ const saved = computed(() => store.saved.includes(props.role.id))
         <Bookmark :size="19" :fill="saved ? 'currentColor' : 'none'" />
       </button>
     </div>
+    <p v-if="connected && role.freshness" class="source-line">
+      {{
+        [
+          role.availability,
+          role.compensation,
+          role.duration && role.duration + ' months',
+          role.source,
+          role.freshness,
+        ]
+          .filter(Boolean)
+          .join(' · ')
+      }}
+    </p>
     <div v-if="role.skills.length || role.deadline || role.eligibility" class="role-footer">
       <ul class="skills">
         <li v-for="skill in role.skills" :key="skill">{{ skill }}</li>

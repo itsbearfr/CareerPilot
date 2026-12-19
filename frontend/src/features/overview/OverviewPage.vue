@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import DailyBrief from './DailyBrief.vue'
+import { useQueryClient, useIsFetching } from '@tanstack/vue-query'
 import { stamp } from '@/api/local'
 import EmptyState from '@/components/ui/EmptyState.vue'
 import LocalRecords from '@/features/planner/LocalRecords.vue'
@@ -13,6 +15,8 @@ import CommandBar from '@/features/assistant/CommandBar.vue'
 import AuroraRibbon from './AuroraRibbon.vue'
 const props = defineProps<{ data: WorkspaceData }>()
 const store = useWorkspace()
+const client = useQueryClient()
+const pendingReads = useIsFetching()
 const local = computed(() => props.data.local)
 const greeting = computed(() => {
   if (!local.value) return 'Good morning'
@@ -59,6 +63,12 @@ const fresh = computed(() => props.data.roles.filter((r) => r.newMatch).length)
           </p>
           <p class="as-of">
             As of {{ stamp(local.asOf, local.timezone, { timeStyle: 'short' }) }} · {{ local.timezone }}
+            <button class="text-action" :disabled="!!pendingReads" @click="client.invalidateQueries()">
+              {{ pendingReads ? 'Refreshing…' : 'Refresh' }}
+            </button>
+            <button class="text-action" @click="store.open('profile')">
+              {{ local.completion != null ? 'Profile ' + local.completion + '%' : 'Set up profile' }}
+            </button>
           </p>
         </template>
         <p v-else class="summary">
@@ -71,6 +81,7 @@ const fresh = computed(() => props.data.roles.filter((r) => r.newMatch).length)
     </section>
     <LocalCommand v-if="local" />
     <CommandBar v-else @ask="(q) => store.ask(q, data)" />
+    <DailyBrief v-if="local" :local="local" />
     <div class="overview-grid">
       <section>
         <div class="section-top">

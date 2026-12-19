@@ -54,8 +54,8 @@ function reset() {
     <div v-else class="panel-body">
       <template v-if="data.local && store.panel === 'assistant'">
         <p>
-          Continue your conversation in the original workspace. Your existing consent settings apply
-          there.
+          <strong v-if="role">{{ role.company }} · {{ role.title }}</strong> Continue your conversation
+          in the original workspace. Your existing consent settings apply there.
         </p>
         <a href="/">Open original workspace</a>
       </template>
@@ -96,7 +96,31 @@ function reset() {
           <li v-for="skill in role.skills" :key="skill">{{ skill }}</li>
         </ul>
         <template v-if="data.local">
-          <p v-if="role.match !== null">Score {{ role.match }} · {{ data.local.track }}</p>
+          <p v-if="role.match !== null">Score {{ role.match }} · {{ role.track || data.local.track }}</p>
+          <p v-if="role.explanation">{{ role.explanation }}</p>
+          <p v-for="reason in role.evidence" :key="reason">{{ reason.replaceAll('_', ' ') }}</p>
+          <dl class="facts">
+            <template
+              v-for="(v, k) in {
+                Status: role.availability,
+                Source: role.source,
+                Freshness: role.freshness,
+                Compensation: role.compensation,
+                Duration: role.duration && role.duration + ' months',
+                Deadline: role.due,
+                Required: role.required?.join(', '),
+                Responsibilities: role.responsibilities?.join(' · '),
+                Qualifications: role.qualifications?.join(' · '),
+                Route: role.route,
+              }"
+              :key="k"
+              ><dt>{{ k }}</dt>
+              <dd>{{ v || 'Not recorded' }}</dd></template
+            >
+          </dl>
+          <button class="text-action" @click="store.open('assistant', role)">
+            Ask about this opportunity
+          </button>
           <p v-if="role.eligibility">Eligibility · {{ role.eligibility }}</p>
           <p>
             {{

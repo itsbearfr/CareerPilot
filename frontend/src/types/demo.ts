@@ -1,6 +1,19 @@
 import type { LocalSnapshot } from './local'
 
 export interface Opportunity {
+  track?: string
+  source?: string
+  freshness?: string
+  compensation?: string
+  duration?: string
+  due?: string
+  required?: string[]
+  evidence?: string[]
+  availability?: string
+  route?: string
+  explanation?: string
+  qualifications?: string[]
+  responsibilities?: string[]
   observedAt?: string | null
   eligibility?: string | null
   id: string

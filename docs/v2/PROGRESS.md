@@ -119,3 +119,8 @@ Vitest and 12 Playwright cases in their respective suites. See the
 [checkpoint report](PHASE_3B_REPORT.md), [performance](FRONTEND_PERFORMANCE.md)
 and [future assistant requirements](FRONTEND_ARCHITECTURE.md).
 No deployment, provider activation or subsequent phase follows from this work.
+
+## Phase 3C · Personalized home
+
+[Local checkpoint](PHASE_3C_REPORT.md) from 073330f631c12bab90c27ddddc1417cc0559ae87. Six focused PostgreSQL cases passed, plus Ruff, Vue build and lint. Actual Chromium renders verified empty and populated states, refresh, 1440 and 390 widths.
+See [tracker](PHASE_3_EXECUTION_TRACKER.md) for limits, rollback and next steps.

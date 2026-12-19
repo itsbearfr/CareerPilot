@@ -19,6 +19,9 @@ export interface Review {
 }
 export interface LocalSnapshot extends SnapshotVersion {
   source: 'local'
+  completion?: number | null
+  priorities?: { title: string; reason: string; to: string; at: string | null }[]
+  recent?: { title: string; group: string; status: string; at: string }[]
   name: string | null
   timezone: string
   asOf: string

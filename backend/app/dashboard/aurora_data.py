@@ -9,6 +9,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import select
 
 from app.campaigns.prospects import normalized_company
+from app.dashboard.aurora_home import details, home, revisions
 from app.dashboard.product import mutate
 from app.models import Application
 from app.opportunities.projections import project_catalog
@@ -201,7 +202,7 @@ def opportunities(catalog, data, view, now, query):
                 "summary": description[:1000],
                 "skills": [v for v in skills if contains(j["title"] + " " + description, [v])],
                 "observedAt": j.get("observed_at"),
-                "eligibility": j.get("eligibility"),
+                **details(j, match, query.track, now),
             }
         )
     page = {"items": items, "total": result.total, "page": result.page, "pages": result.pages}
@@ -212,7 +213,7 @@ def opportunities(catalog, data, view, now, query):
             if j.get("relevant") and j["key"] in state.saved and j["key"] not in state.dismissed
         }
     )
-    return page, saved
+    return page, saved, {j["key"]: j["company"] + " · " + j["title"] for j in rows}
 
 
 def install(app):
@@ -234,6 +235,7 @@ def install(app):
                 raise HTTPException(409, "stale_workspace")
             if not body:
                 applications = cases(s)
+                history = revisions(s, profiles) if view else []
         query = OpportunityQuery(
             view="workspace",
             track=(view.preferences.track if view else None) or "summer_2027",
@@ -243,10 +245,11 @@ def install(app):
             page=body.page if body else 1,
             page_size=8 if body else 3,
         )
-        page, saved = opportunities(catalogue(app), data, view, now, query)
+        page, saved, titles = opportunities(catalogue(app), data, view, now, query)
         if body:
             return page
-        zone = ZoneInfo(view.timezone if view else "UTC")
+        zone = ZoneInfo((view.timezone if view else None) or "UTC")
+        agenda = activity(data, applications, now, zone)
         return {
             "source": "local",
             "asOf": now.isoformat(),
@@ -261,7 +264,9 @@ def install(app):
             "roles": page["items"],
             "total": page["total"],
             "track": query.track,
-            **activity(data, applications, now, zone),
+            **agenda,
+            "completion": view.completeness.percent if view else None,
+            **home(data, agenda, history, now, titles),
         }
 
     @router.get("")
