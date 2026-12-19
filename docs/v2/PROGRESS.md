@@ -129,3 +129,8 @@ See [tracker](PHASE_3_EXECUTION_TRACKER.md) for limits, rollback and next steps.
 
 [Local checkpoint](PHASE_3D_REPORT.md) from 583ee591158a1842dd7d1240deb8568a9a923ead. Eight focused integration checks passed covering filters, expiry, duplicate ordering, saved searches, bookmark conflicts and profile boundaries. Production build, lint and a live loopback Chromium journey passed including 390px filters, comparison, details, saving a search and a company lookup.
 See [tracker](PHASE_3_EXECUTION_TRACKER.md) for limits, rollback and next steps.
+
+## Phase 3E · Assisted application tracking and calendar
+
+[Local checkpoint](PHASE_3E_REPORT.md) from be41328e3fcf48cc4e163c19b0d046c1da429c9b. Ten focused tests passed, including transition, stale version, evidence, invalid target and duplicate calendar checks. Production build, lint and loopback Chromium verified drag cancellation, keyboard confirmation, list and month views.
+See [tracker](PHASE_3_EXECUTION_TRACKER.md) for limits, rollback and next steps.

@@ -34,7 +34,7 @@ export interface LocalSnapshot extends SnapshotVersion {
   total: number
   events: RecordedEvent[]
   actions: Review[]
-  applications: { id: string; title: string; company: string; status: string; at: string }[]
+  applications: Tracked[]
   counts: Record<
     'interviews' | 'deadlines' | 'assessments' | 'scheduled' | 'outstanding' | 'approvals' | 'drafts',
     number
@@ -79,4 +79,19 @@ export interface SavedSearch {
   id: string
   name: string
   criteria: Criteria
+}
+
+export interface Tracked {
+  id: string
+  title: string
+  company: string
+  status: string
+  at: string
+  version: number
+  history?: { action: string; to: string; at: string }[]
+  targets?: string[]
+  owner?: string
+  resume?: string
+  created?: string
+  submittedAt?: string
 }

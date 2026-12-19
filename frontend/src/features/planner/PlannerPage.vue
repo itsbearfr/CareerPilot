@@ -1,19 +1,22 @@
 <script setup lang="ts">
 import { useRoute } from 'vue-router'
 import type { WorkspaceData } from '@/types/demo'
+import ApplicationsBoard from './ApplicationsBoard.vue'
+import WorkspaceCalendar from './WorkspaceCalendar.vue'
 import LocalRecords from './LocalRecords.vue'
 import ActivityTimeline from './ActivityTimeline.vue'
 defineProps<{ data: WorkspaceData }>()
 const calendar = useRoute().name === 'Calendar'
 </script>
 <template>
-  <section class="inner-page">
+  <section class="inner-page" :class="{ studio: data.local }">
     <h1>{{ calendar ? 'Calendar' : 'Applications' }}</h1>
     <template v-if="data.local">
-      <p>Local records · {{ data.local.timezone }} · Read only</p>
-      <div class="agenda glass">
-        <LocalRecords :local="data.local" :view="calendar ? 'calendar' : 'applications'" />
-      </div>
+      <WorkspaceCalendar v-if="calendar" :local="data.local" />
+      <template v-else
+        ><ApplicationsBoard :local="data.local" />
+        <div class="glass"><LocalRecords :local="data.local" view="actions" /></div
+      ></template>
     </template>
     <template v-else
       ><p>

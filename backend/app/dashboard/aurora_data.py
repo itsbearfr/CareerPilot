@@ -17,6 +17,7 @@ from app.dashboard.aurora_discovery import (
     sort_key,
 )
 from app.dashboard.aurora_home import details, home, revisions
+from app.dashboard.aurora_tracking import Move, enrich, move
 from app.dashboard.product import mutate
 from app.models import Application
 from app.opportunities.projections import project_catalog
@@ -142,6 +143,12 @@ def cases(s):
     return s.execute(
         select(
             a.id,
+            a.version,
+            a.created_at,
+            a.owner,
+            a.submitted_at,
+            kind.label("kind"),
+            a.package["resume"]["version"].as_string().label("resume_version"),
             a.job_key,
             a.campaign_ref,
             a.title,
@@ -254,6 +261,9 @@ def install(app):
                 statuses = {a.job_key: a.status for a in cases(s)}
             if not body:
                 applications = cases(s)
+                zone = ZoneInfo((view.timezone if view else None) or "UTC")
+                agenda = activity(data, applications, now, zone)
+                enrich(s, agenda, applications)
                 history = revisions(s, profiles) if view else []
         filters = body.filters if body else Filters()
         query = OpportunityQuery(
@@ -275,8 +285,7 @@ def install(app):
         )
         if body:
             return page
-        zone = ZoneInfo((view.timezone if view else None) or "UTC")
-        agenda = activity(data, applications, now, zone)
+
         return {
             "source": "local",
             "asOf": now.isoformat(),
@@ -304,6 +313,11 @@ def install(app):
     @router.post("/search")
     def lookup(body: Lookup):
         return snapshot(body)
+
+    @router.post("/stage")
+    def stage(body: Move):
+        with sessions.begin() as s:
+            return move(s, body)
 
     @router.post("/companies")
     def companies(body: Lookup):

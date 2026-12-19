@@ -93,3 +93,56 @@ def test_catalogue_duplicates_missing_and_expired(connected):
     assert result["total"] == 1 and result["items"][0]["availability"] == "Expired"
     assert result["items"][0]["compensation"] == ""
     assert connected.get(ROOT).json()["roles"][1]["availability"] == "Closed"
+
+
+@pytest.mark.integration
+def test_assisted_moves_need_receipt_and_exact_version(connected, profiles):
+    from app.applications import assisted
+    from test_product_completion import PACKAGE
+
+    with profiles.sessions.begin() as s:
+        record = assisted.prepare(
+            s, dict(PACKAGE, kind="real_opportunity_local_preparation"), "example:1"
+        )
+    key = record["application_id"]
+    body = dict(id=key, version=1, target="interview", note="Test timeline", confirm=True)
+    url = ROOT + "/stage"
+    assert connected.post(url, json=body).status_code == 409
+    assert connected.post(url, json={**body, "target": "submitted"}).status_code == 422
+    with profiles.sessions.begin() as s:
+        assisted.record(
+            s,
+            key,
+            1,
+            "example:2",
+            "submitted",
+            "https://fixture.invalid/receipt",
+            "test only",
+            receipt_confirmed=True,
+        )
+    body["version"] = 2
+    assert connected.post(url, json={**body, "confirm": False}).status_code == 422
+    assert connected.post(url, json=body).is_success
+    assert connected.post(url, json=body).status_code == 409
+    assert (
+        connected.post(url, json={**body, "version": 3, "target": "assessment"}).status_code == 409
+    )
+    data = connected.get(ROOT)
+    assert "fixture.invalid/receipt" not in data.text and "Test timeline" not in data.text
+    row = data.json()["applications"][0]
+    assert row["status"] == "interview" and row["submittedAt"]
+    assert [e["to"] for e in row["history"]] == ["prepared", "submitted", "interview"]
+    assert sorted(row["targets"]) == ["offer", "rejected"]
+
+
+@pytest.mark.integration
+def test_aurora_manual_event_deduplication(connected):
+    payload = dict(
+        kind="assessment", title="Example", at=(datetime.now(UTC) + timedelta(hours=1)).isoformat()
+    )
+    for version in (1, 2):
+        assert connected.post(
+            "/api/workflows",
+            json=dict(action="deadline", expected_version=version, payload=payload),
+        ).is_success
+    assert len(connected.get(ROOT).json()["events"]) == 1
