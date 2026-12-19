@@ -79,7 +79,7 @@ const fresh = computed(() => props.data.roles.filter((r) => r.newMatch).length)
       </div>
       <AuroraRibbon />
     </section>
-    <LocalCommand v-if="local" />
+    <LocalCommand v-if="local" :assistant="local.localAssistant" />
     <CommandBar v-else @ask="(q) => store.ask(q, data)" />
     <DailyBrief v-if="local" :local="local" />
     <div class="overview-grid">

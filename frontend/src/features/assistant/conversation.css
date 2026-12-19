@@ -1,0 +1,212 @@
+dialog.conversation {
+  position: fixed;
+  inset: 0 0 0 auto;
+  margin: 0;
+  height: 100dvh;
+  max-height: 100dvh;
+  width: min(460px, 49vw);
+  max-width: 100%;
+  border-radius: 18px 0 0 18px;
+  overflow: hidden;
+  z-index: 8;
+  overflow-wrap: anywhere;
+}
+.conversation[open],
+.chat {
+  display: flex;
+  flex-direction: column;
+}
+dialog.conversation[data-size='0'] {
+  width: 390px;
+}
+dialog.conversation[data-size='2'] {
+  width: min(620px, 55vw);
+}
+dialog.conversation.expanded {
+  width: 100%;
+  border-radius: 0;
+}
+header,
+.controls,
+.context,
+.caption,
+.question-box {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+header {
+  padding: max(env(safe-area-inset-top), 10px) 12px 10px 18px;
+  border-bottom: 1px solid var(--line);
+  color: var(--accent);
+}
+h2 {
+  flex: 1;
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--text);
+}
+h3 {
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+.room {
+  flex: 1;
+  display: flex;
+  min-height: 0;
+}
+.chat {
+  min-width: 0;
+  flex: 1;
+  min-height: 0;
+}
+.scroll,
+aside {
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 18px;
+  flex: 1;
+}
+aside {
+  background: var(--bg);
+  display: none;
+}
+.browsing aside {
+  display: block;
+}
+.browsing .chat {
+  display: none;
+}
+aside button {
+  display: block;
+  text-align: left;
+  width: 100%;
+  margin: 4px 0;
+}
+aside input,
+.controls input,
+.question-box {
+  padding: 10px;
+  background: var(--field);
+  border: 1px solid var(--edge);
+  border-radius: 12px;
+  width: 100%;
+  margin: 12px 0;
+}
+.reading {
+  max-width: 760px;
+  margin: auto;
+}
+.controls {
+  flex-wrap: wrap;
+  padding-block: 10px;
+}
+.conversation :deep(button) {
+  min-width: 40px;
+  min-height: 40px;
+  padding: 7px 10px;
+  border-radius: 10px;
+}
+header button,
+.context button,
+.question-box button {
+  display: grid;
+  place-items: center;
+}
+.controls button,
+button[aria-current='true'],
+.question-box button {
+  background: var(--active);
+  color: var(--accent);
+}
+.conversation :deep(button:enabled:hover) {
+  background: var(--hover);
+  color: var(--text);
+  box-shadow: 0 0 0 1px var(--edge);
+}
+.intro {
+  margin: 4vh auto 12px;
+  color: var(--secondary);
+  line-height: 1.7;
+}
+.intro h3 {
+  margin: 14px 0;
+  color: var(--text);
+}
+.intro svg {
+  color: var(--accent);
+}
+footer {
+  border-top: 1px solid var(--line);
+  padding: 0 16px max(10px, env(safe-area-inset-bottom));
+  max-height: 48dvh;
+  overflow: auto;
+}
+.question-box {
+  margin: 10px 0 5px;
+}
+textarea {
+  flex: 1;
+  min-width: 0;
+  resize: vertical;
+  max-height: 22dvh;
+  padding: 4px;
+}
+.caption,
+.context {
+  color: var(--secondary);
+  font-size: var(--small);
+  justify-content: space-between;
+}
+.caption input {
+  width: 70px;
+  accent-color: var(--accent);
+}
+.context summary {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+.context details {
+  min-width: 0;
+  flex: 1;
+  color: var(--accent);
+}
+@media (min-width: 901px) {
+  .expanded aside {
+    display: block;
+    flex: 0 0 280px;
+  }
+  .expanded .chat {
+    display: flex;
+  }
+  .expanded .history-button {
+    display: none;
+  }
+  .expanded .scroll {
+    padding: 30px;
+  }
+}
+@media (max-width: 900px) {
+  .conversation :deep(button) {
+    min-height: 44px;
+    min-width: 44px;
+  }
+  textarea {
+    font-size: 16px;
+  }
+}
+@media (max-height: 500px) {
+  header {
+    padding-block: 2px;
+  }
+  .question-box {
+    margin: 2px 0;
+    padding: 2px;
+  }
+  .caption {
+    display: none;
+  }
+}

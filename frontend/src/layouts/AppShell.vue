@@ -10,6 +10,11 @@ import QueryState from '@/components/ui/QueryState.vue'
 import { Button } from '@/components/ui/button'
 import Sidebar from './Sidebar.vue'
 
+import { useConversation } from '@/stores/conversation'
+const chat = useConversation()
+const ConversationPanel = defineAsyncComponent(
+  () => import('@/features/assistant/ConversationPanel.vue'),
+)
 const Panels = defineAsyncComponent(() => import('./Panels.vue'))
 const { data, isError, issue } = useDashboard()
 // A failed dynamic import may be cached for the lifetime of the document.
@@ -17,6 +22,17 @@ function reloadDashboard() {
   window.location.reload()
 }
 const store = useWorkspace()
+watch(
+  () => store.panel,
+  (panel) => {
+    if (panel !== 'assistant' || !data.value?.local?.localAssistant) return
+    const role = store.selected
+    store.close()
+    chat.start(
+      role ? { kind: 'role', key: role.id, label: role.title + ' · ' + role.company } : undefined,
+    )
+  },
+)
 const { collapsed } = useDisplay()
 const route = useRoute()
 const label = computed(() => String(route.name ?? 'Overview'))
@@ -24,7 +40,13 @@ function skip() {
   document.getElementById('main')?.focus()
 }
 function shortcuts(e: KeyboardEvent) {
-  if (!data.value || store.panel || e.isComposing || e.altKey) return
+  if (!data.value || store.panel || e.isComposing || document.querySelector('dialog:modal')) return
+  if (data.value.local?.localAssistant && e.altKey && e.key.toLowerCase() === 'j') {
+    e.preventDefault()
+    chat.start()
+    return
+  }
+  if (e.altKey) return
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
     e.preventDefault()
     store.open('search')
@@ -133,6 +155,7 @@ watch(
         />
       </main>
     </div>
+    <ConversationPanel v-if="data?.local?.localAssistant && chat.opened" :local="data.local" />
     <Panels v-if="store.panel && data" :data="data" />
     <div class="toast-region" role="status">
       <span v-if="store.toast">{{ store.toast }}</span>

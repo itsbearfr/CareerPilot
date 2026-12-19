@@ -1,0 +1,315 @@
+<script setup lang="ts">
+import { computed, ref, nextTick, onMounted, onBeforeUnmount, watch } from 'vue'
+import { useQuery, useQueryClient } from '@tanstack/vue-query'
+import { ArrowUp, Maximize2, Minimize2, Plus, Sparkles, X, History } from '@lucide/vue'
+import { useConversation, type Message } from '@/stores/conversation'
+import { useWorkspace } from '@/stores/workspace'
+import { api, message, WorkspaceError } from '@/api/local'
+import type { LocalSnapshot } from '@/types/local'
+import LocalMessage from './LocalMessage.vue'
+defineProps<{ local: LocalSnapshot }>()
+const client = useQueryClient(),
+  store = useWorkspace(),
+  chat = useConversation()
+const { data, isError, refetch, isFetching } = useQuery({
+  queryKey: ['conversations'],
+  queryFn: ({ signal }) =>
+    api<{ turns: Message[]; titles: Record<string, string> }>('/assistant', 'GET', undefined, signal),
+  gcTime: 0,
+  retry: false,
+})
+const log = ref<HTMLElement>(),
+  composer = ref<HTMLTextAreaElement>(),
+  box = ref<HTMLDialogElement>()
+const wide = window.matchMedia('(min-width: 901px)')
+const mobile = ref(!wide.matches),
+  expanded = computed(() => chat.full || mobile.value)
+const search = ref(''),
+  showHistory = ref(false),
+  title = ref(''),
+  editing = ref(''),
+  notice = ref(''),
+  size = ref(1)
+const turns = computed(() => data.value?.turns.filter((t) => t.thread === chat.thread) ?? [])
+const threads = computed(() => {
+  const all = new Map<string, { title: string; last: Message; match: boolean }>()
+  const q = search.value.toLowerCase()
+  for (const t of data.value?.turns ?? []) {
+    const old = all.get(t.thread)
+    const name = data.value?.titles[t.thread] || old?.title || t.question.slice(0, 64)
+    all.delete(t.thread)
+    all.set(t.thread, {
+      title: name,
+      last: t,
+      match: old?.match || [name, t.question, t.text].some((v) => v.toLowerCase().includes(q)),
+    })
+  }
+  return [...all].reverse()
+})
+const current = computed(() => threads.value.find(([id]) => id === chat.thread)?.[1])
+const prompts = computed(() =>
+  chat.context?.kind === 'role'
+    ? ['Explain my eligibility and gaps', 'Draft enquiry']
+    : chat.context?.kind === 'profile'
+      ? ['Show profile skills']
+      : chat.context?.kind === 'application'
+        ? ['Application status']
+        : ['Saved opportunities', 'Upcoming interviews', 'My profile'],
+)
+function resize() {
+  mobile.value = !wide.matches
+}
+function focus() {
+  nextTick(() => {
+    if (log.value) log.value.scrollTop = log.value.scrollHeight
+    composer.value?.focus({ preventScroll: true })
+  })
+}
+function display() {
+  const el = box.value
+  if (!el) return
+  el.close()
+  if (expanded.value) el.showModal()
+  else el.show()
+  focus()
+}
+function select(t?: Message) {
+  chat.select(t?.thread, t?.context)
+  editing.value = ''
+  showHistory.value = false
+  notice.value = ''
+  focus()
+}
+async function change(action: 'ask' | 'rename' | 'delete', prompt?: string) {
+  const text = (
+    prompt ?? (action === 'ask' ? chat.input : action === 'rename' ? title.value : 'Delete')
+  ).trim()
+  if (!text || chat.busy || !store.versions || isError.value) return
+  chat.busy = true
+  notice.value = ''
+  const ctx = chat.context
+  try {
+    await api('/assistant', 'POST', {
+      ...store.versions,
+      action,
+      text,
+      thread: chat.thread,
+      context: action === 'ask' && ctx ? { kind: ctx.kind, key: ctx.key } : null,
+    })
+    if (action === 'ask') chat.input = ''
+    editing.value = ''
+    await client.invalidateQueries()
+    chat.busy = false
+    if (action === 'delete') select()
+    else focus()
+  } catch (error) {
+    // A write may have succeeded even if its response was lost.
+    if (error instanceof WorkspaceError && error.status === 409) {
+      chat.context = null
+      notice.value = 'The workspace changed. Check the conversation and reselect any context.'
+      await client.invalidateQueries()
+    } else store.fail(error)
+  } finally {
+    chat.busy = false
+  }
+}
+watch(expanded, display)
+watch(
+  () => chat.context,
+  () => {
+    showHistory.value = false
+    editing.value = ''
+    focus()
+  },
+)
+watch(
+  () => [chat.quick, data.value],
+  () => {
+    if (chat.quick && data.value) {
+      chat.quick = false
+      void change('ask')
+    }
+  },
+  { immediate: true },
+)
+watch(data, (_, prev) => {
+  if (!prev) focus()
+})
+onMounted(() => {
+  wide.addEventListener('change', resize)
+  display()
+})
+onBeforeUnmount(() => {
+  wide.removeEventListener('change', resize)
+  box.value?.close()
+})
+function rename(name: string) {
+  title.value = name
+  editing.value = 'rename'
+}
+</script>
+<template>
+  <dialog
+    ref="box"
+    class="conversation"
+    :class="{ expanded }"
+    :data-size="size"
+    aria-label="Local assistant"
+    @cancel.prevent="chat.opened = false"
+    @keydown.esc.prevent="chat.opened = false"
+  >
+    <header>
+      <Sparkles :size="19" />
+      <h2>Assistant</h2>
+      <button
+        aria-label="Conversation history"
+        :aria-expanded="showHistory"
+        class="history-button"
+        @click="showHistory = !showHistory"
+      >
+        <History :size="18" />
+      </button>
+      <button aria-label="New conversation" :disabled="chat.busy" @click="select()">
+        <Plus :size="19" />
+      </button>
+      <button
+        v-if="!mobile"
+        :aria-label="expanded ? 'Dock assistant' : 'Expand assistant'"
+        @click="chat.full = !chat.full"
+      >
+        <Minimize2 v-if="expanded" :size="18" /><Maximize2 v-else :size="18" />
+      </button>
+      <button aria-label="Close assistant" @click="chat.opened = false"><X :size="20" /></button>
+    </header>
+    <section class="room" :class="{ browsing: showHistory }">
+      <aside aria-label="Conversations">
+        <h3>History</h3>
+        <input
+          v-model="search"
+          type="search"
+          aria-label="Search conversations"
+          placeholder="Search conversations"
+        />
+        <button
+          v-for="[id, item] in threads.filter(([, v]) => v.match)"
+          :key="id"
+          :aria-current="chat.thread === id"
+          :disabled="chat.busy"
+          @click="select(item.last)"
+        >
+          {{ item.title }}
+        </button>
+        <p v-if="!threads.some(([, v]) => v.match)">No conversations found.</p>
+      </aside>
+      <div class="chat">
+        <div class="scroll" ref="log" tabindex="0" role="region" aria-label="Messages">
+          <div class="reading">
+            <p v-if="isError" role="alert">
+              {{ message(null) }} <button @click="refetch()">Retry history</button>
+            </p>
+            <div v-else-if="current">
+              <h3>{{ current.title }}</h3>
+              <div v-if="!editing" class="controls">
+                <button @click="rename(current.title)">Rename</button
+                ><button v-if="turns.every((t) => t.local)" @click="editing = 'delete'">
+                  Delete conversation
+                </button>
+              </div>
+              <form class="controls" v-else-if="editing === 'rename'" @submit.prevent="change('rename')">
+                <input required maxlength="80" aria-label="Conversation title" v-model="title" /><button
+                  :disabled="!title.trim() || chat.busy"
+                >
+                  Save title</button
+                ><button type="button" @click="editing = ''">Cancel</button>
+              </form>
+              <div class="controls" v-else>
+                Remove this conversation permanently?<button
+                  :disabled="chat.busy"
+                  @click="change('delete')"
+                >
+                  Confirm deletion</button
+                ><button @click="editing = ''">Cancel</button>
+              </div>
+              <LocalMessage
+                v-for="(t, i) in turns"
+                :key="chat.thread + i"
+                :turn="t"
+                :zone="local.timezone"
+              />
+            </div>
+            <div v-else-if="data" class="intro">
+              <Sparkles :size="28" />
+              <h3>What would you like to explore?</h3>
+              <p>
+                Use your local records to check fit, review upcoming events or prepare an unsent enquiry.
+              </p>
+            </div>
+            <p v-if="notice" role="alert">{{ notice }}</p>
+            <div class="controls" v-if="data && !isError">
+              <button v-for="p in prompts" :key="p" :disabled="chat.busy" @click="change('ask', p)">
+                {{ p }}
+              </button>
+            </div>
+          </div>
+        </div>
+        <footer>
+          <div class="reading">
+            <div v-if="chat.context" class="context">
+              <details>
+                <summary>{{ chat.context.kind }} · {{ chat.context.label }}</summary>
+                {{ chat.context.label }}
+              </details>
+              <button aria-label="Remove context" :disabled="chat.busy" @click="chat.context = null">
+                <X :size="16" />
+              </button>
+            </div>
+            <form class="question-box" @submit.prevent="change('ask')">
+              <textarea
+                ref="composer"
+                rows="2"
+                aria-label="Ask local assistant"
+                v-model="chat.input"
+                maxlength="3000"
+                placeholder="Ask about your workspace…"
+                @keydown.enter.exact="
+                  (e) => {
+                    if (!e.isComposing) {
+                      e.preventDefault()
+                      change('ask')
+                    }
+                  }
+                "
+              />
+              <button
+                aria-label="Ask question"
+                :disabled="!data || isError || !chat.input.trim() || chat.busy"
+              >
+                <ArrowUp :size="18" />
+              </button>
+            </form>
+            <div class="caption">
+              <span role="status"
+                >{{
+                  chat.busy
+                    ? 'Updating conversation…'
+                    : isFetching
+                      ? 'Loading messages…'
+                      : 'Local tools · Live AI and sending disabled'
+                }}{{ local.planningStopped ? ' · STOP' : '' }}</span
+              >
+              <input
+                v-if="!expanded"
+                type="range"
+                min="0"
+                max="2"
+                aria-label="Assistant width"
+                v-model.number="size"
+              />
+            </div>
+          </div>
+        </footer>
+      </div>
+    </section>
+  </dialog>
+</template>
+<style scoped src="./conversation.css"></style>

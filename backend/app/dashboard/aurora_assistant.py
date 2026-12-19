@@ -1,0 +1,304 @@
+"""Local projections of the shared conversation log. No provider or execution calls."""
+
+import re
+from datetime import UTC, datetime
+from typing import Literal
+from zoneinfo import ZoneInfo
+
+from fastapi import HTTPException
+from pydantic import BaseModel, ConfigDict, Field
+
+from app.assistant import conversation, intents, retrieval
+from app.assistant.service import Workspace
+from app.opportunities.identity import legacy_key
+from app.opportunities.projections import project_catalog
+from app.opportunities.search import matching_for
+from app.profiles.store import active
+from app.repositories.planning import state
+
+
+class Context(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    kind: Literal["role", "application", "profile"]
+    key: str = Field(min_length=1, max_length=100)
+
+
+class Command(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    thread: str = Field(pattern="^(legacy|[a-zA-Z0-9_-]{16,100})$")
+    version: int = Field(ge=1)
+    profileVersion: int | None = Field(ge=1)
+    action: Literal["ask", "rename", "delete"] = "ask"
+    text: str = Field(min_length=1, max_length=3000)
+    context: Context | None = None
+
+
+def history_kind(answer):
+    status = (answer.get("outreach_action") or {}).get("status")
+    return {
+        "preview": "Proposed action · Approval required",
+        "completed": "Completed request",
+        "authorized": "Authorized execution",
+        "failed": "Failed action",
+        "held": "Held",
+        "reconciliation_required": "Uncertain · Check before retrying",
+    }.get(status, "History")
+
+
+def transcript(data, catalog):
+    turns = []
+    jobs = {j["application_url"]: j for j in catalog}
+    for turn in data.get("chat", [])[-60:]:
+        a = turn.get("answer", {})
+        key = turn.get("conversation_id", "legacy")
+        ref = a.get("aurora_context")
+        job = jobs.get(a.get("context_id"))
+        if not ref and job:
+            ref = dict(
+                kind="role", key=legacy_key(job), label=job["title"] + " · " + job["company"]
+            )
+        turns.append(
+            dict(
+                thread=key,
+                question=turn.get("question", ""),
+                text=a.get("text") or "See original conversation for details.",
+                at=a.get("checked_at"),
+                kind=a.get("aurora_kind") or history_kind(a),
+                context=ref,
+                local=a.get("mode") == "aurora_local",
+                draft=a.get("aurora_draft"),
+                rows=a.get("aurora_rows", []),
+                source=a.get("aurora_source"),
+            )
+        )
+    return dict(turns=turns, titles=data.get("aurora_titles", {}))
+
+
+def install(router, app, overview, catalogue):
+    @router.get("/assistant")
+    def read():
+        return transcript(app.state.assistant.read(), catalogue(app))
+
+    @router.post("/assistant")
+    def change(body: Command):
+        snapshot = overview() if body.action == "ask" else None
+        with app.state.sessions.begin() as s:
+            row = state(s)
+            view = app.state.profiles.read_in(s)
+            if view and view.onboarding.origin == "demo":
+                view = None
+            if (
+                row.version != body.version
+                or (view.version if view else None) != body.profileVersion
+                or (
+                    snapshot
+                    and (
+                        snapshot["version"] != body.version
+                        or snapshot["profileVersion"] != body.profileVersion
+                    )
+                )
+            ):
+                raise HTTPException(409, "reload_conversation")
+
+            def update(data):
+                if body.action != "ask" and not conversation.history(data, body.thread):
+                    raise HTTPException(409, "missing_thread")
+                if body.action == "delete":
+                    if any(
+                        t.get("answer", {}).get("mode") != "aurora_local"
+                        for t in data.get("chat", [])
+                        if t.get("conversation_id", "legacy") == body.thread
+                    ):
+                        raise HTTPException(409, "legacy_history_preserved")
+                    data["chat"] = [
+                        t for t in data["chat"] if t.get("conversation_id", "legacy") != body.thread
+                    ]
+                    data.get("aurora_titles", {}).pop(body.thread, None)
+                elif body.action == "rename":
+                    if not body.text.strip() or len(body.text) > 80:
+                        raise HTTPException(422, "title_required")
+                    data.setdefault("aurora_titles", {})[body.thread] = body.text.strip()
+                else:
+                    answer = read_answer(body, view, catalogue(app), snapshot, data)
+                    data["chat"] = [
+                        *data.get("chat", []),
+                        dict(question=body.text, answer=answer, conversation_id=body.thread),
+                    ][-60:]
+                ids = {t.get("conversation_id", "legacy") for t in data["chat"]}
+                data["aurora_titles"] = {
+                    k: v for k, v in data.get("aurora_titles", {}).items() if k in ids
+                }
+
+            Workspace.change_in(s, update)
+            return {"version": row.version, "external_action": False}
+
+
+def read_answer(body, view, catalog, overview, assistant):
+    q = body.text.strip()
+    if not q:
+        raise HTTPException(422, "empty_question")
+    now = datetime.now(UTC)
+    answer = dict(
+        checked_at=now.isoformat(),
+        external_action=False,
+        mode="aurora_local",
+        application_automation="parked",
+        conversation_id=body.thread,
+        context_id=None,
+        aurora_context=None,
+    )
+
+    def reply(text, kind="Information", rows=None, source="Local workspace"):
+        return {
+            **answer,
+            "text": text,
+            "aurora_kind": kind,
+            "aurora_source": source,
+            "aurora_rows": rows or [],
+        }
+
+    context = body.context
+    job = None
+    case = None
+    if context:
+        if context.kind == "role":
+            job = next((j for j in catalog if legacy_key(j) == context.key), None)
+            if not job:
+                raise HTTPException(409, "role_unavailable")
+            label = job["title"] + " · " + job["company"]
+            answer["context_id"] = job["application_url"]
+        elif context.kind == "application":
+            case = next((a for a in overview["applications"] if a["id"] == context.key), None)
+            if not case:
+                raise HTTPException(409, "case_unavailable")
+            label = case["title"] + " · " + case["company"]
+        else:
+            if not view or str(view.revision) != context.key:
+                raise HTTPException(409, "profile_changed")
+            label = f"Profile revision {view.revision}"
+        answer["aurora_context"] = {**context.model_dump(), "label": label}
+    route = intents.intent(q)["kind"]
+    lower = q.casefold()
+    if route == "send" or re.search(
+        r"\b(send|apply|submit|approve|execute|activate|schedule|retry)\b", lower
+    ):
+        return reply(
+            "No external action was taken. Use the original review workflow. "
+            "STOP, exact approval, contact verification and budget checks still apply. "
+            "Uncertain outcomes require manual reconciliation.",
+            "Blocked",
+        )
+    if "draft" in lower or "enquiry" in lower:
+        if not job:
+            return reply("Select an opportunity to preview an enquiry.")
+        if job.get("closed") or job.get("link_status") in {"removed", "closed"}:
+            return reply("This listing is closed. Check current source information.", "Blocked")
+        draft = dict(
+            company=job["company"],
+            recipient=None,
+            subject="Enquiry about " + job["title"],
+            body=f"Hello,\n\nCould you confirm whether the {job['title']} "
+            f"position at {job['company']} is still accepting applications? "
+            "I would appreciate details about the requirements and next steps."
+            "\n\nThank you.",
+            resume=overview["activeResume"],
+        )
+        return {
+            **reply(
+                "Unsent enquiry · Verify the recipient and review the exact content "
+                "before any approval.",
+                "Draft",
+            ),
+            "aurora_draft": draft,
+        }
+    if "saved" in lower:
+        saved = set(overview["saved"])
+        return reply(
+            f"{len(saved)} saved opportunities.",
+            rows=[[j["company"], j["title"]] for j in catalog if legacy_key(j) in saved][:10],
+        )
+    if any(word in lower for word in ("interview", "deadline", "assessment", "calendar")):
+        kinds = [k for k in ("interview", "deadline", "assessment") if k in lower]
+        pending = [e for e in overview["events"] if not kinds or e["kind"] in kinds]
+        return reply(
+            f"{len(pending)} recorded events from today · " + overview["timezone"],
+            rows=[
+                [
+                    e["title"],
+                    e["kind"],
+                    datetime.fromisoformat(e["at"])
+                    .astimezone(ZoneInfo(overview["timezone"]))
+                    .strftime("%d %b %Y %H:%M"),
+                ]
+                for e in pending[:20]
+            ],
+        )
+    if case or "application" in lower:
+        records = [case] if case else overview["applications"]
+        held = any(a["status"] == "needs_verification" for a in records)
+        return reply(
+            "Manual reconciliation required. Do not retry."
+            if held
+            else f"{len(records)} assisted records.",
+            "Uncertain" if held else "Information",
+            [[a["title"], a["company"], a["status"]] for a in records[:20]],
+        )
+    if "profile" in lower or (context and context.kind == "profile"):
+        if not view:
+            return reply("No connected profile.")
+        return reply(
+            f"Revision {view.revision} · {view.completeness.percent}% complete · "
+            f"{view.completeness.pending} proposals pending.",
+            rows=[
+                ["Confirmed skill", f.value]
+                for f in view.facts
+                if f.kind == "skill" and active(f) and f.source != "demo"
+            ][:20],
+        )
+    if (route == "opportunities" and not job) or "find" in lower or "search" in lower:
+        result = intents.opportunity_answer(catalog, q, now=now)
+        rows = [
+            [j.get("title"), j.get("company"), j.get("location")]
+            for j in result.get("opportunities", [])[:10]
+        ]
+        return reply(
+            "Catalogue results · check current availability in Discover."
+            if rows
+            else "No matching opportunities.",
+            "Recommendation",
+            rows,
+        )
+    if job:
+        projected = project_catalog([job])[0]
+        matching = matching_for(projected, overview["track"]) or {}
+        policy = matching.get("application_policy", {})
+        eligibility = policy.get("eligibility") or projected.get("eligibility") or "unknown"
+        base = (
+            assistant.get("documents", {}).get(assistant.get("base_id"), {})
+            if overview["activeResume"]
+            else {}
+        )
+        facts = (
+            " ".join(
+                f.value
+                for f in view.facts
+                if active(f) and f.source != "demo" and f.kind == "skill"
+            )
+            if view
+            else ""
+        )
+        report = retrieval.explain_jd(job.get("description") or "", base.get("text") or facts)
+        return reply(
+            conversation.fit_text(report),
+            rows=[
+                ["Eligibility", eligibility],
+                ["Recorded score", matching.get("alignment_score")],
+                ["Requirements", policy.get("explanation")],
+            ],
+            source=job.get("source") or "Local listing",
+        )
+    return reply(
+        "Live AI is disabled. Ask about saved opportunities, interviews, "
+        "applications or your profile, or select a listing to compare evidence.",
+        "Provider unavailable",
+    )

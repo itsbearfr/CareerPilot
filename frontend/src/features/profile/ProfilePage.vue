@@ -10,6 +10,8 @@ import ProfileHistory from './ProfileHistory.vue'
 import ProfilePreferences from './ProfilePreferences.vue'
 import ResumeReview from './ResumeReview.vue'
 import { readDemo } from '@/api/demo'
+import { useConversation } from '@/stores/conversation'
+const chat = useConversation()
 const props = defineProps<{ data: WorkspaceData }>()
 const steps = [
   'personal',
@@ -101,6 +103,19 @@ function reload() {
   <section class="studio inner-page">
     <div class="bar">
       <h1>My profile</h1>
+      <button
+        v-if="data.local?.localAssistant && view && !sample"
+        class="text-action"
+        @click="
+          chat.start({
+            kind: 'profile',
+            key: String(view.revision),
+            label: 'Profile revision ' + view.revision,
+          })
+        "
+      >
+        Ask about this profile
+      </button>
       <RouterLink to="/settings">Settings</RouterLink>
     </div>
     <p role="status" v-if="isPending">Loading local profile…</p>

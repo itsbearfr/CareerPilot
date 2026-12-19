@@ -11,8 +11,8 @@ No Phase 4 implementation. The reports below supply the detailed coverage matrix
 | 3D.1–6 Discover | Versioned search and bookmarks | Add filters, views, details, comparison, companies and saved searches | 500+ listings, conflicts, restore and keyboard | Verified locally | No crawling |
 | 3E.1–4 Tracking | Read-only assisted records and agenda | Audit transitions, implement board, evidence, manual changes and monthly calendar | Conflict, rollback, holds, dates and keyboard | Verified locally | No submission |
 | 3F.1–6 Candidate | Profile API and original editor | Add onboarding, facts, history, preferences, documents and settings | Upload, reject, restore and stale edits | Verified locally | Local documents only |
-| 3G.1–5 Assistant | Stored conversations and separate demo | Share a thread across quick, docked and full modes | Restore, context, drafts, unavailable provider, unsafe content | In progress | No activation |
-| 3H.1–9 Verification | 3B regression baseline | Exercise workflows, accessibility, performance and release checks | Full identity comparison and local audit | Pending | Browser support measured locally |
+| 3G.1–5 Assistant | Stored conversations and separate demo | Share a thread across quick, docked and full modes | Restore, context, drafts, unavailable provider, unsafe content | Verified locally | No activation |
+| 3H.1–9 Verification | 3B regression baseline | Exercise workflows, accessibility, performance and release checks | Full identity comparison and local audit | In progress | Browser support measured locally |
 
 Each entry records its starting commit. Exact changed files are available from
 `git diff --name-only START END` with the next entry's start as END or HEAD for the last entry.
@@ -61,3 +61,14 @@ Local checkpoint starting at 68b76578b4a47c015bb5b3c9c025559406eba7ed. [Report](
 - With 500 test listings the overview median was 53.5 ms across five warm requests and 10 SQL statements. Profile editing loads on demand.
 - Portfolio URLs carry supported professional links. There is no separate social-network schema. Existing preference fields outside these editors are preserved. Uploads require readable text. No OCR, new generation or external integration activation.
 - Next step · 3G.
+
+## 3G · Unified contextual assistant
+
+Local checkpoint starting at c6b3769a037c41b1826aafc7495148ecf68e072a. [Report](PHASE_3G_REPORT.md).
+
+- One authenticated conversation log backs quick questions, the adjustable desktop dock and the full dialog. Alt+J opens the assistant. A dashboard question starts without an implicit reference. Explicit opportunity, application and profile references can be inspected, removed or replaced. Saved thread selection restores the last recorded reference. The server rechecks record identity and profile revision. Search, rename and deletion with confirmation operate on the existing bounded history. Legacy turns are protected against deletion.
+- Changed files include `backend/app/dashboard/aurora_assistant.py`, `backend/app/dashboard/aurora_data.py`, `backend/tests/test_aurora_phase3.py`, `frontend/src/stores/conversation.ts`, `frontend/src/features/overview/LocalCommand.vue`, `frontend/src/features/overview/OverviewPage.vue`, `frontend/src/features/profile/ProfilePage.vue`, `frontend/src/features/planner/ApplicationsBoard.vue`, `frontend/src/features/assistant/ConversationPanel.vue`, `frontend/src/features/assistant/conversation.css`, `frontend/src/features/assistant/LocalMessage.vue`, `frontend/src/layouts/AppShell.vue`, `frontend/src/types/local.ts`, `frontend/src/features/profile/FactEditor.vue` (formatter only), the report, tracker, progress log, publication allowlist and manifest.
+- 71 targeted cases passed including controlled model consent, recovery, legacy retention, blocked requests, STOP and version checks. Ruff, typechecked production build, lint and a disposable Chromium workflow passed. Tested switching modes, history restoration, replacement of opportunity context, mobile Enter, escaped text, rename, deletion, provider unavailability and unsent previews. Session expiry across screens is included in 3H.
+- The connected conversation chunk adds 4.37 kB gzip JS and 1.33 kB gzip CSS on demand. Five warm 500-listing reads measured 22.3 ms median for overview and 19.9 ms for search.
+- Local tools only. No streaming contract, generated content provider, authorization or execution controls in this view. History is bounded to the existing last 60 turns across conversations. Draft approval, contact selection and reconciliation remain in existing workflows. Physical mobile keyboard and screen reader checks remain manual.
+- Next step · 3H.

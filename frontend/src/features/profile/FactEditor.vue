@@ -98,8 +98,9 @@ function decide(id: string, action: string) {
     <p v-if="!facts.length">No facts here yet.</p>
     <article class="brief-row" v-for="f in facts" :key="f.id">
       <div class="bar">
-        <strong>{{ f.value }}</strong
-        ><span>{{ f.kind.replaceAll('_', ' ') }} · {{ f.status }} · {{ f.source }}</span>
+        <strong>{{ f.value }}</strong><span
+          >{{ f.kind.replaceAll('_', ' ') }} · {{ f.status }} · {{ f.source }}</span
+        >
       </div>
       <p v-if="f.category || f.proficiency">{{ f.category }} {{ f.proficiency }}</p>
       <blockquote v-if="f.quote">{{ f.quote }}</blockquote>

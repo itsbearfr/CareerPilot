@@ -139,3 +139,8 @@ See [tracker](PHASE_3_EXECUTION_TRACKER.md) for limits, rollback and next steps.
 
 [Local checkpoint](PHASE_3F_REPORT.md) from 68b76578b4a47c015bb5b3c9c025559406eba7ed. 39 targeted profile and Aurora cases passed. 11 Vitest tests, lint and production build passed. Chromium covered phone onboarding, DOCX proposals, confirmation, rejection, local base selection, persisted bookmarks, editing, restore, two windows, preferences, settings and previews.
 See [tracker](PHASE_3_EXECUTION_TRACKER.md) for limits, rollback and next steps.
+
+## Phase 3G · Unified contextual assistant
+
+[Local checkpoint](PHASE_3G_REPORT.md) from c6b3769a037c41b1826aafc7495148ecf68e072a. 71 targeted cases passed including controlled model consent, recovery, legacy retention, blocked requests, STOP and version checks. Ruff, typechecked production build, lint and a disposable Chromium workflow passed. Tested switching modes, history restoration, replacement of opportunity context, mobile Enter, escaped text, rename, deletion, provider unavailability and unsent previews. Session expiry across screens is included in 3H.
+See [tracker](PHASE_3_EXECUTION_TRACKER.md) for limits, rollback and next steps.

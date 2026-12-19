@@ -174,3 +174,84 @@ def test_aurora_profile_roundtrip_and_limits(connected):
     )
     assert connected.get(ROOT).json()["planningStopped"] is True
     assert connected.get(ROOT).json()["activeResume"] is None
+
+
+@pytest.mark.integration
+def test_chat_history_and_draft_controls(connected, profiles):
+    from app.assistant.conversation import history
+    from app.repositories.planning import PlanningState
+
+    http = connected
+    url = ROOT + "/assistant"
+
+    def ask(text, **updates):
+        view = http.get(ROOT).json()
+        return http.post(
+            url,
+            json={
+                "version": view["version"],
+                "profileVersion": None,
+                "thread": "a" * 32,
+                "text": text,
+                **updates,
+            },
+        )
+
+    key = http.get(ROOT).json()["roles"][0]["id"]
+    ref = {"kind": "role", "key": key}
+    assert ask("Draft enquiry", context=ref).is_success
+    old = {
+        "version": 1,
+        "profileVersion": None,
+        "thread": "a" * 32,
+        "text": "Draft enquiry",
+        "context": ref,
+    }
+    assert http.post(url, json=old).status_code == 409
+    assert ask("send 1 email").is_success
+    assert ask("Draft enquiry", context=None).is_success
+    assert ask("Show eligibility", context={"kind": "role", "key": "missing"}).status_code == 409
+    assert ask("Saved opportunities", thread="b" * 32).is_success
+    with profiles.sessions() as s:
+        data = s.get(PlanningState, "operator").data
+    turns = history(data["assistant"], "a" * 32)
+    assert len(turns) == 3 and not any(t["answer"]["external_action"] for t in turns)
+    messages = http.get(url).json()["turns"]
+    assert messages[0]["draft"]["recipient"] is None
+    assert messages[1]["kind"] == "Blocked" and not messages[2]["draft"]
+    assert "application_url" not in http.get(url).text
+    assert data["planning_stopped"] is True
+    assert ask("Review", action="rename").is_success
+    assert ask("Delete", action="delete").is_success
+    assert len(http.get(url).json()["turns"]) == 1
+
+
+@pytest.mark.integration
+def test_legacy_log_bounded_and_protected(connected, profiles):
+    with profiles.sessions.begin() as s:
+        row = state(s)
+        legacy = {
+            "question": "Old turn",
+            "answer": {
+                "text": "<script>example</script>",
+                "outreach_action": {"status": "reconciliation_required"},
+            },
+        }
+        row.data = {**row.data, "assistant": {"chat": [legacy] * 60}}
+    url = ROOT + "/assistant"
+    snapshot = connected.get(ROOT).json()
+    payload = {
+        "version": snapshot["version"],
+        "profileVersion": None,
+        "thread": "legacy",
+        "text": "Delete",
+        "action": "delete",
+    }
+    assert connected.post(url, json=payload).status_code == 409
+    assert connected.post(
+        url, json={**payload, "action": "ask", "text": "find internships"}
+    ).is_success
+    turns = connected.get(url).json()["turns"]
+    assert len(turns) == 60 and turns[0]["kind"].startswith("Uncertain")
+    assert turns[-1]["local"] and turns[-1]["kind"] == "Recommendation"
+    assert not any(t["local"] for t in turns[:-1])

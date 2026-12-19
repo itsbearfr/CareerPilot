@@ -19,6 +19,7 @@ export interface Review {
 }
 export interface LocalSnapshot extends SnapshotVersion {
   source: 'local'
+  localAssistant?: boolean
   planningStopped?: boolean
   activeResume?: number | null
   searches?: SavedSearch[]

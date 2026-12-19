@@ -288,6 +288,7 @@ def install(app):
 
         return {
             "source": "local",
+            "localAssistant": True,
             "asOf": now.isoformat(),
             "timezone": zone.key,
             "name": next(iter(profile_facts(view, "full_name")), None),
@@ -373,4 +374,7 @@ def install(app):
                 "saved": body.key in result["saved"],
             }
 
+    from app.dashboard.aurora_assistant import install as install_chat
+
+    install_chat(router, app, snapshot, catalogue)
     app.include_router(router)

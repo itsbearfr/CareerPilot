@@ -5,6 +5,8 @@ import type { LocalSnapshot, Tracked } from '@/types/local'
 import { api, stamp, message, WorkspaceError } from '@/api/local'
 import { useWorkspace } from '@/stores/workspace'
 import AccessibleModal from '@/components/ui/AccessibleModal.vue'
+import { useConversation } from '@/stores/conversation'
+const chat = useConversation()
 const props = defineProps<{ local: LocalSnapshot }>()
 const client = useQueryClient(),
   store = useWorkspace()
@@ -70,6 +72,10 @@ async function report() {
     await client.invalidateQueries()
     busy.value = false
   }
+}
+function discuss(a: Tracked) {
+  chat.start({ kind: 'application', key: a.id, label: a.title + ' · ' + a.company })
+  selected.value = undefined
 }
 </script>
 <template>
@@ -143,6 +149,9 @@ async function report() {
   <AccessibleModal v-if="selected" title="Application record" @close="selected = undefined">
     <div class="panel-body studio">
       <h3>{{ selected.title }} · {{ selected.company }}</h3>
+      <button v-if="local.localAssistant" class="text-action" @click="discuss(selected)">
+        Ask about this application
+      </button>
       <dl class="facts">
         <dt>Stage</dt>
         <dd>{{ selected.status.replaceAll('_', ' ') }}</dd>
