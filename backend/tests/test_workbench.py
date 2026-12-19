@@ -79,3 +79,35 @@ def test_confirm_import(connected):
         ).status_code
         == 422
     )
+
+
+def test_search_mandatory_before_fit():
+    from app.workbench.ranking import Spec, rank
+
+    rows = [
+        dict(
+            JOB,
+            application_url=JOB["application_url"] + str(i),
+            countries=["India"],
+            graduates=[2028],
+            compensation={"amount": amount, "currency": "INR", "period": "month"},
+        )
+        for i, amount in enumerate([30000, 15000, None, 30000, 30000, 30000, 30000])
+    ]
+    rows[3]["countries"] = ["US"]
+    rows[4]["compensation"]["period"] = "once"
+    rows[5]["closed"] = True
+    rows[6]["graduates"] = [2027]
+    spec = Spec(
+        roles=["backend", "AI"], country="India", graduate=2028, mode="remote", amount=25000
+    )
+    result = rank(rows, spec, [], NOW)
+    assert [len(result[b]) for b in ["matches", "review", "excluded"]] == [1, 2, 4]
+    assert result["matches"][0]["readiness"] == "review_required"
+    assert rank([dict(JOB, location="Bengaluru")], Spec(locations=["Jaipur"]), [], NOW)["excluded"]
+    assert rank([JOB], Spec(graduate=2028), [], NOW)["review"]
+    assert rank([JOB], Spec(exclude=["Example"]), [], NOW)["excluded"]
+    assert rank([JOB], Spec(lookback=30), [], NOW)["review"]
+    assert rank([dict(JOB, location="Bangalore")], Spec(locations=["Bengaluru"]), [], NOW)[
+        "matches"
+    ]

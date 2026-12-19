@@ -396,4 +396,7 @@ def install(app):
     from app.workbench.discovery import install as install_sources
 
     install_sources(router, app)
+    from app.workbench.ranking import install as install_ranking
+
+    install_ranking(router, app)
     app.include_router(router)

@@ -11,6 +11,7 @@ import { useRoute, useRouter } from 'vue-router'
 import type { Opportunity } from '@/types/demo'
 import type { Filters, SavedSearch } from '@/types/local'
 import OpportunityCard from './OpportunityCard.vue'
+import Ranking from '../workbench/Ranking.vue'
 import DiscoveryFilters from './DiscoveryFilters.vue'
 import CompareRoles from './CompareRoles.vue'
 
@@ -133,6 +134,7 @@ function clear() {
         ><button @click="clear">Clear all</button>
       </div>
     </div>
+    <Ranking v-if="share && !savedOnly" />
     <DiscoveryFilters
       v-model:text="term"
       v-model:mode="mode"

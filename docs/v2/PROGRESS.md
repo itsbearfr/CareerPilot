@@ -155,3 +155,9 @@ See [tracker](PHASE_3_EXECUTION_TRACKER.md) for limits, rollback and next steps.
 Parent f2c968bc7bf883962906f09a4e3a021b6a6bf4fd on careerpilot-v2. Reviewed capture and watchlist on Companies. Preserves distinct source aliases and marks partial failures stale. Imports use pasted content and public HTTPS references without fetching. Live adapters stay unchanged. No new source permission. Next phase 5.
 
 Checks 15 focused pytest passes. Rollback and limits are in the local handoff. No live activation. Checkpoint subject matches this section.
+
+## Local V2 phase 5 / personalised search
+
+Parent 9c8fca8770be7f92c1486447743916ff0fefb3a6 on careerpilot-v2. Shared deterministic filters, explainable priorities, recent and named searches and feedback. Unavailable contact history is held. No model downloads or default scoring changes. Next is assistant context.
+
+Checks 3 focused pytest passes. Rollback and limits are in the local handoff. No live activation. Checkpoint subject matches this section.
