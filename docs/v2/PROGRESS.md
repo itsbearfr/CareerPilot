@@ -124,3 +124,8 @@ No deployment, provider activation or subsequent phase follows from this work.
 
 [Local checkpoint](PHASE_3C_REPORT.md) from 073330f631c12bab90c27ddddc1417cc0559ae87. Six focused PostgreSQL cases passed, plus Ruff, Vue build and lint. Actual Chromium renders verified empty and populated states, refresh, 1440 and 390 widths.
 See [tracker](PHASE_3_EXECUTION_TRACKER.md) for limits, rollback and next steps.
+
+## Phase 3D · Connected discovery and comparison
+
+[Local checkpoint](PHASE_3D_REPORT.md) from 583ee591158a1842dd7d1240deb8568a9a923ead. Eight focused integration checks passed covering filters, expiry, duplicate ordering, saved searches, bookmark conflicts and profile boundaries. Production build, lint and a live loopback Chromium journey passed including 390px filters, comparison, details, saving a search and a company lookup.
+See [tracker](PHASE_3_EXECUTION_TRACKER.md) for limits, rollback and next steps.

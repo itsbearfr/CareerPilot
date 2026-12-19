@@ -43,3 +43,53 @@ def test_priority_windows_history_and_refresh(connected, profiles):
     }
     connected.put(ROOT + "/bookmark", json=body).raise_for_status()
     assert connected.get(ROOT).json()["recent"][0]["group"] == "Saved"
+
+
+@pytest.mark.integration
+def test_discovery_filters_and_private_searches(connected):
+    http = connected
+    base = dict(version=1, profileVersion=None)
+    url = ROOT + "/search"
+    assert http.post(url, json={**base, "filters": {"company": "Lab 3"}}).json()["total"] == 1
+    assert http.post(url, json={**base, "filters": {"minimum": 1}}).json()["total"] == 0
+    assert http.post(url, json={**base, "filters": {"bad": True}}).status_code == 422
+    assert (
+        http.post(url, json={**base, "filters": {"sort": "company"}}).json()["items"][2]["company"]
+        == "Lab 10"
+    )
+    assert http.post(ROOT + "/companies", json={**base, "text": "Lab 3"}).json()["total"] == 1
+    url = ROOT + "/searches"
+    command = dict(**base, name="North", criteria={"filters": {"company": "Lab"}})
+    r = http.put(url, json=command)
+    r.raise_for_status()
+    assert http.put(url, json=command).status_code == 409
+    saved = http.get(ROOT).json()["searches"][0]
+    assert saved["criteria"]["filters"]["company"] == "Lab"
+    assert http.put(
+        url, json={**command, "version": 2, "id": saved["id"], "name": "South"}
+    ).is_success
+    assert http.put(url, json={**base, "version": 3, "id": saved["id"], "delete": True}).is_success
+    assert not http.get(ROOT).json()["searches"]
+
+
+@pytest.mark.integration
+def test_catalogue_duplicates_missing_and_expired(connected):
+    jobs = connected.app.state.catalog
+    assert (
+        connected.post(
+            ROOT + "/search",
+            json={"version": 1, "profileVersion": None, "filters": {"employer": "Lab 1"}},
+        ).json()["total"]
+        == 1
+    )
+    jobs.append(dict(jobs[0]))
+    jobs[0].pop("stipend", None)
+    jobs[0].update(deadline="2021-02-01T10:00:00Z", work_mode="on-site")
+    jobs[1].update(closed=True)
+    assert connected.get(ROOT).json()["total"] == 11
+    result = connected.post(
+        ROOT + "/search", json={"version": 1, "profileVersion": None, "mode": "onsite"}
+    ).json()
+    assert result["total"] == 1 and result["items"][0]["availability"] == "Expired"
+    assert result["items"][0]["compensation"] == ""
+    assert connected.get(ROOT).json()["roles"][1]["availability"] == "Closed"

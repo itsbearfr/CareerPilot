@@ -51,7 +51,7 @@ const saved = computed(() => store.saved.includes(props.role.id))
         [
           role.availability,
           role.compensation,
-          role.duration && role.duration + ' months',
+          role.duration && role.duration + (role.duration === '1' ? ' month' : ' months'),
           role.source,
           role.freshness,
         ]

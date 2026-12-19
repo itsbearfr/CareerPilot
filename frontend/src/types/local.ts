@@ -19,6 +19,7 @@ export interface Review {
 }
 export interface LocalSnapshot extends SnapshotVersion {
   source: 'local'
+  searches?: SavedSearch[]
   completion?: number | null
   priorities?: { title: string; reason: string; to: string; at: string | null }[]
   recent?: { title: string; group: string; status: string; at: string }[]
@@ -45,4 +46,37 @@ export interface Results {
   total: number
   page: number
   pages: number
+}
+
+export type Filters = Partial<
+  Record<
+    | 'role'
+    | 'employer'
+    | 'company'
+    | 'location'
+    | 'source'
+    | 'category'
+    | 'skill'
+    | 'duration'
+    | 'stipend'
+    | 'eligibility'
+    | 'track'
+    | 'status'
+    | 'posted'
+    | 'due'
+    | 'freshness'
+    | 'saved'
+    | 'sort',
+    string
+  >
+> & { minimum?: number | null }
+export interface Criteria {
+  text: string
+  mode: string
+  filters: Filters
+}
+export interface SavedSearch {
+  id: string
+  name: string
+  criteria: Criteria
 }

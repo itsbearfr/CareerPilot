@@ -8,8 +8,8 @@ No Phase 4 implementation. The reports below supply the detailed coverage matrix
 | Requirement | Existing implementation | Missing functionality and planned change | Acceptance | Status | Limits |
 | --- | --- | --- | --- | --- | --- |
 | 3C.1–4 Home | Timezone, agenda, recommendations, actions | Add priority ordering, freshness, activity and manual refresh | New, incomplete and returning profiles, day boundaries, holds, mobile and counts | Verified locally | No live feeds |
-| 3D.1–6 Discover | Versioned search and bookmarks | Add filters, views, details, comparison, companies and saved searches | 500+ listings, conflicts, restore and keyboard | In progress | No crawling |
-| 3E.1–4 Tracking | Read-only assisted records and agenda | Audit transitions, implement board, evidence, manual changes and monthly calendar | Conflict, rollback, holds, dates and keyboard | Pending | No submission |
+| 3D.1–6 Discover | Versioned search and bookmarks | Add filters, views, details, comparison, companies and saved searches | 500+ listings, conflicts, restore and keyboard | Verified locally | No crawling |
+| 3E.1–4 Tracking | Read-only assisted records and agenda | Audit transitions, implement board, evidence, manual changes and monthly calendar | Conflict, rollback, holds, dates and keyboard | In progress | No submission |
 | 3F.1–6 Candidate | Profile API and original editor | Add onboarding, facts, history, preferences, documents and settings | Upload, reject, restore and stale edits | Pending | Local documents only |
 | 3G.1–5 Assistant | Stored conversations and separate demo | Share a thread across quick, docked and full modes | Restore, context, drafts, unavailable provider, unsafe content | Pending | No activation |
 | 3H.1–9 Verification | 3B regression baseline | Exercise workflows, accessibility, performance and release checks | Full identity comparison and local audit | Pending | Browser support measured locally |
@@ -28,3 +28,14 @@ Local checkpoint starting at 073330f631c12bab90c27ddddc1417cc0559ae87. [Report](
 - With 500 synthetic listings, five warm browser reads measured 75.8 ms median for Overview (10 SQL statements) and 67.5 ms for search (8).
 - The profile host exposes no live replies, verification expiry or campaign execution feed. Those sources are absent. With profiles disabled the connected mount remains unavailable by design.
 - Next step · 3D.
+
+## 3D · Connected discovery and comparison
+
+Local checkpoint starting at 583ee591158a1842dd7d1240deb8568a9a923ead. [Report](PHASE_3D_REPORT.md).
+
+- Added server filters, stable sorting, card and list views, comparison, company search and versioned saved searches.
+- Changed files include `backend/app/dashboard/aurora_data.py`, `backend/app/dashboard/aurora_discovery.py`, `backend/app/opportunities/search.py`, `backend/tests/test_aurora_phase3.py`, `frontend/src/api/local.ts`, `frontend/src/features/opportunities/LocalSearch.vue`, `frontend/src/features/opportunities/OpportunityCard.vue`, `frontend/src/features/opportunities/SearchPage.vue`, `frontend/src/features/opportunities/CompaniesPage.vue`, `frontend/src/features/opportunities/CompareRoles.vue`, `frontend/src/features/opportunities/DiscoveryFilters.vue`, `frontend/src/layouts/Panels.vue`, `frontend/src/layouts/Sidebar.vue`, `frontend/src/router.ts`, `frontend/src/styles/workspace.css`, `frontend/src/types/local.ts`, the report, tracker, progress log, publication allowlist and manifest.
+- Eight focused integration checks passed covering filters, expiry, duplicate ordering, saved searches, bookmark conflicts and profile boundaries. Production build, lint and a live loopback Chromium journey passed including 390px filters, comparison, details, saving a search and a company lookup.
+- 500 synthetic listings rendered eight items on page one. A warm search took a median 55.6 ms across five requests with eight SQL statements in the first browser run. Initial company inspection used approximately 19.55 MiB JS heap. A separate 2,500-row projection returned eight items on page 312 of 313 in 94 and 93 ms.
+- Catalogue projection is still linear. Contact flags are historical only. No contact discovery, provider use, imported fictional data or automatic submissions. Full browser regression is scheduled for 3H.
+- Next step · 3E.

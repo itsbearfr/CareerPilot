@@ -50,7 +50,7 @@ function clearFilters() {
               (data.local.profileVersion ? 'Profile preferences applied' : 'Workspace ranking')
         }}
       </p>
-      <LocalSearch :saved-only="savedOnly"
+      <LocalSearch :saved-only="savedOnly" :searches="data.local.searches"
     /></template>
     <template v-else
       ><p>

@@ -9,6 +9,13 @@ from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import select
 
 from app.campaigns.prospects import normalized_company
+from app.dashboard.aurora_discovery import (
+    Filters,
+    SearchChange,
+    change_search,
+    filter_rows,
+    sort_key,
+)
 from app.dashboard.aurora_home import details, home, revisions
 from app.dashboard.product import mutate
 from app.models import Application
@@ -28,6 +35,7 @@ class Version(BaseModel):
 
 
 class Lookup(Version):
+    filters: Filters = Field(default_factory=Filters)
     scope: Literal["active", "saved"] = "active"
     text: str = Field(default="", max_length=100)
     mode: Literal["", "remote", "onsite", "hybrid"] = ""
@@ -162,10 +170,16 @@ def profile_facts(view, kind):
     )
 
 
-def opportunities(catalog, data, view, now, query):
+def opportunities(catalog, data, view, now, query, filters, statuses):
     """Share the established workspace ranking and personal preference admission rules."""
     state = SavedState.from_data(data)
-    rows = project_catalog(catalog)
+    unique = {}
+    for job in project_catalog(catalog):
+        unique.setdefault(job["key"], job)
+    rows = list(unique.values())
+    for row in rows:
+        if row.get("work_mode") == "on-site":
+            row["work_mode"] = "onsite"
     registry = {
         normalized_company(c["name"]): c
         for c in data.get("company_prospects", [])
@@ -180,7 +194,9 @@ def opportunities(catalog, data, view, now, query):
         selected = [j for j in rows if admitted(j)]
     else:
         selected = rows
-    result = query_projected(selected, query, state=state, now=now)
+    if filters.model_fields_set:
+        selected = filter_rows(selected, filters, query.track, state.saved, now, statuses)
+    result = query_projected(selected, query, state=state, now=now, order_by=sort_key(filters.sort))
     skills = profile_facts(view, "skill")
     items = []
     for j in result.items:
@@ -199,7 +215,7 @@ def opportunities(catalog, data, view, now, query):
                     "hybrid": "Hybrid",
                 }.get(j.get("work_mode"), ""),
                 "match": match.get("alignment_score"),
-                "summary": description[:1000],
+                "summary": description[:12000],
                 "skills": [v for v in skills if contains(j["title"] + " " + description, [v])],
                 "observedAt": j.get("observed_at"),
                 **details(j, match, query.track, now),
@@ -233,19 +249,30 @@ def install(app):
             profile_version = view.version if view else None
             if body and (version, profile_version) != (body.version, body.profileVersion):
                 raise HTTPException(409, "stale_workspace")
+            statuses = {}
+            if body and body.filters.status:
+                statuses = {a.job_key: a.status for a in cases(s)}
             if not body:
                 applications = cases(s)
                 history = revisions(s, profiles) if view else []
+        filters = body.filters if body else Filters()
         query = OpportunityQuery(
+            role=filters.role,
+            company=filters.company,
+            location=filters.location,
+            stipend=filters.stipend,
+            duration=filters.duration,
             view="workspace",
-            track=(view.preferences.track if view else None) or "summer_2027",
+            track=filters.track or (view.preferences.track if view else None) or "summer_2027",
             scope=body.scope if body else "active",
             text=body.text if body else "",
             work_mode=body.mode if body else "",
             page=body.page if body else 1,
             page_size=8 if body else 3,
         )
-        page, saved, titles = opportunities(catalogue(app), data, view, now, query)
+        page, saved, titles = opportunities(
+            catalogue(app), data, view, now, query, filters, statuses
+        )
         if body:
             return page
         zone = ZoneInfo((view.timezone if view else None) or "UTC")
@@ -261,6 +288,7 @@ def install(app):
             "step": view.onboarding.step if view else None,
             "complete": view.onboarding.completed if view else False,
             "saved": saved,
+            "searches": data.get("aurora_searches", []),
             "roles": page["items"],
             "total": page["total"],
             "track": query.track,
@@ -276,6 +304,23 @@ def install(app):
     @router.post("/search")
     def lookup(body: Lookup):
         return snapshot(body)
+
+    @router.post("/companies")
+    def companies(body: Lookup):
+        from app.dashboard.aurora_discovery import directory
+
+        with sessions() as s:
+            return directory(s, catalogue(app), cases(s), body.text, body.page)
+
+    @router.put("/searches")
+    def searches(body: SearchChange):
+        with sessions.begin() as s:
+            view = profiles.read_in(s)
+            if (
+                view.version if view and view.onboarding.origin != "demo" else None
+            ) != body.profileVersion:
+                raise HTTPException(409, "stale_workspace")
+            return change_search(s, body)
 
     @router.put("/bookmark")
     def bookmark(body: Bookmark):

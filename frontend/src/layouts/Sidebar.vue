@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import {
+  Building2,
   LayoutGrid,
   Compass,
   Bookmark,
@@ -18,6 +19,7 @@ const store = useWorkspace()
 const links = [
   { name: 'Overview', icon: LayoutGrid, to: '/' },
   { name: 'Discover', icon: Compass, to: '/discover' },
+  ...(connected ? [{ name: 'Companies', icon: Building2, to: '/companies' }] : []),
   { name: 'Saved', icon: Bookmark, to: '/saved' },
   { name: 'Applications', icon: Layers3, to: '/applications' },
   { name: 'Calendar', icon: CalendarDays, to: '/calendar' },

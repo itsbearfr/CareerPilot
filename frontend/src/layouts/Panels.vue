@@ -106,7 +106,8 @@ function reset() {
                 Source: role.source,
                 Freshness: role.freshness,
                 Compensation: role.compensation,
-                Duration: role.duration && role.duration + ' months',
+                Duration:
+                  role.duration && role.duration + (role.duration === '1' ? ' month' : ' months'),
                 Deadline: role.due,
                 Required: role.required?.join(', '),
                 Responsibilities: role.responsibilities?.join(' · '),

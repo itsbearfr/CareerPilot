@@ -56,6 +56,7 @@ def query_projected(
     *,
     state: SavedState,
     now: datetime,
+    order_by=None,
 ) -> QueryResult:
     browser = query.view in {"product", "workspace"}
     conversational = query.view in {"chat", "fallback"}
@@ -139,6 +140,8 @@ def query_projected(
             return score, fresh(job, now), max((p.get("score", 0) for p in policies), default=0)
 
         selected.sort(key=order, reverse=True)
+    if order_by is not None:
+        selected.sort(key=order_by)
     total = len(selected)
     size = query.page_size or max(1, total)
     pages = max(1, math.ceil(total / size))

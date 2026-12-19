@@ -17,14 +17,14 @@ export class WorkspaceError extends Error {
   }
 }
 
-async function request<T>(
+export async function api<T>(
   path: string,
   method: 'GET' | 'POST' | 'PUT',
   body?: object,
   signal?: AbortSignal,
 ): Promise<T> {
   const limits = AbortSignal.timeout(15000)
-  const response = await fetch('/api/v2/aurora' + path, {
+  const response = await fetch(path.startsWith('/api/') ? path : '/api/v2/aurora' + path, {
     method,
     mode: 'same-origin',
     credentials: 'same-origin',
@@ -51,7 +51,7 @@ export function stamp(at: string, timezone: string, format: Intl.DateTimeFormatO
 }
 
 export async function loadLocal(signal: AbortSignal): Promise<WorkspaceData> {
-  const { roles, ...local } = await request<LocalSnapshot & { roles: RoleRecord[] }>(
+  const { roles, ...local } = await api<LocalSnapshot & { roles: RoleRecord[] }>(
     '',
     'GET',
     undefined,
@@ -85,12 +85,14 @@ export async function searchLocal(
   saved: boolean,
   page: number,
   signal: AbortSignal,
+  filters: object = {},
 ) {
-  const result = await request<Results>(
+  const result = await api<Results>(
     '/search',
     'POST',
     {
       ...versions,
+      filters,
       text,
       mode,
       scope: saved ? 'saved' : 'active',
@@ -102,7 +104,7 @@ export async function searchLocal(
 }
 
 export async function saveLocal(versions: SnapshotVersion, key: string, saved: boolean) {
-  const result = await request<{ key: string; saved: boolean; version: number }>('/bookmark', 'PUT', {
+  const result = await api<{ key: string; saved: boolean; version: number }>('/bookmark', 'PUT', {
     ...versions,
     key,
     saved,

@@ -238,7 +238,7 @@ a.brief-row:hover {
   overflow-wrap: anywhere;
 }
 .brief select,
-.studio :is(input:not([type='checkbox']), textarea, select) {
+.studio :is(input:not([type='checkbox'], .search-field input), textarea, select) {
   padding: 9px 12px;
   border: 1px solid var(--edge);
   border-radius: 12px;
@@ -258,7 +258,7 @@ a.brief-row:hover {
   padding: var(--pad);
   min-width: 0;
 }
-.studio label {
+.studio label:not(.search-field, .compare-choice) {
   display: grid;
   gap: 6px;
   font-size: var(--small);
