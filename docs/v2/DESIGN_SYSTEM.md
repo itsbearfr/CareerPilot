@@ -76,3 +76,9 @@ states use outlines, text or icons alongside colour.
 
 See the [Phase 3A baseline](PHASE_3A_REPORT.md) and [Phase 3B review](PHASE_3B_REPORT.md)
 for native browser zoom, viewports, synthetic journeys and accessibility coverage.
+
+## Phase 3H patterns
+
+Preserve the 3B Aurora ribbon, paper plane, dark and light surfaces, system theme, rounded controls and focus tokens. Keep the ribbon decorative, bounded by the existing canvas limits and independent of business state. Do not add continuous effects or third-party assets to data screens.
+
+Use one priority and recent activity surface, explicit time scope and labels for unknowns. Comparison highlights differences and retains text labels. The board scrolls within its own region and offers List. Calendar dots supplement counts and event text. Form controls wrap and confirmation labels include the checkbox in the target. Status, selection, errors and holds always include words. Use a native dialog for modal work and a nonmodal desktop dialog for the assistant dock. A short viewport can scroll the composer independently. The full-screen view respects safe areas. Theme and density controls stay separate from stored candidate facts.

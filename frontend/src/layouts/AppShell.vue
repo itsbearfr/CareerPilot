@@ -3,7 +3,8 @@ import { computed, defineAsyncComponent, onMounted, onUnmounted, watch, nextTick
 import { useRoute } from 'vue-router'
 import { PanelLeft, Menu, Search, Bell, Sparkles, FlaskConical, Database } from '@lucide/vue'
 import { useDashboard } from '@/composables/dashboard'
-import { connected } from '@/api/local'
+import { useQueryClient } from '@tanstack/vue-query'
+import { connected, WorkspaceError } from '@/api/local'
 import { useWorkspace } from '@/stores/workspace'
 import { useDisplay } from '@/composables/display'
 import QueryState from '@/components/ui/QueryState.vue'
@@ -41,7 +42,11 @@ function skip() {
 }
 function shortcuts(e: KeyboardEvent) {
   if (!data.value || store.panel || e.isComposing || document.querySelector('dialog:modal')) return
-  if (data.value.local?.localAssistant && e.altKey && e.key.toLowerCase() === 'j') {
+  if (
+    data.value.local?.localAssistant &&
+    e.altKey &&
+    (e.code === 'KeyJ' || e.key.toLowerCase() === 'j')
+  ) {
     e.preventDefault()
     chat.start()
     return
@@ -63,11 +68,33 @@ function shortcuts(e: KeyboardEvent) {
 function resize() {
   if (store.panel === 'menu' && window.innerWidth > 900) store.close()
 }
+const client = useQueryClient()
+function expire() {
+  store.fail(new WorkspaceError(401))
+  store.versions = undefined
+  store.findText = ''
+  store.viewedUpdates = false
+  store.toast = ''
+  chat.$reset()
+  client.clear()
+}
+function leave(event: PageTransitionEvent) {
+  if (connected && event.persisted) expire()
+}
+function resume(event: PageTransitionEvent) {
+  if (connected && event.persisted) reloadDashboard()
+}
 onMounted(() => {
+  window.addEventListener('aurora-expired', expire)
+  window.addEventListener('pagehide', leave)
+  window.addEventListener('pageshow', resume)
   window.addEventListener('keydown', shortcuts)
   window.addEventListener('resize', resize)
 })
 onUnmounted(() => {
+  window.removeEventListener('aurora-expired', expire)
+  window.removeEventListener('pagehide', leave)
+  window.removeEventListener('pageshow', resume)
   window.removeEventListener('keydown', shortcuts)
   window.removeEventListener('resize', resize)
 })
@@ -81,7 +108,7 @@ watch(
 )
 </script>
 <template>
-  <a class="skip" href="#main" @click.prevent="skip">Skip to content</a>
+  <a tabindex="0" class="skip" href="#main" @click.prevent="skip">Skip to content</a>
   <div class="shell" :class="{ collapsed }">
     <aside class="desktop-sidebar"><Sidebar v-if="data" :name="data.name" /></aside>
     <div class="workspace">

@@ -126,3 +126,56 @@ These times exclude rendering and search input debounce. Phase 3A had no
 equivalent connected path. Large catalogues, high concurrency, durable writes
 and production networks remain unmeasured. Local evidence is under
 private/phase3b in replay.json, performance.json and api.json.
+
+## Phase 3H production comparison
+
+Replayed the preserved 3A and 3B builds and the final build on the same Windows host with Node 24.14.1, Chromium 161.0.8219.4, Vite preview on loopback and 500 synthetic listings. Each size and build had one warm-up and ten fresh browser contexts. Values are medians in milliseconds except where specified. A frame after DOM readiness approximates presentation. LCP is the observed candidate at measurement before the first interaction. This local sample is not a field percentile.
+
+| Demonstration | 3A desktop | 3B desktop | 3H desktop | 3A mobile | 3B mobile | 3H mobile |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| First contentful paint | 276 | 238 | 238 | 194 | 184 | 190 |
+| Largest contentful paint | 418 | 478 | 474 | 316 | 362 | 370 |
+| Dashboard ready | 340.45 | 367.05 | 359.35 | 319.10 | 331.40 | 345.45 |
+| Ribbon ready | 518.90 | 626.45 | 637.35 | 481.40 | 422.00 | 431.10 |
+| Search | 37.50 | 55.70 | 56.45 | 36.15 | 37.75 | 33.45 |
+| Bookmark | 35.65 | 53.60 | 53.85 | 17.45 | 17.00 | 19.70 |
+| JS heap MiB | 5.64 | 5.08 | 5.14 | 5.62 | 4.53 | 4.60 |
+| Layout shift | .0226 | .0226 | .0226 | 0 | 0 | 0 |
+| Initial requests | 4 | 4 | 4 | 4 | 4 | 4 |
+| Requests through search | 6 | 6 | 8 | 6 | 6 | 8 |
+
+Desktop is 1440×900. Mobile is 390×844 touch emulation. There are zero API requests in demonstration mode. These results supersede comparisons between historical runs made under different machine loads. Rendering costs outside JS heap are excluded.
+
+| Production bytes | 3A | 3B | 3H |
+| --- | ---: | ---: | ---: |
+| All assets raw | 404865 | 427459 | 501836 |
+| All assets independently gzipped | 140919 | 148250 | 175366 |
+| Initial transferred JS | 74154 | 78193 | 80904 |
+| Initial transferred CSS | 8420 | 9387 | 9951 |
+
+Initial JS increased 3.47% and CSS by 564 bytes from 3B. The full compressed build increased 18.29%. The new route and panel chunks are lazy. Shared discovery code and styles account for two additional requests by the end of the search scenario. The first load still needs four. The desktop dashboard median improved 7.7 ms, while mobile increased 14.05 ms. Mobile bookmark time increased 2.7 ms and desktop search increased 0.75 ms. Ribbon readiness increased 10.9 ms on desktop and 9.1 ms on mobile. The same bounded canvas renderer is retained. Small timing differences include frame scheduling and host load. There is no evidence here of steady GPU use or a reliable improvement in every scenario.
+
+Reproduce the current demonstration with npm run benchmark from frontend with the locked browser available. Evidence is under private/phase3-final/demo in performance-a.json, performance-b.json and performance.json.
+
+### Connected local host
+
+Measured separately on the authenticated FastAPI profile host. Data was synthetic, with a confirmed profile, 500 role fixtures, three events, a review draft and an additional assisted record for the board measurements. Chromium used 1440×900. PostgreSQL 17.12 ran in a temporary cluster with test durability settings. No provider traffic. The original 3B host sample had only 12 listings, so its 15.65 ms overview and 14.85 ms search medians are not comparable workload baselines.
+
+| Measured operation | Median ms | SQL statements |
+| --- | ---: | ---: |
+| Overview before assisted fixture | 79.4 | 10 |
+| Search through JSON parsing | 79.4 | 8 |
+| Overview with assisted record | 87.85 | 11 |
+| Four concurrent overviews, batch time | 280.95 | 44 total |
+| Save bookmark | 63.1 | 10 |
+| Remove bookmark | 58.7 | 10 |
+| Navigate to populated profile | 122.9 | 7 |
+| Navigate to board from loaded overview | 69.6 | 0 additional |
+| Navigate to Discover | 174.5 | 8 |
+| Open local assistant and history | 98.3 | 1 |
+
+Medians exclude one warm-up. Five measured navigations use the next frame after the target appears. Search timing excludes debounce. Save and removal use five cycles, subtracting the setup overview from SQL counts. One and four-way reads use six trials each. SQLAlchemy counted statements without logging parameters. Catalogue projection alone took 24.68 ms for 500 and 120.24 ms for 2,500 rows over six trials. A fivefold increase costs about 4.9 times as much. Pagination bounds rendering while projection still scales with source size.
+
+Over five reloads median FCP was 200 ms, LCP candidate 348 ms, dashboard readiness 258.2 ms and layout shift approximately .02. One initial API read. The FastAPI asset responses transferred 221,652 bytes JS and 38,233 bytes CSS. This host serves the uncompressed files. The demonstration preview serves compressed assets. Do not compare these figures as if the transports were identical. Browser-reported heap was 24.8 MiB, a coarse performance.memory estimate after activity, unlike the CDP measurement for fresh demo visits. No production throughput or memory ceiling follows from these samples.
+
+Review the raw private/phase3-final/perf-api.json and connected-perf.json. Continue to measure profile changes, the size of bounded chat records and the cost of catalogue scans. Prefer immutable asset compression at a future reviewed serving boundary. Do not cache private snapshots across sessions or add speculative background reads.

@@ -418,3 +418,22 @@ requires a new login. Do not replay a failed write. Reload authoritative state
 before another decision. Profile facts, private drafts, raw packages, consent,
 URLs and application evidence are excluded except for the narrow display fields
 listed in the [scope and source notes](PHASE_3B_REPORT.md).
+
+## Phase 3C–H additions
+
+All Aurora paths below are relative to /api/v2/aurora. Existing local mount and session checks apply to every request, including sensitive reads. No new schema or execution grant. Error messages in Vue use local wording without backend exception text.
+
+| Request | Owner | Result and constraints |
+| --- | --- | --- |
+| GET root | aurora_data | Local identity, workspace and profile versions, timezone, as-of time, track, completion, selected résumé number, planning flag, available actions, agenda, history, priorities, named searches, assistant capability and bounded role projection |
+| POST /search | Catalogue and opportunity services | Eight-row page, stable identity, existing ranking, optional filters and sort. Workspace/profile versions required. No query string with private text |
+| POST /companies | Aurora directory | Paged normalized employers, sources and available status summaries. No recipient addresses or permission to contact |
+| PUT /bookmark | Existing workspace | Add or remove exactly one key with current versions. Returns effective selection and version |
+| PUT /searches | Planning state | Up to 40 named configurations. Save, rename and confirmed removal with version checks. No schedule |
+| POST /stage | Assisted service | Application ID and record version, supported target, note and explicit confirmation. Existing transition policy and reporting history remain authoritative |
+| GET /assistant | Shared Workspace | At most 60 turns across threads, titles, escaped presentation fields and references. No arbitrary tool invocation |
+| POST /assistant | Workspace.change_in | Current version and profileVersion, thread, action, text and optional kind/key context. Ask, rename or delete local history. Reject stale references, preserve legacy turns and return external_action false |
+
+The local workflow endpoint accepts a deadline action with expected_version, title, kind and an instant. The calendar previews the conversion from device time and uses the profile zone for display. Profile revisions, preference history, document previews, base selection and readiness use existing services. A readable upload produces proposals. A reviewed base choice uses the exact document digest. Neither operation grants permission to contact an employer.
+
+A client must not retry a mutation following a timeout. On conflict, reload and inspect the current record. A stale assistant context is detached. Protected reads can be retried explicitly after recovery. Session expiry requires the private sign-in path. Existing external outcomes that are uncertain remain held until reconciled.

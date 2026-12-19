@@ -12,7 +12,7 @@ const screen = async (p: Page, name: string) => {
     await expect(p.locator('.ribbon canvas:not([data-pending])')).toBeVisible()
   }
   expect(await p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
-  await p.screenshot({ path: '../private/phase3b/after/' + name + '.png', animations: 'disabled' })
+  await p.screenshot({ path: '../private/phase3-final/demo/' + name + '.png', animations: 'disabled' })
 }
 test('Aurora production layouts and contextual actions', async ({ page: p }) => {
   p.on('pageerror', (e) => {

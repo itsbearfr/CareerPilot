@@ -42,7 +42,7 @@ export const useWorkspace = defineStore('workspace', () => {
       writing.value = role.id
       try {
         const result = await saveLocal(versions.value, role.id, !saved.value.includes(role.id))
-        if (result.version < versions.value.version) return
+        if (!versions.value || result.version < versions.value.version) return
         versions.value = { ...versions.value, version: result.version }
         saved.value = saved.value.filter((id) => id !== role.id)
         if (result.saved) saved.value.push(role.id)

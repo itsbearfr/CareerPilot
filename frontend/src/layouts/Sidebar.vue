@@ -10,12 +10,25 @@ import {
   Sparkles,
   ChevronsUpDown,
 } from '@lucide/vue'
+import { useRouter } from 'vue-router'
 import { useWorkspace } from '@/stores/workspace'
 import { connected } from '@/api/local'
 import BrandMark from '@/components/BrandMark.vue'
 import ThemeSwitcher from '@/components/ThemeSwitcher.vue'
 defineProps<{ name: string }>()
 const store = useWorkspace()
+const router = useRouter()
+function navigate(section: 'settings' | 'profile', event: MouseEvent) {
+  // WebKit does not focus a button on pointer activation. Give the
+  // native dialog a return target before opening it.
+  if (event.currentTarget instanceof HTMLElement) event.currentTarget.focus({ preventScroll: true })
+  if (!connected) {
+    store.open(section)
+    return
+  }
+  store.close()
+  void router.push('/' + section)
+}
 const links = [
   { name: 'Overview', icon: LayoutGrid, to: '/' },
   { name: 'Discover', icon: Compass, to: '/discover' },
@@ -36,6 +49,7 @@ const links = [
         v-for="link in links"
         :key="link.to"
         :to="link.to"
+        tabindex="0"
         :title="link.name"
         @click="store.close"
       >
@@ -58,15 +72,11 @@ const links = [
         class="settings-link"
         title="Settings"
         aria-label="Settings"
-        @click="connected ? $router.push('/settings') : store.open('settings')"
+        @click="navigate('settings', $event)"
       >
         <Settings2 :size="19" /><span>Settings</span>
       </button>
-      <button
-        class="profile-link"
-        title="Profile menu"
-        @click="connected ? $router.push('/profile') : store.open('profile')"
-      >
+      <button class="profile-link" title="Profile menu" @click="navigate('profile', $event)">
         <span class="sr-only">Profile menu</span
         ><span class="avatar">{{
           name

@@ -6,7 +6,7 @@ import { gzipSync } from 'node:zlib'
 import { cpus, platform, arch } from 'node:os'
 
 const base = 'http://127.0.0.1:4184/v2/'
-const evidence = '../private/phase3b'
+const evidence = '../private/phase3-final/demo'
 const assets = {}
 for (const name of ['index.html', ...(await readdir('dist/assets')).map((n) => 'assets/' + n)]) {
   const data = await readFile('dist/' + name)
@@ -17,6 +17,9 @@ for (const name of ['index.html', ...(await readdir('dist/assets')).map((n) => '
 // change. The second rAF is a paint proxy and includes frame scheduling.
 function instrument() {
   const marks = (window.auroraMetrics = { cls: 0 })
+  new PerformanceObserver((list) => {
+    for (const entry of list.getEntries()) marks.lcpMs = entry.startTime
+  }).observe({ type: 'largest-contentful-paint', buffered: true })
   new PerformanceObserver((list) => {
     for (const entry of list.getEntries()) if (!entry.hadRecentInput) marks.cls += entry.value
   }).observe({ type: 'layout-shift', buffered: true })
@@ -83,11 +86,16 @@ async function run(browser, viewport) {
         window.auroraMetrics.completeMs &&
         performance.getEntriesByName('first-contentful-paint').length,
     )
+    await page.waitForFunction(() => window.auroraMetrics.lcpMs > 0)
     const metrics = await page.evaluate(() => {
       const scripts = performance.getEntriesByType('resource').filter((e) => e.name.endsWith('.js'))
       return {
         ...window.auroraMetrics,
         fcpMs: performance.getEntriesByName('first-contentful-paint')[0].startTime,
+        cssTransferred: performance
+          .getEntriesByType('resource')
+          .filter((e) => e.name.endsWith('.css'))
+          .reduce((n, e) => n + e.transferSize, 0),
         jsTransferred: scripts.reduce((n, e) => n + e.transferSize, 0),
         jsEncoded: scripts.reduce((n, e) => n + e.encodedBodySize, 0),
       }

@@ -9,4 +9,10 @@ import './styles/dashboard.css'
 import './styles/panels.css'
 import './styles/workspace.css'
 
-createApp(AppShell).use(createPinia()).use(VueQueryPlugin).use(router).mount('#app')
+createApp(AppShell)
+  .use(createPinia())
+  .use(VueQueryPlugin, {
+    queryClientConfig: { defaultOptions: { queries: { networkMode: 'always', retry: false } } },
+  })
+  .use(router)
+  .mount('#app')

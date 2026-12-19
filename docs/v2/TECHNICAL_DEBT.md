@@ -72,3 +72,12 @@ conversion or inferred cross-border permission. Employer metadata rarely covers 
 new preference fields. Unavailable signals stay unscored until the planned ranking
 phase. Full accessibility, browsers beyond local Chromium and real providers remain
 unverified.
+
+## Phase 3H follow-up
+
+- Projection and grouping remain linear in catalogue size. Measure durable PostgreSQL, cold storage, multiple sessions and representative data before adding indexes, precomputed summaries or additional caches.
+- Single-operator simulation cannot establish multi-user isolation. Maintain scope checks on every API, including derived search results, conversations and document reads. Validate account switching before any hosted use.
+- Existing conversation retention is shared across threads. There is no streaming or cancellation contract for an accepted turn. Keep typed-chat consent distinct from public research and local evidence.
+- The calendar stores supported event kinds from today without a reliable free-text-to-application link. Assisted application reporting has no authority to produce submission evidence. Reconciliation and provider operations remain in the original workflows.
+- Evaluate screen readers, real mobile software keyboards, forced colors, durable databases and larger multilingual data. Review the upstream Starlette TestClient deprecation with the next controlled dependency update.
+- The ignored test harness is specific to this Windows machine. The tracked standard launcher requires the provisioned disposable service. Keep large screenshots, synthetic clusters and browser binaries outside publication.

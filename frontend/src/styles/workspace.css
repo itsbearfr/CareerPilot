@@ -304,3 +304,17 @@ a.brief-row:hover {
     padding: 14px;
   }
 }
+
+.studio label:has(> input[type='checkbox']):not(.compare-choice) {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  min-height: 44px;
+  cursor: pointer;
+}
+.studio label > input[type='checkbox'] {
+  flex: 0 0 18px;
+  width: 18px;
+  height: 18px;
+  accent-color: var(--accent);
+}

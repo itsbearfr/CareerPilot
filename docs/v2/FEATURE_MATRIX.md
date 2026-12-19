@@ -144,3 +144,19 @@ source is missing; a tested adapter does not mean its current external service i
 | Local integration | Chat filters, company hints, matching and scratch preparation | No real provider or external action |
 
 See [onboarding](ONBOARDING.md) and [performance comparisons](PHASE_2_PERFORMANCE.md).
+
+## Remaining Phase 3 coverage
+
+| Surface | Implemented and verified locally | Limits and disabled operations |
+| --- | --- | --- |
+| Overview | Local name when confirmed, greeting, configured time zone, schedule and review totals, priorities, profile status, recent activity and manual refresh | Missing identity and unknown score remain absent. No inferred inbox or portal status |
+| Discovery and Saved | Search, eight-item pages, sort, advanced filters, comparison, detail, named search CRUD and versioned bookmark selection | Personal query text stays out of URLs. No saved-search scheduler or live crawl |
+| Companies | Search and grouped listings with recorded application, contact and outreach status | Unknown contact status grants no permission. No enrichment |
+| Applications | Board and list, filters, details, existing history, confirmed manual changes via keyboard or drop | Only existing eligible submitted assisted records can progress. No execution or claimed delivery |
+| Calendar | Agenda and month, date selection, interview, deadline or assessment creation and zone preview | From today. No calendar synchronization, reminders or new action schedule |
+| My profile | Blank, résumé or explicit read-only example, proposal review, editing, multiple availability windows, preferences, progress, revision restore and local base choice | Existing API facts and professional links. No OCR or unsolicited generation |
+| Settings | Account view, theme, reduced transitions, readiness, privacy, reviews, STOP display and legacy access | Reported configuration is distinct from a successful provider operation |
+| Assistant | Quick, docked, expanded and mobile, search and manage history, record references, local answers, comparison with evidence and draft preview | Nonstreaming, bounded history. External actions blocked. Live model and contact approval remain separate |
+| Original frontend | Authenticated entry, context, legacy reviews, existing execution controls and workflows retained | Existing grants and checks still required. No operational execution tested |
+
+**Implemented but partially verified** covers arbitrary operator data mixes, hardware keyboards with IME, screen readers and physical devices. The separate MVP launcher requires local configuration. **Demonstration only** covers Vite samples and the explicitly selected onboarding example. **Disabled** includes sends, live AI, external application submission and scheduling in Aurora. **Deferred** includes provider work, advanced agent behavior, OCR and other missing upstream services. **Blocked** applies to invalid or stale authorizations, pending reconciliation and unverified outcomes. No bypass is offered.

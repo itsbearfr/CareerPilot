@@ -142,7 +142,8 @@ test('connected shell uses the backend clock, supporting records and local owner
   await page.getByRole('link', { name: 'Calendar', exact: true }).click()
   await expect(page.getByText('Tomorrow only')).toBeVisible()
   await page.getByRole('link', { name: 'Applications', exact: true }).click()
-  await expect(page.getByText('needs verification')).toBeVisible()
+  await expect(page.locator('.app-card').getByText('needs verification', { exact: true })).toBeVisible()
+  await expect(page.locator('.app-card')).toContainText('Held · Do not retry')
   await page.keyboard.press('Control+k')
   await page.getByRole('dialog').getByRole('searchbox').fill('absent')
   await expect(page.getByText('No matches')).toBeVisible()
@@ -207,5 +208,122 @@ test('narrow layout handles long local content and an empty catalogue', async ({
   await page.getByText('Review actions').click()
   await expect(page.getByRole('dialog')).toContainText('2 open')
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+  expect(unexpected).toEqual([])
+})
+
+test('expiry in another view clears a private assistant transcript without replay', async ({ page }) => {
+  const { snapshot, unexpected, traffic } = await local(page)
+  Object.assign(snapshot, { localAssistant: true, planningStopped: true })
+  let expired = false
+  await page.route('**/api/v2/aurora/assistant', (r) => {
+    if (r.request().method() !== 'GET') {
+      traffic.writes++
+      expired = true
+      return r.fulfill({ status: 401, json: {} })
+    }
+    const thread = 't'.repeat(24)
+    return r.fulfill({
+      json: {
+        titles: { [thread]: 'Review' },
+        turns: [
+          {
+            thread,
+            local: true,
+            question: 'Private example',
+            text: '**Local** <img src=bad>',
+            kind: 'Information',
+            rows: [],
+            context: null,
+          },
+        ],
+      },
+    })
+  })
+  await page.goto('./')
+  await expect(page.getByRole('button', { name: 'Ask assistant', exact: true })).toBeVisible()
+  await page.keyboard.press('Alt+j')
+  const dialog = page.getByRole('dialog')
+  await expect(dialog).toBeVisible()
+  await dialog.getByRole('button', { name: 'Expand assistant' }).click()
+  await dialog.getByRole('button', { name: 'Review', exact: true }).click()
+  await expect(dialog.getByText('Private example')).toBeVisible()
+  await expect(dialog.locator('img')).toHaveCount(0)
+  await expect(dialog.locator('.line strong')).toHaveText('Local')
+  expect((await new AxeBuilder({ page }).analyze()).violations.map((v) => v.id)).toEqual([])
+  await dialog.getByLabel('Ask local assistant').fill('Private question')
+  await page.keyboard.press('Enter')
+  await expect(page.getByRole('alert')).toContainText('session expired')
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  expect(expired).toBe(true)
+  expect(await page.locator('body').innerText()).not.toMatch(/Private|Sky|Engineering|Sample/)
+  expect(await page.evaluate(() => JSON.stringify([localStorage, sessionStorage]))).not.toMatch(
+    /Private|Sky|Engineering|Sample/,
+  )
+  await page.getByText('Try again').click()
+  await expect(page.locator('h1')).toContainText('Sky')
+  expect(traffic.writes).toBe(1)
+  expect(unexpected).toEqual([])
+})
+test('keyboard opens a long role, returns focus and navigates the held record', async ({ page }) => {
+  const { snapshot, unexpected } = await local(page)
+  snapshot.roles = [{ ...job, company: 'Studio'.repeat(28), summary: 'Example '.repeat(700) }]
+  await page.setViewportSize({ width: 320, height: 700 })
+  await page.goto('./')
+  const title = page.locator('.role-card h3 button')
+  await title.focus()
+  await page.keyboard.press('Enter')
+  await expect(page.getByRole('dialog')).toContainText('Example')
+  expect(await page.getByRole('dialog').evaluate((d) => d.scrollWidth <= d.clientWidth + 1)).toBe(true)
+  await page.keyboard.press('Escape')
+  await expect(title).toBeFocused()
+  await page.getByRole('button', { name: 'Open navigation' }).focus()
+  await page.keyboard.press('Enter')
+  await page.getByRole('dialog').getByRole('link', { name: 'Applications' }).focus()
+  await page.keyboard.press('Enter')
+  await page.locator('.app-card').focus()
+  await page.keyboard.press('Enter')
+  await expect(page.getByRole('dialog')).toContainText('reconciliation')
+  await expect(page.getByRole('dialog').locator('form')).toHaveCount(0)
+  await page.keyboard.press('Escape')
+  await page.goBack()
+  await expect(title).toBeVisible()
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+  expect(unexpected).toEqual([])
+})
+
+test('asking from Discover refreshes search only after its new version arrives', async ({ page }) => {
+  const { snapshot, unexpected } = await local(page)
+  Object.assign(snapshot, { localAssistant: true })
+  let thread = ''
+  await page.route('**/api/v2/aurora/assistant', (r) => {
+    if (r.request().method() === 'GET') {
+      const turns = thread
+        ? [
+            {
+              thread,
+              local: true,
+              question: 'Draft enquiry',
+              text: 'Review enquiry',
+              kind: 'Draft',
+              context: null,
+              rows: [],
+            },
+          ]
+        : []
+      return r.fulfill({ json: { turns, titles: {} } })
+    }
+    const body = r.request().postDataJSON()
+    expect(body.context.key).toBe(job.id)
+    expect(body.version).toBe(snapshot.version)
+    thread = body.thread
+    return r.fulfill({ json: { version: ++snapshot.version, external_action: false } })
+  })
+  await page.goto('./#/discover')
+  await page.locator('.role-card h3 button').first().click()
+  await page.getByText('Ask about this opportunity').click()
+  await page.getByRole('button', { name: 'Draft enquiry' }).click()
+  await expect(page.getByText('Review enquiry')).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(page.locator('.role-card')).toHaveCount(1)
   expect(unexpected).toEqual([])
 })

@@ -1,7 +1,7 @@
 import { defineConfig } from '@playwright/test'
 export default defineConfig({
   testDir: './tests/e2e',
-  outputDir: '../private/phase3b/test-results',
+  outputDir: '../private/phase3-final/test-results',
   workers: 1,
   timeout: 60000,
   expect: { timeout: 12000 },

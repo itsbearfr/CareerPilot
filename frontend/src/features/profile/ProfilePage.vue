@@ -70,6 +70,7 @@ const save: Save = async (path, method, input) => {
         ? input
         : { ...input, ...(view.value ? { expected_version: view.value.version } : {}) },
     )
+    if (store.problem) return false
     client.setQueryData(key, next)
     await client.invalidateQueries({ queryKey: ['aurora'] })
     store.notify('Local profile updated')

@@ -80,6 +80,13 @@ function select(t?: Message) {
   notice.value = ''
   focus()
 }
+// Search queries include the planning revision. The new overview will re-key
+// them automatically. A broad refetch would submit the obsolete revision.
+async function refreshThread() {
+  await Promise.all(
+    ['aurora', 'conversations'].map((key) => client.invalidateQueries({ queryKey: [key] })),
+  )
+}
 async function change(action: 'ask' | 'rename' | 'delete', prompt?: string) {
   const text = (
     prompt ?? (action === 'ask' ? chat.input : action === 'rename' ? title.value : 'Delete')
@@ -98,7 +105,7 @@ async function change(action: 'ask' | 'rename' | 'delete', prompt?: string) {
     })
     if (action === 'ask') chat.input = ''
     editing.value = ''
-    await client.invalidateQueries()
+    await refreshThread()
     chat.busy = false
     if (action === 'delete') select()
     else focus()
@@ -107,7 +114,7 @@ async function change(action: 'ask' | 'rename' | 'delete', prompt?: string) {
     if (error instanceof WorkspaceError && error.status === 409) {
       chat.context = null
       notice.value = 'The workspace changed. Check the conversation and reselect any context.'
-      await client.invalidateQueries()
+      await refreshThread()
     } else store.fail(error)
   } finally {
     chat.busy = false
@@ -158,7 +165,7 @@ function rename(name: string) {
     @cancel.prevent="chat.opened = false"
     @keydown.esc.prevent="chat.opened = false"
   >
-    <header>
+    <div class="chat-header">
       <Sparkles :size="19" />
       <h2>Assistant</h2>
       <button
@@ -180,7 +187,7 @@ function rename(name: string) {
         <Minimize2 v-if="expanded" :size="18" /><Maximize2 v-else :size="18" />
       </button>
       <button aria-label="Close assistant" @click="chat.opened = false"><X :size="20" /></button>
-    </header>
+    </div>
     <section class="room" :class="{ browsing: showHistory }">
       <aside aria-label="Conversations">
         <h3>History</h3>
@@ -252,7 +259,7 @@ function rename(name: string) {
             </div>
           </div>
         </div>
-        <footer>
+        <div class="composer-area">
           <div class="reading">
             <div v-if="chat.context" class="context">
               <details>
@@ -307,7 +314,7 @@ function rename(name: string) {
               />
             </div>
           </div>
-        </footer>
+        </div>
       </div>
     </section>
   </dialog>

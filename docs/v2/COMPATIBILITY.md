@@ -121,3 +121,9 @@ unchanged. Legacy Discover remains separately available. No change to selected
 conversation context, typed sharing consent, contact verification windows, operating
 days, STOP, budgets, uncertain outcomes or the outbox. Published API response
 fields are preserved. Portal route data is fresh on each new projection.
+
+## Local Aurora after Phase 3H
+
+The existing Vue stack, lockfiles, FastAPI host, authentication and database histories are unchanged in ownership. No new dependency, migration branch, daemon or provider. The opt-in mount still requires the local simulation environment and profile service. An old snapshot without localAssistant keeps the link to the original assistant. Original conversation records remain readable and cannot be deleted through the new conversation controls. STOP and reconciliation states remain authoritative.
+
+Acceptance exercised both / and /v2/ on one disposable host. The Python identity comparison retained the full prior 1,866 cases. This includes original opportunity identities and provider aliases, both policy paths, verification windows, explicit typed-chat consent, campaign approval and execution safeguards, reservations, leases, outbox and unknown-result handling. Results are from controlled tests only. Rollback instructions and setup are in [the local guide](FRONTEND_USER_GUIDE.md).

@@ -12,7 +12,7 @@ No Phase 4 implementation. The reports below supply the detailed coverage matrix
 | 3E.1–4 Tracking | Read-only assisted records and agenda | Audit transitions, implement board, evidence, manual changes and monthly calendar | Conflict, rollback, holds, dates and keyboard | Verified locally | No submission |
 | 3F.1–6 Candidate | Profile API and original editor | Add onboarding, facts, history, preferences, documents and settings | Upload, reject, restore and stale edits | Verified locally | Local documents only |
 | 3G.1–5 Assistant | Stored conversations and separate demo | Share a thread across quick, docked and full modes | Restore, context, drafts, unavailable provider, unsafe content | Verified locally | No activation |
-| 3H.1–9 Verification | 3B regression baseline | Exercise workflows, accessibility, performance and release checks | Full identity comparison and local audit | In progress | Browser support measured locally |
+| 3H.1–9 Verification | 3B regression baseline | Exercise workflows, accessibility, performance and release checks | Full identity comparison and local audit | Verified locally | Browser support measured locally |
 
 Each entry records its starting commit. Exact changed files are available from
 `git diff --name-only START END` with the next entry's start as END or HEAD for the last entry.
@@ -72,3 +72,14 @@ Local checkpoint starting at c6b3769a037c41b1826aafc7495148ecf68e072a. [Report](
 - The connected conversation chunk adds 4.37 kB gzip JS and 1.33 kB gzip CSS on demand. Five warm 500-listing reads measured 22.3 ms median for overview and 19.9 ms for search.
 - Local tools only. No streaming contract, generated content provider, authorization or execution controls in this view. History is bounded to the existing last 60 turns across conversations. Draft approval, contact selection and reconciliation remain in existing workflows. Physical mobile keyboard and screen reader checks remain manual.
 - Next step · 3H.
+
+## 3H · Frontend integration and verification
+
+Local checkpoint starting at 7b4ac431f15b337154b28f860e2fe3939b18db9b. [Report](PHASE_3H_REPORT.md).
+
+- Hardened the session boundary, fixed stale search invalidation during assistant writes, adjusted keyboard and confirmation controls and verified the complete local interface. The release keeps the original local host opt-in and uses the existing session and authorization boundaries.
+- Changed files include `frontend/eslint.config.js`, `frontend/playwright.config.ts`, `frontend/src/api/local.ts`, `frontend/src/features/assistant/ConversationPanel.vue`, `frontend/src/features/assistant/conversation.css`, `frontend/src/features/profile/ProfilePage.vue`, `frontend/src/layouts/AppShell.vue`, `frontend/src/layouts/Sidebar.vue`, `frontend/src/main.ts`, `frontend/src/stores/workspace.ts`, `frontend/src/styles/workspace.css`, `frontend/tests/e2e/connected.spec.ts`, `frontend/tests/e2e/visual.spec.ts`, `frontend/tests/performance.mjs`, `docs/v2/API_CONTRACTS.md`, `docs/v2/COMPATIBILITY.md`, `docs/v2/DESIGN_SYSTEM.md`, `docs/v2/FEATURE_MATRIX.md`, `docs/v2/FRONTEND_ARCHITECTURE.md`, `docs/v2/FRONTEND_PERFORMANCE.md`, `docs/v2/FRONTEND_ACCESSIBILITY.md`, `docs/v2/FRONTEND_USER_GUIDE.md`, `docs/v2/TECHNICAL_DEBT.md`, `docs/v2/PHASE_4_PLAN.md`, `docs/v2/PHASE_3_FINAL_REPORT.md`, the report, tracker, progress log, publication allowlist and manifest.
+- 1,874 Python cases passed with 0 failures, errors or skips. The 1,866 baseline identities and all eight new tests were present. 11 Vitest cases passed. The same 15 Playwright tests passed in Chromium, Firefox and WebKit. Real connected journeys used Chromium. The final connected layout matrix passed 198 checks, 36 axe scans and 48 native zoom checks.
+- At 500 synthetic listings the connected overview measured 79.4 ms median before adding an assisted record, and filtered search 79.4 ms. The demonstration desktop dashboard moved from 367.05 to 359.35 ms versus 3B. Mobile moved from 331.40 to 345.45 ms. Initial JS transfer grew 2,711 bytes. See the performance report for costs and methodology.
+- No real provider, live operation, persistent migration or deployment was tested. Physical device, assistive technology, production data and hosted multi-user behavior remain unverified. Windows blocked the standard test port so the private harness used other loopback ports. The reviewed release is local only. Stop before Phase 4.
+- Next step · Stop before Phase 4.

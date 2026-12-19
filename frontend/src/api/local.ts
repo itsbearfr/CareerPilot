@@ -43,6 +43,7 @@ export async function api<T>(
         ? { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }
         : {}),
   })
+  if (response.status === 401 && connected) window.dispatchEvent(new Event('aurora-expired'))
   if (!response.ok) throw new WorkspaceError(response.status)
   return response.json()
 }

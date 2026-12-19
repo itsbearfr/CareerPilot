@@ -144,3 +144,8 @@ See [tracker](PHASE_3_EXECUTION_TRACKER.md) for limits, rollback and next steps.
 
 [Local checkpoint](PHASE_3G_REPORT.md) from c6b3769a037c41b1826aafc7495148ecf68e072a. 71 targeted cases passed including controlled model consent, recovery, legacy retention, blocked requests, STOP and version checks. Ruff, typechecked production build, lint and a disposable Chromium workflow passed. Tested switching modes, history restoration, replacement of opportunity context, mobile Enter, escaped text, rename, deletion, provider unavailability and unsent previews. Session expiry across screens is included in 3H.
 See [tracker](PHASE_3_EXECUTION_TRACKER.md) for limits, rollback and next steps.
+
+## Phase 3H · Frontend integration and verification
+
+[Local checkpoint](PHASE_3H_REPORT.md) from 7b4ac431f15b337154b28f860e2fe3939b18db9b. 1,874 Python cases passed with 0 failures, errors or skips. The 1,866 baseline identities and all eight new tests were present. 11 Vitest cases passed. The same 15 Playwright tests passed in Chromium, Firefox and WebKit. Real connected journeys used Chromium. The final connected layout matrix passed 198 checks, 36 axe scans and 48 native zoom checks.
+See [tracker](PHASE_3_EXECUTION_TRACKER.md) for limits, rollback and next steps.
