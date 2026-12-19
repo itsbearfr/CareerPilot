@@ -165,8 +165,15 @@ def cases(s):
     ).all()
 
 
-def catalogue(app):
-    return [j for j in app.state.catalog if not j.get("is_fixture")]
+def catalogue(app, data=None):
+    from app.workbench.common import history
+    from app.workbench.discovery import monitored
+
+    if data is None:
+        data = history(app)
+    return [j for j in app.state.catalog if not j.get("is_fixture")] + monitored(
+        data.get("workbench", {})
+    )
 
 
 def profile_facts(view, kind):
@@ -281,7 +288,7 @@ def install(app):
             page_size=8 if body else 3,
         )
         page, saved, titles = opportunities(
-            catalogue(app), data, view, now, query, filters, statuses
+            catalogue(app, data), data, view, now, query, filters, statuses
         )
         if body:
             return page
@@ -336,7 +343,16 @@ def install(app):
         from app.dashboard.aurora_discovery import directory
 
         with sessions() as s:
-            return directory(s, catalogue(app), cases(s), body.text, body.page)
+            row = s.get(PlanningState, "operator")
+            data = row.data if row else {}
+            return directory(
+                s,
+                catalogue(app, data),
+                cases(s),
+                body.text,
+                body.page,
+                data.get("workbench", {}).get("companies", {}),
+            )
 
     @router.put("/searches")
     def searches(body: SearchChange):
@@ -377,4 +393,7 @@ def install(app):
     from app.dashboard.aurora_assistant import install as install_chat
 
     install_chat(router, app, snapshot, catalogue)
+    from app.workbench.discovery import install as install_sources
+
+    install_sources(router, app)
     app.include_router(router)

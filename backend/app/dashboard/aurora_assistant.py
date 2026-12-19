@@ -119,7 +119,7 @@ def install(router, app, overview, catalogue):
                         raise HTTPException(422, "title_required")
                     data.setdefault("aurora_titles", {})[body.thread] = body.text.strip()
                 else:
-                    answer = read_answer(body, view, catalogue(app), snapshot, data)
+                    answer = read_answer(body, view, catalogue(app, row.data), snapshot, data)
                     data["chat"] = [
                         *data.get("chat", []),
                         dict(question=body.text, answer=answer, conversation_id=body.thread),

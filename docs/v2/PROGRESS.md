@@ -149,3 +149,9 @@ See [tracker](PHASE_3_EXECUTION_TRACKER.md) for limits, rollback and next steps.
 
 [Local checkpoint](PHASE_3H_REPORT.md) from 7b4ac431f15b337154b28f860e2fe3939b18db9b. 1,874 Python cases passed with 0 failures, errors or skips. The 1,866 baseline identities and all eight new tests were present. 11 Vitest cases passed. The same 15 Playwright tests passed in Chromium, Firefox and WebKit. Real connected journeys used Chromium. The final connected layout matrix passed 198 checks, 36 axe scans and 48 native zoom checks.
 See [tracker](PHASE_3_EXECUTION_TRACKER.md) for limits, rollback and next steps.
+
+## Local V2 phase 4 / reviewed discovery and watchlists
+
+Parent f2c968bc7bf883962906f09a4e3a021b6a6bf4fd on careerpilot-v2. Reviewed capture and watchlist on Companies. Preserves distinct source aliases and marks partial failures stale. Imports use pasted content and public HTTPS references without fetching. Live adapters stay unchanged. No new source permission. Next phase 5.
+
+Checks 15 focused pytest passes. Rollback and limits are in the local handoff. No live activation. Checkpoint subject matches this section.

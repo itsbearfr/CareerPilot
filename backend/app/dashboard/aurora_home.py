@@ -44,7 +44,7 @@ def details(job, match, track, now):
     return dict(
         track=track,
         source=str(job.get("source") or ""),
-        freshness=freshness,
+        freshness="Stale capture" if job.get("stale") else freshness,
         compensation=str(pay or ""),
         duration=str(job.get("duration_months") or ""),
         due=str(deadline or ""),

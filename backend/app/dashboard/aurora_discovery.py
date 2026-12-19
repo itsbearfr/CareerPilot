@@ -157,7 +157,7 @@ def sort_key(name):
     return None
 
 
-def directory(s, jobs, applications, query, page):
+def directory(s, jobs, applications, query, page, watched=None):
     from sqlalchemy import select
 
     from app.applications.domain import digest
@@ -174,6 +174,9 @@ def directory(s, jobs, applications, query, page):
         item["roles"].add(job["application_url"])
         if job.get("source"):
             item["sources"].add(job["source"])
+    for name, record in (watched or {}).items():
+        if record.get("watching") and normalized_company(query) in name:
+            groups.setdefault(name, dict(company=record["company"], roles=set(), sources=set()))
     names = sorted(groups)[(page - 1) * 12 : page * 12]
     keys = [digest(n) for n in names]
     contacts = s.execute(

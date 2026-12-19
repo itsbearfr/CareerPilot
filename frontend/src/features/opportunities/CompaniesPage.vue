@@ -3,6 +3,7 @@ import { ref, watch } from 'vue'
 import { useQuery } from '@tanstack/vue-query'
 import { api } from '@/api/local'
 import { useWorkspace } from '@/stores/workspace'
+import Sources from '../workbench/Sources.vue'
 import LocalSearch from './LocalSearch.vue'
 import type { WorkspaceData } from '@/types/demo'
 defineProps<{ data: WorkspaceData }>()
@@ -32,7 +33,7 @@ const {
   isError,
   refetch,
 } = useQuery({
-  queryKey: ['companies', term, page],
+  queryKey: ['companies', term, page, () => store.versions?.version],
   gcTime: 0,
   retry: false,
   queryFn: ({ signal }) =>
@@ -51,6 +52,7 @@ function go(n: number) {
 <template>
   <section class="inner-page studio">
     <h1>Companies</h1>
+    <Sources />
     <p class="hint">
       Catalogue coverage before personal filters. Contact status alone cannot authorize outreach.
     </p>
