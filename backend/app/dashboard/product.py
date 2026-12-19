@@ -174,7 +174,9 @@ def prepare(data, job, track, reviews, profile, now):
     return package, True
 
 
-def mutate(session, action, expected_version, payload, catalog, reviews, profile):
+def mutate(
+    session, action, expected_version, payload, catalog, reviews, profile, *, allow_unsave=False
+):
     row = state(session)
     if row.version != expected_version:
         raise ValueError("stale_version_reload")
@@ -183,7 +185,11 @@ def mutate(session, action, expected_version, payload, catalog, reviews, profile
     selected = next((j for j in all_jobs if j["key"] == payload.get("key")), None)
     if action in {"save", "dismiss", "restore", "prepare"} and selected is None:
         raise ValueError("unknown_opportunity")
-    if action in {"save", "dismiss"}:
+    if action == "unsave" and allow_unsave:
+        if selected is None:
+            raise ValueError("unknown_opportunity")
+        data["saved"] = [k for k in data["saved"] if k != selected["key"]]
+    elif action in {"save", "dismiss"}:
         field = "saved" if action == "save" else "dismissed"
         data[field] = sorted(set(data[field] + [selected["key"]]))
     elif action == "restore":

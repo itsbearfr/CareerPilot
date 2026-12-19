@@ -12,7 +12,7 @@ export default [
     languageOptions: {
       parserOptions: { parser: ts.parser },
       globals: Object.fromEntries(
-        'window document HTMLDialogElement HTMLElement MouseEvent HTMLCanvasElement CanvasRenderingContext2D KeyboardEvent HTMLInputElement HTMLTextAreaElement'
+        'window document HTMLDialogElement HTMLElement MouseEvent HTMLCanvasElement ResizeObserver setTimeout clearTimeout KeyboardEvent HTMLInputElement HTMLTextAreaElement'
           .split(' ')
           .map((name) => [name, 'readonly']),
       ),

@@ -2,9 +2,17 @@ import { test, expect } from '@playwright/test'
 import type { Page } from '@playwright/test'
 
 const screen = async (p: Page, name: string) => {
-  if (await p.locator('.ribbon').count()) await expect(p.locator('.ribbon canvas')).toBeVisible()
+  if (await p.locator('.ribbon').count()) {
+    await p.evaluate(
+      () =>
+        new Promise<void>((resolve) =>
+          requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+        ),
+    )
+    await expect(p.locator('.ribbon canvas:not([data-pending])')).toBeVisible()
+  }
   expect(await p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
-  await p.screenshot({ path: '../private/phase3a/screens/' + name + '.png', animations: 'disabled' })
+  await p.screenshot({ path: '../private/phase3b/after/' + name + '.png', animations: 'disabled' })
 }
 test('Aurora production layouts and contextual actions', async ({ page: p }) => {
   p.on('pageerror', (e) => {

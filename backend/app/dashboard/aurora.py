@@ -1,14 +1,14 @@
-"""Optional built Vue demo. Only serve the entry point and Vite's asset directory."""
+"""Optional local Vue mount. Only serve the entry point and Vite's asset directory."""
 
 from pathlib import Path
 
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, HTMLResponse
 from fastapi.staticfiles import StaticFiles
 
 BUILD = Path(__file__).resolve().parents[3] / "frontend" / "dist"
 
 
-def install(app):
+def install(app, *, connected=False):
     entry = BUILD / "index.html"
     assets = BUILD / "assets"
     if (
@@ -19,9 +19,19 @@ def install(app):
     ):
         raise ValueError("build_aurora_frontend_first")
 
+    if connected:
+        from app.dashboard.aurora_data import install as install_data
+
+        html = entry.read_text(encoding="utf-8")
+        marker = 'data-aurora="demo"'
+        if html.count(marker) != 1:
+            raise ValueError("rebuild_aurora_for_connected_mode")
+        html = html.replace(marker, 'data-aurora="connected"')
+        install_data(app)
+
     @app.get("/v2")
     @app.get("/v2/")
     def aurora():
-        return FileResponse(entry)
+        return HTMLResponse(html) if connected else FileResponse(entry)
 
     app.mount("/v2/assets", StaticFiles(directory=assets), name="aurora_assets")

@@ -64,3 +64,65 @@ The ribbon is produced in six finite batches after the initial paint. Work
 stops on unmount. A shared read cache and indexed role text avoid repeated
 requests and search-text construction. Recheck connected views independently
 before drawing any production conclusions.
+
+## Phase 3B paired measurements
+
+The first tables above preserve the original Phase 3A checkpoint. To control
+for changes in machine load, the preserved build from 81965d6 and the updated
+build were also measured consecutively with the same preview, workload,
+browser version, unthrottled settings, warm-up and ten fresh contexts per size.
+Compare the new run to this replay. The original elapsed times differed
+substantially even for the same build.
+
+| Median | Desktop 3A replay | Desktop 3B | Mobile 3A replay | Mobile 3B |
+| --- | ---: | ---: | ---: | ---: |
+| First contentful paint, ms | 108 | 86 | 72 | 64 |
+| Three recommendations, ms | 124.55 | 120.85 | 112.35 | 109.70 |
+| Including ribbon, ms | 237.10 | 215.25 | 225.00 | 187.60 |
+| Save, ms | 30.20 | 34.30 | 26.15 | 27.50 |
+| Filter, ms | 22.75 | 26.55 | 22.65 | 20.00 |
+| JS heap, MiB | 5.83 | 5.04 | 5.87 | 4.53 |
+| Initial layout shift score | 0.02262 | 0.02262 | 0 | 0 |
+| Requests initially / through search | 4 / 6 | 4 / 6 | 4 / 6 | 4 / 6 |
+
+The full view appeared 21.85 ms earlier on desktop and 37.40 ms earlier
+on mobile. Median save took 4.10 ms longer on desktop and 1.35 ms longer
+on mobile. Desktop filtering took 3.80 ms longer. The interaction ranges
+overlap. For example, desktop saves ranged from 25.6 to 39.4 ms before and
+23 to 38.7 ms after. These small samples include frame scheduling. The
+existing desktop layout shift remains. Native Canvas and GPU memory were
+outside the heap metric.
+
+| Production asset measure, bytes | 3A | 3B | Increase |
+| --- | ---: | ---: | ---: |
+| All files, raw | 404,865 | 427,459 | 22,594 |
+| All files, independently gzipped | 140,919 | 148,250 | 7,331 |
+| Initial JS, encoded | 73,554 | 77,593 | 4,039 |
+| Initial JS, transferred | 74,154 | 78,193 | 4,039 |
+
+The adapter and UI additions grew initial transferred JavaScript by 5.45%.
+There are no new dependencies. The benchmark still measures synthetic data
+with zero API requests. Reproduce with the same script and the corresponding
+build on 127.0.0.1 port 4184.
+
+### Connected API measurements
+
+A separate authenticated Chromium session used loopback FastAPI, PostgreSQL
+17.12 with disposable test durability settings, a confirmed test profile,
+12 synthetic listings, three events and a review draft. After one warm-up,
+ten sequential cycles timed browser fetch through JSON parsing. SQLAlchemy
+before_cursor_execute counted statements on the application engine without
+logging SQL or parameters. The search filtered remote engineering listings.
+Each save was paired with removal of that same bookmark.
+
+| Request | Median ms | Range ms | SQL statements per call |
+| --- | ---: | ---: | ---: |
+| Overview | 15.65 | 10.5–20.1 | 9 |
+| Search | 14.85 | 10.5–17.5 | 8 |
+| Save | 16.50 | 10.9–17.5 | 10 |
+| Unsave | 16.15 | 11.0–17.5 | 10 |
+
+These times exclude rendering and search input debounce. Phase 3A had no
+equivalent connected path. Large catalogues, high concurrency, durable writes
+and production networks remain unmeasured. Local evidence is under
+private/phase3b in replay.json, performance.json and api.json.

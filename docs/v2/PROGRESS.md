@@ -108,3 +108,14 @@ eight Playwright cases passed, including automated accessibility checks.
 See the [report](PHASE_3A_REPORT.md) and [client baseline](FRONTEND_PERFORMANCE.md).
 This is a synthetic prototype with no live authority. [Phase 3B](PHASE_3B_PLAN.md)
 is planning only and has not started.
+
+## Phase 3B local checkpoint
+
+After explicit selection, Phase 3B added opt-in local reads and versioned
+bookmarks to the approved Aurora frontend. It retains the standalone demo,
+legacy workspace and all existing execution gates. All 1,861 previous
+Python tests were retained. The full suite passed 1,866 tests, plus 11
+Vitest and 12 Playwright cases in their respective suites. See the
+[checkpoint report](PHASE_3B_REPORT.md), [performance](FRONTEND_PERFORMANCE.md)
+and [future assistant requirements](FRONTEND_ARCHITECTURE.md).
+No deployment, provider activation or subsequent phase follows from this work.

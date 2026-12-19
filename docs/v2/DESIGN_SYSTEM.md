@@ -3,14 +3,20 @@
 ## Composition
 
 A slim workspace rail frames one continuous background. The header identifies
-the active view and labels the demo. The greeting and fixed sample date lead
+the active view and labels the data source. The greeting and date lead
 into a single glass command field with suggested prompts. Recommendations and
 the daily agenda share the main grid. Counts and role links come from the same
-catalogue and event IDs. The date, scores, employers and candidate are fictional.
+catalogue and event IDs. The demo uses fictional data. Local mode shows the server
+clock, timezone and confirmed facts, with absent values omitted or labelled.
 
 The paper-plane mark and geometric company symbols are local SVG components.
 The decorative ribbon samples a tilted, twisted figure eight with a graded
-cross-section and fine edge lines. Canvas draws once per Overview mount.
+cross-section. Phase 3B removes the noise and overlaid edge strokes. A continuous
+320 by 32 mesh interpolates light, colour and reflections across shared edges.
+Canvas fits the available space at a minimum 2.5 times CSS resolution, scaling
+with pixel density up to 1464 by 738 pixels. Four finite batches render offscreen
+before a single bitmap update. A change of backing size cancels pending work.
+Unmount disconnects the observer. There is no idle animation loop.
 It takes no input, has reserved space and is hidden from assistive technology.
 The greeting and command field work when a 2D context is unavailable.
 
@@ -51,7 +57,8 @@ navigation, dialogs, feedback and error states.
 - A skip link, visible focus rings, real buttons and links, labelled inputs,
   a dialog with an accessible name and native focus containment, Escape and
   focus return support keyboard use. Ctrl+K or Command+K opens quick search.
-  Enter chooses the first match. Use / outside an editor for the assistant.
+  Enter chooses the first match. On Overview, / focuses the command bar.
+  Connected mode uses it for local search.
 - Input is rendered as text. A status region announces bookmark changes.
   The conversation has a labelled log. Clear requires confirmation.
   Loading and error feedback replace the list until the local read succeeds.
@@ -59,5 +66,13 @@ navigation, dialogs, feedback and error states.
   five-pixel offset. Reduced motion disables transitions and initial entry
   movement. There is no ongoing decorative animation.
 
-[Validation and limitations](PHASE_3A_REPORT.md) records the tested browser,
-viewports, synthetic journeys and accessibility coverage.
+The command bar, navigation, selectors, floating feedback and modal headings
+use restrained shadows and translucent fills. Filter support gates the 7–9px
+blur effects. Opaque surfaces retain contrast where filtering is unavailable.
+Secondary labels, time, skills and match badges use larger, higher contrast
+type. The mobile layout reserves safe-area space and gives primary controls,
+chips and bookmarks 44px targets. Loading, pressed, focus, disabled and error
+states use outlines, text or icons alongside colour.
+
+See the [Phase 3A baseline](PHASE_3A_REPORT.md) and [Phase 3B review](PHASE_3B_REPORT.md)
+for native browser zoom, viewports, synthetic journeys and accessibility coverage.

@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { computed, defineAsyncComponent, onMounted, onUnmounted, watch, nextTick } from 'vue'
 import { useRoute } from 'vue-router'
-import { PanelLeft, Menu, Search, Bell, Sparkles, FlaskConical } from '@lucide/vue'
-import { useDemo } from '@/api/demo'
+import { PanelLeft, Menu, Search, Bell, Sparkles, FlaskConical, Database } from '@lucide/vue'
+import { useDashboard } from '@/composables/dashboard'
+import { connected } from '@/api/local'
 import { useWorkspace } from '@/stores/workspace'
 import { useDisplay } from '@/composables/display'
 import QueryState from '@/components/ui/QueryState.vue'
@@ -10,9 +11,9 @@ import { Button } from '@/components/ui/button'
 import Sidebar from './Sidebar.vue'
 
 const Panels = defineAsyncComponent(() => import('./Panels.vue'))
-const { data, isError } = useDemo()
+const { data, isError, issue } = useDashboard()
 // A failed dynamic import may be cached for the lifetime of the document.
-function reloadDemo() {
+function reloadDashboard() {
   window.location.reload()
 }
 const store = useWorkspace()
@@ -60,7 +61,7 @@ watch(
 <template>
   <a class="skip" href="#main" @click.prevent="skip">Skip to content</a>
   <div class="shell" :class="{ collapsed }">
-    <aside class="desktop-sidebar"><Sidebar :name="data?.name ?? 'Demo user'" /></aside>
+    <aside class="desktop-sidebar"><Sidebar v-if="data" :name="data.name" /></aside>
     <div class="workspace">
       <header class="topbar">
         <div class="flex items-center gap-3">
@@ -78,13 +79,17 @@ watch(
             size="icon"
             class="mobile-only"
             aria-label="Open navigation"
+            :disabled="!data"
             @click="store.open('menu')"
             ><Menu :size="20"
           /></Button>
           <span class="divider"></span><span class="crumb">{{ label }}</span>
         </div>
-        <div class="tools">
-          <span class="demo-tag" title="Synthetic demonstration data"
+        <div class="tools" v-if="data">
+          <span v-if="connected" class="demo-tag" title="Connected to the local workspace"
+            ><Database :size="14" />Local</span
+          >
+          <span v-else class="demo-tag" title="Synthetic demonstration data"
             ><FlaskConical :size="14" />Demo<span> data</span></span
           >
           <button
@@ -101,7 +106,9 @@ watch(
             class="notify"
             aria-label="Notifications"
             @click="store.open('updates')"
-            ><Bell :size="19" /><i v-if="!store.viewedUpdates"></i
+            ><Bell :size="19" /><i
+              v-if="!store.viewedUpdates && (!data.local || data.local.counts.outstanding)"
+            ></i
           ></Button>
           <Button
             variant="ghost"
@@ -117,7 +124,13 @@ watch(
         <RouterView v-if="data" v-slot="{ Component }"
           ><component :is="Component" :key="route.path" :data="data"
         /></RouterView>
-        <QueryState v-else :failed="isError" @retry="reloadDemo" />
+        <QueryState
+          v-else
+          :failed="isError || !!issue"
+          :issue="issue"
+          :local="connected"
+          @retry="reloadDashboard"
+        />
       </main>
     </div>
     <Panels v-if="store.panel && data" :data="data" />

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, defineAsyncComponent, ref } from 'vue'
 import { Search, Sparkles, Bookmark, PenLine } from '@lucide/vue'
-import type { Demo, Panel } from '@/types/demo'
+import type { WorkspaceData, Panel } from '@/types/demo'
 import { useWorkspace } from '@/stores/workspace'
 import AccessibleModal from '@/components/ui/AccessibleModal.vue'
 import { Button } from '@/components/ui/button'
@@ -9,10 +9,13 @@ import ThemeSwitcher from '@/components/ThemeSwitcher.vue'
 import CompanyMark from '@/components/CompanyMark.vue'
 import StatusBadge from '@/components/ui/StatusBadge.vue'
 import ActivityTimeline from '@/features/planner/ActivityTimeline.vue'
+import LocalSearch from '@/features/opportunities/LocalSearch.vue'
+import LocalRecords from '@/features/planner/LocalRecords.vue'
+import { stamp } from '@/api/local'
 import { matches } from '@/features/opportunities/search'
 import Sidebar from './Sidebar.vue'
 const AssistantPanel = defineAsyncComponent(() => import('@/features/assistant/AssistantPanel.vue'))
-const props = defineProps<{ data: Demo }>()
+const props = defineProps<{ data: WorkspaceData }>()
 const store = useWorkspace()
 const role = computed(() => store.selected)
 const saved = computed(() => role.value && store.saved.includes(role.value.id))
@@ -24,7 +27,7 @@ const results = computed(() => {
 const titles: Record<Panel, string> = {
   detail: 'Opportunity details',
   assistant: 'AI Assistant',
-  profile: 'Demo profile',
+  profile: props.data.local ? 'My profile' : 'Demo profile',
   settings: 'Settings',
   search: 'Quick search',
   activity: 'Up next',
@@ -47,9 +50,17 @@ function reset() {
     @close="store.close"
   >
     <Sidebar v-if="store.panel === 'menu'" :name="data.name" />
-    <AssistantPanel v-else-if="store.panel === 'assistant'" :data="data" />
+    <AssistantPanel v-else-if="!data.local && store.panel === 'assistant'" :data="data" />
     <div v-else class="panel-body">
-      <template v-if="store.panel === 'search'">
+      <template v-if="data.local && store.panel === 'assistant'">
+        <p>
+          Continue your conversation in the original workspace. Your existing consent settings apply
+          there.
+        </p>
+        <a href="/">Open original workspace</a>
+      </template>
+      <LocalSearch v-else-if="data.local && store.panel === 'search'" compact />
+      <template v-else-if="store.panel === 'search'">
         <label class="search-field"
           ><Search :size="18" /><input
             v-model="search"
@@ -68,37 +79,66 @@ function reset() {
       </template>
       <template v-else-if="role && (store.panel === 'detail' || store.panel === 'activity')">
         <div class="detail-title">
-          <CompanyMark :mark="role.mark" />
+          <span v-if="data.local" class="company-mark" aria-hidden="true">{{
+            role.company.slice(0, 1).toUpperCase()
+          }}</span><CompanyMark v-else :mark="role.mark" />
           <div>
             <h3>{{ role.title }}</h3>
-            <p>{{ role.company }} · {{ role.location }} · {{ role.mode }}</p>
+            <p>{{ [role.company, role.location, role.mode].filter(Boolean).join(' · ') }}</p>
           </div>
         </div>
         <div v-if="store.event" class="draft">
           <strong>{{ store.event.kind }} · {{ store.event.when }}, {{ store.event.time }}</strong>
           <p>{{ store.event.note }}</p>
         </div>
-        <p>{{ role.summary }}</p>
+        <p>{{ role.summary || 'No description recorded.' }}</p>
         <ul class="skills">
           <li v-for="skill in role.skills" :key="skill">{{ skill }}</li>
         </ul>
-        <div class="flex items-center justify-between gap-2">
-          <StatusBadge tone="good">{{ role.match }}% match</StatusBadge
-          ><span>Deadline · {{ role.deadline }}</span>
-        </div>
-        <p class="demo-note">Fictional opportunity · Illustrative match score</p>
-        <div class="panel-actions">
-          <Button @click="store.ask('Explain my fit', data, role)"
-            ><Sparkles :size="16" />Explain my fit</Button
+        <template v-if="data.local">
+          <p v-if="role.match !== null">Score {{ role.match }} · {{ data.local.track }}</p>
+          <p v-if="role.eligibility">Eligibility · {{ role.eligibility }}</p>
+          <p>
+            {{
+              role.observedAt && Number.isFinite(Date.parse(role.observedAt))
+                ? 'Observed ' +
+                  stamp(role.observedAt, data.local.timezone, {
+                    dateStyle: 'medium',
+                    timeStyle: 'short',
+                  }) +
+                  ' · ' +
+                  data.local.timezone
+                : 'Observation time unavailable'
+            }}
+          </p>
+          <Button :disabled="!!store.writing" :aria-pressed="!!saved" @click="store.toggle(role)"
+            ><Bookmark :size="16" />{{ store.writing ? 'Updating…' : saved ? 'Unsave' : 'Save' }}</Button
           >
-          <Button variant="outline" @click="store.ask('Draft an enquiry', data, role)"
-            ><PenLine :size="16" />Draft an enquiry</Button
-          >
-          <Button variant="ghost" :aria-pressed="!!saved" @click="store.toggle(role)"
-            ><Bookmark :size="16" />{{ saved ? 'Unsave' : 'Save' }}</Button
-          >
-        </div>
+        </template>
+        <template v-else
+          ><div class="flex items-center justify-between gap-2">
+            <StatusBadge tone="good">{{ role.match }}% match</StatusBadge
+            ><span>Deadline · {{ role.deadline }}</span>
+          </div>
+          <p class="demo-note">Fictional opportunity · Illustrative match score</p>
+          <div class="panel-actions">
+            <Button @click="store.ask('Explain my fit', data, role)"
+              ><Sparkles :size="16" />Explain my fit</Button
+            >
+            <Button variant="outline" @click="store.ask('Draft an enquiry', data, role)"
+              ><PenLine :size="16" />Draft an enquiry</Button
+            >
+            <Button variant="ghost" :aria-pressed="!!saved" @click="store.toggle(role)"
+              ><Bookmark :size="16" />{{ saved ? 'Unsave' : 'Save' }}</Button
+            >
+          </div>
+        </template>
       </template>
+      <LocalRecords
+        v-else-if="data.local && store.panel === 'updates'"
+        :local="data.local"
+        view="actions"
+      />
       <template v-else-if="store.panel === 'updates'">
         <p>Today’s pending actions · Synthetic data</p>
         <ActivityTimeline
@@ -110,11 +150,18 @@ function reset() {
         <h3>Appearance</h3>
         <ThemeSwitcher />
         <p>Dark, light or follow your system. Only display preferences are stored in this browser.</p>
-        <h3>Demo session</h3>
-        <p>Your bookmarks and assistant conversation reset on reload.</p>
-        <Button v-if="store.turns.length" variant="outline" @click="store.open('reset')"
-          >Clear demo conversation</Button
+        <template v-if="data.local"
+          ><h3>Local workspace</h3>
+          <p>Timezone · {{ data.local.timezone }}</p>
+          <a href="/">Manage profile and preferences</a></template
         >
+        <template v-else
+          ><h3>Demo session</h3>
+          <p>Your bookmarks and assistant conversation reset on reload.</p>
+          <Button v-if="store.turns.length" variant="outline" @click="store.open('reset')"
+            >Clear demo conversation</Button
+          >
+        </template>
       </template>
       <template v-else-if="store.panel === 'reset'">
         <p>This removes the messages in the current demo session.</p>
@@ -122,6 +169,18 @@ function reset() {
           <Button variant="outline" @click="store.close">Cancel</Button
           ><Button @click="reset">Clear messages</Button>
         </div>
+      </template>
+      <template v-else-if="store.panel === 'profile' && data.local">
+        <h3>{{ data.name || 'My profile' }}</h3>
+        <p v-if="data.local.revision">
+          Revision {{ data.local.revision }} ·
+          {{ data.local.complete ? 'Setup complete' : 'Setup step · ' + data.local.step }}
+        </p>
+        <p v-else>
+          No connected candidate profile. Create or review your profile in the original workspace.
+        </p>
+        <p>{{ data.local.timezone }}</p>
+        <a href="/">Open original workspace</a>
       </template>
       <template v-else-if="store.panel === 'profile'">
         <div class="detail-title">

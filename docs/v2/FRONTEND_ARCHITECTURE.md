@@ -4,8 +4,9 @@
 
 The approved Phase 3A change replaces the Next.js proposal with a Vue 3 single-page
 client built by Vite. FastAPI remains the only application backend. Node is a build
-and test dependency of the isolated frontend. No new Python package, persistent
-table, API mutation, credential, scheduled task or hosted entry point is required.
+and test dependency of the isolated frontend. Phase 3B adds the local profile
+adapter and versioned bookmark changes. No new Python package, persistent
+table, credential, scheduled task or hosted entry point is required.
 [Current architecture](CURRENT_ARCHITECTURE.md) describes the established modes.
 
 ## Run the synthetic application
@@ -31,7 +32,7 @@ base. Both Vite servers pin the loopback address and port. Keep them local and
 separate from operator sessions. They have no proxy, private env directory or
 API integration. Use an isolated browser profile for local development.
 
-## Optional FastAPI path
+## Optional FastAPI path for synthetic data
 
 Build first. Use an isolated Python 3.11 environment with the locked assistant
 dependencies. Provision an **empty, dedicated, disposable** database and set
@@ -61,6 +62,25 @@ for arbitrary server paths. Asset loading after session expiry requires a valid
 login and reload. The synthetic application has no access path to saved profile
 data through its adapter. Only use locally trusted builds on this origin.
 
+## Connected FastAPI path
+
+Use the [local launch instructions](PHASE_3B_REPORT.md) with --aurora-connected.
+The server checks for the expected demo marker in the trusted production build
+and substitutes the connected marker in its HTML response. This selects the
+client adapter. The server authenticates every request independently. Vite
+preview always stays synthetic. The optional adapter uses relative same-origin
+requests with a 15-second limit, rejects redirects and bypasses HTTP caching.
+No profile or token is embedded in the markup. A failed local read never
+selects the synthetic catalogue.
+
+The shell holds the snapshot query while mounted. Refresh it after 30 seconds
+of staleness on focus or reconnect and every minute in the foreground. Search
+uses separate keys for versions, text, mode, scope and page, with cancellation
+and 180 ms input debounce. Unused results are evicted. Bookmarks are serialized
+in the UI and change only after acknowledgement. A conflict or uncertain write
+requires a fresh read, with automatic retries disabled. The original workspace
+retains ownership of onboarding, edits, review and conversation controls.
+
 ## Code map
 
 | Inside frontend | Responsibility |
@@ -70,15 +90,16 @@ data through its adapter. Only use locally trusted builds on this origin.
 | src/components and src/components/ui | Original marks, appearance controls, native modal, states, badge and the adapted shadcn-vue Button |
 | src/styles and src/utils | [Design tokens](DESIGN_SYSTEM.md), responsive styles and class composition |
 | src/api/demo.ts and src/fixtures | Dynamic module read and a single fixed, fictional 500-role catalogue |
-| src/types and src/composables | Demo types and validated appearance preferences |
-| src/stores/workspace.ts | Pinia selection, toast, sample bookmarks, notification indicator and conversation |
+| src/api/local.ts, src/types/local.ts and src/composables/dashboard.ts | Local requests, typed projections, clock formatting, data source selection and refresh |
+| src/types and src/composables | Shared view data and validated appearance preferences |
+| src/stores/workspace.ts | Pinia selection, toast, versioned bookmarks, notification indicator and sample conversation |
 | src/features/overview | Derived counts, recommendations and one-shot decorative Canvas |
 | src/features/opportunities | Reusable cards, shared search text cache, local filters and eight-item pagination |
-| src/features/planner | Calendar and Applications projections from linked sample events |
+| src/features/planner | Calendar, actions and assisted applications for local and demo views |
 | src/features/assistant | Command bar, contextual panel and bounded input to deterministic responses |
 | tests | Vitest components and logic, Playwright interactions, axe checks, screenshot capture and production benchmark |
 
-One Vue Query key holds the immutable demo for the document lifetime. A load
+In synthetic mode one Vue Query key holds the immutable demo for the document lifetime. A load
 failure gives an explicit retry that reloads the document to clear failed module
 imports. Saved IDs, selected roles and chat never enter a backend, browser
 history or persistent store. The only app-owned storage values are aurora:theme
@@ -105,7 +126,7 @@ library, second backend or server-side rendering layer is installed.
 
 ## Verify locally
 
-Stop preview before the browser suite or benchmark. Each starts its own preview.
+The browser suite and benchmark use their own loopback previews on ports 4183 and 4184.
 Use a separate Chromium cache for this frontend to avoid changing Python's
 Playwright installation.
 
@@ -124,3 +145,35 @@ npm run benchmark
 
 Production timing definitions are in [the separate baseline](FRONTEND_PERFORMANCE.md).
 Keep generated builds, browser caches, screenshots and measurements out of Git.
+
+## Future assistant compatibility for Phases 3G and 6
+
+Phase 3B keeps scripted conversations inside the standalone demo. In Local
+mode the command bar searches the catalogue and the assistant links back to
+the existing workspace. The following is a compatibility contract for later
+work. No provider or new assistant execution path is enabled.
+
+- The quick command field should open or resume a thread. A docked desktop
+  panel should preserve the active page. A full-screen assistant workspace
+  should provide history, longer reviews and accessible navigation. On mobile,
+  a sheet should respect the keyboard and safe areas, restore focus on close
+  and expand for a draft review.
+- Use one server-owned conversation identity and ordered history across those
+  surfaces. Bind transient UI state to that identity and the authenticated
+  operator. Changing surface must preserve the selected opportunity and unsent
+  input without dispatching it. Reconcile revisions on reconnect, clear transient
+  private state on logout and keep messages out of URLs, logs and browser storage.
+- Resolve each contextual reference by stable opportunity key, track, source
+  time and applicable profile revision. Recheck stale or missing evidence.
+  Keep private prompts, profiles, CVs and correspondence out of public research.
+  Existing independent typed-chat authorization remains in force.
+- Show draft previews with review state, supporting facts, intended destination
+  and exact version or digest. Keep editing, approval and sending separate.
+  Require explicit action approval for the exact content, destination and scope.
+  Invalidate approval after edits. The existing server enforces STOP, grants,
+  contact verification windows, both weekday policies, budgets, leases and
+  outbox reconciliation. Unknown outcomes stay held. A preview or conversation
+  cannot establish submission.
+- In 3G test thread continuity, keyboard focus, contextual references and consent
+  across all four surfaces. Leave any separately approved provider integration
+  to Phase 6.

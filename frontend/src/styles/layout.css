@@ -12,7 +12,7 @@
   background: var(--nav);
   border-right: 1px solid var(--line);
   z-index: 3;
-  backdrop-filter: blur(24px);
+  backdrop-filter: blur(12px);
 }
 .side {
   display: flex;
@@ -34,7 +34,7 @@
   letter-spacing: -0.045em;
 }
 .nav-title {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--muted);
   text-transform: uppercase;
   letter-spacing: 0.12em;
@@ -138,6 +138,8 @@
   margin-left: auto;
 }
 .person {
+  min-width: 0;
+  overflow-wrap: anywhere;
   font-size: 14px;
   color: var(--text);
   font-weight: 600;
@@ -386,7 +388,7 @@ main {
     width: 18px;
   }
   .demo-tag {
-    font-size: 11px;
+    font-size: 12px;
     margin: 0 2px;
   }
   .demo-tag svg {

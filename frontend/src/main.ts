@@ -7,5 +7,6 @@ import './styles/theme.css'
 import './styles/layout.css'
 import './styles/dashboard.css'
 import './styles/panels.css'
+import './styles/workspace.css'
 
 createApp(AppShell).use(createPinia()).use(VueQueryPlugin).use(router).mount('#app')

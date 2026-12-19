@@ -94,7 +94,10 @@ def create_dashboard(
     assistant_config=None,
     profiles_enabled=False,
     aurora_enabled=False,
+    aurora_connected=False,
 ):
+    if aurora_connected and not (profiles_enabled and aurora_enabled):
+        raise ValueError("connected_aurora_requires_local_profiles")
     if aurora_enabled and (production_review or campaign_factory is not None):
         raise ValueError("aurora_requires_local_simulation")
     if profiles_enabled and (production_review or campaign_factory is not None):
@@ -290,7 +293,7 @@ def create_dashboard(
     if aurora_enabled:
         from app.dashboard.aurora import install as install_aurora
 
-        install_aurora(app)
+        install_aurora(app, connected=aurora_connected)
 
     @app.get("/")
     def index():

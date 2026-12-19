@@ -629,3 +629,11 @@ legacy URLs and /api/v2/setup distinct. A standalone Vite preview on port
 4173 serves only compiled demonstration assets. Neither mode reads profile
 records, calls a provider or offers execution commands. The existing Python,
 worker, PostgreSQL, n8n and hosted launch paths keep their dependencies.
+
+## Phase 3B connected Aurora
+
+A separate --aurora-connected option on the local profile host mounts the
+same compiled client with [authenticated projected reads and bookmarks](API_CONTRACTS.md).
+The optional local MVP host also requires --profiles. The default mount stays
+off. Simulation only, one operator, no schema change. Production review and
+campaign hosts reject the mount. See the [report and rollback](PHASE_3B_REPORT.md).

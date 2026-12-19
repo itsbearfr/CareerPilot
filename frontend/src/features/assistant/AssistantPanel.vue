@@ -3,9 +3,9 @@ import { nextTick, onMounted, ref, watch } from 'vue'
 import { motion, useReducedMotion } from 'motion-v'
 import { Sparkles } from '@lucide/vue'
 import { useWorkspace } from '@/stores/workspace'
-import type { Demo } from '@/types/demo'
+import type { WorkspaceData } from '@/types/demo'
 import CommandBar from './CommandBar.vue'
-const props = defineProps<{ data: Demo }>()
+const props = defineProps<{ data: WorkspaceData }>()
 const store = useWorkspace()
 const reduced = useReducedMotion()
 const feed = ref<HTMLElement>()

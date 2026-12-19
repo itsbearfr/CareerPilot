@@ -5,8 +5,8 @@ import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises'
 import { gzipSync } from 'node:zlib'
 import { cpus, platform, arch } from 'node:os'
 
-const base = 'http://127.0.0.1:4173/v2/'
-const evidence = '../private/phase3a'
+const base = 'http://127.0.0.1:4184/v2/'
+const evidence = '../private/phase3b'
 const assets = {}
 for (const name of ['index.html', ...(await readdir('dist/assets')).map((n) => 'assets/' + n)]) {
   const data = await readFile('dist/' + name)
@@ -124,7 +124,7 @@ async function run(browser, viewport) {
   }
 }
 
-const server = await preview()
+const server = await preview({ preview: { port: 4184 } })
 try {
   const browser = await chromium.launch()
   try {

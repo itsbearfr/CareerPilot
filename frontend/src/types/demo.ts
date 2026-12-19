@@ -1,12 +1,16 @@
+import type { LocalSnapshot } from './local'
+
 export interface Opportunity {
+  observedAt?: string | null
+  eligibility?: string | null
   id: string
   company: string
   title: string
   mark: number
   location: string
-  mode: 'Remote' | 'Hybrid' | 'On-site'
+  mode: '' | 'Remote' | 'Hybrid' | 'On-site'
   skills: string[]
-  match: number
+  match: number | null
   deadline: string
   summary: string
   newMatch: boolean
@@ -19,7 +23,8 @@ export interface Activity {
   jobId: string
   note: string
 }
-export interface Demo {
+export interface WorkspaceData {
+  local?: LocalSnapshot
   name: string
   date: string
   roles: Opportunity[]

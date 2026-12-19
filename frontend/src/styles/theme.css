@@ -11,12 +11,12 @@
   --line: light-dark(#3c42781c, #d9ddff1c);
   --edge: light-dark(#44497835, #cacdfc36);
   --text: light-dark(#1b1f34, #f2f3fc);
-  --secondary: light-dark(#4f5772, #b4b7cf);
-  --muted: light-dark(#60677d, #999eb9);
+  --secondary: light-dark(#434d68, #c3c6db);
+  --muted: light-dark(#505972, #acb0c9);
   --accent: light-dark(#5946ba, #b7a7ff);
   --active: light-dark(#e9e6ff, #9380ff26);
-  --success: light-dark(#087156, #61dfba);
-  --warning: light-dark(#965000, #ffba79);
+  --success: light-dark(#00654f, #70e6c4);
+  --warning: light-dark(#844800, #ffbf80);
   --error: light-dark(#a02949, #ff99b4);
   --focus: light-dark(#4432bf, #aabaff);
   --tint: light-dark(#6146e915, #5a38cb25);
@@ -24,7 +24,7 @@
   --shadow: 0 8px 24px light-dark(#3f3f8008, #0000000c);
   --float-shadow: 0 24px 90px #06052140;
   --font: 'Segoe UI Variable Text', 'Segoe UI', system-ui, -apple-system, sans-serif;
-  --small: 13px;
+  --small: 13.5px;
   --body: 14px;
   --title: 20px;
   --radius-sm: 9px;
@@ -62,7 +62,8 @@ select {
   touch-action: manipulation;
 }
 button:disabled {
-  cursor: default;
+  cursor: not-allowed;
+  opacity: 0.62;
 }
 a,
 button {
@@ -157,7 +158,7 @@ kbd {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: 12px;
+  font-size: 12.5px;
   font-weight: 600;
   color: var(--accent);
   border-radius: 999px;
@@ -200,6 +201,31 @@ kbd {
   input,
   select {
     font-size: 16px;
+  }
+}
+@media (hover: hover) {
+  button:enabled:active:not(.stretched),
+  a:active {
+    filter: brightness(0.9);
+  }
+  .action-ghost:enabled:hover,
+  .action-outline:enabled:hover {
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  main > .inner-page,
+  main > .overview,
+  .skeleton {
+    animation: reveal 140ms ease-out;
+  }
+  @keyframes reveal {
+    from {
+      opacity: 0.82;
+    }
+    to {
+      opacity: 1;
+    }
   }
 }
 @media (prefers-reduced-motion: reduce) {

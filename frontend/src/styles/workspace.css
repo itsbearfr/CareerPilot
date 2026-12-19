@@ -1,0 +1,183 @@
+.as-of,
+.record-group p,
+.record time {
+  color: var(--muted);
+  font-size: var(--small);
+}
+.as-of,
+.record-group p {
+  margin-top: 8px;
+}
+.record-group .event-body {
+  min-width: 0;
+}
+.record-group + .record-group {
+  margin-top: 26px;
+}
+.record {
+  display: flex;
+  align-items: start;
+  gap: 12px;
+}
+.record-group,
+.panel-body,
+.role-card,
+.skills li,
+.detail-title > div,
+.lookup span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.record-group a,
+.panel-body a,
+.empty a {
+  display: inline-block;
+  padding-block: 10px;
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 0.22em;
+}
+.day-heading {
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.role-main,
+.role-footer {
+  min-width: 0;
+}
+.role-main .company-mark {
+  font-size: 20px;
+  font-weight: 650;
+}
+.role-main .save {
+  align-self: start;
+  justify-self: end;
+}
+.skills:empty {
+  display: none;
+}
+.panel-body > .search-field {
+  flex: none;
+}
+.modal-top {
+  background: var(--elevated);
+}
+.command,
+.quick-search,
+.filters select,
+.toast-region span,
+.desktop-sidebar,
+.modal-top {
+  box-shadow:
+    inset 0 1px 0 light-dark(#ffffffaf, #ffffff0c),
+    var(--shadow);
+}
+.filters select option {
+  color: var(--text);
+  background: var(--elevated);
+}
+@supports (backdrop-filter: blur(1px)) {
+  .topbar,
+  .modal-top,
+  .toast-region span,
+  .filters select {
+    background: color-mix(in srgb, var(--nav) 90%, transparent);
+    backdrop-filter: blur(9px);
+  }
+  .topbar {
+    background: color-mix(in srgb, var(--bg) 54%, transparent);
+  }
+  .command {
+    background:
+      linear-gradient(110deg, light-dark(#fffffff2, #202235ea), light-dark(#f9faffed, #1b1b30e8))
+        padding-box,
+      linear-gradient(115deg, #899ff494, #b2baff35 42%, #a58ae881) border-box;
+    backdrop-filter: blur(7px);
+    box-shadow:
+      0 5px 24px var(--tint),
+      inset 0 1px 1px #ffffff12;
+  }
+}
+@supports not (backdrop-filter: blur(1px)) {
+  .desktop-sidebar,
+  .topbar,
+  .filters select,
+  .quick-search,
+  .toast-region span {
+    background: var(--elevated);
+  }
+  dialog::backdrop {
+    background: #070817bc;
+  }
+}
+@media (max-width: 900px) {
+  .topbar {
+    padding-top: env(safe-area-inset-top, 0px);
+  }
+  .workspace {
+    padding-left: env(safe-area-inset-left, 0px);
+    padding-right: env(safe-area-inset-right, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  .toast-region {
+    bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  }
+  dialog[open] {
+    padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px)
+      env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+  }
+  .side-bottom button,
+  .pagination button,
+  .up-next .section-top a {
+    min-height: 44px;
+    min-width: 44px;
+  }
+  .up-next .section-top a {
+    justify-content: center;
+  }
+  .up-next .section-top {
+    margin-bottom: 8px;
+  }
+  .search-field input {
+    font-size: 16px;
+  }
+  .role-main .save {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
+@media (min-width: 551px) and (max-width: 740px) {
+  .welcome-copy {
+    max-width: 69%;
+  }
+  .welcome-copy .summary {
+    max-width: 100%;
+  }
+}
+@media (max-width: 550px) {
+  .overview .prompts button {
+    min-width: 0;
+    line-height: 1.25;
+    text-wrap: balance;
+  }
+  .ribbon {
+    height: 70px;
+    width: min(34%, 136px);
+  }
+  .topbar .crumb {
+    overflow-wrap: anywhere;
+  }
+  .role-main .badge {
+    max-width: 100%;
+    white-space: normal;
+  }
+  .command input::placeholder {
+    font-size: 14px;
+  }
+  .section-top h2 {
+    overflow-wrap: anywhere;
+  }
+  .section-top a {
+    flex-shrink: 0;
+  }
+}

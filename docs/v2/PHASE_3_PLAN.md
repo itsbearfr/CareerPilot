@@ -11,9 +11,11 @@ only application backend. See [frontend architecture](FRONTEND_ARCHITECTURE.md).
    simulation host. Its data is wholly synthetic. Cookie, origin, CSP, expiry, no-store,
    legacy routes and private bootstrap rules stay in place.
 
-The remaining scope is prospective. [Phase 3B](PHASE_3B_PLAN.md) requires separate
-selection. Preserve the local profile flag, compatibility APIs, legacy navigation,
-assistant context, authorization and all receipt and hold rules.
+[Phase 3B](PHASE_3B_REPORT.md) connects Overview, Discover, Saved, Calendar
+and assisted records on opt-in local profile hosts, with handoffs for editing
+and the assistant. The broader scope below remains prospective. Preserve the
+local profile flag, compatibility APIs, legacy navigation, assistant context,
+authorization and all receipt and hold rules.
 
 2. Deliver Home, Discover, Applications, profile and settings first. Use the new
    typed profile API for onboarding, history and editing. Display the actual

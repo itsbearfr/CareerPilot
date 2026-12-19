@@ -1,4 +1,4 @@
-import type { Demo, Opportunity, Turn } from '@/types/demo'
+import type { WorkspaceData, Opportunity, Turn } from '@/types/demo'
 export const prompts = [
   'Show remote internships',
   'Explain my fit',
@@ -6,7 +6,12 @@ export const prompts = [
   'Draft an enquiry',
   'Show saved opportunities',
 ]
-export function answer(question: string, data: Demo, saved: string[], context?: Opportunity): Turn {
+export function answer(
+  question: string,
+  data: WorkspaceData,
+  saved: string[],
+  context?: Opportunity,
+): Turn {
   const turn: Turn = { question, text: '', context: context?.id }
   const role = context ?? data.roles[0]!
   const q = question.toLowerCase()

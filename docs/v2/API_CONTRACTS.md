@@ -398,3 +398,23 @@ the concurrency token. Revision identifies a factual snapshot. Preference_versio
 identifies the search inputs. All dates are ISO 8601. Instants are normalized to UTC.
 The application handles 409 by asking the reader to review or reload. It never
 silently resubmits an uncertain command.
+
+## Local Aurora adapter
+
+Only an authenticated, connected simulation host mounts /api/v2/aurora.
+The server uses the existing loopback Host and session checks, origin rules,
+private errors and no-store responses. Search text is sent in a JSON body.
+Requests have no user selector. This workspace has one operator.
+
+| Method and path | Purpose |
+| --- | --- |
+| GET /api/v2/aurora | Snapshot with source, UTC asOf, timezone, planning version, profileVersion or null, revision, onboarding state, optional confirmed name, track, saved keys, first three roles, active total, events, actions, assisted applications and counts |
+| POST /api/v2/aurora/search | Read only. Requires version and profileVersion. Optional scope active or saved, text up to 100 characters, mode empty, remote, hybrid or onsite, and one-based page. Returns items, total, page and pages, eight per page. |
+| PUT /api/v2/aurora/bookmark | Requires version, profileVersion, a lowercase 64-hex key and boolean saved. Success returns key, saved and the next planning version. The existing planning transaction records save or unsave. |
+
+The planning and profile versions travel together. Stale versions or an unknown
+bookmark key return 409. Invalid fields and types return 422. An expired session
+requires a new login. Do not replay a failed write. Reload authoritative state
+before another decision. Profile facts, private drafts, raw packages, consent,
+URLs and application evidence are excluded except for the narrow display fields
+listed in the [scope and source notes](PHASE_3B_REPORT.md).

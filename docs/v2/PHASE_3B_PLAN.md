@@ -1,4 +1,11 @@
-# Phase 3B proposal
+# Phase 3B local integration plan
+
+The user selected local backend integration first, with targeted changes to
+the existing Aurora design. The [implementation report](PHASE_3B_REPORT.md)
+records the delivered scope, data boundaries, verification and open work.
+The following proposal is retained as the original handoff.
+
+## Original Phase 3A handoff
 
 Status at the Phase 3A checkpoint is **unstarted**. This document records
 possible scope for separate selection. No rollout or live action is authorized.

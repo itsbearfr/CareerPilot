@@ -40,7 +40,11 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--initialize-disposable", action="store_true")
     parser.add_argument("--serve", action="store_true")
-    parser.add_argument("--aurora", action="store_true", help="Mount built demo at /v2/")
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument(
+        "--aurora-connected", action="store_true", help="Use local data without sample listings"
+    )
+    modes.add_argument("--aurora", action="store_true", help="Mount built demo at /v2/")
     options = parser.parse_args()
     if not (options.serve or options.initialize_disposable):
         parser.print_help()
@@ -66,10 +70,11 @@ def main():
                 engine,
                 token,
                 port=port,
-                catalog=listings(),
+                catalog=[] if options.aurora_connected else listings(),
                 assistant_config={},
                 profiles_enabled=True,
-                aurora_enabled=options.aurora,
+                aurora_enabled=options.aurora or options.aurora_connected,
+                aurora_connected=options.aurora_connected,
             )
             launch = Path("private/profile-demo/OPEN.html")
             launch.parent.mkdir(parents=True, exist_ok=True)
@@ -79,7 +84,7 @@ def main():
                 "utf-8",
             )
             print("Open private/profile-demo/OPEN.html locally, then choose My profile.")
-            if options.aurora:
+            if options.aurora or options.aurora_connected:
                 print("After local sign-in, open http://127.0.0.1:8017/v2/ in the same browser.")
             uvicorn.run(app, host="127.0.0.1", port=port, access_log=False, log_level="warning")
     finally:

@@ -7,6 +7,8 @@
 .welcome-copy {
   position: relative;
   z-index: 1;
+  max-width: 57%;
+  overflow-wrap: anywhere;
 }
 .date,
 .summary,
@@ -73,9 +75,9 @@
   content: '';
   position: absolute;
   inset: 13% 2%;
-  background: radial-gradient(ellipse at 58% 52%, #735aff45, transparent 70%);
+  background: radial-gradient(ellipse at 58% 52%, #7665f837, transparent 69%);
   z-index: -1;
-  filter: blur(18px);
+  filter: blur(10px);
 }
 .ribbon canvas {
   width: 100%;
@@ -83,7 +85,7 @@
   min-height: 0;
   min-width: 0;
   object-fit: contain;
-  filter: drop-shadow(0 7px 18px #485bff22);
+  filter: drop-shadow(0 7px 18px #485bff18);
 }
 .composer {
   position: relative;
@@ -216,6 +218,12 @@ input::placeholder {
     border-color var(--ease),
     background var(--ease);
 }
+.role-card:focus-within {
+  border-color: var(--focus);
+}
+.role-card:active {
+  background: var(--active);
+}
 .role-card:hover {
   background: var(--elevated);
   border-color: var(--edge);
@@ -302,6 +310,13 @@ input::placeholder {
 .save.saved {
   color: var(--accent);
 }
+.save[aria-busy='true'] {
+  cursor: progress;
+  background: var(--quiet);
+}
+.save.saved {
+  background: var(--active);
+}
 .save:hover {
   background: var(--active);
 }
@@ -325,7 +340,7 @@ input::placeholder {
 }
 .due {
   color: var(--muted);
-  font-size: 12px;
+  font-size: 12.5px;
   gap: 6px;
   white-space: nowrap;
 }
@@ -403,7 +418,7 @@ input::placeholder {
   color: var(--secondary);
 }
 .event-time {
-  font-size: 12px;
+  font-size: 13px;
   color: var(--muted);
   font-weight: 500;
 }
@@ -500,14 +515,14 @@ input::placeholder {
     justify-self: start;
   }
   .role-main .badge {
-    font-size: 11px;
+    font-size: 12px;
     padding-inline: 6px;
   }
 }
 @media (max-width: 740px) {
   .overview-grid {
-    grid-template-columns: 1fr;
-    margin-top: 26px;
+    grid-template-columns: minmax(0, 1fr);
+    margin-top: 21px;
     gap: 26px;
   }
   .welcome {
@@ -536,10 +551,10 @@ input::placeholder {
   .prompts button,
   .save,
   .section-top a {
-    min-height: 42px;
+    min-height: 44px;
   }
   .save {
-    width: 42px;
+    width: 44px;
     margin: -8px -9px 0 -6px;
   }
   .command {
@@ -548,8 +563,8 @@ input::placeholder {
     gap: 11px;
   }
   .send {
-    height: 40px;
-    width: 40px;
+    height: 44px;
+    width: 44px;
   }
   .command kbd {
     display: none;
@@ -567,14 +582,14 @@ input::placeholder {
 @media (max-width: 550px) {
   .welcome {
     min-height: auto;
-    padding: 26px 0 22px;
+    padding: 22px 0 18px;
   }
   .date {
-    font-size: 12px;
+    font-size: 13px;
     min-height: 22px;
   }
   .welcome h1 {
-    margin-top: 25px;
+    margin-top: 24px;
     font-size: clamp(26px, 7.55vw, 34px);
   }
   .summary {
@@ -608,7 +623,7 @@ input::placeholder {
     grid-column: 2;
     justify-self: start;
     margin-top: 8px;
-    font-size: 11px;
+    font-size: 12px;
     padding: 3px 7px;
   }
   .role-main .save {
@@ -624,7 +639,7 @@ input::placeholder {
     width: 28px;
   }
   .role-meta {
-    font-size: 12px;
+    font-size: 12.5px;
     gap: 2px 6px;
   }
   .role-meta svg {
@@ -638,7 +653,7 @@ input::placeholder {
   }
   .skills li {
     padding: 4px 7px;
-    font-size: 11px;
+    font-size: 12px;
   }
   .filters {
     align-items: stretch;
@@ -651,12 +666,12 @@ input::placeholder {
 }
 @media (max-width: 365px) {
   .prompts button {
-    font-size: 11.5px;
+    font-size: 12px;
     gap: 3px;
     padding-inline: 3px;
   }
   .prompts button svg {
-    width: 13px;
+    display: none;
   }
   .section-top h2 {
     font-size: 16px;

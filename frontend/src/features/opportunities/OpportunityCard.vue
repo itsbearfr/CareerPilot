@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { connected } from '@/api/local'
 import { computed } from 'vue'
 import { Bookmark, MapPin, Clock3 } from '@lucide/vue'
 import { useWorkspace } from '@/stores/workspace'
@@ -12,23 +13,31 @@ const saved = computed(() => store.saved.includes(props.role.id))
 <template>
   <article class="role-card glass">
     <div class="role-main">
-      <CompanyMark :mark="role.mark" />
+      <span v-if="connected" class="company-mark" aria-hidden="true">{{
+        role.company.slice(0, 1).toUpperCase()
+      }}</span><CompanyMark v-else :mark="role.mark" />
       <div class="role-info">
         <h3>
           <button class="stretched" @click="store.open('detail', role)">{{ role.title }}</button>
         </h3>
         <p class="role-meta">
-          <strong>{{ role.company }}</strong><span class="dot"></span
-          ><span
+          <strong>{{ role.company }}</strong><span v-if="role.mode || role.location" class="dot"></span
+          ><span v-if="role.mode || role.location"
             ><MapPin :size="14" />{{
-              role.mode === 'Remote' ? 'Remote · ' + role.location : role.location + ' · ' + role.mode
+              (role.mode === 'Remote' ? [role.mode, role.location] : [role.location, role.mode])
+                .filter(Boolean)
+                .join(' · ')
             }}</span
           >
         </p>
       </div>
-      <StatusBadge tone="good">{{ role.match }}% match</StatusBadge>
+      <StatusBadge v-if="role.match !== null" tone="good">{{
+        connected ? 'Score ' + role.match : role.match + '% match'
+      }}</StatusBadge>
       <button
         class="save"
+        :aria-busy="store.writing === role.id"
+        :disabled="!!store.writing"
         :class="{ saved }"
         :aria-label="(saved ? 'Unsave ' : 'Save ') + role.title + ' at ' + role.company"
         :aria-pressed="saved"
@@ -37,11 +46,12 @@ const saved = computed(() => store.saved.includes(props.role.id))
         <Bookmark :size="19" :fill="saved ? 'currentColor' : 'none'" />
       </button>
     </div>
-    <div class="role-footer">
+    <div v-if="role.skills.length || role.deadline || role.eligibility" class="role-footer">
       <ul class="skills">
         <li v-for="skill in role.skills" :key="skill">{{ skill }}</li>
       </ul>
-      <span :class="['due', { urgent: role.deadline === 'Today' }]"
+      <span v-if="connected && role.eligibility" class="due">Eligibility · {{ role.eligibility }}</span
+      ><span v-else-if="role.deadline" :class="['due', { urgent: role.deadline === 'Today' }]"
         ><Clock3 :size="13" />{{
           role.deadline === 'Today' ? 'Due today' : 'Due ' + role.deadline
         }}</span

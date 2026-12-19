@@ -1,4 +1,4 @@
-import type { Activity, Demo, Opportunity } from '@/types/demo'
+import type { Activity, WorkspaceData, Opportunity } from '@/types/demo'
 
 // A fixed fictional Monday keeps the cards, timeline and assistant on one clock.
 const employers = [
@@ -165,7 +165,7 @@ const activities: Activity[] = [
     note: 'Check the sample internship description and location.',
   },
 ]
-export function demo(): Demo {
+export function demo(): WorkspaceData {
   return {
     name: 'Alex Morgan',
     date: 'Monday, June 8, 2026',

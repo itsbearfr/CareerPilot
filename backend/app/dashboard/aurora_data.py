@@ -1,0 +1,301 @@
+"""Narrow simulation-only reads and versioned bookmarks for the authenticated Vue client."""
+
+from datetime import UTC, datetime
+from typing import Literal
+from zoneinfo import ZoneInfo
+
+from fastapi import APIRouter, HTTPException
+from pydantic import BaseModel, ConfigDict, Field
+from sqlalchemy import select
+
+from app.campaigns.prospects import normalized_company
+from app.dashboard.product import mutate
+from app.models import Application
+from app.opportunities.projections import project_catalog
+from app.opportunities.schemas import OpportunityQuery, SavedState
+from app.opportunities.search import matching_for, query_projected
+from app.profiles.api import PrivateRoute
+from app.profiles.search import contains, evaluate
+from app.profiles.store import active
+from app.repositories.planning import PlanningState
+
+
+class Version(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    version: int = Field(ge=1)
+    profileVersion: int | None = Field(ge=1)
+
+
+class Lookup(Version):
+    scope: Literal["active", "saved"] = "active"
+    text: str = Field(default="", max_length=100)
+    mode: Literal["", "remote", "onsite", "hybrid"] = ""
+    page: int = Field(default=1, ge=1, le=100000)
+
+
+class Bookmark(Version):
+    key: str = Field(pattern="^[a-f0-9]{64}$")
+    saved: bool
+
+
+def calendar(records, now, zone):
+    """Only recorded, timezone-aware events. Application status is never a meeting."""
+    events = {}
+    today = now.astimezone(zone).date()
+    for record in records:
+        if record.get("kind") not in {"deadline", "interview", "assessment"}:
+            continue
+        if not record.get("id") or not record.get("title"):
+            raise ValueError("invalid_calendar_record")
+        instant = datetime.fromisoformat(record["at"])
+        if instant.tzinfo is None:
+            raise ValueError("missing_timezone")
+        date = instant.astimezone(zone).date()
+        if date >= today:
+            events[record["id"]] = {
+                "id": record["id"],
+                "title": record["title"],
+                "kind": record["kind"],
+                "at": instant.astimezone(UTC).isoformat(),
+                "today": date == today,
+            }
+    return sorted(events.values(), key=lambda e: e["at"])
+
+
+def activity(data, applications, now, zone):
+    events = calendar(data.get("deadlines", []), now, zone)
+    today = [e for e in events if e["today"]]
+    tasks = {}
+    linked = set()
+    cases = []
+    for row in applications:
+        linked.add((row.job_key, row.campaign_ref))
+        cases.append(
+            {
+                "id": row.id,
+                "company": row.company,
+                "title": row.title,
+                "status": row.status,
+                "at": row.updated_at.isoformat(),
+            }
+        )
+        if row.status == "needs_verification":
+            kind = "reconciliation"
+        elif row.next_action == "new_exact_approval_required" or (
+            row.status == "prepared"
+            and row.package_hash
+            and row.approved_hash != row.package_hash
+            and not row.blockers
+        ):
+            kind = "approval"
+        elif row.status == "needs_information" or (
+            row.status == "prepared" and (row.blockers or not row.package_hash)
+        ):
+            kind = "confirmation"
+        else:
+            continue
+        tasks["application-" + row.id] = (kind, row.title, row.company)
+    for package in data.get("packages", []):
+        if (
+            package.get("stage") == "awaiting_confirmation"
+            and package.get("kind") == "real_opportunity_local_preparation"
+            and (package["job_key"], package["track"]) not in linked
+        ):
+            tasks["package-" + package["package_hash"]] = (
+                "confirmation",
+                package["title"],
+                package["company"],
+            )
+    for draft in data.get("writing", []):
+        if draft.get("requires_review") is True and draft.get("external_action") is False:
+            tasks["writing-" + draft["id"]] = ("draft", draft["title"], draft["company"])
+    actions = [{"id": key, "kind": k, "title": t, "company": c} for key, (k, t, c) in tasks.items()]
+    return {
+        "events": events,
+        "actions": actions,
+        "applications": cases,
+        "counts": {
+            "interviews": sum(e["kind"] == "interview" for e in today),
+            "deadlines": sum(e["kind"] == "deadline" for e in today),
+            "assessments": sum(e["kind"] == "assessment" for e in today),
+            "scheduled": len(today),
+            "approvals": sum(a["kind"] == "approval" for a in actions),
+            "drafts": sum(a["kind"] == "draft" for a in actions),
+            "outstanding": len(actions),
+        },
+    }
+
+
+def cases(s):
+    # Never return packages, consent, responses, raw blockers or contact information.
+    a = Application
+    kind = a.package["kind"].as_string()
+    return s.execute(
+        select(
+            a.id,
+            a.job_key,
+            a.campaign_ref,
+            a.title,
+            a.company,
+            a.status,
+            a.updated_at,
+            a.next_action,
+            a.approved_hash,
+            a.blockers,
+            a.package["package_hash"].as_string().label("package_hash"),
+        )
+        .where(a.mode == "assisted", kind.is_distinct_from("synthetic_demo"))
+        .order_by(a.updated_at.desc(), a.id)
+    ).all()
+
+
+def catalogue(app):
+    return [j for j in app.state.catalog if not j.get("is_fixture")]
+
+
+def profile_facts(view, kind):
+    return (
+        [f.value for f in view.facts if f.kind == kind and active(f) and f.source != "demo"]
+        if view
+        else []
+    )
+
+
+def opportunities(catalog, data, view, now, query):
+    """Share the established workspace ranking and personal preference admission rules."""
+    state = SavedState.from_data(data)
+    rows = project_catalog(catalog)
+    registry = {
+        normalized_company(c["name"]): c
+        for c in data.get("company_prospects", [])
+        if isinstance(c, dict) and c.get("name")
+    }
+    if view and query.scope == "active":
+
+        def admitted(j):
+            match = evaluate(j, view.preferences, registry.get(normalized_company(j["company"])))
+            return match and match[0] == "matches"
+
+        selected = [j for j in rows if admitted(j)]
+    else:
+        selected = rows
+    result = query_projected(selected, query, state=state, now=now)
+    skills = profile_facts(view, "skill")
+    items = []
+    for j in result.items:
+        match = matching_for(j, query.track) or {}
+        description = j.get("description") or ""
+        items.append(
+            {
+                "id": j["key"],
+                "company": j["company"],
+                "title": j["title"],
+                "location": j.get("location") or "",
+                "mode": {
+                    "remote": "Remote",
+                    "onsite": "On-site",
+                    "on-site": "On-site",
+                    "hybrid": "Hybrid",
+                }.get(j.get("work_mode"), ""),
+                "match": match.get("alignment_score"),
+                "summary": description[:1000],
+                "skills": [v for v in skills if contains(j["title"] + " " + description, [v])],
+                "observedAt": j.get("observed_at"),
+                "eligibility": j.get("eligibility"),
+            }
+        )
+    page = {"items": items, "total": result.total, "page": result.page, "pages": result.pages}
+    saved = sorted(
+        {
+            j["key"]
+            for j in rows
+            if j.get("relevant") and j["key"] in state.saved and j["key"] not in state.dismissed
+        }
+    )
+    return page, saved
+
+
+def install(app):
+    router = APIRouter(prefix="/api/v2/aurora", route_class=PrivateRoute)
+    profiles = app.state.profiles
+    sessions = app.state.sessions
+
+    def snapshot(body=None):
+        with sessions() as s:
+            s.connection(execution_options={"isolation_level": "REPEATABLE READ"})
+            now = datetime.now(UTC)
+            view = profiles.read_in(s)
+            if view and view.onboarding.origin == "demo":
+                view = None
+            row = s.get(PlanningState, "operator")
+            version, data = (row.version, row.data) if row else (1, {})
+            profile_version = view.version if view else None
+            if body and (version, profile_version) != (body.version, body.profileVersion):
+                raise HTTPException(409, "stale_workspace")
+            if not body:
+                applications = cases(s)
+        query = OpportunityQuery(
+            view="workspace",
+            track=(view.preferences.track if view else None) or "summer_2027",
+            scope=body.scope if body else "active",
+            text=body.text if body else "",
+            work_mode=body.mode if body else "",
+            page=body.page if body else 1,
+            page_size=8 if body else 3,
+        )
+        page, saved = opportunities(catalogue(app), data, view, now, query)
+        if body:
+            return page
+        zone = ZoneInfo(view.timezone if view else "UTC")
+        return {
+            "source": "local",
+            "asOf": now.isoformat(),
+            "timezone": zone.key,
+            "name": next(iter(profile_facts(view, "full_name")), None),
+            "version": version,
+            "profileVersion": profile_version,
+            "revision": view.revision if view else None,
+            "step": view.onboarding.step if view else None,
+            "complete": view.onboarding.completed if view else False,
+            "saved": saved,
+            "roles": page["items"],
+            "total": page["total"],
+            "track": query.track,
+            **activity(data, applications, now, zone),
+        }
+
+    @router.get("")
+    def overview():
+        return snapshot()
+
+    @router.post("/search")
+    def lookup(body: Lookup):
+        return snapshot(body)
+
+    @router.put("/bookmark")
+    def bookmark(body: Bookmark):
+        with sessions.begin() as s:
+            view = profiles.read_in(s)
+            revision = view.version if view and view.onboarding.origin != "demo" else None
+            if revision != body.profileVersion:
+                raise HTTPException(409, "stale_workspace")
+            try:
+                result = mutate(
+                    s,
+                    "save" if body.saved else "unsave",
+                    body.version,
+                    {"key": body.key},
+                    catalogue(app),
+                    [],
+                    {},
+                    allow_unsave=True,
+                )
+            except ValueError:
+                raise HTTPException(409, "stale_workspace") from None
+            return {
+                "version": result["version"],
+                "key": body.key,
+                "saved": body.key in result["saved"],
+            }
+
+    app.include_router(router)

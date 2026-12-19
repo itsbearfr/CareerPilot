@@ -1,16 +1,7 @@
-import { useQuery } from '@tanstack/vue-query'
-import type { Demo } from '@/types/demo'
+import type { WorkspaceData } from '@/types/demo'
 
-// This adapter has no transport, session, mutation, or access to the live API.
-export async function readDemo(): Promise<Demo> {
+// No transport, session or mutation in the standalone preview.
+export async function readDemo(): Promise<WorkspaceData> {
   const { demo } = await import('@/fixtures/catalog')
   return demo()
-}
-export function useDemo() {
-  return useQuery({
-    queryKey: ['aurora', 'synthetic'],
-    queryFn: readDemo,
-    staleTime: Infinity,
-    retry: false,
-  })
 }

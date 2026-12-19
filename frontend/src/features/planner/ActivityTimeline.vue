@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { Video, Clock3, FilePenLine, ShieldCheck, ChevronRight } from '@lucide/vue'
-import type { Demo, Activity } from '@/types/demo'
+import type { WorkspaceData, Activity } from '@/types/demo'
 import { useWorkspace } from '@/stores/workspace'
-const props = defineProps<{ data: Demo; events: Activity[] }>()
+const props = defineProps<{ data: WorkspaceData; events: Activity[] }>()
 const store = useWorkspace()
 const icons = { Interview: Video, Deadline: Clock3, Draft: FilePenLine, Approval: ShieldCheck }
 const labels = {

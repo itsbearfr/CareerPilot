@@ -112,5 +112,8 @@ provisioned private configuration; public installation contains no runtime crede
 The approved Phase 3A [Vue 3, Vite and TypeScript frontend](docs/v2/FRONTEND_ARCHITECTURE.md)
 supersedes the proposed Next.js client. FastAPI remains the application backend.
 The profiles demo can mount a compiled synthetic dashboard at /v2/ behind its
-existing session. The switch defaults off. Legacy interfaces, database services,
-workers and execution controls do not depend on Node.js or this build.
+existing session. [Phase 3B](docs/v2/PHASE_3B_REPORT.md) adds a separate
+default-off --aurora-connected option for local profile hosts. It exposes
+projected reads and a versioned local bookmark command. Legacy interfaces,
+database services, workers and execution controls remain independent of Node.js
+and the client build.

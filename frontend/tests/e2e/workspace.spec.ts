@@ -22,7 +22,7 @@ test('keyboard entry, contextual draft and clearing the demo stay local', async 
   await page.route('**/*', (route) => {
     const request = route.request()
     if (
-      !request.url().startsWith('http://127.0.0.1:4173/v2/') ||
+      !request.url().startsWith('http://127.0.0.1:4183/v2/') ||
       request.method() !== 'GET' ||
       ['fetch', 'xhr'].includes(request.resourceType())
     ) {
@@ -155,7 +155,7 @@ test('delayed catalogue, load error and recovery', async ({ page }) => {
 
 test('touch drawer, planner and reduced motion', async ({ browser }) => {
   const page = await browser.newPage({
-    baseURL: 'http://127.0.0.1:4173/v2/',
+    baseURL: 'http://127.0.0.1:4183/v2/',
     viewport: { width: 320, height: 700 },
     hasTouch: true,
     isMobile: true,

@@ -81,6 +81,7 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--initialize-disposable", action="store_true")
     p.add_argument("--serve", action="store_true")
+    p.add_argument("--aurora-connected", action="store_true", help="Local /v2/ with --profiles")
     p.add_argument("--profiles", action="store_true", help="Opt in to local candidate profiles")
     p.add_argument(
         "--production-review",
@@ -95,6 +96,8 @@ def main():
         help="Explicitly activate document/chat workspace on the approved campaign host",
     )
     a = p.parse_args()
+    if a.aurora_connected and not a.profiles:
+        raise ValueError("connected_aurora_requires_local_profiles")
     if a.profiles and a.production_review:
         raise ValueError("profiles_require_local_simulation")
     if a.campaign_config and not a.production_review:
@@ -215,6 +218,8 @@ def main():
         campaign_trigger_key=trigger_key,
         assistant_config=assistant_config,
         profiles_enabled=a.profiles,
+        aurora_enabled=a.aurora_connected,
+        aurora_connected=a.aurora_connected,
     )
     if campaign_factory:
         app.state.campaign_status = campaign_factory(app, app.state.sessions).status
