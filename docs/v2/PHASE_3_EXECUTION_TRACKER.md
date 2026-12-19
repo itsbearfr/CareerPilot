@@ -10,8 +10,8 @@ No Phase 4 implementation. The reports below supply the detailed coverage matrix
 | 3C.1–4 Home | Timezone, agenda, recommendations, actions | Add priority ordering, freshness, activity and manual refresh | New, incomplete and returning profiles, day boundaries, holds, mobile and counts | Verified locally | No live feeds |
 | 3D.1–6 Discover | Versioned search and bookmarks | Add filters, views, details, comparison, companies and saved searches | 500+ listings, conflicts, restore and keyboard | Verified locally | No crawling |
 | 3E.1–4 Tracking | Read-only assisted records and agenda | Audit transitions, implement board, evidence, manual changes and monthly calendar | Conflict, rollback, holds, dates and keyboard | Verified locally | No submission |
-| 3F.1–6 Candidate | Profile API and original editor | Add onboarding, facts, history, preferences, documents and settings | Upload, reject, restore and stale edits | In progress | Local documents only |
-| 3G.1–5 Assistant | Stored conversations and separate demo | Share a thread across quick, docked and full modes | Restore, context, drafts, unavailable provider, unsafe content | Pending | No activation |
+| 3F.1–6 Candidate | Profile API and original editor | Add onboarding, facts, history, preferences, documents and settings | Upload, reject, restore and stale edits | Verified locally | Local documents only |
+| 3G.1–5 Assistant | Stored conversations and separate demo | Share a thread across quick, docked and full modes | Restore, context, drafts, unavailable provider, unsafe content | In progress | No activation |
 | 3H.1–9 Verification | 3B regression baseline | Exercise workflows, accessibility, performance and release checks | Full identity comparison and local audit | Pending | Browser support measured locally |
 
 Each entry records its starting commit. Exact changed files are available from
@@ -50,3 +50,14 @@ Local checkpoint starting at be41328e3fcf48cc4e163c19b0d046c1da429c9b. [Report](
 - At 500 test roles, Overview median was 60.4 ms with 10 SQL statements before adding a case. Assisted history adds one batched query when cases exist.
 - Only existing event types are offered. The ledger has no reliable link between free-form calendar entries or correspondence and individual assisted cases. No follow-up schedule, new employment evidence or enquiry-to-application conversion was introduced.
 - Next step · 3F.
+
+## 3F · Profile, onboarding and settings
+
+Local checkpoint starting at 68b76578b4a47c015bb5b3c9c025559406eba7ed. [Report](PHASE_3F_REPORT.md).
+
+- Exposed the existing profile lifecycle through lazy local Profile and Settings routes. Blank and résumé starts use the server onboarding step. The explicit example is read-only and creates no profile.
+- Changed files include `backend/app/dashboard/aurora_data.py`, `backend/tests/test_aurora_phase3.py`, `frontend/eslint.config.js`, `frontend/src/api/local.ts`, `frontend/src/features/overview/OverviewPage.vue`, `frontend/src/layouts/Sidebar.vue`, `frontend/src/router.ts`, `frontend/src/types/local.ts`, `frontend/src/features/profile/FactEditor.vue`, `frontend/src/features/profile/ProfileHistory.vue`, `frontend/src/features/profile/ProfilePage.vue`, `frontend/src/features/profile/ProfilePreferences.vue`, `frontend/src/features/profile/ResumeReview.vue`, `frontend/src/features/profile/SettingsPage.vue`, `frontend/src/features/profile/types.ts`, the report, tracker, progress log, publication allowlist and manifest.
+- 39 targeted profile and Aurora cases passed. 11 Vitest tests, lint and production build passed. Chromium covered phone onboarding, DOCX proposals, confirmation, rejection, local base selection, persisted bookmarks, editing, restore, two windows, preferences, settings and previews.
+- With 500 test listings the overview median was 53.5 ms across five warm requests and 10 SQL statements. Profile editing loads on demand.
+- Portfolio URLs carry supported professional links. There is no separate social-network schema. Existing preference fields outside these editors are preserved. Uploads require readable text. No OCR, new generation or external integration activation.
+- Next step · 3G.

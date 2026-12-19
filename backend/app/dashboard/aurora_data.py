@@ -298,6 +298,17 @@ def install(app):
             "complete": view.onboarding.completed if view else False,
             "saved": saved,
             "searches": data.get("aurora_searches", []),
+            "planningStopped": data.get("planning_stopped", True),
+            "activeResume": next(
+                (
+                    r.version
+                    for r in view.resumes
+                    if r.document_id == data.get("assistant", {}).get("base_id")
+                ),
+                None,
+            )
+            if view
+            else None,
             "roles": page["items"],
             "total": page["total"],
             "track": query.track,

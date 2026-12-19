@@ -58,11 +58,15 @@ const links = [
         class="settings-link"
         title="Settings"
         aria-label="Settings"
-        @click="store.open('settings')"
+        @click="connected ? $router.push('/settings') : store.open('settings')"
       >
         <Settings2 :size="19" /><span>Settings</span>
       </button>
-      <button class="profile-link" title="Profile menu" @click="store.open('profile')">
+      <button
+        class="profile-link"
+        title="Profile menu"
+        @click="connected ? $router.push('/profile') : store.open('profile')"
+      >
         <span class="sr-only">Profile menu</span
         ><span class="avatar">{{
           name

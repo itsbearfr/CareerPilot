@@ -134,3 +134,8 @@ See [tracker](PHASE_3_EXECUTION_TRACKER.md) for limits, rollback and next steps.
 
 [Local checkpoint](PHASE_3E_REPORT.md) from be41328e3fcf48cc4e163c19b0d046c1da429c9b. Ten focused tests passed, including transition, stale version, evidence, invalid target and duplicate calendar checks. Production build, lint and loopback Chromium verified drag cancellation, keyboard confirmation, list and month views.
 See [tracker](PHASE_3_EXECUTION_TRACKER.md) for limits, rollback and next steps.
+
+## Phase 3F · Profile, onboarding and settings
+
+[Local checkpoint](PHASE_3F_REPORT.md) from 68b76578b4a47c015bb5b3c9c025559406eba7ed. 39 targeted profile and Aurora cases passed. 11 Vitest tests, lint and production build passed. Chromium covered phone onboarding, DOCX proposals, confirmation, rejection, local base selection, persisted bookmarks, editing, restore, two windows, preferences, settings and previews.
+See [tracker](PHASE_3_EXECUTION_TRACKER.md) for limits, rollback and next steps.

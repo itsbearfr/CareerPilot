@@ -66,7 +66,7 @@ const fresh = computed(() => props.data.roles.filter((r) => r.newMatch).length)
             <button class="text-action" :disabled="!!pendingReads" @click="client.invalidateQueries()">
               {{ pendingReads ? 'Refreshing…' : 'Refresh' }}
             </button>
-            <button class="text-action" @click="store.open('profile')">
+            <button class="text-action" @click="$router.push('/profile')">
               {{ local.completion != null ? 'Profile ' + local.completion + '%' : 'Set up profile' }}
             </button>
           </p>

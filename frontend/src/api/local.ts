@@ -23,7 +23,7 @@ export async function api<T>(
   body?: object,
   signal?: AbortSignal,
 ): Promise<T> {
-  const limits = AbortSignal.timeout(15000)
+  const limits = AbortSignal.timeout(body instanceof File ? 60000 : 15000)
   const response = await fetch(path.startsWith('/api/') ? path : '/api/v2/aurora' + path, {
     method,
     mode: 'same-origin',
@@ -31,7 +31,17 @@ export async function api<T>(
     cache: 'no-store',
     redirect: 'error',
     signal: signal ? AbortSignal.any([limits, signal]) : limits,
-    ...(body ? { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : {}),
+    ...(body instanceof File
+      ? {
+          headers: {
+            'Content-Type': 'application/octet-stream',
+            'X-Document-Name': encodeURIComponent(body.name),
+          },
+          body,
+        }
+      : body
+        ? { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }
+        : {}),
   })
   if (!response.ok) throw new WorkspaceError(response.status)
   return response.json()

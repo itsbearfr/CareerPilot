@@ -146,3 +146,31 @@ def test_aurora_manual_event_deduplication(connected):
             json=dict(action="deadline", expected_version=version, payload=payload),
         ).is_success
     assert len(connected.get(ROOT).json()["events"]) == 1
+
+
+@pytest.mark.integration
+def test_aurora_profile_roundtrip_and_limits(connected):
+    url = "/api/v2/profile"
+    v = connected.post(url, json={"mode": "blank", "timezone": "UTC"}).json()
+    edit = connected.put(
+        url,
+        json={
+            "expected_version": v["version"],
+            "claims": [dict(kind="portfolio", value="https://fixture.invalid/")],
+        },
+    ).json()
+    assert (
+        connected.post(
+            "/api/v2/onboarding",
+            json=dict(expected_version=edit["version"], step="complete", confirm=True),
+        ).status_code
+        == 409
+    )
+    assert (
+        connected.post(
+            url + "/restore", json=dict(expected_version=v["version"], revision=1)
+        ).status_code
+        == 409
+    )
+    assert connected.get(ROOT).json()["planningStopped"] is True
+    assert connected.get(ROOT).json()["activeResume"] is None

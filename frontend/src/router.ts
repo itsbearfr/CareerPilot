@@ -6,6 +6,20 @@ const planner = () => import('@/features/planner/PlannerPage.vue')
 export const router = createRouter({
   history: createWebHashHistory(),
   routes: [
+    ...(connected
+      ? [
+          {
+            path: '/profile',
+            name: 'My profile',
+            component: () => import('@/features/profile/ProfilePage.vue'),
+          },
+          {
+            path: '/settings',
+            name: 'Settings',
+            component: () => import('@/features/profile/SettingsPage.vue'),
+          },
+        ]
+      : []),
     { path: '/', component: OverviewPage, name: 'Overview' },
     ...(connected
       ? [
