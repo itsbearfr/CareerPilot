@@ -3,6 +3,7 @@ import { ref, computed, watch } from 'vue'
 import { useQuery } from '@tanstack/vue-query'
 import { api } from '@/api/local'
 import Studio from './Studio.vue'
+import Rules from './Rules.vue'
 import { useLocal } from './useLocal'
 type Item = {
   key: string
@@ -37,7 +38,7 @@ const key = ref(''),
   preview = ref<Item>(),
   kind = ref('enquiry'),
   filter = ref('')
-const tabs = ['Drafts', 'Studio']
+const tabs = ['Drafts', 'Studio', 'Rules']
 const inputs = ref({ recipient: '', source: '', reason: '', subject: '', body: '' })
 const options = computed(() =>
   data.value?.jobs.filter(
@@ -109,6 +110,7 @@ async function submit(action: string, id = key.value) {
         >
       </div>
       <Studio v-if="tab === 'Studio'" :role-key="key" />
+      <Rules v-if="tab === 'Rules'" :role-key="key" />
       <template v-if="tab === 'Drafts'">
         <article class="glass studio">
           <h2>Prepare a draft</h2>

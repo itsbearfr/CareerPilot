@@ -408,4 +408,7 @@ def install(app):
     from app.workbench.worker import install as install_worker
 
     install_worker(router, app)
+    from app.workbench.rules import install as install_rules
+
+    install_rules(router, app)
     app.include_router(router)

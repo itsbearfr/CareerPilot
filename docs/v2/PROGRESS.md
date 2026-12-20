@@ -185,3 +185,9 @@ Checks 8 focused pytest passes. Rollback and limits are in the local handoff. No
 Parent 77048ae03be18c1f1cd7da1ff68d1a2870e17f77 on careerpilot-v2. Locked inventory processing with durable identities and bounded retry state. Celery exercised eagerly in memory. Redis client configured offline. Docker profile requires a separately provisioned marked test database on the isolated network. No active consumer of campaign requests.
 
 Checks 10 focused pytest passes. Rollback and limits are in the local handoff. No live activation. Checkpoint subject matches this section.
+
+## Local V2 phase 10 / inactive automation builder
+
+Parent a418476c5b941a7a6c6481c4966544592da6c473 on careerpilot-v2. Typed workflow templates, explicit filters, previews, revisions and duplicate-safe simulated occurrences. No external trigger or active rule. Unknown contact history holds drafts.
+
+Checks 12 focused pytest passes. Rollback and limits are in the local handoff. No live activation. Checkpoint subject matches this section.

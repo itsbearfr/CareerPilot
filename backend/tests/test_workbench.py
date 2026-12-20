@@ -300,3 +300,83 @@ def test_inline_inventory(connected):
     assert connected.post(endpoint + "/executor", json=payload).status_code == 422
     assert connected.post(endpoint + "/discovery", json=payload).json()["status"] == "done"
     assert connected.get(endpoint).json()["tasks"][0]["count"] == 0
+
+
+EXAMPLE = (
+    "Every weekday at 8 AM India time, find remote AI and backend internships open to "
+    "students in India graduating in 2028. Require at least \u20b925,000 per month. "
+    "Exclude companies I contacted in the last 30 days. Prepare drafts for my best "
+    "five matches and let me review them."
+)
+
+
+def test_inactive_builder():
+    from app.workbench.rules import compile_request, next_due, occurrence, simulate
+    from fastapi import HTTPException
+
+    rule = compile_request(EXAMPLE)
+    assert (
+        rule.zone,
+        rule.hour,
+        rule.spec.amount,
+        rule.spec.lookback,
+        rule.spec.country,
+        rule.spec.graduate,
+        rule.capacity,
+    ) == ("Asia/Kolkata", 8, 25000, 30, "India", 2028, 5)
+    due = next_due(rule, NOW)
+    assert due == datetime(2026, 5, 4, 2, 30, tzinfo=UTC)
+    jobs = [
+        dict(
+            JOB,
+            company="Company" + str(i),
+            application_url=JOB["application_url"] + str(i),
+            graduates=[2028],
+            countries=["India"],
+            compensation=dict(currency="INR", amount=30000 if i else None, period="month"),
+        )
+        for i in range(9)
+    ]
+    held = simulate(rule, jobs, None, {}, NOW)
+    assert not held["content"] and held["history_missing"]
+    result = simulate(rule, jobs, None, {}, NOW, {"company1": NOW})
+    assert len(result["content"]) == 5 and result["sends"] == 0
+    assert result["review"] and result["excluded"]
+    local = {
+        "rules": {
+            "r": dict(
+                rule=rule.model_dump(),
+                status="inactive",
+                revision=1,
+                created=NOW.isoformat(),
+                expires=(NOW + timedelta(days=10)).isoformat(),
+            )
+        }
+    }
+    first = occurrence(local, "r", 1, due, due, lambda: result)
+    assert first == occurrence(local, "r", 1, due, due, lambda: pytest.fail("replayed"))
+    assert len(local["runs"]) == 1
+    local["rules"]["r"]["status"] = "paused"
+    with pytest.raises(HTTPException):
+        occurrence(local, "r", 1, due, due, lambda: result)
+    with pytest.raises(ValueError):
+        compile_request(EXAMPLE + " Send them now.")
+
+
+@pytest.mark.integration
+def test_rule_review(connected):
+    path = ROOT + "/rules"
+
+    def post(action, **kwargs):
+        return connected.post(
+            path, json=dict(version=connected.get(ROOT).json()["version"], action=action, **kwargs)
+        )
+
+    rule = post("compile", prompt=EXAMPLE).json()
+    stamp = post("preview", rule=rule).json()["stamp"]
+    assert post("save", rule=dict(rule, hour=9), stamp=stamp).status_code == 409
+    assert post("save", rule=rule, stamp=stamp).json()["status"] == "inactive"
+    uid = next(iter(connected.get(path).json()["rules"]))
+    assert post("simulate", uid=uid).json()["sends"] == 0
+    post("pause", uid=uid)
+    assert post("simulate", uid=uid).status_code == 409
