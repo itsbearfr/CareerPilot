@@ -414,4 +414,7 @@ def install(app):
     from app.workbench.insights import install as install_insights
 
     install_insights(router, app)
+    from app.workbench.health import install as install_health
+
+    install_health(router, app)
     app.include_router(router)

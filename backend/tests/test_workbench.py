@@ -420,3 +420,19 @@ def test_insight_api(connected):
     data = connected.get(ROOT + "/insights").json()
     assert len([e for e in data["events"] if e["title"] == "Synthetic"]) == 1
     assert "BEGIN:VEVENT" in connected.get(ROOT + "/events.ics").text
+
+
+def test_evaluation_and_health():
+    import json
+
+    from app.workbench.benchmark import metrics, offline_weight, validate
+    from app.workbench.health import health
+
+    item = dict(eligible=True, text="test", relevance=3)
+    assert metrics([item, dict(item, eligible=False)], [0, 1])["hard_conflicts"] == 0
+    with pytest.raises(ValueError):
+        validate([dict(split=split, jobs=[item]) for split in ("development", "held_out")])
+    assert offline_weight([]) is None
+    assert "sentinel" not in json.dumps(
+        health({"workbench": {"sources": {"sentinel": {"status": "timeout"}}}}, NOW)
+    )

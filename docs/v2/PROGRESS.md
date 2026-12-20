@@ -197,3 +197,9 @@ Checks 12 focused pytest passes. Rollback and limits are in the local handoff. N
 Parent 9704f702d616ad06af9fe2061a701ed8684716cc on careerpilot-v2. Private action inbox with explicit offsets, calendar export, rolling skill sample and practice prompts. Unconnected mail analytics remain unavailable in the UI. Tested event counts on a separate synthetic sample.
 
 Checks 14 focused pytest passes. Rollback and limits are in the local handoff. No live activation. Checkpoint subject matches this section.
+
+## Local V2 phase 12 / offline benchmark and readiness
+
+Parent 5be6d220274cf07f45888ba77bb673ef1063e936 on careerpilot-v2. Versioned local benchmark uses retained labels. No MiniLM assets or cross encoder. Manual CI definition only. Readiness contains aggregates. No remote telemetry.
+
+Checks 15 focused pytest passes. Rollback and limits are in the local handoff. No live activation. Checkpoint subject matches this section.
