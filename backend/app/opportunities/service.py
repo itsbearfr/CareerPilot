@@ -29,18 +29,20 @@ def campaign_opportunities(catalog, track):
     return [{**j, "track": track, "evidence_sha256": digest(j)} for j in rows.items]
 
 
-def conversation_choices(catalog, question):
+def conversation_choices(catalog, question, *, track=None):
+    options = {"track": track} if track else {}
     return (
         OpportunityService(lambda: catalog)
-        .query(OpportunityQuery(view="fallback", text=question, page_size=10))
+        .query(OpportunityQuery(view="fallback", text=question, page_size=10, **options))
         .items
     )
 
 
-def chat_opportunities(catalog, question, now):
+def chat_opportunities(catalog, question, now, *, track=None):
+    options = {"track": track} if track else {}
     rows = (
         OpportunityService(lambda: catalog, clock=lambda: now)
-        .query(OpportunityQuery(view="chat", text=question, page_size=8))
+        .query(OpportunityQuery(view="chat", text=question, page_size=8, **options))
         .items
     )
     result = []

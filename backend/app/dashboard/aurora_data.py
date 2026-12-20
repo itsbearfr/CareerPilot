@@ -22,7 +22,7 @@ from app.dashboard.product import mutate
 from app.models import Application
 from app.opportunities.projections import project_catalog
 from app.opportunities.schemas import OpportunityQuery, SavedState
-from app.opportunities.search import matching_for, query_projected
+from app.opportunities.search import matching_for, query_projected, recommendation_conflicts
 from app.profiles.api import PrivateRoute
 from app.profiles.search import contains, evaluate
 from app.profiles.store import active
@@ -119,6 +119,10 @@ def activity(data, applications, now, zone):
     for draft in data.get("writing", []):
         if draft.get("requires_review") is True and draft.get("external_action") is False:
             tasks["writing-" + draft["id"]] = ("draft", draft["title"], draft["company"])
+    from app.workbench.drafts import pending_reviews
+
+    for key, draft in pending_reviews(data.get("workbench", {})).items():
+        tasks["desk-" + key] = ("draft", draft["subject"], draft["company"])
     actions = [{"id": key, "kind": k, "title": t, "company": c} for key, (k, t, c) in tasks.items()]
     return {
         "events": events,
@@ -199,6 +203,9 @@ def opportunities(catalog, data, view, now, query, filters, statuses):
         for c in data.get("company_prospects", [])
         if isinstance(c, dict) and c.get("name")
     }
+    all_rows = rows
+    if query.scope == "active" and filters.eligibility != "ineligible":
+        rows = [j for j in rows if not recommendation_conflicts(j, query.track)]
     if view and query.scope == "active":
 
         def admitted(j):
@@ -239,11 +246,11 @@ def opportunities(catalog, data, view, now, query, filters, statuses):
     saved = sorted(
         {
             j["key"]
-            for j in rows
+            for j in all_rows
             if j.get("relevant") and j["key"] in state.saved and j["key"] not in state.dismissed
         }
     )
-    return page, saved, {j["key"]: j["company"] + " · " + j["title"] for j in rows}
+    return page, saved, {j["key"]: j["company"] + " · " + j["title"] for j in all_rows}
 
 
 def install(app):

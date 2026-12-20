@@ -231,3 +231,11 @@ One focused pytest check passed. Rollback and limits are in the local handoff. N
 Parent 9193f37dcdaa52c495caf711c3d161ab917fe96c on careerpilot-v2. Local integration, account row isolation, repeatable browser smoke, dormant optional adapters and setup guide. See docs/v2/LOCAL_VERIFICATION.md for the exact regression matrix and partial scopes. No application authority changes. Next steps require integration work or separate external approval.
 
 Checks are detailed in the verification matrix. Rollback and limits are in the local handoff. No live activation. Checkpoint subject matches this section.
+
+## R1 / local correctness
+
+Parent e41079c6d2ff59c9c3bb875d450c50fdf44d938e on careerpilot-v2. Corrected work authorization, unpaid filtering, explicit skill search, selected-role CV previews and pending draft totals. The desk adds `activeReviews`. No new flag, schema or execution authority.
+
+Verified locally with 1,924 Python tests including 27 R1 cases, 11 Vitest tests, 15 Playwright scenarios and two connected smoke runs. See the [R1 correctness report](R1_CORRECTNESS_REPORT.md) for evidence, limitations and rollback to the parent. Stop at R1. Workspace ownership and competing-trigger recovery remain separate P0 work.
+
+Local checkpoint subject `fix: enforce eligibility and search rules, resolve CV context and reconcile draft reviews`.

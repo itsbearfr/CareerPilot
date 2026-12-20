@@ -31,6 +31,7 @@ const { data, isError, refetch } = useQuery({
       jobs: { key: string; label: string; route: string }[]
       referrals: boolean
       items: Item[]
+      activeReviews: number
       inbox: Record<string, { holds: string[]; history: { kind: string; observed: string }[] }>
     }>('/desk', 'GET', undefined, signal),
   gcTime: 0,
@@ -171,7 +172,8 @@ async function submit(action: string, id = key.value) {
             <button :disabled="busy" @click="submit('keep')">Keep in review queue</button>
           </div>
         </article>
-        <h2>Review queue · {{ data.items.length }}</h2>
+        <h2>Review queue · {{ data.activeReviews }}</h2>
+        <p class="hint">All pending draft reviews. Paused drafts remain visible below.</p>
         <details v-for="d in data.items" :key="d.key" class="glass studio">
           <summary>{{ d.company }} · {{ d.status }} · {{ d.subject }}</summary>
           <p>{{ d.at }} · {{ d.recipient || 'No recipient' }} · {{ d.source }} · {{ d.reason }}</p>

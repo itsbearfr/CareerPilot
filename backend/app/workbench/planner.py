@@ -8,19 +8,31 @@ import time
 from typing import Literal
 
 from app.opportunities.identity import legacy_key
+from app.opportunities.search import explicit_terms
 from app.workbench.common import Strict, confirmed
-from app.workbench.ranking import Spec, rank
+from app.workbench.ranking import Spec, active_track, rank
 
 
 class Plan(Strict):
-    tool: Literal["search", "filter", "compare", "select", "conflict", "existing"]
+    tool: Literal["search", "filter", "compare", "select", "cv", "clarify", "conflict", "existing"]
     spec: Spec | None = None
     position: int | None = None
 
 
 def interpret(prompt):
     q = prompt.casefold()
-    modes = [v for v in ("remote", "hybrid", "onsite") if re.search(rf"\b{v}\b", q)]
+    modes, skills = explicit_terms(q)
+    prepare_cv = re.search(
+        r"\b(?:prepare|create|generate|draft|tailor|write|build|make|preview)\b"
+        r"(?:\s+(?:a|an|the|my|me|new|tailored|targeted|custom|updated|job-specific))*"
+        r"\s+(?:cv|resume|résumé)\b",
+        q,
+    )
+    if prepare_cv:
+        target = q[prepare_cv.end() :]
+        positions = re.findall(r"\b(?:first|second|third|fourth|fifth)\b", target)
+        if len(set(positions)) > 1 or re.search(r"\b(?:or|either|both|these|those)\b", target):
+            return Plan(tool="clarify")
     if len(modes) > 1:
         return Plan(tool="conflict")
     if re.search(r"\bcompare\b.*\b(first (two|2)|both)\b", q):
@@ -28,6 +40,8 @@ def interpret(prompt):
     for index, term in enumerate(("first", "second", "third", "fourth", "fifth")):
         if re.search(rf"\b{term}\b", q):
             return Plan(tool="select", position=index)
+    if prepare_cv:
+        return Plan(tool="cv")
     if re.fullmatch(r"(show )?(only )?(remote|hybrid|onsite)( ones)?[.!? ]*", q):
         return Plan(tool="filter", spec=Spec(mode=modes[0]))
     if not re.search(r"\b(find|search|show|list|recommend)\b", q) or "saved" in q:
@@ -67,11 +81,12 @@ def interpret(prompt):
     loc = [
         v for v in ("jaipur", "bengaluru", "bangalore", "delhi", "mumbai", "hyderabad") if v in q
     ]
-    if not (roles or year or modes or loc or amount or history):
+    if not (roles or skills or year or modes or loc or amount or history):
         return Plan(tool="existing")
     try:
         spec = Spec(
             roles=roles,
+            required=skills,
             locations=loc,
             mode=modes[0] if modes else "",
             amount=int(amount[1].replace(",", "")) * (1000 if amount[2] else 1) if amount else None,
@@ -118,6 +133,8 @@ def resolve(prompt, jobs, view, now, turns, answer, reply, job):
     except (ImportError, ValueError, RuntimeError):
         plan = interpret(prompt)
         engine = "local fallback"
+    if job:
+        answer["local_role_stamp"] = fingerprint(job)
     if plan.tool == "existing":
         return None, job
     trace = {"tool": plan.tool, "provider": engine, "outcome": "review", "ms": 0}
@@ -127,6 +144,8 @@ def resolve(prompt, jobs, view, now, turns, answer, reply, job):
         trace["ms"] = round((time.monotonic() - start) * 1000)
         return reply(message, "Recommendation", rows, "Local listing evidence"), None
 
+    if plan.tool == "clarify":
+        return done("Which opportunity should I use? Select one role for the CV.")
     if plan.tool == "conflict":
         return done("Please specify one work mode and the currency and period for any minimum pay.")
     if len(jobs) > 10000 or time.monotonic() - start > 3:
@@ -135,11 +154,16 @@ def resolve(prompt, jobs, view, now, turns, answer, reply, job):
     def cv(choice, pair=None):
         from app.workbench.studio import build
 
-        if choice.get("closed") or choice.get("stale"):
+        if (
+            choice.get("closed")
+            or choice.get("stale")
+            or choice.get("link_status") in {"removed", "closed"}
+        ):
             return done("Review listing freshness first.")
         rows = build(choice, confirmed(view), "backend")
         key = legacy_key(choice)
         trace["outcome"] = "cv_preview"
+        answer["local_role_stamp"] = fingerprint(choice)
         answer.update(
             context_id=choice["application_url"],
             aurora_context=dict(
@@ -156,6 +180,19 @@ def resolve(prompt, jobs, view, now, turns, answer, reply, job):
             else "Confirm profile evidence first."
         )
         return done(title + msg, comparison + [[r["kind"], r["text"]] for r in rows[:8]])
+
+    if plan.tool == "cv":
+        # A cleared selection must stay cleared. Context is supplied by this thread's client.
+        if not job:
+            return done("Select an opportunity to prepare a CV.")
+        key = legacy_key(job)
+        previous = turns[-1]["answer"] if turns else {}
+        stamp = dict(previous.get("local_selection", [])).get(key)
+        if (previous.get("aurora_context") or {}).get("key") == key:
+            stamp = previous.get("local_role_stamp") or stamp
+        if stamp and stamp != fingerprint(job):
+            return done("The listing changed. Check freshness and select the opportunity again.")
+        return cv(job)
 
     selected = {legacy_key(j): j for j in jobs}
     if plan.tool != "search":
@@ -180,6 +217,7 @@ def resolve(prompt, jobs, view, now, turns, answer, reply, job):
                     label=choice["title"] + " · " + choice["company"],
                 ),
             )
+            answer["local_role_stamp"] = fingerprint(choice)
             trace.update(outcome="selected", ms=round((time.monotonic() - start) * 1000))
             if re.search(r"\b(cv|resume|résumé)\b", prompt.casefold()):
                 return cv(choice)
@@ -205,7 +243,7 @@ def resolve(prompt, jobs, view, now, turns, answer, reply, job):
                     for j in jobs[:2]
                 ],
             )
-    result = rank(jobs, plan.spec, confirmed(view), now)
+    result = rank(jobs, plan.spec, confirmed(view), now, track=active_track(view))
     matches = result["matches"]
     answer["local_selection"] = [(i["key"], fingerprint(selected[i["key"]])) for i in matches]
     trace["outcome"] = "returned"

@@ -150,6 +150,13 @@ function submit() {
               </option>
             </select></label
           >
+          <label
+            >Unpaid roles<select v-model="prefs.unpaid">
+              <option v-for="option in ['include', 'exclude', 'review']" :key="option">
+                {{ option }}
+              </option>
+            </select></label
+          >
         </div>
         <label class="consent"><input type="checkbox" v-model="prefs.paid_only" />Paid only</label>
       </div>

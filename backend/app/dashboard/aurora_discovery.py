@@ -7,8 +7,8 @@ from uuid import uuid4
 from fastapi import HTTPException
 from pydantic import BaseModel, ConfigDict, Field
 
-from app.dashboard.aurora_home import instant, strings
-from app.opportunities.search import fresh, matching_for
+from app.dashboard.aurora_home import instant
+from app.opportunities.search import fresh, listing_contains, listing_text, matching_for
 from app.repositories.planning import state
 
 Term = Annotated[str, Field(max_length=100)]
@@ -121,11 +121,7 @@ def filter_rows(rows, f, track, saved, now, statuses):
             return False
         if f.category and f.category.casefold() not in str(j.get("category") or "").casefold():
             return False
-        if (
-            f.skill
-            and f.skill.casefold()
-            not in " ".join(strings(j.get("required_skills") or j.get("skills"))).casefold()
-        ):
+        if f.skill and not listing_contains(listing_text(j), f.skill):
             return False
         m = matching_for(j, track)
         if f.track and not m:

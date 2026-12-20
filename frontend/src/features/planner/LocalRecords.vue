@@ -87,7 +87,12 @@ function time(at: string, day = false) {
         </div>
       </li>
     </ol>
-    <a v-if="local.actions.length" href="/">Review in original workspace</a>
+    <RouterLink v-if="local.actions.some((a) => a.id.startsWith('desk-'))" to="/desk">
+      Review pending drafts
+    </RouterLink>
+    <a v-if="local.actions.some((a) => !a.id.startsWith('desk-'))" href="/">
+      Review in original workspace
+    </a>
   </section>
   <section v-if="view === 'applications'" class="record-group">
     <div class="day-heading">

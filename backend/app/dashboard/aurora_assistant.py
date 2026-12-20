@@ -278,7 +278,9 @@ def read_answer(body, view, catalog, overview, assistant, local=None):
             ][:20],
         )
     if (route == "opportunities" and not job) or "find" in lower or "search" in lower:
-        result = intents.opportunity_answer(catalog, q, now=now)
+        result = intents.opportunity_answer(
+            catalog, q, now=now, track=overview.get("track") or "summer_2027"
+        )
         rows = [
             [j.get("title"), j.get("company"), j.get("location")]
             for j in result.get("opportunities", [])[:10]

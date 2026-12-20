@@ -54,9 +54,9 @@ def intent(question):
     return {"kind": "conversation"}
 
 
-def opportunity_answer(catalog, question, *, now=None):
+def opportunity_answer(catalog, question, *, now=None, track=None):
     """Captured links with freshness, not a claim that every portal is open/eligible."""
-    result = chat_opportunities(catalog, question, now or datetime.now(UTC))
+    result = chat_opportunities(catalog, question, now or datetime.now(UTC), track=track)
     return {
         "mode": "catalog_query",
         "opportunities": result,

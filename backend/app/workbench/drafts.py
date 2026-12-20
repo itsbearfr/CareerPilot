@@ -209,6 +209,15 @@ def enquiry(req, company, view, state):
     return item
 
 
+def pending_reviews(local):
+    """All pending desk reviews, including general enquiries, keyed by draft identity."""
+    return {
+        draft["key"]: draft
+        for draft in local.get("drafts", {}).values()
+        if draft.get("status") == "review"
+    }
+
+
 def install(router, app):
     from app.dashboard.aurora_data import catalogue
 
@@ -231,6 +240,7 @@ def install(router, app):
                 for k, v in watched(local).items()
             ],
             items=list(local.get("drafts", {}).values()),
+            activeReviews=len(pending_reviews(local)),
             referrals=app.state.local_referrals,
             inbox=local.get("mail", {}).get("threads", {}),
         )

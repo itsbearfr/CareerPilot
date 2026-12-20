@@ -5,8 +5,48 @@ import re
 from datetime import datetime, timedelta
 from urllib.parse import urlsplit
 
+from app.matching.application_policy import assess
 from app.opportunities.identity import identify
 from app.opportunities.schemas import OpportunityQuery, QueryResult, SavedState
+
+# Deterministic search vocabulary. Only the typed question can introduce a constraint.
+SKILL = re.compile(
+    r"(?<!\w)(?:python|javascript|typescript|java|sql|react|pytorch|tensorflow|fastapi|"
+    r"django|flask|node\.js|c\+\+|c#|rust|golang|ruby|kotlin|scala|swift|r)(?!\w)",
+    re.I,
+)
+
+
+def explicit_terms(text):
+    modes = list(
+        dict.fromkeys(
+            m.replace("-", "").casefold()
+            for m in re.findall(r"\b(?:remote|hybrid|on-?site)\b", text, re.I)
+        )
+    )
+    skills = list(dict.fromkeys(m.casefold() for m in SKILL.findall(text)))
+    return modes, skills
+
+
+def listing_text(job):
+    skills = job.get("required_skills") or job.get("skills") or []
+    return " ".join(
+        (
+            job["title"],
+            job.get("description") or "",
+            " ".join(skills) if isinstance(skills, list) else str(skills),
+        )
+    )
+
+
+def listing_contains(text, term):
+    value = " ".join(text.casefold().split())
+    needle = " ".join(term.casefold().split())
+    return bool(needle and re.search(r"(?<!\w)" + re.escape(needle) + r"(?!\w)", value))
+
+
+def work_mode(job):
+    return (job.get("work_mode") or "").casefold().replace("on-site", "onsite")
 
 
 def words(text):
@@ -19,6 +59,28 @@ def matching_for(job: dict, track: str) -> dict | None:
 
 def policy_for(job: dict, track: str) -> dict:
     return (matching_for(job, track) or {}).get("application_policy", {})
+
+
+def recommendation_conflicts(job: dict, track: str) -> list[str]:
+    """Read the selected track's policy even for unprojected catalogue rows."""
+    matches = job.get("matching") or []
+    selected = [m for m in matches if m.get("track") == track]
+    conflicts = set()
+    # If the requested track is absent, only veto when every known track conflicts.
+    for match in selected or matches:
+        policy = match.get("application_policy") or {}
+        reasons = set(policy.get("hard_conflicts", []))
+        if match.get("categories"):
+            reasons.update(assess(match["categories"])["hard_conflicts"])
+        if not reasons and policy.get("eligibility") == "ineligible":
+            reasons.add("Recorded ineligible")
+        if not selected and not reasons:
+            conflicts.clear()
+            break
+        conflicts.update(reasons)
+    if not conflicts and job.get("eligibility") == "ineligible":
+        conflicts.add("Recorded ineligible")
+    return sorted(conflicts)
 
 
 def campaign_policy(matching: dict) -> dict:
@@ -61,6 +123,7 @@ def query_projected(
     browser = query.view in {"product", "workspace"}
     conversational = query.view in {"chat", "fallback"}
     terms = words(query.text)
+    modes, skills = explicit_terms(query.text) if conversational else ([], [])
     selected = []
     for job in rows:
         if not job.get("relevant"):
@@ -104,7 +167,15 @@ def query_projected(
         ):
             continue
         if conversational:
-            if job.get("eligibility") == "ineligible":
+            # Unqualified legacy chat is a lexical browse. An explicit mode narrows it.
+            if modes and (
+                work_mode(job) not in modes
+                or any(not listing_contains(listing_text(job), skill) for skill in skills)
+            ):
+                continue
+            if job.get("eligibility") == "ineligible" or (
+                "track" in query.model_fields_set and recommendation_conflicts(job, query.track)
+            ):
                 continue
             if re.search(r"jaipur|rajasthan", query.text, re.I) and not re.search(
                 r"jaipur|rajasthan", job.get("location") or "", re.I

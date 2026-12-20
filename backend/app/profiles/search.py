@@ -6,6 +6,7 @@ from typing import Literal
 
 from app.campaigns.prospects import normalized_company
 from app.opportunities.schemas import BrowserQuery, OpportunityQuery, SavedState
+from app.opportunities.search import recommendation_conflicts
 from app.opportunities.service import OpportunityService
 from app.profiles.schemas import Model
 from app.profiles.store import active, normalized
@@ -61,7 +62,7 @@ def role(title, roles):
 
 
 def compensation(job, p):
-    known = job.get("stipend")
+    known = normalized(str(job.get("stipend") or ""))
     if known == "unpaid":
         return ("exclude" if p.paid_only or (p.amount or 0) > 0 else p.unpaid), "unpaid"
     data = job.get("compensation")
@@ -165,18 +166,25 @@ def search(store, catalog, body):
         if isinstance(c, dict) and c.get("name")
     }
 
+    query = OpportunityQuery.model_validate(body.model_dump(exclude={"expected_version", "bucket"}))
+    if view.preferences.track and "track" not in body.model_fields_set:
+        query = query.model_copy(update={"track": view.preferences.track})
+
     def selected():
         rows = []
         for j in catalog:
+            if (
+                query.scope == "active"
+                and query.eligibility != "ineligible"
+                and recommendation_conflicts(j, query.track)
+            ):
+                continue
             company = registry.get(normalized_company(j["company"]))
             outcome = evaluate(j, view.preferences, company)
             if outcome and outcome[0] == body.bucket:
                 rows.append(j)
         return rows
 
-    query = OpportunityQuery.model_validate(body.model_dump(exclude={"expected_version", "bucket"}))
-    if view.preferences.track and "track" not in body.model_fields_set:
-        query = query.model_copy(update={"track": view.preferences.track})
     result = OpportunityService(selected).query(query, SavedState.from_data(data))
     items = []
     for j in result.items:

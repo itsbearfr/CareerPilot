@@ -14,7 +14,13 @@ from pydantic import Field, field_validator
 
 from app.campaigns.prospects import normalized_company
 from app.opportunities.identity import legacy_key
-from app.opportunities.search import fresh
+from app.opportunities.search import (
+    fresh,
+    listing_contains,
+    listing_text,
+    recommendation_conflicts,
+    work_mode,
+)
 from app.profiles.search import compensation, contains, role
 from app.workbench.common import Revision, Strict, clock, confirmed, edit
 
@@ -113,21 +119,17 @@ def retrieval(docs, q, method):
     return [0.8 * a / max(1, len(terms)) + 0.2 * b for a, b in zip(scores, semantic, strict=True)]
 
 
-def rank(jobs, spec, facts, now, contacts=None):
+def active_track(view):
+    return (view.preferences.track if view else None) or "summer_2027"
+
+
+def rank(jobs, spec, facts, now, contacts=None, *, track="summer_2027"):
     jobs = list({legacy_key(j): j for j in jobs}.values())
-    docs = [
-        j["title"]
-        + " "
-        + (j.get("description") or "")
-        + " "
-        + " ".join(j.get("required_skills") or [])
-        for j in jobs
-    ]
-    q = " ".join(spec.roles + spec.preferred + spec.required)
-    scores = retrieval(docs, q, spec.retrieval)
+    candidates = []
     buckets = {"matches": [], "review": [], "excluded": []}
     skills = [f.value for f in facts if f.kind == "skill"]
-    for j, doc, score in zip(jobs, docs, scores, strict=True):
+    for j in jobs:
+        doc = listing_text(j)
         veto, unknown = [], []
 
         def check(known, ok, label, unknown=unknown, veto=veto):
@@ -143,12 +145,12 @@ def rank(jobs, spec, facts, now, contacts=None):
             unknown.append("Stale capture")
         if any(e and normalized_company(e) == employer for e in spec.exclude):
             veto.append("Excluded company")
-        if j.get("eligibility") == "ineligible":
-            veto.append("Recorded ineligible")
+        conflicts = recommendation_conflicts(j, track)
+        veto.extend(conflicts)
         if spec.roles and not role(j["title"], spec.roles):
             veto.append("Role")
         for term in spec.required:
-            if not contains(doc, [term]):
+            if not listing_contains(doc, term):
                 veto.append("Missing listing term " + term)
         for field, wanted in (
             ("work_mode", spec.mode),
@@ -156,7 +158,7 @@ def rank(jobs, spec, facts, now, contacts=None):
             ("company_type", spec.employer_type),
         ):
             if wanted:
-                v = j.get(field)
+                v = work_mode(j) if field == "work_mode" else j.get(field)
                 check(v and v != "unknown", str(v).lower() == wanted.lower(), field)
         place = j.get("location") or ""
         if spec.locations:
@@ -173,7 +175,7 @@ def rank(jobs, spec, facts, now, contacts=None):
         if spec.graduate:
             yrs = j.get("graduates") or j.get("graduation_years") or []
             check(yrs, spec.graduate in yrs, "Graduation year")
-        if spec.amount is not None or spec.paid_only:
+        if spec.amount is not None or spec.paid_only or spec.unpaid == "exclude":
             rule, why = compensation(j, spec)
             if rule != "include":
                 (veto if rule == "exclude" else unknown).append("Pay " + why)
@@ -200,6 +202,14 @@ def rank(jobs, spec, facts, now, contacts=None):
                 unknown.append("Contact history unavailable")
             elif employer in contacts and contacts[employer] >= now - timedelta(days=spec.lookback):
                 veto.append("Recently contacted")
+        candidates.append((j, doc, conflicts, veto, unknown))
+
+    # Hard exclusions must not affect BM25 document frequencies or consume a result slot.
+    q = " ".join(spec.roles + spec.preferred + spec.required)
+    documents = [doc for _, doc, _, veto, _ in candidates if not veto]
+    scores = iter(retrieval(documents, q, spec.retrieval))
+    for j, doc, conflicts, veto, unknown in candidates:
+        score = 0 if veto else next(scores)
         required = j.get("required_skills") or []
         matched = [s for s in required if contains(" ".join(skills), [s])]
         projects = [
@@ -221,7 +231,7 @@ def rank(jobs, spec, facts, now, contacts=None):
                 title=j["title"],
                 source=j.get("source"),
                 observed=j.get("observed_at"),
-                eligibility=j.get("eligibility") or "unconfirmed",
+                eligibility="ineligible" if conflicts else j.get("eligibility") or "unconfirmed",
                 technical=fit,
                 matched=matched,
                 unconfirmed=[s for s in required if s not in matched],
@@ -273,7 +283,7 @@ def install(router, app):
         with edit(app, body.version) as (local, s, row):
             source = catalogue(app, row.data)
             view = app.state.profiles.read_in(s)
-            result = rank(source, body.spec, confirmed(view), clock())
+            result = rank(source, body.spec, confirmed(view), clock(), track=active_track(view))
             params = body.spec.model_dump(mode="json")
             if body.save_as:
                 if (

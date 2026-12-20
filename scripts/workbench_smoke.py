@@ -74,6 +74,7 @@ def run(app, token, referrals):
                 page.goto(BASE + "#" + token)
                 page.locator("#workspace").wait_for()
                 journey(page, referrals)
+                r1_journey(page, app)
                 if errors:
                     raise RuntimeError("unexpected_request_or_error")
             finally:
@@ -159,3 +160,73 @@ def journey(page, referrals):
     elif btn("Referrals").count():
         raise RuntimeError("referrals_flag")
     print("Synthetic connected journey passed. No external requests.")
+
+
+def r1_journey(page, app):
+    """Use the real session, API and database, with no network beyond this server."""
+    from playwright.sync_api import expect
+
+    def listing(i, title, skills, **fields):
+        return dict(
+            company=f"Study Lab {i}",
+            title=title,
+            required_skills=skills,
+            description="Internship requires " + ", ".join(skills),
+            work_mode="remote",
+            location="India",
+            application_url=f"https://study.example.invalid/jobs/{i}",
+            source="manual",
+            observed_at=datetime.now(UTC).isoformat(),
+            matching=[],
+            **fields,
+        )
+
+    app.state.catalog = [
+        listing(1, "Python backend internship", ["Python", "SQL"]),
+        listing(2, "Data internship", ["R"]),
+        listing(3, "Python ML internship", ["Python", "ML"], route="portal_only"),
+    ]
+
+    def click(label):
+        page.get_by_role("button", name=label, exact=True).first.click()
+
+    def ask(question):
+        page.get_by_label("Ask local assistant", exact=True).fill(question)
+        click("Ask question")
+
+    def check_count(count):
+        noun = "review" if count == 1 else "reviews"
+        expect(page.locator(".agenda")).to_contain_text(f"{count} draft {noun}")
+
+    page.goto(BASE + "v2/#/")
+    page.reload()
+    check_count(1)
+    page.get_by_role("link", name="Review pending drafts").first.click()
+    expect(page.get_by_text("Review queue · 1", exact=True)).to_be_visible()
+    page.locator(".desk details.studio summary").first.click()
+    click("Pause")
+    expect(page.get_by_text("Review queue · 0", exact=True)).to_be_visible()
+    page.goto(BASE + "v2/#/")
+    check_count(0)
+    click("Ask assistant")
+    ask("Find remote Python internships")
+    messages = page.get_by_role("region", name="Messages")
+    expect(messages.locator("li.reference")).to_have_count(2)
+    for company in ("Study Lab 1", "Study Lab 3"):
+        expect(messages).to_contain_text(company)
+    expect(messages).not_to_contain_text("Study Lab 2")
+    click("Close assistant")
+
+    page.goto(BASE + "v2/#/discover")
+    page.get_by_label("Work mode", exact=True).select_option("remote")
+    page.get_by_text("Advanced filters", exact=True).click()
+    page.get_by_label("Skill", exact=True).fill("Python")
+    expect(page.locator(".results-list .stretched")).to_have_count(2)
+    click("Python backend internship")
+    click("Ask about this opportunity")
+    ask("Explain eligibility")
+    expect(messages).to_contain_text("Eligibility")
+    ask("Prepare a CV for this opportunity")
+    expect(messages).to_contain_text("CV preview for Study Lab 1.")
+    expect(messages).to_contain_text("Select evidence in Review desk to export.")
+    print("R1 connected search, selected CV and review count refresh passed.")

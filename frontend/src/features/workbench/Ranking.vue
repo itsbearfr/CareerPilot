@@ -31,6 +31,7 @@ const values = ref<Record<string, string>>({
   currency: 'INR',
   period: 'month',
   unknown_pay: 'review',
+  unpaid: 'include',
   retrieval: 'keyword',
 })
 const name = ref(''),
@@ -120,6 +121,7 @@ async function note(key: string, answer: string) {
         v-for="(opts, k) in {
           mode: ['', 'remote', 'onsite', 'hybrid'],
           period: ['month', 'year', 'once', 'hour'],
+          unpaid: ['include', 'exclude'],
           unknown_pay: ['review', 'exclude', 'include'],
           retrieval: data?.methods ?? ['keyword', 'bm25'],
         }"

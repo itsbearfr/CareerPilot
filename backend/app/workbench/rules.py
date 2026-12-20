@@ -13,7 +13,7 @@ from app.opportunities.identity import legacy_key
 from app.workbench.common import Revision, Strict, clock, confirmed, edit, history
 from app.workbench.drafts import Request, job_for, prepare
 from app.workbench.planner import fingerprint, interpret
-from app.workbench.ranking import Spec, rank
+from app.workbench.ranking import Spec, active_track, rank
 
 Step = Literal[
     "find", "digest", "watchlist", "cv", "draft", "replies", "followups", "interview", "analytics"
@@ -107,7 +107,7 @@ def next_due(rule, now):
 
 def simulate(rule, jobs, view, state, now, contacts=None):
     local = state.get("workbench", {})
-    result = rank(jobs, rule.spec, confirmed(view), now, contacts)
+    result = rank(jobs, rule.spec, confirmed(view), now, contacts, track=active_track(view))
     content = []
     seen = set()
     for item in result["matches"]:
