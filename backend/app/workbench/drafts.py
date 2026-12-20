@@ -181,6 +181,7 @@ def install(router, app):
         return dict(
             jobs=jobs,
             items=list(local.get("drafts", {}).values()),
+            referrals=app.state.local_referrals,
             inbox=local.get("mail", {}).get("threads", {}),
         )
 

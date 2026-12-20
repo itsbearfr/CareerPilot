@@ -5,6 +5,7 @@ import { api } from '@/api/local'
 import Studio from './Studio.vue'
 import Rules from './Rules.vue'
 import Insights from './Insights.vue'
+import Referrals from './Referrals.vue'
 import { useLocal } from './useLocal'
 type Item = {
   key: string
@@ -28,6 +29,7 @@ const { data, isError, refetch } = useQuery({
   queryFn: ({ signal }) =>
     api<{
       jobs: { key: string; label: string; route: string }[]
+      referrals: boolean
       items: Item[]
       inbox: Record<string, { holds: string[]; history: { kind: string; observed: string }[] }>
     }>('/desk', 'GET', undefined, signal),
@@ -39,7 +41,13 @@ const key = ref(''),
   preview = ref<Item>(),
   kind = ref('enquiry'),
   filter = ref('')
-const tabs = ['Drafts', 'Studio', 'Rules', 'Insights']
+const tabs = computed(() => [
+  'Drafts',
+  'Studio',
+  'Rules',
+  'Insights',
+  ...(data.value?.referrals ? ['Referrals'] : []),
+])
 const inputs = ref({ recipient: '', source: '', reason: '', subject: '', body: '' })
 const options = computed(() =>
   data.value?.jobs.filter(
@@ -113,6 +121,7 @@ async function submit(action: string, id = key.value) {
       <Studio v-if="tab === 'Studio'" :role-key="key" />
       <Rules v-if="tab === 'Rules'" :role-key="key" />
       <Insights v-if="tab === 'Insights'" :role-key="key" />
+      <Referrals v-if="tab === 'Referrals'" :role-key="key" />
       <template v-if="tab === 'Drafts'">
         <article class="glass studio">
           <h2>Prepare a draft</h2>

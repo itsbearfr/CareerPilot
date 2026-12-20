@@ -417,4 +417,11 @@ def install(app):
     from app.workbench.health import install as install_health
 
     install_health(router, app)
+    import os
+
+    app.state.local_referrals = os.getenv("CAREERPILOT_LOCAL_REFERRALS") == "1"
+    if app.state.local_referrals:
+        from app.workbench.referrals import install as install_referrals
+
+        install_referrals(router, app)
     app.include_router(router)

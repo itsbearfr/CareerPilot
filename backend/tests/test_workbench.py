@@ -481,3 +481,24 @@ def test_extension_package():
         assert manifest["permissions"] == ["activeTab", "scripting"]
         assert "host_permissions" not in manifest
         assert manifest["action"]["default_popup"] in package.namelist()
+
+
+def test_referrals():
+    from app.workbench.referrals import Referral, change
+    from fastapi import HTTPException
+
+    local = {}
+    req = Referral(
+        action="record", version=1, company="Example", alias="Contact", reference="explicit request"
+    )
+    with pytest.raises(HTTPException):
+        change(local, req, NOW)
+    req.consent = True
+    req.key = change(local, req, NOW)["key"]
+    req.action = "draft"
+    assert "Example" in change(local, req, NOW)["body"]
+    req.action = "opt_out"
+    assert not change(local, req, NOW)["body"]
+    req.action = "draft"
+    with pytest.raises(HTTPException):
+        change(local, req, NOW)

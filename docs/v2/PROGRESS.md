@@ -215,3 +215,9 @@ Checks 1 focused pytest passes. Rollback and limits are in the local handoff. No
 Parent 3c5a4e9f8b6d75062eb4b77fccdeb4e2745a66e7 on careerpilot-v2. Uninstalled source package. Explicit selection preview and manual handoff into Companies. Local mock field only. No launcher secrets or submission.
 
 Checks 1 focused pytest passes. Rollback and limits are in the local handoff. No live activation. Checkpoint subject matches this section.
+
+## Local V2 phase 13C / consent-based referral drafts
+
+Parent 68c0f0793bea189c2db43c98c6afd5c78a375827 on careerpilot-v2. Optional private referrals and editable reminders with withdrawal holds. Disabled by default. No inferred contacts or messages.
+
+Checks 1 focused pytest passes. Rollback and limits are in the local handoff. No live activation. Checkpoint subject matches this section.
