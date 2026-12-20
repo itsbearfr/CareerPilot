@@ -405,4 +405,7 @@ def install(app):
     from app.workbench.studio import install as install_studio
 
     install_studio(router, app)
+    from app.workbench.worker import install as install_worker
+
+    install_worker(router, app)
     app.include_router(router)

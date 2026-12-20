@@ -179,3 +179,9 @@ Checks 55 focused pytest passes. Rollback and limits are in the local handoff. N
 Parent 51890865dbd5c04c6d31a3501a535534a661b0bc on careerpilot-v2. Confirmed profile facts with reversible selections and separate PDF, DOCX and TeX drafts. Unsupported PDF characters are held. Selected repository and scoped object storage interfaces tested with fakes only.
 
 Checks 8 focused pytest passes. Rollback and limits are in the local handoff. No live activation. Checkpoint subject matches this section.
+
+## Local V2 phase 9 / bounded inventory workers
+
+Parent 77048ae03be18c1f1cd7da1ff68d1a2870e17f77 on careerpilot-v2. Locked inventory processing with durable identities and bounded retry state. Celery exercised eagerly in memory. Redis client configured offline. Docker profile requires a separately provisioned marked test database on the isolated network. No active consumer of campaign requests.
+
+Checks 10 focused pytest passes. Rollback and limits are in the local handoff. No live activation. Checkpoint subject matches this section.

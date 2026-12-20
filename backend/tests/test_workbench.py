@@ -259,3 +259,44 @@ def test_selected_repository_and_storage():
     assert a.read(key) == b"example"
     with pytest.raises(KeyError):
         b.read(key)
+
+
+def test_queue_crash_and_uncertainty():
+    from app.workbench.worker import cancel, claim, finish, publish, reserve
+
+    local = {}
+
+    def new(queue="discovery"):
+        return reserve(local, queue, "r", 1, NOW)
+
+    key = new()
+    assert key == new()
+    task = local["tasks"][key]
+    assert claim(task, NOW) == 1
+    assert not claim(task, NOW)
+    later = NOW + timedelta(minutes=3)
+    assert claim(task, later) == 2
+    assert not finish(task, 1, "ok", later)
+    assert finish(task, 2, "unknown", later)
+    assert not claim(task, later + timedelta(days=1)) and task["status"] == "held"
+    assert not claim(local["tasks"][new("executor")], NOW)
+    safe = local["tasks"][new("documents")]
+    assert finish(safe, claim(safe, NOW), "transient", NOW)
+    assert not claim(safe, NOW)
+    cancel(safe)
+    assert not claim(safe, later)
+
+    class Down:
+        def apply_async(self, **kw):
+            raise ConnectionError
+
+    assert publish(Down(), key, task) == "broker_unavailable"
+
+
+@pytest.mark.integration
+def test_inline_inventory(connected):
+    endpoint = ROOT + "/tasks"
+    payload = {"version": connected.get(ROOT).json()["version"]}
+    assert connected.post(endpoint + "/executor", json=payload).status_code == 422
+    assert connected.post(endpoint + "/discovery", json=payload).json()["status"] == "done"
+    assert connected.get(endpoint).json()["tasks"][0]["count"] == 0

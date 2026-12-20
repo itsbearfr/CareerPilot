@@ -1,0 +1,7 @@
+FROM python:3.11-slim-bookworm
+WORKDIR /app
+ENV PYTHONPATH=/app/backend PYTHONDONTWRITEBYTECODE=1
+COPY requirements.lock requirements-workbench.lock ./
+RUN pip install --no-cache-dir --require-hashes -r requirements.lock && pip install --no-cache-dir --no-deps -r requirements-workbench.lock && pip check
+COPY backend/app ./backend/app
+USER 10001

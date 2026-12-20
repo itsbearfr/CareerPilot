@@ -1,0 +1,21 @@
+# Optional disposable inventory worker only. No published ports or scheduler.
+services:
+  inventory-broker:
+    image: redis:7.4-alpine
+    profiles: [local-workers]
+    networks: [inventory]
+    command: [redis-server, --save, "", --appendonly, "no"]
+  inventory-worker:
+    profiles: [local-workers]
+    build:
+      context: .
+      dockerfile: Dockerfile.workbench
+    depends_on: [inventory-broker]
+    networks: [inventory]
+    environment:
+      CAREERPILOT_DISPOSABLE_WORKER: '1'
+      TEST_DATABASE_URL: ${TEST_DATABASE_URL:-}
+    command: [celery, -A, app.workbench.local_worker:application, worker, --concurrency=1, --loglevel=WARNING, -Q, "discovery,documents,notifications", --without-gossip, --without-mingle]
+networks:
+  inventory:
+    internal: true
