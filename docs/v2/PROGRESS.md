@@ -161,3 +161,9 @@ Checks 15 focused pytest passes. Rollback and limits are in the local handoff. N
 Parent 9c8fca8770be7f92c1486447743916ff0fefb3a6 on careerpilot-v2. Shared deterministic filters, explainable priorities, recent and named searches and feedback. Unavailable contact history is held. No model downloads or default scoring changes. Next is assistant context.
 
 Checks 3 focused pytest passes. Rollback and limits are in the local handoff. No live activation. Checkpoint subject matches this section.
+
+## Local V2 phase 6 / scoped assistant tools
+
+Parent 2d5dc7cdeff687e4a5856e5ef976e194019b264d on careerpilot-v2. Aurora reads the last scoped result snapshot with changed-evidence holds. One optional local LangGraph node, never a model executor. Only recognised filters are interpreted. Legacy chat routes and consent remain intact.
+
+Checks 17 focused pytest passes. Rollback and limits are in the local handoff. No live activation. Checkpoint subject matches this section.

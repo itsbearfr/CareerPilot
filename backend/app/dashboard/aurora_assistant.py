@@ -188,7 +188,17 @@ def read_answer(body, view, catalog, overview, assistant):
             "Uncertain outcomes require manual reconciliation.",
             "Blocked",
         )
+    from app.workbench.planner import resolve
+
+    if not case:
+        response, job = resolve(
+            q, catalog, view, now, conversation.history(assistant, body.thread), answer, reply, job
+        )
+        if response:
+            return response
     if "draft" in lower or "enquiry" in lower:
+        if job and (job.get("route") == "portal_only" or job.get("stale")):
+            return reply("Verify this opportunity through its official portal.", "Blocked")
         if not job:
             return reply("Select an opportunity to preview an enquiry.")
         if job.get("closed") or job.get("link_status") in {"removed", "closed"}:

@@ -207,6 +207,7 @@
   "backend/app/workbench/__init__.py",
   "backend/app/workbench/common.py",
   "backend/app/workbench/discovery.py",
+  "backend/app/workbench/planner.py",
   "backend/app/workbench/ranking.py",
   "backend/browser_migrations/env.py",
   "backend/browser_migrations/versions/browser_0001.py",

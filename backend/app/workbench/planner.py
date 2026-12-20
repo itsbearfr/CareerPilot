@@ -1,0 +1,188 @@
+"""One bounded planner. Only the user's typed request can select a read tool."""
+
+import hashlib
+import json
+import os
+import re
+import time
+from typing import Literal
+
+from app.opportunities.identity import legacy_key
+from app.workbench.common import Strict, confirmed
+from app.workbench.ranking import Spec, rank
+
+
+class Plan(Strict):
+    tool: Literal["search", "filter", "compare", "select", "conflict", "existing"]
+    spec: Spec | None = None
+    position: int | None = None
+
+
+def interpret(prompt):
+    q = prompt.casefold()
+    modes = [v for v in ("remote", "hybrid", "onsite") if re.search(rf"\b{v}\b", q)]
+    if len(modes) > 1:
+        return Plan(tool="conflict")
+    if re.search(r"\bcompare\b.*\b(first (two|2)|both)\b", q):
+        return Plan(tool="compare")
+    for index, term in enumerate(("first", "second", "third", "fourth", "fifth")):
+        if re.search(rf"\b{term}\b", q):
+            return Plan(tool="select", position=index)
+    if re.fullmatch(r"(show )?(only )?(remote|hybrid|onsite)( ones)?[.!? ]*", q):
+        return Plan(tool="filter", spec=Spec(mode=modes[0]))
+    if not re.search(r"\b(find|search|show|list|recommend)\b", q) or "saved" in q:
+        return Plan(tool="existing")
+    roles = [
+        r
+        for r in (
+            "ai",
+            "backend",
+            "frontend",
+            "ml",
+            "data",
+            "design",
+            "software",
+            "nlp",
+            "devops",
+            "marketing",
+        )
+        if re.search(rf"\b{r}\b", q)
+    ]
+    year = re.search(r"\b(20[2-9]\d)\b", q)
+    amount = re.search(r"(?:₹|inr)\s*([\d,]+)\s*(k\b)?", q)
+    period = (
+        "month"
+        if re.search("month|/mo", q)
+        else "year"
+        if "year" in q
+        else "once"
+        if "one-time" in q
+        else ""
+    )
+    if (amount and not period) or (
+        not amount and re.search(r"[$€£₹]|\d{4,}\s*(?:/|per)|at least", q)
+    ):
+        return Plan(tool="conflict")
+    history = re.search(r"contacted.{0,30}?(\d{1,4}) days?", q)
+    loc = [
+        v for v in ("jaipur", "bengaluru", "bangalore", "delhi", "mumbai", "hyderabad") if v in q
+    ]
+    if not (roles or year or modes or loc or amount or history):
+        return Plan(tool="existing")
+    try:
+        spec = Spec(
+            roles=roles,
+            locations=loc,
+            mode=modes[0] if modes else "",
+            amount=int(amount[1].replace(",", "")) * (1000 if amount[2] else 1) if amount else None,
+            period=period or "month",
+            graduate=int(year[1]) if year else None,
+            country="India" if re.search(r"\bindia\b", q) else "",
+            lookback=int(history[1]) if history else 0,
+            limit=5 if "five" in q else 10,
+        )
+    except ValueError:
+        return Plan(tool="conflict")
+    return Plan(tool="search", spec=spec)
+
+
+def orchestrate(prompt, graph=False):
+    if graph:
+        from langgraph.graph import END, START, StateGraph
+
+        builder = StateGraph(dict)
+        builder.add_node("interpret", lambda state: interpret(state["prompt"]).model_dump())
+        builder.add_edge(START, "interpret")
+        builder.add_edge("interpret", END)
+        return Plan.model_validate(
+            builder.compile().invoke({"prompt": prompt}, {"recursion_limit": 3})
+        )
+    return interpret(prompt)
+
+
+def fingerprint(item):
+    return hashlib.sha256(
+        json.dumps(item, sort_keys=True, default=str, ensure_ascii=False).encode()
+    ).hexdigest()
+
+
+def resolve(prompt, jobs, view, now, turns, answer, reply, job):
+    start = time.monotonic()
+    engine = "local"
+    try:
+        if os.getenv("CAREERPILOT_LOCAL_GRAPH") == "1":
+            plan = orchestrate(prompt, True)
+            engine = "local graph"
+        else:
+            plan = interpret(prompt)
+    except (ImportError, ValueError, RuntimeError):
+        plan = interpret(prompt)
+        engine = "local fallback"
+    if plan.tool == "existing":
+        return None, job
+    trace = {"tool": plan.tool, "provider": engine, "outcome": "review", "ms": 0}
+    answer["local_tool"] = trace
+
+    def done(message, rows=None):
+        trace["ms"] = round((time.monotonic() - start) * 1000)
+        return reply(message, "Recommendation", rows, "Local listing evidence"), None
+
+    if plan.tool == "conflict":
+        return done("Please specify one work mode and the currency and period for any minimum pay.")
+    if len(jobs) > 10000 or time.monotonic() - start > 3:
+        return done("Refine this search in Discover.")
+    selected = {legacy_key(j): j for j in jobs}
+    if plan.tool != "search":
+        prior = turns[-1]["answer"].get("local_selection") if turns else None
+        if not prior:
+            return done("Which results should I use? Run a search here first.")
+        if any(k not in selected or fingerprint(selected[k]) != stamp for k, stamp in prior):
+            return done("A result changed. Repeat the search before choosing a role.")
+        jobs = [selected[k] for k, _ in prior]
+        answer["local_selection"] = prior
+        if plan.tool == "select":
+            if plan.position >= len(jobs):
+                return done("Which available result do you mean?")
+            choice = jobs[plan.position]
+            if job and legacy_key(job) != legacy_key(choice):
+                return done("Clear the selected role or use its name to resolve this conflict.")
+            answer.update(
+                context_id=choice["application_url"],
+                aurora_context=dict(
+                    kind="role",
+                    key=legacy_key(choice),
+                    label=choice["title"] + " · " + choice["company"],
+                ),
+            )
+            trace.update(outcome="selected", ms=round((time.monotonic() - start) * 1000))
+            return None, choice
+        if plan.tool == "compare":
+            if len(jobs) < 2:
+                return done("Select two results to compare.")
+            trace["outcome"] = "compared"
+            return done(
+                "First two results in your last search",
+                [
+                    [
+                        j["company"],
+                        j["title"],
+                        j.get("work_mode") or "Unknown",
+                        ", ".join(j.get("required_skills") or []) or "Skills unspecified",
+                    ]
+                    for j in jobs[:2]
+                ],
+            )
+    result = rank(jobs, plan.spec, confirmed(view), now)
+    matches = result["matches"]
+    answer["local_selection"] = [(i["key"], fingerprint(selected[i["key"]])) for i in matches]
+    trace["outcome"] = "returned"
+    terms = plan.spec.model_dump(exclude_defaults=True)
+    if plan.spec.amount is not None:
+        terms.update(currency=plan.spec.currency, period=plan.spec.period)
+    applied = ", ".join(f"{k} = {v}" for k, v in terms.items())
+    status = "No matching opportunities." if not matches else "Catalogue results in order."
+    review = " ".join(dict.fromkeys(r for item in result["review"] for r in item["reasons"]))
+    return done(
+        f"{status} Filters applied — {applied}. Check any other conditions in Discover. {review}",
+        [[i["title"], i["company"], selected[i["key"]].get("location")] for i in matches],
+    )

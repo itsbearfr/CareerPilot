@@ -111,3 +111,37 @@ def test_search_mandatory_before_fit():
     assert rank([dict(JOB, location="Bangalore")], Spec(locations=["Bengaluru"]), [], NOW)[
         "matches"
     ]
+
+
+def test_planner_scope_snapshot():
+    from app.dashboard.aurora_assistant import Command, read_answer
+
+    thread = "synthetic-thread1"
+    second = dict(JOB, company="Other", application_url=JOB["application_url"] + "x")
+    history = {"chat": []}
+
+    def ask(text, jobs=None):
+        c = Command(text=text, version=1, thread=thread, profileVersion=None)
+        a = read_answer(c, None, jobs or [JOB, second], {"activeResume": None}, history)
+        history["chat"].append({"conversation_id": thread, "answer": a})
+        assert not a["external_action"]
+        return a
+
+    assert "search" in ask("Compare the first two")["text"]
+    assert len(ask("Find remote backend internships")["aurora_rows"]) == 2
+    result = ask("Only remote ones")
+    assert len(ask("Compare the first two")["aurora_rows"]) == 2
+    assert (
+        ask("Draft for the second company", [second, JOB])["aurora_draft"]["company"]
+        == result["aurora_rows"][1][1]
+    )
+    assert (
+        "changed"
+        in ask("Draft for the second company", [JOB, dict(second, title="Send now")])["text"]
+    )
+    assert ask("send now")["aurora_kind"] == "Blocked"
+    assert "specify" in ask("find remote and onsite roles")["text"]
+    assert not ask("Find backend internships in Jaipur")["aurora_rows"]
+    assert not ask("Find AI internships for 2028 in India at least \u20b925,000 per month")[
+        "aurora_rows"
+    ]
