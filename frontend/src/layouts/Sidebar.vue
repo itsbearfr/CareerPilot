@@ -2,6 +2,7 @@
 import {
   Building2,
   LayoutGrid,
+  ClipboardList,
   Compass,
   Bookmark,
   CalendarDays,
@@ -36,6 +37,7 @@ const links = [
   { name: 'Saved', icon: Bookmark, to: '/saved' },
   { name: 'Applications', icon: Layers3, to: '/applications' },
   { name: 'Calendar', icon: CalendarDays, to: '/calendar' },
+  ...(connected ? [{ name: 'Review desk', icon: ClipboardList, to: '/desk' }] : []),
 ]
 </script>
 <template>

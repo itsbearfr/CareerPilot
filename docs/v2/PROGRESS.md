@@ -167,3 +167,9 @@ Checks 3 focused pytest passes. Rollback and limits are in the local handoff. No
 Parent 2d5dc7cdeff687e4a5856e5ef976e194019b264d on careerpilot-v2. Aurora reads the last scoped result snapshot with changed-evidence holds. One optional local LangGraph node, never a model executor. Only recognised filters are interpreted. Legacy chat routes and consent remain intact.
 
 Checks 17 focused pytest passes. Rollback and limits are in the local handoff. No live activation. Checkpoint subject matches this section.
+
+## Local V2 phase 7 / outreach review and inbox holds
+
+Parent b51e2a13bb3891f412d842228cfa6a078af6f7c3 on careerpilot-v2. Local draft queue with evidence and attachment bindings. Edited previews expire. Synthetic inbox reconciliation only. Reading, verification, and dispatch remain outside this desk.
+
+Checks 55 focused pytest passes. Rollback and limits are in the local handoff. No live activation. Checkpoint subject matches this section.

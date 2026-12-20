@@ -399,4 +399,7 @@ def install(app):
     from app.workbench.ranking import install as install_ranking
 
     install_ranking(router, app)
+    from app.workbench.drafts import install as install_drafts
+
+    install_drafts(router, app)
     app.include_router(router)

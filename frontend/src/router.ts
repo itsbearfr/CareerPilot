@@ -24,6 +24,11 @@ export const router = createRouter({
     ...(connected
       ? [
           {
+            path: '/desk',
+            name: 'Review desk',
+            component: () => import('@/features/workbench/Desk.vue'),
+          },
+          {
             path: '/companies',
             component: () => import('@/features/opportunities/CompaniesPage.vue'),
             name: 'Companies',

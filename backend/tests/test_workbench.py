@@ -145,3 +145,64 @@ def test_planner_scope_snapshot():
     assert not ask("Find AI internships for 2028 in India at least \u20b925,000 per month")[
         "aurora_rows"
     ]
+
+
+def test_mail_events_and_attachment_change():
+    from types import SimpleNamespace as Obj
+
+    from app.workbench.drafts import Notice, Request, prepare, reconcile
+    from fastapi import HTTPException
+
+    mail = {}
+    events = [
+        Notice(thread="1", event=k, kind=k, observed=NOW.isoformat())
+        for k in ("accepted", "uncertain", "reply", "bounce", "opt_out")
+    ]
+    assert reconcile(mail, None, "2", events) == "updated"
+    assert reconcile(mail, None, "2", events) == "resync"
+    reconcile(mail, "2", "3", events)
+    t = mail["threads"]["1"]
+    assert t["delivery"] == "unknown" and len(t["history"]) == 5
+    assert t["holds"] == ["uncertain", "reply", "bounce", "opt_out"]
+    view = Obj(
+        onboarding=Obj(origin="user"),
+        resumes=[Obj(document_id="test", sha256="a" * 64, version=1)],
+        facts=[],
+        revision=1,
+    )
+    state = {"assistant": {"base_id": "test"}}
+    r = Request(key="1", version=1)
+
+    def build(**values):
+        return prepare(r, dict(JOB, **values), view, state)["binding"]
+
+    first = build()
+    view.resumes[0].sha256 = "b" * 64
+    assert build() != first
+    with pytest.raises(HTTPException):
+        build(route="portal_only")
+    with pytest.raises(HTTPException):
+        build(stale=True)
+    r.kind = "application"
+    with pytest.raises(HTTPException):
+        build()
+    assert build(route="invited_email")
+
+
+@pytest.mark.integration
+def test_review_queue(connected):
+    api = ROOT + "/desk"
+    data = connected.get(api).json()
+    key = data["jobs"][0]["key"]
+
+    def request(**args):
+        return connected.post(
+            api,
+            json=dict(version=connected.get(ROOT).json()["version"], key=key, kind="cover", **args),
+        )
+
+    item = request().json()
+    assert request(action="keep", subject="Changed", binding=item["binding"]).status_code == 409
+    assert request(action="keep", binding=item["binding"]).is_success
+    assert request(action="pause").json()["status"] == "paused"
+    assert len(connected.get(api).json()["items"]) == 1
