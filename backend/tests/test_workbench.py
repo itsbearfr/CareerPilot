@@ -380,3 +380,43 @@ def test_rule_review(connected):
     assert post("simulate", uid=uid).json()["sends"] == 0
     post("pause", uid=uid)
     assert post("simulate", uid=uid).status_code == 409
+
+
+def test_analytics_and_calendar():
+    from app.workbench.insights import Reminder, event, ical, outcomes
+
+    rows = [
+        dict(id=i, kind=kind, thread="r", at=NOW + timedelta(hours=i), related=True)
+        for i, kind in enumerate(
+            ["enquiry", "followup", "followup", "auto", "human", "bounce", "interview"]
+        )
+    ]
+    report = outcomes(
+        [*rows, rows[-1], dict(rows[4], id=9, related=False)], NOW, NOW + timedelta(days=1)
+    )
+    assert report["counts"]["followup"] == 2 and report["counts"]["interview"] == 1
+    assert (
+        report["counts"]["bounce"] == 1
+        and report["counts"]["human"] == 1
+        and report["median_hours"] == 4
+    )
+    note = Reminder(version=1, title="Lab, planning", kind="interview", excerpt="next Thursday")
+    assert event(note)["at"] is None
+    note.excerpt = "Meet 2026-05-01T17:00+05:30"
+    cal = ical([event(note)] * 2, NOW)
+    assert cal.count("BEGIN:VEVENT") == 1 and "T113000Z" in cal
+
+
+@pytest.mark.integration
+def test_insight_api(connected):
+    for _ in range(2):
+        version = connected.get(ROOT).json()["version"]
+        assert connected.post(
+            ROOT + "/reminders",
+            json=dict(
+                version=version, kind="interview", title="Synthetic", excerpt="2027-05-01T09:00Z"
+            ),
+        ).is_success
+    data = connected.get(ROOT + "/insights").json()
+    assert len([e for e in data["events"] if e["title"] == "Synthetic"]) == 1
+    assert "BEGIN:VEVENT" in connected.get(ROOT + "/events.ics").text

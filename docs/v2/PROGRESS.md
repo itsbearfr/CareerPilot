@@ -191,3 +191,9 @@ Checks 10 focused pytest passes. Rollback and limits are in the local handoff. N
 Parent a418476c5b941a7a6c6481c4966544592da6c473 on careerpilot-v2. Typed workflow templates, explicit filters, previews, revisions and duplicate-safe simulated occurrences. No external trigger or active rule. Unknown contact history holds drafts.
 
 Checks 12 focused pytest passes. Rollback and limits are in the local handoff. No live activation. Checkpoint subject matches this section.
+
+## Local V2 phase 11 / calendar practice and activity digest
+
+Parent 9704f702d616ad06af9fe2061a701ed8684716cc on careerpilot-v2. Private action inbox with explicit offsets, calendar export, rolling skill sample and practice prompts. Unconnected mail analytics remain unavailable in the UI. Tested event counts on a separate synthetic sample.
+
+Checks 14 focused pytest passes. Rollback and limits are in the local handoff. No live activation. Checkpoint subject matches this section.
