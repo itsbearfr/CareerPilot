@@ -464,3 +464,20 @@ def test_accounts():
     memberships.remove(sessions["first"])
     with pytest.raises(PermissionError):
         repo.download("first", "hidden")
+
+
+def test_extension_package():
+    import io
+    import json
+    import zipfile
+    from pathlib import Path
+
+    folder = Path(__file__).resolve().parents[2] / "extension"
+    with zipfile.ZipFile(io.BytesIO(), "w") as package:
+        for name in ["capture.html", "manifest.json", "popup.mjs", "logic.mjs"]:
+            package.write(folder / name, name)
+        assert package.testzip() is None
+        manifest = json.loads(package.read("manifest.json"))
+        assert manifest["permissions"] == ["activeTab", "scripting"]
+        assert "host_permissions" not in manifest
+        assert manifest["action"]["default_popup"] in package.namelist()

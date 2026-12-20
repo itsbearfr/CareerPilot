@@ -1,0 +1,16 @@
+{
+  "manifest_version": 3,
+  "name": "CareerPilot • reviewed capture",
+  "description": "Preview a public role for manual import into your local desk.",
+  "version": "0.1.0",
+  "permissions": [
+    "activeTab",
+    "scripting"
+  ],
+  "action": {
+    "default_popup": "capture.html"
+  },
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'none'; connect-src 'none'"
+  }
+}

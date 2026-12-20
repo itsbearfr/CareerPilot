@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><title>Review a listing</title>
+<style>
+body {font:15px system-ui;width:330px;margin:20px;color:#172d3d}
+label,input,textarea,button {display:block;width:100%;box-sizing:border-box;margin:.5rem 0}
+input,textarea,button {padding:.65rem;border-radius:.5rem;border:1px solid #71858e;font:inherit}
+button {background:#125253;color:white;cursor:pointer}
+</style>
+<h2>Review a public listing</h2>
+<p>Use only public listings. Remove personal details before saving.</p>
+<button id="read">Capture URL and selected text</button>
+<label>Public URL<input id="address" type="url"></label>
+<label>Company<input id="company" maxlength="150"></label>
+<label>Role<input id="role" maxlength="240"></label>
+<label>Selection<textarea id="selection" rows="4" maxlength="10000"></textarea></label>
+<button id="save">Prepare reviewed import</button>
+<label>Copy to Companies → structured feed<textarea id="output" readonly></textarea></label>
+<button id="assist">Fill local practice role only</button>
+<p role="status" id="notice"></p>
+<script type="module" src="popup.mjs"></script></html>

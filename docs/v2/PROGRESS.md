@@ -209,3 +209,9 @@ Checks 15 focused pytest passes. Rollback and limits are in the local handoff. N
 Parent 80f816cdf26c97bacb7c937c6e13ed345a0fa7d3 on careerpilot-v2. Opt-in memory adapter with host-supplied sessions. Revocable memberships and account-private records, events, downloads and job resolution. Operator access requires a separate exact operator mapping. No hosted account mode.
 
 Checks 1 focused pytest passes. Rollback and limits are in the local handoff. No live activation. Checkpoint subject matches this section.
+
+## Local V2 phase 13B / opt-in listing capture
+
+Parent 3c5a4e9f8b6d75062eb4b77fccdeb4e2745a66e7 on careerpilot-v2. Uninstalled source package. Explicit selection preview and manual handoff into Companies. Local mock field only. No launcher secrets or submission.
+
+Checks 1 focused pytest passes. Rollback and limits are in the local handoff. No live activation. Checkpoint subject matches this section.
