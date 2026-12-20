@@ -173,3 +173,9 @@ Checks 17 focused pytest passes. Rollback and limits are in the local handoff. N
 Parent b51e2a13bb3891f412d842228cfa6a078af6f7c3 on careerpilot-v2. Local draft queue with evidence and attachment bindings. Edited previews expire. Synthetic inbox reconciliation only. Reading, verification, and dispatch remain outside this desk.
 
 Checks 55 focused pytest passes. Rollback and limits are in the local handoff. No live activation. Checkpoint subject matches this section.
+
+## Local V2 phase 8 / evidence studio and private exports
+
+Parent 51890865dbd5c04c6d31a3501a535534a661b0bc on careerpilot-v2. Confirmed profile facts with reversible selections and separate PDF, DOCX and TeX drafts. Unsupported PDF characters are held. Selected repository and scoped object storage interfaces tested with fakes only.
+
+Checks 8 focused pytest passes. Rollback and limits are in the local handoff. No live activation. Checkpoint subject matches this section.

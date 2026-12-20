@@ -206,3 +206,56 @@ def test_review_queue(connected):
     assert request(action="keep", binding=item["binding"]).is_success
     assert request(action="pause").json()["status"] == "paused"
     assert len(connected.get(api).json()["items"]) == 1
+
+
+def test_studio_claims_and_formats():
+    import io
+    from types import SimpleNamespace as Obj
+
+    from app.workbench.studio import build, render
+    from docx import Document
+    from pypdf import PdfReader
+
+    def project(label):
+        return Obj(kind="project", id=label, source="user", value=label, project=None)
+
+    facts = [project("NLP Documents"), project("API Backend"), project("Café 25% & _")]
+    backend = build(JOB, facts, "backend")
+    nlp = build(dict(JOB, title="NLP intern", description="NLP"), facts, "ml")
+    assert backend[0]["id"] == "API Backend" and nlp[0]["id"] == "NLP Documents"
+    lines = [p["text"] for p in nlp]
+    assert b"25\\% \\& \\_" in render(lines, "tex")
+    assert "Café" in " ".join(
+        p.text for p in Document(io.BytesIO(render(lines, "docx"))).paragraphs
+    )
+    assert "Café" in PdfReader(io.BytesIO(render(lines, "pdf"))).pages[0].extract_text()
+    assert all("invented" not in p["text"] for p in backend)
+
+
+def test_selected_repository_and_storage():
+    import io
+
+    from app.workbench.artifacts import PrivateObjects, repository_proposal
+
+    proposal = repository_proposal(
+        "sample/project",
+        lambda slug: dict(full_name=slug, private=False, description="Won first place"),
+    )
+    assert not proposal["personal_claims"]
+
+    class Mock:
+        def put_object(self, **kw):
+            self.item = kw
+
+        def get_object(self, **kw):
+            if self.item["Key"] != kw["Key"]:
+                raise KeyError
+            return {"Body": io.BytesIO(self.item["Body"])}
+
+    mock = Mock()
+    a = PrivateObjects(mock, "lab", "a")
+    b = PrivateObjects(mock, "lab", "b")
+    key = a.store(b"example")
+    assert a.read(key) == b"example"
+    with pytest.raises(KeyError):
+        b.read(key)
