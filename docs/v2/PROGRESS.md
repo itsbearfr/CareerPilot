@@ -203,3 +203,9 @@ Checks 14 focused pytest passes. Rollback and limits are in the local handoff. N
 Parent 5be6d220274cf07f45888ba77bb673ef1063e936 on careerpilot-v2. Versioned local benchmark uses retained labels. No MiniLM assets or cross encoder. Manual CI definition only. Readiness contains aggregates. No remote telemetry.
 
 Checks 15 focused pytest passes. Rollback and limits are in the local handoff. No live activation. Checkpoint subject matches this section.
+
+## Local V2 phase 13A / isolated account adapter
+
+Parent 80f816cdf26c97bacb7c937c6e13ed345a0fa7d3 on careerpilot-v2. Opt-in memory adapter with host-supplied sessions. Revocable memberships and account-private records, events, downloads and job resolution. Operator access requires a separate exact operator mapping. No hosted account mode.
+
+Checks 1 focused pytest passes. Rollback and limits are in the local handoff. No live activation. Checkpoint subject matches this section.

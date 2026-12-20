@@ -207,6 +207,7 @@
   "backend/app/services/__init__.py",
   "backend/app/services/discovery.py",
   "backend/app/workbench/__init__.py",
+  "backend/app/workbench/accounts.py",
   "backend/app/workbench/artifacts.py",
   "backend/app/workbench/benchmark.py",
   "backend/app/workbench/common.py",

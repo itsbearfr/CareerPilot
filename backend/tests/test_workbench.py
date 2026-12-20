@@ -436,3 +436,31 @@ def test_evaluation_and_health():
     assert "sentinel" not in json.dumps(
         health({"workbench": {"sources": {"sentinel": {"status": "timeout"}}}}, NOW)
     )
+
+
+def test_accounts():
+    from app.workbench.accounts import KINDS, Accounts, Principal
+
+    sessions = {k: Principal(k, "team") for k in ("first", "second")}
+    memberships = set(sessions.values())
+    with pytest.raises(PermissionError):
+        Accounts(sessions.get, memberships).read("first", "chat", "one")
+    repo = Accounts(sessions.get, memberships, enabled=True)
+    for kind in KINDS:
+        repo.store("first", kind, "one", b"first")
+        assert repo.read("second", kind, "one") is None
+        repo.store("second", kind, "one", b"second")
+        assert repo.read("first", kind, "one") == b"first"
+    repo.store("first", "tasks", "unique", {"search": "one"})
+    assert repo.run("first", "unique") == b"first"
+    with pytest.raises(PermissionError):
+        repo.run("second", "unique")
+    with pytest.raises(PermissionError):
+        repo.legacy("second", lambda: None)
+    repo.store("first", "documents", "hidden", b"a")
+    with pytest.raises(FileNotFoundError):
+        repo.download("second", "hidden")
+    assert list(repo.stream("second")) == [b"second"]
+    memberships.remove(sessions["first"])
+    with pytest.raises(PermissionError):
+        repo.download("first", "hidden")
