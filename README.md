@@ -130,3 +130,7 @@ IST window and at most one due attempt per cycle. This source checkpoint grants 
 The existing frontend retains conversation history, role discussion, safe text/list rendering,
 consent labels and policy-sensitive limit labels. The PowerShell launchers read separately
 provisioned private configuration; public installation contains no runtime credentials or models.
+
+## V2 connected workbench
+
+The [local guide](docs/v2/LOCAL_WORKBENCH.md) covers the disposable launcher, synthetic data, reviewed imports, ranking, draft review, résumé exports, inactive rule simulations, practice and optional components. Read the [verification matrix](docs/v2/LOCAL_VERIFICATION.md) before evaluating coverage. These paths are isolated from the existing operator workflow.

@@ -107,7 +107,7 @@ async function submit(action: string, id = key.value) {
           {{ label }}
         </button>
       </div>
-      <div class="glass studio">
+      <div v-if="tab !== 'Rules' && tab !== 'Referrals'" class="glass studio">
         <label>Filter roles<input v-model="filter" type="search" /></label>
         <label
           >Selected opportunity<select v-model="key">
@@ -118,10 +118,13 @@ async function submit(action: string, id = key.value) {
           </select></label
         >
       </div>
-      <Studio v-if="tab === 'Studio'" :role-key="key" />
-      <Rules v-if="tab === 'Rules'" :role-key="key" />
-      <Insights v-if="tab === 'Insights'" :role-key="key" />
-      <Referrals v-if="tab === 'Referrals'" :role-key="key" />
+      <Studio v-if="tab === 'Studio'" :role-key="key.startsWith('watch-') ? '' : key" />
+      <Rules v-if="tab === 'Rules'" :role-key="key.startsWith('watch-') ? '' : key" />
+      <Insights v-if="tab === 'Insights'" :role-key="key.startsWith('watch-') ? '' : key" />
+      <Referrals v-if="tab === 'Referrals'" :role-key="key.startsWith('watch-') ? '' : key" />
+      <p v-if="key.startsWith('watch-')">
+        Watched company · general enquiries only. Select a role for CV or interview preparation.
+      </p>
       <template v-if="tab === 'Drafts'">
         <article class="glass studio">
           <h2>Prepare a draft</h2>

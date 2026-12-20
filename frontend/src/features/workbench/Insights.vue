@@ -69,7 +69,10 @@ async function prepare() {
           <option value="30">30 days</option>
         </select></label
       >
-      <p>{{ data.start }} to {{ data.end }}</p>
+      <p>
+        {{ new Date(data.start).toLocaleString(undefined, { timeZone: data.zone }) }} to
+        {{ new Date(data.end).toLocaleString(undefined, { timeZone: data.zone }) }} · {{ data.zone }}
+      </p>
       <p>
         {{ data.submitted }} confirmed submissions in this window · {{ data.saved }} saved across all
         dates. Mail outcomes unavailable.

@@ -36,10 +36,17 @@ const values = ref<Record<string, string>>({
 const name = ref(''),
   results = ref<Record<string, Item[]>>(),
   feedback = ref('')
+const expanded = ref(false)
 const { data } = useQuery({
+  enabled: expanded,
   queryKey: ['aurora', 'rank-history'],
   queryFn: ({ signal }) =>
-    api<{ saved: Record<string, Spec>; recent: Spec[] }>('/ranking', 'GET', undefined, signal),
+    api<{ methods: string[]; saved: Record<string, Spec>; recent: Spec[] }>(
+      '/ranking',
+      'GET',
+      undefined,
+      signal,
+    ),
   gcTime: 0,
 })
 function restore(q: Spec, label = '') {
@@ -72,7 +79,7 @@ async function note(key: string, answer: string) {
 }
 </script>
 <template>
-  <details class="refine">
+  <details class="refine" @toggle="expanded = ($event.target as HTMLDetailsElement).open">
     <summary>Personalised search &amp; match evidence</summary>
     <p>
       Separate multiple terms with commas. Required terms must all appear in the listing. A blank name
@@ -114,7 +121,7 @@ async function note(key: string, answer: string) {
           mode: ['', 'remote', 'onsite', 'hybrid'],
           period: ['month', 'year', 'once', 'hour'],
           unknown_pay: ['review', 'exclude', 'include'],
-          retrieval: ['keyword', 'bm25'],
+          retrieval: data?.methods ?? ['keyword', 'bm25'],
         }"
         :key="k"
         >{{ k.replace('_', ' ')

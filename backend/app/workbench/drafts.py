@@ -25,6 +25,8 @@ class Request(Revision):
 
 
 def evidence(view, state):
+    if view and view.onboarding.origin == "demo":
+        return None
     base = state.get("assistant", {}).get("base_id")
     return (
         next(
@@ -163,6 +165,50 @@ def reconcile(mail, prior, cursor, events):
     return "updated"
 
 
+def watched(local):
+    return {
+        "watch-" + fingerprint(k): v
+        for k, v in local.get("companies", {}).items()
+        if v.get("watching")
+    }
+
+
+def enquiry(req, company, view, state):
+    if req.kind != "enquiry":
+        raise HTTPException(422, "no_opening_recorded")
+    name = company["company"]
+    facts = [
+        dict(id=f.id, text=f.value, source=f.source) for f in confirmed(view) if f.kind == "skill"
+    ][:3]
+    skills = ", ".join(f["text"] for f in facts)
+    note = (" My skills include " + skills + ".") if skills else ""
+    template = f"Hello {name} team,\n\nI am exploring internship opportunities.{note} "
+    template += "Would you be able to share whether there is an appropriate route for enquiries?"
+    item = dict(
+        key=req.key,
+        company=name,
+        kind="enquiry",
+        route="company",
+        status="review",
+        permission="none",
+        subject=req.subject or "Internship enquiry",
+        alternative="Question about internships at " + name,
+        recipient=req.recipient,
+        reason=req.reason,
+        source=req.source,
+        body=req.body or template,
+        claims=facts,
+        attachment=evidence(view, state),
+        holds=[
+            "General enquiry only. No vacancy assumed.",
+            "Recipient suitability and content require review.",
+            "Dispatch capacity is zero. Reply status unknown.",
+        ],
+    )
+    item["binding"] = fingerprint([item, company, view.revision if view else None])
+    return item
+
+
 def install(router, app):
     from app.dashboard.aurora_data import catalogue
 
@@ -179,7 +225,11 @@ def install(router, app):
             for j in catalogue(app, state)
         ]
         return dict(
-            jobs=jobs,
+            jobs=jobs
+            + [
+                dict(key=k, label=v["company"] + " · General enquiry", route="company")
+                for k, v in watched(local).items()
+            ],
             items=list(local.get("drafts", {}).values()),
             referrals=app.state.local_referrals,
             inbox=local.get("mail", {}).get("threads", {}),
@@ -194,8 +244,15 @@ def install(router, app):
                     raise HTTPException(409, "draft_unavailable")
                 drafts[body.key]["status"] = "paused"
                 return drafts[body.key]
-            job = job_for(catalogue(app, row.data), body.key)
-            preview = prepare(body, job, app.state.profiles.read_in(s), row.data)
+            view = app.state.profiles.read_in(s)
+            if body.key.startswith("watch-"):
+                job = watched(local).get(body.key)
+                if not job:
+                    raise HTTPException(409, "watch_changed")
+                preview = enquiry(body, job, view, row.data)
+            else:
+                job = job_for(catalogue(app, row.data), body.key)
+                preview = prepare(body, job, view, row.data)
             if body.action == "keep":
                 if body.binding != preview["binding"]:
                     raise HTTPException(409, "preview_changed")

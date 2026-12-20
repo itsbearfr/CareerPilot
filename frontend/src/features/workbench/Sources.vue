@@ -130,9 +130,11 @@ async function track(name: string, enabled: boolean) {
       </button>
       <div v-for="c in data?.companies.filter((c) => c.watching)" :key="c.company">
         <div class="bar">
-          <strong>{{ c.company }}</strong
-          ><button :disabled="busy" @click="track(c.company, false)">Stop watching</button>
+          <strong>{{ c.company }}</strong><button :disabled="busy" @click="track(c.company, false)">
+            Stop watching
+          </button>
         </div>
+        <RouterLink to="/desk">Prepare a general enquiry in Review desk</RouterLink>
         <p v-for="e in c.evidence" :key="e.at">
           {{ e.field }} · {{ e.value }} · {{ e.source }} · {{ e.at }}
         </p>

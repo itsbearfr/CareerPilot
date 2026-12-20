@@ -1,6 +1,10 @@
 # CareerPilot V2 progress
 
-## Selected phase and checkpoint
+## Local integration status
+
+Local source checkpoints cover Phases 4 through 14. See the verification matrix for partial capabilities and remaining work. Phase 14 integration evidence and unverified items are tracked in [the verification record](LOCAL_VERIFICATION.md). Use the [disposable guide](LOCAL_WORKBENCH.md). No live activation is authorized. The sections below retain the earlier checkpoint history.
+
+## Original selection and checkpoint
 
 - **Phase 1 complete locally on 2026-12-18.**
 - Working checkout `D:\CareerPilot-V2`, existing branch `careerpilot-v2`.
@@ -208,16 +212,22 @@ Checks 15 focused pytest passes. Rollback and limits are in the local handoff. N
 
 Parent 80f816cdf26c97bacb7c937c6e13ed345a0fa7d3 on careerpilot-v2. Opt-in memory adapter with host-supplied sessions. Revocable memberships and account-private records, events, downloads and job resolution. Operator access requires a separate exact operator mapping. No hosted account mode.
 
-Checks 1 focused pytest passes. Rollback and limits are in the local handoff. No live activation. Checkpoint subject matches this section.
+One focused pytest check passed. Rollback and limits are in the local handoff. No live activation. Checkpoint subject matches this section.
 
 ## Local V2 phase 13B / opt-in listing capture
 
 Parent 3c5a4e9f8b6d75062eb4b77fccdeb4e2745a66e7 on careerpilot-v2. Uninstalled source package. Explicit selection preview and manual handoff into Companies. Local mock field only. No launcher secrets or submission.
 
-Checks 1 focused pytest passes. Rollback and limits are in the local handoff. No live activation. Checkpoint subject matches this section.
+One focused pytest check passed. Rollback and limits are in the local handoff. No live activation. Checkpoint subject matches this section.
 
 ## Local V2 phase 13C / consent-based referral drafts
 
 Parent 68c0f0793bea189c2db43c98c6afd5c78a375827 on careerpilot-v2. Optional private referrals and editable reminders with withdrawal holds. Disabled by default. No inferred contacts or messages.
 
-Checks 1 focused pytest passes. Rollback and limits are in the local handoff. No live activation. Checkpoint subject matches this section.
+One focused pytest check passed. Rollback and limits are in the local handoff. No live activation. Checkpoint subject matches this section.
+
+## Local V2 phase 14 / integration evidence and disposable demo
+
+Parent 9193f37dcdaa52c495caf711c3d161ab917fe96c on careerpilot-v2. Local integration, account row isolation, repeatable browser smoke, dormant optional adapters and setup guide. See docs/v2/LOCAL_VERIFICATION.md for the exact regression matrix and partial scopes. No application authority changes. Next steps require integration work or separate external approval.
+
+Checks are detailed in the verification matrix. Rollback and limits are in the local handoff. No live activation. Checkpoint subject matches this section.

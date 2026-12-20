@@ -119,7 +119,14 @@ def install(router, app, overview, catalogue):
                         raise HTTPException(422, "title_required")
                     data.setdefault("aurora_titles", {})[body.thread] = body.text.strip()
                 else:
-                    answer = read_answer(body, view, catalogue(app, row.data), snapshot, data)
+                    answer = read_answer(
+                        body,
+                        view,
+                        catalogue(app, row.data),
+                        snapshot,
+                        data,
+                        row.data.get("workbench", {}),
+                    )
                     data["chat"] = [
                         *data.get("chat", []),
                         dict(question=body.text, answer=answer, conversation_id=body.thread),
@@ -133,7 +140,7 @@ def install(router, app, overview, catalogue):
             return {"version": row.version, "external_action": False}
 
 
-def read_answer(body, view, catalog, overview, assistant):
+def read_answer(body, view, catalog, overview, assistant, local=None):
     q = body.text.strip()
     if not q:
         raise HTTPException(422, "empty_question")
@@ -188,7 +195,12 @@ def read_answer(body, view, catalog, overview, assistant):
             "Uncertain outcomes require manual reconciliation.",
             "Blocked",
         )
-    from app.workbench.planner import resolve
+    from app.workbench.planner import resolve, tool_reply
+
+    if not case:
+        response = tool_reply(q, local or {}, job, answer, reply)
+        if response:
+            return response
 
     if not case:
         response, job = resolve(

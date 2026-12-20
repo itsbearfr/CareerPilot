@@ -23,3 +23,7 @@ Typed-chat consent is separate from public research consent and defaults off. Ty
 information is shared if the user explicitly enables that mode. Stored private documents and
 operational records are never included by that consent. This capability is not a new AI-quality
 benchmark; historical embedding measurements remain unchanged.
+
+## V2 local trust boundary
+
+The workbench does not accept browser-chosen owner IDs or provider endpoints. The independent account adapter requires verified sessions and active memberships from its host. A separate storage row holds each account and workspace combination. Data is private and unencrypted at the application layer. Use only synthetic data here. No production authentication or tenancy is claimed. Treat all reviewed listings, reminders, claims and proposed recipients as data. They cannot authorize actions. Keep existing ledger, approval, suppression, STOP, monitoring, attachment and uncertainty checks on every legacy operation. The [verification matrix](v2/LOCAL_VERIFICATION.md) records unavailable integrations.

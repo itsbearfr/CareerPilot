@@ -45,6 +45,8 @@ class Listing(Strict):
     external_id: str = Field(default="", max_length=200)
     required_skills: list[str] = Field(default_factory=list, max_length=60)
     work_mode: Literal["unknown", "remote", "onsite", "hybrid"] = "unknown"
+    industry: str = Field("", max_length=160)
+    company_type: str = Field("", max_length=160)
     closed: bool = False
     route: Literal["manual", "portal_only", "invited_email"] = "manual"
     amount: int | None = Field(None, ge=0, le=10**9)
@@ -104,6 +106,8 @@ def watch(data, name, enabled):
     key = normalized_company(name)
     if not key:
         raise HTTPException(422, "company_required")
+    if key not in data.get("companies", {}) and len(data.get("companies", {})) >= 500:
+        raise HTTPException(422, "watch_limit")
     company = data.setdefault("companies", {}).setdefault(key, {"company": name, "evidence": []})
     company["watching"] = enabled
     return company
@@ -170,6 +174,8 @@ def ingest(data, batch, now):
             raise HTTPException(409, "ambiguous_source_alias")
         key = next(iter(keys), canonical)
         index[origin] = index[canonical] = key
+        if key not in table and len(table) >= 2000:
+            raise HTTPException(422, "catalogue_limit")
         entry = table.setdefault(key, {"url": item.application_url, "sources": {}})
         before = entry["sources"]
         if before and any(
@@ -178,7 +184,7 @@ def ingest(data, batch, now):
         ):
             raise HTTPException(409, "identity_conflict")
         previous = before.get(origin)
-        was_closed = before and all(o["closed"] for o in before.values())
+        was_closed = bool(before) and all(o["closed"] for o in before.values())
         fingerprint = digest(j)
         before[origin] = {
             **j,
@@ -189,6 +195,8 @@ def ingest(data, batch, now):
             "matching": [],
         }
         kind = None
+        if len(before) == 1 and not previous and item.closed:
+            continue
         if not was_closed and all(v["closed"] for v in before.values()):
             kind = "closed"
         elif was_closed and not item.closed:
@@ -253,6 +261,8 @@ def install(router, app):
                     public_url(body.source)
                 except ValueError:
                     raise HTTPException(422, "official_source_required") from None
+                if len(company["evidence"]) >= 50:
+                    raise HTTPException(422, "evidence_limit")
                 company["evidence"].append(
                     dict(
                         field=body.field,

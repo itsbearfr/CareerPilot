@@ -23,7 +23,7 @@ def health(data, now):
         held=sum(t["status"] == "held" for t in tasks),
         failed=sum(t["status"] == "failed" for t in tasks),
         sources=len(local.get("sources", {})),
-        degraded=sum(s.get("status") != "ok" for s in local.get("sources", {}).values()),
+        degraded=sum(s.get("status") != "captured" for s in local.get("sources", {}).values()),
         broker="disabled",
         provider="disabled",
         scheduled=False,

@@ -53,13 +53,13 @@ async function output(action: string) {
     return
   }
   const link = document.createElement('a')
-  const url = URL.createObjectURL(
-    new Blob([Uint8Array.from(atob(response.content), (c) => c.charCodeAt(0))]),
+  const url = window.URL.createObjectURL(
+    new window.Blob([Uint8Array.from(window.atob(response.content), (c) => c.charCodeAt(0))]),
   )
   link.href = url
   link.download = 'careerpilot-draft.' + action
   link.click()
-  setTimeout(() => URL.revokeObjectURL(url), 30000)
+  setTimeout(() => window.URL.revokeObjectURL(url), 30000)
 }
 </script>
 <template>
@@ -89,7 +89,15 @@ async function output(action: string) {
         :disabled="v.binding !== preview.binding"
         @click="selection = [...v.selection]"
       >
-        Restore {{ v.template }} · {{ v.at }}
+        Restore {{ v.template }} ·
+        {{
+          new Date(v.at).toLocaleString(undefined, {
+            dateStyle: 'medium',
+            timeStyle: 'short',
+            timeZone: 'UTC',
+          })
+        }}
+        UTC
       </button>
       <p v-if="!preview.rows.length">Confirm your facts in My profile to begin.</p>
       <label v-for="row in preview.rows" :key="row.id" class="pair">

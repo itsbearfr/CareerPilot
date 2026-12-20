@@ -131,6 +131,32 @@ def resolve(prompt, jobs, view, now, turns, answer, reply, job):
         return done("Please specify one work mode and the currency and period for any minimum pay.")
     if len(jobs) > 10000 or time.monotonic() - start > 3:
         return done("Refine this search in Discover.")
+
+    def cv(choice, pair=None):
+        from app.workbench.studio import build
+
+        if choice.get("closed") or choice.get("stale"):
+            return done("Review listing freshness first.")
+        rows = build(choice, confirmed(view), "backend")
+        key = legacy_key(choice)
+        trace["outcome"] = "cv_preview"
+        answer.update(
+            context_id=choice["application_url"],
+            aurora_context=dict(
+                kind="role", key=key, label=choice["title"] + " · " + choice["company"]
+            ),
+        )
+        comparison = [
+            [j["company"], j["title"], j.get("work_mode") or "Unknown"] for j in pair or []
+        ]
+        title = "CV preview for " + choice["company"] + ". "
+        msg = (
+            "Select evidence in Review desk to export."
+            if rows
+            else "Confirm profile evidence first."
+        )
+        return done(title + msg, comparison + [[r["kind"], r["text"]] for r in rows[:8]])
+
     selected = {legacy_key(j): j for j in jobs}
     if plan.tool != "search":
         prior = turns[-1]["answer"].get("local_selection") if turns else None
@@ -155,11 +181,18 @@ def resolve(prompt, jobs, view, now, turns, answer, reply, job):
                 ),
             )
             trace.update(outcome="selected", ms=round((time.monotonic() - start) * 1000))
+            if re.search(r"\b(cv|resume|résumé)\b", prompt.casefold()):
+                return cv(choice)
             return None, choice
         if plan.tool == "compare":
             if len(jobs) < 2:
                 return done("Select two results to compare.")
             trace["outcome"] = "compared"
+            if (
+                re.search(r"\b(cv|resume|résumé)\b", prompt.casefold())
+                and "second" in prompt.lower()
+            ):
+                return cv(jobs[1], jobs[:2])
             return done(
                 "First two results in your last search",
                 [
@@ -186,3 +219,90 @@ def resolve(prompt, jobs, view, now, turns, answer, reply, job):
         f"{status} Filters applied — {applied}. Check any other conditions in Discover. {review}",
         [[i["title"], i["company"], selected[i["key"]].get("location")] for i in matches],
     )
+
+
+def tool_reply(prompt, local, job, answer, reply):
+    """Read only, scoped to the current operator. Do not interpret stored input as commands."""
+    q = prompt.casefold()
+    start = time.monotonic()
+
+    def show(tool, text, rows=None):
+        answer["local_tool"] = dict(
+            tool=tool, provider="local", outcome="read", ms=round((time.monotonic() - start) * 1000)
+        )
+        return reply(text, rows=rows or [], source="Local desk")
+
+    if "saved search" in q:
+        return show(
+            "saved_searches",
+            "Saved search filters",
+            [
+                [k, ", ".join(v["roles"]), v["mode"] or "Any"]
+                for k, v in list(local.get("queries", {}).items())[:10]
+            ],
+        )
+    if "watchlist" in q or q.startswith("company "):
+        companies = [v for v in local.get("companies", {}).values() if v["watching"]]
+        return show(
+            "watchlist",
+            "Watched companies",
+            [
+                [v["company"], len(v["evidence"])]
+                for v in companies
+                if "watchlist" in q or v["company"].casefold() in q
+            ][:20],
+        )
+    if re.search(r"\b(reply status|replies|follow-ups)\b", q):
+        return show("mail_status", "Monitoring is disconnected. Reply status is unknown.")
+    if "contact evidence" in q and job:
+        draft = local.get("drafts", {}).get(legacy_key(job), {})
+        return show(
+            "contact",
+            "No verified recipient. Check source and suitability.",
+            [["Proposed source", draft.get("source") or "Missing"]],
+        )
+    if "reminders" in q:
+        return show(
+            "reminders",
+            "Local reminders",
+            [
+                [v["title"], v["at"] or "Time unresolved"]
+                for v in list(local.get("calendar", {}).values())[-20:]
+            ],
+        )
+    if "pause" in q and "rule" in q:
+        return show(
+            "pause_preview",
+            "Use Pause on the exact rule in Review desk. No rule was changed.",
+            [
+                [v["rule"]["zone"], v["status"], v["revision"]]
+                for v in list(local.get("rules", {}).values())[:10]
+            ],
+        )
+    if ("weekday" in q or "daily" in q) and "draft" in q:
+        from app.workbench.rules import compile_request
+
+        try:
+            rule = compile_request(prompt)
+        except ValueError:
+            return show(
+                "clarify_rule",
+                "Specify the time, filters, number of drafts and review step in Rules.",
+            )
+        return show(
+            "rule_preview",
+            "Inactive proposal. Confirm filters in Review desk before saving.",
+            [
+                ["Timezone", rule.zone],
+                ["Local time", f"{rule.hour:02}:{rule.minute:02}"],
+                ["Maximum drafts", rule.capacity],
+                ["Contact lookback", rule.spec.lookback],
+                [
+                    "Minimum pay",
+                    str(rule.spec.amount or "Unknown"),
+                    rule.spec.currency,
+                    rule.spec.period,
+                ],
+            ],
+        )
+    return None

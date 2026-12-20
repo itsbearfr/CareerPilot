@@ -54,3 +54,7 @@ Regression anchors additionally include `test_conversation_context.py`,
 `test_outreach_every_day.py`, `test_workspace_chat_actions.py`, and `workspace_language.cjs`.
 Use an isolated PostgreSQL container with its own loopback port and disposable
 `careerpilot_test` database; never reuse the operator database or environment file.
+
+## V2 development on Windows or Linux
+
+After setting up the locked dependencies and building the frontend, follow the [local workbench guide](v2/LOCAL_WORKBENCH.md). Run the disposable launcher from an environment without operator configuration. Its startup check and connected smoke test are independent of a live account or installed broker.

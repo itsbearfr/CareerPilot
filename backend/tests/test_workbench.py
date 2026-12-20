@@ -131,6 +131,9 @@ def test_planner_scope_snapshot():
     assert len(ask("Find remote backend internships")["aurora_rows"]) == 2
     result = ask("Only remote ones")
     assert len(ask("Compare the first two")["aurora_rows"]) == 2
+    combined = ask("Compare the first two, then prepare a CV for the second.", [second, JOB])
+    assert "Confirm profile" in combined["text"]
+    assert combined["aurora_context"]["kind"] == "role"
     assert (
         ask("Draft for the second company", [second, JOB])["aurora_draft"]["company"]
         == result["aurora_rows"][1][1]
@@ -502,3 +505,142 @@ def test_referrals():
     req.action = "draft"
     with pytest.raises(HTTPException):
         change(local, req, NOW)
+
+
+@pytest.mark.integration
+def test_watch_enquiry_without_job(connected):
+    desk = ROOT + "/desk"
+
+    def ver():
+        return connected.get(ROOT).json()["version"]
+
+    n = connected.get(ROOT).json()["total"]
+    assert connected.put(
+        ROOT + "/watch", json=dict(version=ver(), company="Studio B", enabled=True)
+    ).is_success
+    key = connected.get(desk).json()["jobs"][-1]["key"]
+    assert key.startswith("watch-")
+
+    def draft(**params):
+        return connected.post(desk, json=dict(version=ver(), key=key, **params))
+
+    assert draft(kind="application").status_code == 422
+    item = draft().json()
+    assert draft(binding=item["binding"], action="keep").is_success
+    assert connected.get(ROOT).json()["total"] == n
+    assert item["route"] == "company" and "vacancy" in item["holds"][0]
+
+
+def test_mock_recovery_and_consent():
+    from app.workbench.optional import calendar_preview, monitor
+
+    class Fake:
+        def renew(self):
+            return (NOW + timedelta(days=3)).isoformat()
+
+        def history(self, cursor):
+            return {"expired": True}
+
+        def recover(self):
+            return dict(
+                complete=True,
+                cursor="7",
+                events=[dict(event="1", thread="2", kind="reply", observed=NOW.isoformat())],
+            )
+
+        def preview(self, payload):
+            return "validated"
+
+    client = Fake()
+    data = {}
+    assert monitor(data, None, NOW, read_granted=False) == "unknown"
+    for _ in range(2):
+        assert monitor(data, client, NOW, read_granted=True) == "current"
+    assert len(data["threads"]["2"]["history"]) == 1
+    item = dict(id="abc", kind="interview", at=NOW.isoformat(), title="Interview")
+    assert calendar_preview(item, data, scope="a", consented=False, client=None) == "held"
+    assert calendar_preview(item, data, scope="a", consented=True, client=client) == "previewed"
+    assert calendar_preview(item, data, scope="a", consented=True, client=None) == "previewed"
+
+
+def test_local_retrieval_and_tool_contracts(monkeypatch):
+    from app.dashboard.aurora_assistant import Command, read_answer
+    from app.workbench import ranking
+    from fastapi import HTTPException
+
+    monkeypatch.setattr(ranking, "available", lambda: ["minilm", "hybrid"])
+
+    class Local:
+        def compare(self, q, docs):
+            return [0.7] * len(docs)
+
+    monkeypatch.setattr(ranking, "model", Local)
+    assert ranking.retrieval(["x"], "x", "hybrid") == pytest.approx([0.94])
+    monkeypatch.setattr(Local, "compare", lambda *_: [])
+    with pytest.raises(HTTPException):
+        ranking.retrieval(["x"], "x", "minilm")
+
+    def ask(q):
+        return read_answer(
+            Command(text=q, thread="synthetic-thread1", version=1, profileVersion=None),
+            None,
+            [],
+            {},
+            {},
+        )
+
+    assert ask(EXAMPLE)["local_tool"]["tool"] == "rule_preview"
+    assert ask("Show saved searches")["local_tool"]["tool"] == "saved_searches"
+    assert ask("Pause my rule")["external_action"] is False
+
+
+@pytest.mark.integration
+def test_persistent_membership_ownership(profiles):
+    from app.repositories.planning import PlanningState
+    from app.workbench.accounts import KINDS, DurableAccounts, Principal
+
+    sessions = {k: Principal(k, "team") for k in ("one", "two")}
+    members = set(sessions.values())
+
+    def create():
+        return DurableAccounts(sessions.get, members, profiles.sessions, enabled=True)
+
+    first = create()
+    for kind in KINDS:
+        first.store("one", kind, "guess", b"bytes" if kind == "documents" else {"test": 1})
+    first.store("one", "tasks", "lookup", {"search": "guess"})
+    second = create()
+    assert second.run("one", "lookup") == {"test": 1}
+    assert second.download("one", "guess") == b"bytes"
+    assert list(second.stream("one")) == [{"test": 1}]
+    for kind in KINDS:
+        assert second.read("two", kind, "guess") is None
+    second.store("two", "documents", "guess", b"new")
+    assert first.download("one", "guess") == b"bytes"
+    assert list(second.stream("two")) == []
+    with pytest.raises(PermissionError):
+        second.run("two", "lookup")
+    members.remove(sessions["one"])
+    with pytest.raises(PermissionError):
+        first.download("one", "guess")
+    with profiles.sessions() as s:
+        assert s.get(PlanningState, "operator") is None
+
+
+@pytest.mark.integration
+def test_competing_inventory_consumers(profiles):
+    from concurrent.futures import ThreadPoolExecutor
+
+    from app.workbench.common import clock
+    from app.workbench.worker import locked, reserve, run
+
+    sessions = profiles.sessions
+    with locked(sessions) as local:
+        key = reserve(local, "discovery", "same", 2, clock())
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        outcomes = list(pool.map(lambda _: run(sessions, key, 2), range(2)))
+    assert "done" in outcomes
+    assert run(sessions, key, 1) == "obsolete"
+    with locked(sessions) as local:
+        assert local["tasks"][key]["attempts"] == 1
+        assert local["tasks"][key]["status"] == "done"

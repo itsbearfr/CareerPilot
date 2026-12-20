@@ -117,3 +117,7 @@ default-off --aurora-connected option for local profile hosts. It exposes
 projected reads and a versioned local bookmark command. Legacy interfaces,
 database services, workers and execution controls remain independent of Node.js
 and the client build.
+
+## Connected V2 simulation
+
+The [workbench data flow](docs/v2/LOCAL_WORKBENCH.md#storage-trust-and-compatibility) extends the existing authenticated Aurora router. Workbench state lives under the versioned planning record. The public capture path accepts explicit metadata and makes no network request. Draft bindings cover selected evidence and CV versions. Account-specific storage uses independent owned rows in a separately enabled adapter. No state change in this module is a submission, delivery receipt, campaign authorization or trigger for an external service.

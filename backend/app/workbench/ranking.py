@@ -1,9 +1,12 @@
 """Evidence-based search, separate from the legacy action and matching policies."""
 
 import math
+import os
 import re
 from collections import Counter
 from datetime import date, timedelta
+from functools import lru_cache
+from pathlib import Path
 from typing import Literal
 
 from fastapi import HTTPException
@@ -36,6 +39,13 @@ class Spec(Strict):
     exclude: list[str] = []
     after: str | None = None
 
+    @field_validator("roles", "preferred", "required", "exclude", "locations")
+    @classmethod
+    def bounded_terms(cls, v):
+        if len(v) > 50 or any(not s or len(s) > 150 for s in v):
+            raise ValueError("search_terms")
+        return v
+
     @field_validator("after")
     @classmethod
     def valid_date(cls, v):
@@ -43,7 +53,7 @@ class Spec(Strict):
 
     lookback: int = Field(0, ge=0, le=3650)
     limit: int = Field(10, ge=1, le=50)
-    retrieval: Literal["keyword", "bm25"] = "keyword"
+    retrieval: Literal["keyword", "bm25", "minilm", "hybrid"] = "keyword"
 
 
 def tokens(value):
@@ -69,6 +79,40 @@ def location(name):
     return re.sub(r"\bbangalore\b", "bengaluru", name.casefold())
 
 
+@lru_cache(maxsize=1)
+def model():
+    from app.intelligence.semantic import LocalEmbeddings
+
+    return LocalEmbeddings()
+
+
+def available():
+    assets = Path(__file__).resolve().parents[3] / "private/models/minilm/manifest.json"
+    if os.getenv("CAREERPILOT_LOCAL_MINILM") == "1" and assets.is_file():
+        return ["keyword", "bm25", "minilm", "hybrid"]
+    return ["keyword", "bm25"]
+
+
+def retrieval(docs, q, method):
+    if method == "bm25":
+        return bm25(docs, q)
+    terms = set(tokens(q))
+    scores = [len(terms & set(tokens(d))) for d in docs]
+    if method == "keyword" or not docs:
+        return scores
+    if method not in available() or not q or len(docs) > 300:
+        raise HTTPException(422, "local_model_unavailable_or_limit")
+    try:
+        semantic = list(map(float, model().compare(q, docs)))
+        if len(semantic) != len(docs) or not all(math.isfinite(v) for v in semantic):
+            raise ValueError("invalid_local_scores")
+    except (OSError, ImportError, ValueError, RuntimeError):
+        raise HTTPException(503, "model_unavailable_use_keyword") from None
+    if method == "minilm":
+        return semantic
+    return [0.8 * a / max(1, len(terms)) + 0.2 * b for a, b in zip(scores, semantic, strict=True)]
+
+
 def rank(jobs, spec, facts, now, contacts=None):
     jobs = list({legacy_key(j): j for j in jobs}.values())
     docs = [
@@ -80,11 +124,7 @@ def rank(jobs, spec, facts, now, contacts=None):
         for j in jobs
     ]
     q = " ".join(spec.roles + spec.preferred + spec.required)
-    scores = (
-        bm25(docs, q)
-        if spec.retrieval == "bm25"
-        else [len(set(tokens(q)) & set(tokens(d))) for d in docs]
-    )
+    scores = retrieval(docs, q, spec.retrieval)
     buckets = {"matches": [], "review": [], "excluded": []}
     skills = [f.value for f in facts if f.kind == "skill"]
     for j, doc, score in zip(jobs, docs, scores, strict=True):
@@ -224,7 +264,9 @@ def install(router, app):
     @router.get("/ranking")
     def saved():
         data = history(app).get("workbench", {})
-        return dict(saved=data.get("queries", {}), recent=data.get("recent", []))
+        return dict(
+            methods=available(), saved=data.get("queries", {}), recent=data.get("recent", [])
+        )
 
     @router.post("/ranking")
     def search(body: Query):
