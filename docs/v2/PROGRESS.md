@@ -253,3 +253,11 @@ Parent 9c1471686131d7ff30a6d2dc1006cd22ba5b7e93 on careerpilot-v2. Reused the ex
 The final local run passed 1,963 Python tests including 27 R1, 10 R2A and 29 R2B, 11 Vitest, 15 Playwright, two connected operator journeys and the multi-session workspace smoke. The [execution report](R2B_EXECUTION_RECOVERY.md) records attempt counts, synthetic boundaries, interrupted checks and rollback. Stop after R2. R3 requires separate authorization.
 
 Checkpoint subject `fix: fence duplicate dispatch and preserve uncertain outcomes across worker recovery`.
+
+## R3 / local discovery ingestion
+
+Parent d5dddc5cf1cfa8c16b7756674d440ca3a63b586f on careerpilot-v2. Bounded PostgreSQL inserts, conflict updates and per-company duplicate review retain the existing service transaction, lock, ownership and run evidence. No migration or external activation. At 10,000 unchanged rows, the local three-trial median fell from 84.286 s to 2.146 s. SQL calls fell from 30,002 to 122. See [R3 measurements](R3_INGESTION_REPORT.md) for memory, timing variance, reader controls and rollback.
+
+The full suite passed all 1,981 cases including the original 1,963 identities and 18 R3 cases. Also verified 11 frontend unit tests, 15 browser scenarios, two connected operator journeys, the workspace smoke and five R1 probes. Stop at R3.
+
+Checkpoint subject `perf: batch discovery writes and per-company duplicate review without changing results`.

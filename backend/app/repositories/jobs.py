@@ -1,12 +1,23 @@
 from datetime import datetime
+from itertools import islice
 
-from sqlalchemy import select, text, update
-from sqlalchemy.dialects.postgresql import insert
+from sqlalchemy import bindparam, column, func, select, text, update
+from sqlalchemy.dialects.postgresql import ARRAY, insert
 from sqlalchemy.orm import Session
 
 from app.models import DiscoveryRun, Job
 from app.opportunities.identity import provider_key
 from app.schemas import NormalizedJob
+
+WRITE_BATCH = 256
+IDENTITY = ("source", "board", "external_id", "is_fixture")
+
+
+def payload(job):
+    values = job.model_dump(exclude={"source_metadata"})
+    values["application_url"] = str(job.application_url)
+    values["last_seen_at"] = job.discovered_at
+    return values
 
 
 class BusySource(Exception):
@@ -38,32 +49,62 @@ class JobRepository:
                 raise CoolingDown()
 
     def upsert(self, jobs: list[NormalizedJob]) -> tuple[int, int]:
-        inserted = updated = 0
-        # Collapse duplicate IDs within a response. Last observed payload wins.
-        unique = {provider_key(j): j for j in jobs}
-        for job in unique.values():
-            values = job.model_dump(exclude={"source_metadata"})
-            values["application_url"] = str(job.application_url)
-            values["last_seen_at"] = job.discovered_at
-            new_id = self.session.scalar(
-                insert(Job)
-                .values(**values)
-                .on_conflict_do_nothing(constraint="uq_job_identity")
-                .returning(Job.id)
-            )
-            if new_id is not None:
-                inserted += 1
-            else:
-                values.pop("discovered_at")
+        # Collapse the entire response before slicing. Replacing a value retains its
+        # first position, which also preserves the order of generated IDs.
+        unique = {provider_key(job): job for job in jobs}
+        if not unique:
+            return 0, 0
+
+        # Core executemany avoids the ORM's per-null-column INSERT grouping.
+        # Flush pending ORM changes first, as in the original ORM DML path.
+        self.session.flush()
+        table = Job.__table__
+        statement = (
+            insert(table)
+            .on_conflict_do_nothing(constraint="uq_job_identity")
+            .returning(*(table.c[name] for name in IDENTITY))
+        )
+        inserted = 0
+        keys = iter(unique)
+        while chunk := list(islice(keys, WRITE_BATCH)):
+            rows = [payload(unique[k]) for k in chunk]
+            created = set(
                 self.session.execute(
-                    update(Job)
-                    .where(
-                        Job.source == job.source,
-                        Job.board == job.board,
-                        Job.external_id == job.external_id,
-                        Job.is_fixture == job.is_fixture,
-                    )
-                    .values(**values)
-                )
-                updated += 1
-        return inserted, updated
+                    statement,
+                    rows,
+                    execution_options={
+                        "ingestion_path": "insert",
+                        "ingestion_rows": len(rows),
+                    },
+                ).tuples()
+            )
+            inserted += len(created)
+            conflicts = [row for key, row in zip(chunk, rows, strict=True) if key not in created]
+            if conflicts:
+                self._update_existing(conflicts)
+        return inserted, len(unique) - inserted
+
+    def _update_existing(self, rows):
+        # Separate statement so READ COMMITTED can see a competing insert that
+        # won the unique constraint. Only observed conflicts are updated.
+        columns = [c for c in Job.__table__.columns if c.name not in {"id", "discovered_at"}]
+        incoming = (
+            func.unnest(*(bindparam("batch_" + c.name, type_=ARRAY(c.type)) for c in columns))
+            .table_valued(*(column(c.name, c.type) for c in columns))
+            .render_derived(name="incoming")
+        )
+        statement = (
+            update(Job)
+            .where(*(getattr(Job, name) == incoming.c[name] for name in IDENTITY))
+            .values({c.name: incoming.c[c.name] for c in columns if c.name not in IDENTITY})
+            .execution_options(
+                synchronize_session=False, ingestion_path="update", ingestion_rows=len(rows)
+            )
+        )
+        params = {"batch_" + c.name: [row[c.name] for row in rows] for c in columns}
+        if self.session.identity_map:
+            # Refresh retained instances without SELECTs or expiring unrelated history.
+            statement = statement.returning(Job).execution_options(populate_existing=True)
+            self.session.scalars(statement, params).all()
+        else:
+            self.session.execute(statement, params)

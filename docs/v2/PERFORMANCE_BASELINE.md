@@ -93,3 +93,7 @@ The command resets only the verified disposable public/planning fixture tables a
 `private/phase0/performance.json`. It does not produce a live-service benchmark, contact
 an employer, call Gmail, query a paid model or activate a schedule. Compare future phases
 using the same fixture scale, hardware, versions, sample counts and provider mode.
+
+## R3 local discovery measurements
+
+The [R3 ingestion report](R3_INGESTION_REPORT.md) preserves a separate R2B comparison with three trials per size and workload. At 10,000 existing synthetic jobs, median complete discovery time fell from 84.286 s to 2.146 s. Statement count fell from 30,002 to 122. Median sampled Python process peak rose from 130.8 to 136.8 MiB. The report includes individual samples, workspace-routed reader controls, parity checks, rollback and reproduction commands. The historical Phase 0 figures above remain unchanged.
