@@ -40,7 +40,7 @@ class Filters(Strict):
 
 
 class Criteria(Strict):
-    text: Term = ""
+    text: Annotated[str, Field(max_length=500)] = ""
     mode: Literal["", "remote", "hybrid", "onsite"] = ""
     filters: Filters = Field(default_factory=Filters)
 

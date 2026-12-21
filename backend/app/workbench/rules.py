@@ -107,7 +107,9 @@ def next_due(rule, now):
 
 def simulate(rule, jobs, view, state, now, contacts=None):
     local = state.get("workbench", {})
-    result = rank(jobs, rule.spec, confirmed(view), now, contacts, track=active_track(view))
+    result = rank(
+        jobs, rule.spec, confirmed(view), now, contacts, track=active_track(view), view=view
+    )
     content = []
     seen = set()
     for item in result["matches"]:
@@ -137,6 +139,7 @@ def simulate(rule, jobs, view, state, now, contacts=None):
     return dict(
         next=next_due(rule, now).isoformat(),
         content=content[: rule.capacity],
+        matches=result["matches"],
         review=result["review"],
         excluded=result["excluded"],
         history_missing=bool(rule.spec.lookback and contacts is None),
@@ -176,6 +179,7 @@ def occurrence(local, uid, revision, instant, now, perform):
 
 
 class Proposal(Revision):
+    profileVersion: int | None = None
     action: Literal["compile", "preview", "save", "pause", "resume", "cancel", "simulate"]
     prompt: str = Field("", max_length=1500)
     rule: Rule | None = None
@@ -220,8 +224,12 @@ def install(router, app):
             rule = Rule(**saved["rule"]) if saved and body.action == "simulate" else body.rule
             if not rule:
                 raise HTTPException(422, "missing_rule")
-            jobs = catalogue(app, row.data)
+            jobs = catalogue(app, row.data, s)
             view = app.state.profiles.read_in(s)
+            if "profileVersion" in body.model_fields_set and body.profileVersion != (
+                view.version if view and view.onboarding.origin != "demo" else None
+            ):
+                raise HTTPException(409, "stale_profile")
             spec = rule.model_dump()
             response = simulate(rule, jobs, view, row.data, now)
             stamp = fingerprint(

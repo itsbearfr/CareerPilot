@@ -4,25 +4,24 @@ import math
 import os
 import re
 from collections import Counter
-from datetime import date, timedelta
+from datetime import date
 from functools import lru_cache
 from pathlib import Path
 from typing import Literal
 
 from fastapi import HTTPException
-from pydantic import Field, field_validator
+from pydantic import Field, field_validator, model_validator
 
 from app.campaigns.prospects import normalized_company
-from app.opportunities.identity import legacy_key
+from app.opportunities.identity import identify, legacy_key
 from app.opportunities.search import (
     fresh,
-    listing_contains,
     listing_text,
-    recommendation_conflicts,
     work_mode,
 )
-from app.profiles.search import compensation, contains, role
+from app.profiles.search import contains
 from app.workbench.common import Revision, Strict, clock, confirmed, edit
+from app.workbench.constraints import POLICY, Policy, pay_label, wanted
 
 
 class Spec(Strict):
@@ -44,6 +43,10 @@ class Spec(Strict):
     industry: str = ""
     exclude: list[str] = []
     after: str | None = None
+    unknowns: Literal["review", "exclude", "include"] = "review"
+    authorization: str = Field("", max_length=90)
+    available_from: str | None = None
+    available_until: str | None = None
 
     @field_validator("roles", "preferred", "required", "exclude", "locations")
     @classmethod
@@ -52,10 +55,20 @@ class Spec(Strict):
             raise ValueError("search_terms")
         return v
 
-    @field_validator("after")
+    @field_validator("after", "available_from", "available_until")
     @classmethod
     def valid_date(cls, v):
         return date.fromisoformat(v).isoformat() if v else None
+
+    @model_validator(mode="after")
+    def span(self):
+        if (
+            self.available_from
+            and self.available_until
+            and self.available_from > self.available_until
+        ):
+            raise ValueError("invalid_availability")
+        return self
 
     lookback: int = Field(0, ge=0, le=3650)
     limit: int = Field(10, ge=1, le=50)
@@ -79,10 +92,6 @@ def bm25(documents, query):
         )
         for c in docs
     ]
-
-
-def location(name):
-    return re.sub(r"\bbangalore\b", "bengaluru", name.casefold())
 
 
 @lru_cache(maxsize=1)
@@ -123,98 +132,32 @@ def active_track(view):
     return (view.preferences.track if view else None) or "summer_2027"
 
 
-def rank(jobs, spec, facts, now, contacts=None, *, track="summer_2027"):
-    jobs = list({legacy_key(j): j for j in jobs}.values())
-    candidates = []
+def rank(
+    jobs, spec, facts, now, contacts=None, *, track="summer_2027", view=None, offset=0, details=None
+):
+    """Admit first. Ranking changes order only, never the decision or its evidence."""
+    policy = Policy(spec, facts, view, track, now, contacts)
     buckets = {"matches": [], "review": [], "excluded": []}
-    skills = [f.value for f in facts if f.kind == "skill"]
-    for j in jobs:
+    project_terms = {}
+    for f in facts:
+        if f.kind == "project":
+            tech = getattr(getattr(f, "project", None), "technologies", [])
+            project_terms[f.id] = set(tokens(" ".join([f.value, *tech])))
+    skills = " ".join(f.value for f in facts if f.kind == "skill")
+    candidates = []
+    for j in {legacy_key(j): j for j in jobs}.values():
         doc = listing_text(j)
-        veto, unknown = [], []
-
-        def check(known, ok, label, unknown=unknown, veto=veto):
-            if not known:
-                unknown.append(label + " unknown")
-            elif not ok:
-                veto.append(label + " conflict")
-
-        employer = normalized_company(j["company"])
-        if j.get("closed") or j.get("link_status") in {"closed", "removed"}:
-            veto.append("Closed")
-        if j.get("stale"):
-            unknown.append("Stale capture")
-        if any(e and normalized_company(e) == employer for e in spec.exclude):
-            veto.append("Excluded company")
-        conflicts = recommendation_conflicts(j, track)
-        veto.extend(conflicts)
-        if spec.roles and not role(j["title"], spec.roles):
-            veto.append("Role")
-        for term in spec.required:
-            if not listing_contains(doc, term):
-                veto.append("Missing listing term " + term)
-        for field, wanted in (
-            ("work_mode", spec.mode),
-            ("industry", spec.industry),
-            ("company_type", spec.employer_type),
-        ):
-            if wanted:
-                v = work_mode(j) if field == "work_mode" else j.get(field)
-                check(v and v != "unknown", str(v).lower() == wanted.lower(), field)
-        place = j.get("location") or ""
-        if spec.locations:
-            check(
-                place, contains(location(place), [location(v) for v in spec.locations]), "Location"
-            )
-        if spec.country:
-            allowed = j.get("countries") or j.get("eligible_countries") or []
-            check(
-                allowed,
-                any(str(v).casefold() in {spec.country.casefold(), "worldwide"} for v in allowed),
-                "Country permission",
-            )
-        if spec.graduate:
-            yrs = j.get("graduates") or j.get("graduation_years") or []
-            check(yrs, spec.graduate in yrs, "Graduation year")
-        if spec.amount is not None or spec.paid_only or spec.unpaid == "exclude":
-            rule, why = compensation(j, spec)
-            if rule != "include":
-                (veto if rule == "exclude" else unknown).append("Pay " + why)
-        if spec.minimum_months:
-            months = j.get("duration_months")
-            check(
-                months,
-                isinstance(months, (int, float)) and months >= spec.minimum_months,
-                "Duration",
-            )
-        for key, cutoff in (
-            ("posted_at", date.fromisoformat(spec.after) if spec.after else None),
-            ("deadline", now.date()),
-        ):
-            if not cutoff or (key == "deadline" and not j.get(key)):
-                continue
-            try:
-                if date.fromisoformat(str(j.get(key))[:10]) < cutoff:
-                    veto.append(key)
-            except ValueError:
-                unknown.append(key + " unknown")
-        if spec.lookback:
-            if contacts is None:
-                unknown.append("Contact history unavailable")
-            elif employer in contacts and contacts[employer] >= now - timedelta(days=spec.lookback):
-                veto.append("Recently contacted")
-        candidates.append((j, doc, conflicts, veto, unknown))
-
-    # Hard exclusions must not affect BM25 document frequencies or consume a result slot.
+        decision = policy.assess(j, doc)
+        candidates.append((j, doc, decision))
     q = " ".join(spec.roles + spec.preferred + spec.required)
-    documents = [doc for _, doc, _, veto, _ in candidates if not veto]
+    documents = [doc for _, doc, d in candidates if not d.blocked]
     scores = iter(retrieval(documents, q, spec.retrieval))
-    for j, doc, conflicts, veto, unknown in candidates:
-        score = 0 if veto else next(scores)
+    for j, doc, d in candidates:
+        score = 0 if d.blocked else next(scores)
         required = j.get("required_skills") or []
-        matched = [s for s in required if contains(" ".join(skills), [s])]
-        projects = [
-            f.id for f in facts if f.kind == "project" and set(tokens(f.value)) & set(tokens(doc))
-        ]
+        matched = [s for s in required if contains(skills, [s])]
+        terms = set(tokens(doc)) if project_terms else set()
+        projects = [uid for uid, values in project_terms.items() if terms & values]
         signals = [x for x in spec.preferred if contains(doc, [x])]
         fit = round(len(matched) / len(required), 3) if required else None
         try:
@@ -222,16 +165,36 @@ def rank(jobs, spec, facts, now, contacts=None, *, track="summer_2027"):
         except ValueError:
             days = None
         urgency = 0.25 if days is not None and 0 <= days <= 7 else 0
-        priority = round(score + urgency + (fit or 0) + len(signals) + 0.25 * int(fresh(j, now)), 4)
-        bucket = "excluded" if veto else "review" if unknown else "matches"
-        buckets[bucket].append(
+        recent = fresh(j, now)
+        priority = round(score + urgency + (fit or 0) + len(signals) + 0.25 * int(recent), 4)
+        identity = identify(j)
+        legacy_veto = any(v["code"].startswith("policy.") for v in d.evidence)
+        conflict = any(e["state"] == "conflict" for e in d.evidence)
+        eligible = "conflict" if conflict else "uncertain" if d.uncertain else "passes_filters"
+        source = j.get("source")
+        lead = bool(j.get("aggregator") or source == "freehire")
+        tags = []
+        p = policy.prefs
+        if p:
+            if p.target_roles and wanted(j["title"], p.target_roles):
+                tags.append("Target role")
+            if work_mode(j) in p.modes:
+                tags.append("Work mode")
+            if contains(j.get("location") or "", p.cities + p.countries):
+                tags.append("Location")
+            if contains(doc, p.technologies):
+                tags.append("Technology")
+            if normalized_company(j["company"]) in map(normalized_company, p.preferred_companies):
+                tags.append("Preferred company")
+        buckets[d.bucket].append(
             dict(
-                key=legacy_key(j),
+                key=identity.legacy_key,
+                canonicalId=identity.canonical_id,
                 company=j["company"],
                 title=j["title"],
-                source=j.get("source"),
+                source=source,
                 observed=j.get("observed_at"),
-                eligibility="ineligible" if conflicts else j.get("eligibility") or "unconfirmed",
+                eligibility="ineligible" if legacy_veto else j.get("eligibility") or "unconfirmed",
                 technical=fit,
                 matched=matched,
                 unconfirmed=[s for s in required if s not in matched],
@@ -241,50 +204,128 @@ def rank(jobs, spec, facts, now, contacts=None, *, track="summer_2027"):
                     urgency=urgency,
                     skills=fit,
                     preferred=len(signals),
-                    fresh=0.25 * int(fresh(j, now)),
+                    fresh=0.25 * int(recent),
                 ),
                 projects=projects,
                 preference=signals,
                 priority=priority,
                 scoreVersion="v2.1-" + spec.retrieval,
-                reasons=veto + unknown,
+                reasons=d.blocked + d.held,
                 readiness="review_required",
-                fresh=fresh(j, now),
+                fresh=recent,
+                assessment=dict(
+                    version=POLICY,
+                    eligibility=eligible,
+                    technicalFit=fit,
+                    preferenceFit=dict(preferredTerms=signals, settings=tags),
+                    actionPriority=priority,
+                    applicationReadiness="unverified_lead" if lead else "review_required",
+                    evidence=d.evidence,
+                    sourceLabel=j.get("source_label") or source,
+                    upstream=j.get("upstream"),
+                    pay=pay_label(j),
+                    location=j.get("location"),
+                    mode=work_mode(j),
+                    projectSignal="inferred_term_overlap",
+                    profileSignals=policy.source_facts,
+                ),
             )
         )
+    if details is not None:
+        details.update(
+            totals={k: len(v) for k, v in buckets.items()},
+            method=spec.retrieval,
+            offset=offset,
+            limit=spec.limit,
+            policy=POLICY,
+        )
     for name, items in buckets.items():
-        buckets[name] = sorted(items, key=lambda i: (-i["priority"], i["key"]))[: spec.limit]
+        items.sort(key=lambda i: (-i["priority"], i["canonicalId"], i["key"]))
+        buckets[name] = items[offset : offset + spec.limit]
     return buckets
 
 
 class Query(Revision):
     spec: Spec
     save_as: str = Field("", max_length=60)
+    profileVersion: int | None = None
+    page: int = Field(1, ge=1, le=10000)
+    details: bool = False
+    saved_name: str = Field("", max_length=60)
+    remember: bool = True
+
+
+class Interpret(Revision):
+    text: str = Field(min_length=1, max_length=500)
 
 
 class Feedback(Revision):
     key: str
-    answer: Literal["relevant", "wrong location", "duplicate", "no longer interested"]
+    answer: Literal["relevant", "wrong location", "duplicate", "no longer interested", "clear"]
+
+
+class Forget(Revision):
+    name: str = Field("", max_length=60)
 
 
 def install(router, app):
     from app.dashboard.aurora_data import catalogue
     from app.workbench.common import history
 
+    @router.post("/ranking/interpret")
+    def interpret(body: Interpret):
+        from app.workbench.planner import interpret as parse
+
+        plan = parse("find " + body.text)
+        if plan.tool != "search":
+            raise HTTPException(422, "clarify_criteria")
+        return plan.spec
+
     @router.get("/ranking")
     def saved():
         data = history(app).get("workbench", {})
         return dict(
-            methods=available(), saved=data.get("queries", {}), recent=data.get("recent", [])
+            methods=available(),
+            saved=data.get("queries", {}),
+            recent=data.get("recent", []),
+            feedback={e["key"]: e["answer"] for e in data.get("feedback", [])},
         )
+
+    @router.put("/ranking/forget")
+    def forget(body: Forget):
+        with edit(app, body.version) as (local, _, _row):
+            if body.name:
+                local.get("queries", {}).pop(body.name, None)
+            else:
+                local.pop("recent", None)
+        return {"removed": True}
 
     @router.post("/ranking")
     def search(body: Query):
         with edit(app, body.version) as (local, s, row):
-            source = catalogue(app, row.data)
+            source = catalogue(app, row.data, s)
             view = app.state.profiles.read_in(s)
-            result = rank(source, body.spec, confirmed(view), clock(), track=active_track(view))
-            params = body.spec.model_dump(mode="json")
+            revision = view.version if view and view.onboarding.origin != "demo" else None
+            if "profileVersion" in body.model_fields_set and body.profileVersion != revision:
+                raise HTTPException(409, "stale_profile")
+            spec = body.spec
+            if body.saved_name:
+                stored = local.get("queries", {}).get(body.saved_name)
+                if not stored:
+                    raise HTTPException(409, "missing_search")
+                spec = Spec.model_validate(stored)
+            info = {}
+            result = rank(
+                source,
+                spec,
+                confirmed(view),
+                clock(),
+                track=active_track(view),
+                view=view,
+                offset=(body.page - 1) * spec.limit,
+                details=info,
+            )
+            params = spec.model_dump(mode="json")
             if body.save_as:
                 if (
                     body.save_as not in local.get("queries", {})
@@ -292,16 +333,23 @@ def install(router, app):
                 ):
                     raise HTTPException(422, "search_limit")
                 local.setdefault("queries", {})[body.save_as] = params
-            local["recent"] = [params, *[x for x in local.get("recent", []) if x != params]][:10]
+            if body.remember and body.page == 1:
+                local["recent"] = [params, *[x for x in local.get("recent", []) if x != params]][
+                    :10
+                ]
+            if body.details:
+                return dict(groups=result, info=info, profileVersion=revision, spec=params)
             return result
 
     @router.put("/feedback")
     def feedback(body: Feedback):
         with edit(app, body.version) as (local, s, row):
-            if not any(legacy_key(j) == body.key for j in catalogue(app, row.data)):
+            if body.answer != "clear" and not any(
+                legacy_key(j) == body.key for j in catalogue(app, row.data, s)
+            ):
                 raise HTTPException(409, "missing_opportunity")
-            local["feedback"] = [
-                *local.get("feedback", []),
-                dict(key=body.key, answer=body.answer, at=clock().isoformat()),
-            ][-1000:]
-        return {"recorded": True}
+            events = [e for e in local.get("feedback", []) if e["key"] != body.key]
+            if body.answer != "clear":
+                events.append(dict(key=body.key, answer=body.answer, at=clock().isoformat()))
+            local["feedback"] = events[-1000:]
+        return {"recorded": body.answer != "clear"}

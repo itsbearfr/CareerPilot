@@ -38,7 +38,7 @@ class Version(BaseModel):
 class Lookup(Version):
     filters: Filters = Field(default_factory=Filters)
     scope: Literal["active", "saved"] = "active"
-    text: str = Field(default="", max_length=100)
+    text: str = Field(default="", max_length=500)
     mode: Literal["", "remote", "onsite", "hybrid"] = ""
     page: int = Field(default=1, ge=1, le=100000)
 
@@ -199,6 +199,12 @@ def profile_facts(view, kind):
 
 def opportunities(catalog, data, view, now, query, filters, statuses):
     """Share the established workspace ranking and personal preference admission rules."""
+    from app.opportunities.identity import legacy_key
+    from app.workbench.common import confirmed
+    from app.workbench.planner import discovery_spec
+    from app.workbench.ranking import rank
+
+    spec = discovery_spec(query.text) if query.scope == "active" and query.text else None
     state = SavedState.from_data(data)
     unique = {}
     for job in project_catalog(catalog):
@@ -217,7 +223,7 @@ def opportunities(catalog, data, view, now, query, filters, statuses):
         rows = [j for j in rows if not (j.get("source_label") and j.get("closed"))]
     if query.scope == "active" and filters.eligibility != "ineligible":
         rows = [j for j in rows if not recommendation_conflicts(j, query.track)]
-    if view and query.scope == "active":
+    if view and query.scope == "active" and not spec:
 
         def admitted(j):
             match = evaluate(j, view.preferences, registry.get(normalized_company(j["company"])))
@@ -228,7 +234,29 @@ def opportunities(catalog, data, view, now, query, filters, statuses):
         selected = rows
     if filters.model_fields_set:
         selected = filter_rows(selected, filters, query.track, state.saved, now, statuses)
-    result = query_projected(selected, query, state=state, now=now, order_by=sort_key(filters.sort))
+    order = sort_key(filters.sort)
+    if spec:
+        query = query.model_copy(update={"text": ""})
+        pool = query_projected(
+            selected, query.model_copy(update={"page_size": None, "page": 1}), state=state, now=now
+        ).items
+        keys = {j["key"] for j in pool}
+        ranked = rank(
+            [j for j in catalog if legacy_key(j) in keys],
+            spec,
+            confirmed(view),
+            now,
+            view=view,
+            track=query.track,
+        )
+        positions = {j["key"]: i for i, j in enumerate(ranked["matches"])}
+        selected = [j for j in pool if j["key"] in positions]
+        if filters.sort == "rank":
+
+            def order(j):
+                return positions[j["key"]]
+
+    result = query_projected(selected, query, state=state, now=now, order_by=order)
     skills = profile_facts(view, "skill")
     items = []
     for j in result.items:

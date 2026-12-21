@@ -134,7 +134,7 @@ function clear() {
         ><button @click="clear">Clear all</button>
       </div>
     </div>
-    <Ranking v-if="share && !savedOnly" />
+    <Ranking v-if="share && !savedOnly" :text="text" />
     <DiscoveryFilters
       v-model:text="term"
       v-model:mode="mode"
@@ -151,7 +151,7 @@ function clear() {
         :data-initial="compact ? '' : undefined"
         aria-label="Search opportunities"
         placeholder="Search roles, locations or companies"
-        maxlength="100"
+        maxlength="500"
         type="search"
         autocomplete="off"
         @keydown.enter.prevent="choose"

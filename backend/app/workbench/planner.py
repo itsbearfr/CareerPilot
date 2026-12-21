@@ -7,7 +7,7 @@ import re
 import time
 from typing import Literal
 
-from app.opportunities.identity import legacy_key
+from app.opportunities.identity import identify, legacy_key
 from app.opportunities.search import explicit_terms
 from app.workbench.common import Strict, confirmed
 from app.workbench.ranking import Spec, active_track, rank
@@ -62,17 +62,26 @@ def interpret(prompt):
         )
         if re.search(rf"\b{r}\b", q)
     ]
+    preferred = []
+    prefix = re.search(r"\b(?:preferably|preferred|nice to have|prefer)\b(.+)", q)
+    if prefix:
+        preferred = explicit_terms(prefix[1])[1]
+        skills = [
+            s for s in skills if s not in preferred or s in explicit_terms(q[: prefix.start()])[1]
+        ]
     year = re.search(r"\b(20[2-9]\d)\b", q)
     amount = re.search(r"(?:₹|inr)\s*([\d,]+)\s*(k\b)?", q)
     period = (
         "month"
         if re.search("month|/mo", q)
         else "year"
-        if "year" in q
+        if re.search(r"per year|/year|yearly|annu(?:al|m)", q)
         else "once"
         if "one-time" in q
         else ""
     )
+    if amount and len(re.findall(r"₹|\binr\b|[$€£]", q)) > 1:
+        return Plan(tool="conflict")
     if (amount and not period) or (
         not amount and re.search(r"[$€£₹]|\d{4,}\s*(?:/|per)|at least", q)
     ):
@@ -81,12 +90,17 @@ def interpret(prompt):
     loc = [
         v for v in ("jaipur", "bengaluru", "bangalore", "delhi", "mumbai", "hyderabad") if v in q
     ]
-    if not (roles or skills or year or modes or loc or amount or history):
+    if not (
+        roles or skills or year or modes or loc or amount or history or re.search(r"\bindia\b", q)
+    ):
         return Plan(tool="existing")
+    duration = re.search(r"(?:at least |minimum )?(\d{1,3})[- ]months?\b", q)
+    limit = re.search(r"\b(?:top|limit|show|find|first)\s+(\d{1,2})\b", q)
     try:
         spec = Spec(
             roles=roles,
             required=skills,
+            preferred=preferred,
             locations=loc,
             mode=modes[0] if modes else "",
             amount=int(amount[1].replace(",", "")) * (1000 if amount[2] else 1) if amount else None,
@@ -94,11 +108,31 @@ def interpret(prompt):
             graduate=int(year[1]) if year else None,
             country="India" if re.search(r"\bindia\b", q) else "",
             lookback=int(history[1]) if history else 0,
-            limit=5 if "five" in q else 10,
+            limit=int(limit[1]) if limit else 5 if "five" in q else 10,
+            minimum_months=int(duration[1]) if duration else None,
+            unpaid="exclude" if "exclude unpaid" in q or "paid only" in q else "include",
+            unknown_pay="include"
+            if "include unknown pay" in q
+            else "exclude"
+            if "exclude unknown pay" in q
+            else "review",
         )
     except ValueError:
         return Plan(tool="conflict")
     return Plan(tool="search", spec=spec)
+
+
+def discovery_spec(text):
+    """Route explicit searches to the planner while keeping literal catalogue lookup."""
+    if not re.search(
+        r"\b(find|recommend|search|list|show|open to|eligible|graduate[s]?|at least)\b|₹|"
+        r"\b(?:remote|on-?site|hybrid)\b.+\w",
+        text,
+        re.I,
+    ):
+        return None
+    plan = interpret("find " + text)
+    return plan.spec if plan.tool == "search" else None
 
 
 def orchestrate(prompt, graph=False):
@@ -195,13 +229,21 @@ def resolve(prompt, jobs, view, now, turns, answer, reply, job):
         return cv(job)
 
     selected = {legacy_key(j): j for j in jobs}
+    revision = getattr(view, "version", None)
+    answer["selection_revision"] = revision
     if plan.tool != "search":
+        if turns and turns[-1]["answer"].get("selection_revision", revision) != revision:
+            return done("Your profile changed. Repeat the search before choosing a role.")
         prior = turns[-1]["answer"].get("local_selection") if turns else None
         if not prior:
             return done("Which results should I use? Run a search here first.")
         if any(k not in selected or fingerprint(selected[k]) != stamp for k, stamp in prior):
             return done("A result changed. Repeat the search before choosing a role.")
         jobs = [selected[k] for k, _ in prior]
+        ids = [identify(item).canonical_id for item in jobs]
+        if turns[-1]["answer"].get("selection_ids", ids) != ids or len(set(ids)) != len(ids):
+            return done("Results are ambiguous. Repeat the search before selecting a role.")
+        answer["selection_ids"] = ids
         answer["local_selection"] = prior
         if plan.tool == "select":
             if plan.position >= len(jobs):
@@ -243,9 +285,10 @@ def resolve(prompt, jobs, view, now, turns, answer, reply, job):
                     for j in jobs[:2]
                 ],
             )
-    result = rank(jobs, plan.spec, confirmed(view), now, track=active_track(view))
+    result = rank(jobs, plan.spec, confirmed(view), now, track=active_track(view), view=view)
     matches = result["matches"]
     answer["local_selection"] = [(i["key"], fingerprint(selected[i["key"]])) for i in matches]
+    answer["selection_ids"] = [i["canonicalId"] for i in matches]
     trace["outcome"] = "returned"
     terms = plan.spec.model_dump(exclude_defaults=True)
     if plan.spec.amount is not None:
