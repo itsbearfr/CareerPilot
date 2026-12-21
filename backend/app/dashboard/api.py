@@ -95,6 +95,7 @@ def create_dashboard(
     profiles_enabled=False,
     aurora_enabled=False,
     aurora_connected=False,
+    boards=None,
     accounts=None,
     principal=None,
     storage_root=None,
@@ -191,6 +192,11 @@ def create_dashboard(
         raise ValueError("dedicated_campaign_trigger_credential_required")
     app.state.campaign_runtime = campaign_factory is not None
     app.state.mock_gmail = GmailAdapter(MockGmailTransport())
+    if boards is not None and (
+        not aurora_connected or public_discovery_enabled or production_review or campaign_factory
+    ):
+        raise ValueError("connected_isolated_board_host_required")
+    app.state.boards = boards
     app.state.catalog = catalog if catalog is not None else []
     app.state.reviews = reviews if reviews is not None else []
     from app.dashboard.product import install

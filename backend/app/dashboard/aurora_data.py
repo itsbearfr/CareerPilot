@@ -169,15 +169,24 @@ def cases(s):
     ).all()
 
 
-def catalogue(app, data=None):
+def catalogue(app, data=None, session=None):
     from app.workbench.common import history
     from app.workbench.discovery import monitored
 
     if data is None:
         data = history(app)
-    return [j for j in app.state.catalog if not j.get("is_fixture")] + monitored(
+    base = [j for j in app.state.catalog if not j.get("is_fixture")] + monitored(
         data.get("workbench", {})
     )
+    access = getattr(app.state, "boards", None)
+    if not access:
+        return base
+    from app.workbench.board_data import project
+
+    if session is not None:
+        return project(session, access, base)
+    with app.state.sessions() as s:
+        return project(s, access, base)
 
 
 def profile_facts(view, kind):
@@ -204,6 +213,8 @@ def opportunities(catalog, data, view, now, query, filters, statuses):
         if isinstance(c, dict) and c.get("name")
     }
     all_rows = rows
+    if query.scope == "active":
+        rows = [j for j in rows if not (j.get("source_label") and j.get("closed"))]
     if query.scope == "active" and filters.eligibility != "ineligible":
         rows = [j for j in rows if not recommendation_conflicts(j, query.track)]
     if view and query.scope == "active":
@@ -239,6 +250,16 @@ def opportunities(catalog, data, view, now, query, filters, statuses):
                 "summary": description[:12000],
                 "skills": [v for v in skills if contains(j["title"] + " " + description, [v])],
                 "observedAt": j.get("observed_at"),
+                **(
+                    dict(
+                        boardLabel=j["source_label"],
+                        boardRecorded=j["is_fixture"],
+                        boardLink=j.get("source_link"),
+                        publishedAt=j.get("posted_at"),
+                    )
+                    if j.get("source_label")
+                    else {}
+                ),
                 **details(j, match, query.track, now),
             }
         )
@@ -279,6 +300,7 @@ def install(app):
                 agenda = activity(data, applications, now, zone)
                 enrich(s, agenda, applications)
                 history = revisions(s, profiles) if view else []
+            catalog = catalogue(app, data, s)
         filters = body.filters if body else Filters()
         query = OpportunityQuery(
             role=filters.role,
@@ -294,15 +316,15 @@ def install(app):
             page=body.page if body else 1,
             page_size=8 if body else 3,
         )
-        page, saved, titles = opportunities(
-            catalogue(app, data), data, view, now, query, filters, statuses
-        )
+        page, saved, titles = opportunities(catalog, data, view, now, query, filters, statuses)
         if body:
             return page
 
         return {
             "source": "local",
             "localAssistant": True,
+            "boardAccess": bool(getattr(app.state, "boards", None)),
+            "boardWarnings": len(data.get("boardWarnings", [])),
             "asOf": now.isoformat(),
             "timezone": zone.key,
             "name": next(iter(profile_facts(view, "full_name")), None),
@@ -403,6 +425,9 @@ def install(app):
     from app.workbench.discovery import install as install_sources
 
     install_sources(router, app)
+    from app.workbench.boards import install as install_boards
+
+    install_boards(router, app)
     from app.workbench.ranking import install as install_ranking
 
     install_ranking(router, app)

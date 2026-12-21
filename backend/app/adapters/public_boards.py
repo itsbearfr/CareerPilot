@@ -88,6 +88,22 @@ def compensation(raw):
     }
 
 
+def excluded_id(item, source, evidence, reason):
+    # Require the configured board and a validated provider reference, even
+    # though these records never enter the ordinary normalization pipeline.
+    try:
+        if source.adapter == "ashby":
+            _, identifier = canonical(item.get("jobUrl"), "jobs.ashbyhq.com", source.board)
+        else:
+            host = "jobs.eu.lever.co" if source.region == "eu" else "jobs.lever.co"
+            _, identifier = canonical(item.get("hostedUrl"), host, source.board)
+            if identifier != item.get("id"):
+                return
+        evidence.setdefault(reason, []).append(identifier)
+    except ValueError:
+        return
+
+
 def normalize_item(item, source, now):
     if not isinstance(item, dict):
         raise ValueError("invalid_record")
@@ -325,6 +341,7 @@ class PublicBoardAdapter:
         for item in payloads:
             if isinstance(item, dict) and item.get("state") in {"closed", "archived"}:
                 skipped += 1
+                excluded_id(item, source, evidence, "closed_ids")
                 evidence["exclusions"].append("explicit_closed_record")
                 continue
             if (
@@ -333,6 +350,7 @@ class PublicBoardAdapter:
                 and item.get("isListed") is not True
             ):
                 skipped += 1
+                excluded_id(item, source, evidence, "unlisted_ids")
                 evidence["exclusions"].append("unlisted_or_listing_state_unknown")
                 continue
             try:

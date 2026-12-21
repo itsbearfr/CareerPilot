@@ -8,6 +8,7 @@ import type { WorkspaceData } from '@/types/demo'
 import EmptyState from '@/components/ui/EmptyState.vue'
 import { matches } from './search'
 import LocalSearch from './LocalSearch.vue'
+import BoardPanel from '../workbench/BoardPanel.vue'
 import OpportunityList from './OpportunityList.vue'
 const props = defineProps<{ data: WorkspaceData }>()
 const store = useWorkspace()
@@ -50,6 +51,11 @@ function clearFilters() {
               (data.local.profileVersion ? 'Profile preferences applied' : 'Workspace ranking')
         }}
       </p>
+      <BoardPanel
+        v-if="!savedOnly"
+        :configured="!!data.local.boardAccess"
+        :warnings="data.local.boardWarnings ?? 0"
+        :timezone="data.local.timezone" />
       <LocalSearch :saved-only="savedOnly" :searches="data.local.searches"
     /></template>
     <template v-else

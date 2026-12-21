@@ -91,6 +91,10 @@ def fetch(url, timeout):
             },
         )
         response = conn.getresponse()
+        if response.status == 429:
+            error = InspectionBlocked("http_429")
+            error.retry_after = response.getheader("Retry-After")
+            raise error
         need(response.status == 200, "http_" + str(response.status))
         need(response.getheader("Content-Encoding", "identity") == "identity", "encoded_body")
         length = response.getheader("Content-Length")

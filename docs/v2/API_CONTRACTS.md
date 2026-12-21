@@ -445,3 +445,17 @@ The optional WorkspaceHost resolves the host-issued cp_local session and current
 ## R2B · Internal execution contracts
 
 There is no new public action or automatic retry endpoint. An equivalent approved campaign enquiry arriving under another trigger ID returns the original operation snapshot with `replayed_without_dispatch`. Consumers must treat this as a read of the existing outcome. A chat-bound dispatch requires the current user request and command verifier. The application worker may request `resume_pre_effect=True` only for a fenced `awaiting_reclaim` job. A normal start cannot take that job. Unknown outcomes remain held. Result publication and manual reconciliation are independently idempotent. See [execution and recovery](R2B_EXECUTION_RECOVERY.md).
+
+## R4A · Manual board refresh
+
+All paths below are relative to `/api/v2/aurora` on the authenticated connected host. Existing local origin, cookie, private response, scope and R2A membership checks apply. A member never names their database, document directory or account. The frontend rechecks the scope after reading each response. An unavailable session returns 401. A disallowed origin or disabled or unknown source cannot start a request.
+
+| Method and path | Contract |
+| --- | --- |
+| GET /boards | Server-known boards with id, provider, company, board, region, mode, permitted, canRefresh, reason, status, coverage, lastAttempt, lastSuccess, nextAllowed, error and outcome. A pending operation ID permits cancellation from another authorized tab. Up to 30 recent local vacancy notices. Empty arrays when unconfigured. No provider traffic. |
+| POST /boards/refresh | Strict body `{"source":"demo-greenhouse","operation":"00000000-0000-4000-8000-000000000001"}`. Generate a new lowercase UUID per deliberate action. No URL, provider options, credentials, filters or owner fields. An exact replay returns the previous outcome or running status with replayed true. A changed binding, competing refresh, lost fence or cooldown returns 409. Extra input returns 422. |
+| POST /boards/cancel | Same two fields for the current operation. Invalidates its write fence. Returns cancelled or 409 if no longer pending. A request already transmitted cannot be recalled. |
+| GET /api/v2/aurora and POST /search | The existing overview and bounded discovery pages use the same projected opportunity keys. The overview includes boardAccess and boardWarnings. Board rows add boardLabel, boardRecorded, boardLink and publishedAt alongside the observed time, deadline and availability. |
+| GET /assistant | A local recommendation turn includes roleKeys from the persisted selection. These are the same workspace keys used for bookmarks. Existing conversation and approval semantics are unchanged. |
+
+A completed refresh can return HTTP 200 with status failed. Read status and error even on HTTP 200. Success requires complete coverage. Partial results may include useful observations. A failed response never advances lastSuccess. All timestamps are UTC instants localized by Aurora. Source observation and job visibility are different measures. See [R4A evidence](R4A_DISCOVERY_REPORT.md) for counts, budgets and rollback. Existing product discovery, legacy operator routes and manual import contracts remain separate.

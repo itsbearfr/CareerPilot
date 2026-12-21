@@ -44,7 +44,19 @@ def urls_for(source):
 
 
 class PublicRun:
-    def __init__(self, directory, sources, *, fetch=None, clock=time.monotonic, sleep=time.sleep):
+    def __init__(
+        self,
+        directory,
+        sources,
+        *,
+        fetch=None,
+        clock=time.monotonic,
+        sleep=time.sleep,
+        authority="final_product_standing_public_read",
+        min_interval=3,
+        max_bytes=2097152,
+    ):
+        self.min_interval = max(3, min_interval)
         self.clock, self.sleep, self.start = clock, sleep, clock()
         self.allowed = {url for source in sources for url in urls_for(source)}
         self.timeouts = {
@@ -61,7 +73,7 @@ class PublicRun:
         self.counts, self.last, self.policy, self.denied = Counter(), {}, {}, set()
         self.data = {
             "id": str(uuid4()),
-            "authority": "final_product_standing_public_read",
+            "authority": authority,
             "started_at": datetime.now(UTC).isoformat(),
             "limit": 150,
             "per_host_limit": 20,
@@ -78,7 +90,7 @@ class PublicRun:
                 u: "policy" if u in self.policies else "json" for u in self.allowed | self.policies
             },
             MIME={**passive.MIME, "json": {"application/json"}},
-            MAX_BYTES=2097152,
+            MAX_BYTES=min(2097152, max_bytes),
         )
         self.fetch = fetch or FunctionType(passive.fetch.__code__, namespace)
         self.save()
@@ -101,7 +113,7 @@ class PublicRun:
             or self.clock() - self.start > 600
         ):
             raise SourceError("public_run_budget_exhausted")
-        delay = max(0, self.last.get(host, -1e10) + max(3, interval) - self.clock())
+        delay = max(0, self.last.get(host, -1e10) + max(self.min_interval, interval) - self.clock())
         if self.clock() - self.start + delay + 15 > 600:
             raise SourceError("public_run_deadline")
         self.sleep(delay)

@@ -15,7 +15,12 @@ logger = logging.getLogger("careerpilot")
 
 
 def discover(
-    source: SourceConfig, adapter: JobSource, sessions: sessionmaker, settings: Settings
+    source: SourceConfig,
+    adapter: JobSource,
+    sessions: sessionmaker,
+    settings: Settings,
+    *,
+    on_result=None,
 ) -> DiscoveryResponse:
     run_id = str(uuid4())
     started = datetime.now(UTC)
@@ -31,6 +36,7 @@ def discover(
         )
         # Source failures are recorded while still holding the per-board lock.
         error = None
+        batch = None
         try:
             batch = adapter.fetch(source)
         except SourceError as exc:
@@ -47,6 +53,8 @@ def discover(
             reviews = duplicate_reviews(session, batch.jobs)
             if reviews or batch.evidence:
                 counts["duplicate_reviews"] = reviews
+        if on_result is not None:
+            on_result(session, run_id, batch, counts, error)
         session.add(
             DiscoveryRun(
                 id=run_id,

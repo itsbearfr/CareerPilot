@@ -19,6 +19,8 @@ export interface Review {
 }
 export interface LocalSnapshot extends SnapshotVersion {
   source: 'local'
+  boardAccess?: boolean
+  boardWarnings?: number
   localAssistant?: boolean
   planningStopped?: boolean
   activeResume?: number | null

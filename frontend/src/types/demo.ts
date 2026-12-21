@@ -14,6 +14,10 @@ export interface Opportunity {
   explanation?: string
   qualifications?: string[]
   responsibilities?: string[]
+  publishedAt?: string | null
+  boardLink?: string | null
+  boardLabel?: string
+  boardRecorded?: boolean
   observedAt?: string | null
   eligibility?: string | null
   id: string

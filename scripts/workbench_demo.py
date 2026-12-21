@@ -98,6 +98,11 @@ def main():
     parser.add_argument(
         "--smoke", action="store_true", help="Test local features using installed Chromium"
     )
+    parser.add_argument(
+        "--recorded-boards",
+        action="store_true",
+        help="Opt into offline recorded source refresh in Discover",
+    )
     args = parser.parse_args()
     os.chdir(ROOT)
     if (ROOT / ".env").exists() or not (ROOT / "frontend/dist/index.html").is_file():
@@ -131,6 +136,7 @@ def main():
             from alembic.config import Config
             from app.dashboard.api import create_dashboard
             from app.profiles.database import upgrade
+            from app.workbench.boards import offline_boards
             from sqlalchemy import create_engine, text
 
             engine = create_engine(url, hide_parameters=True)
@@ -155,7 +161,8 @@ def main():
                     token,
                     port=8017,
                     catalog=[],
-                    assistant_config={},
+                    assistant_config={"storage_root": work / "documents"},
+                    boards=offline_boards() if args.recorded_boards else None,
                     profiles_enabled=True,
                     aurora_enabled=True,
                     aurora_connected=True,

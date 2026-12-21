@@ -68,6 +68,7 @@ def transcript(data, catalog):
                 local=a.get("mode") == "aurora_local",
                 draft=a.get("aurora_draft"),
                 rows=a.get("aurora_rows", []),
+                roleKeys=[k for k, _ in a.get("local_selection", []) if isinstance(k, str)],
                 source=a.get("aurora_source"),
             )
         )

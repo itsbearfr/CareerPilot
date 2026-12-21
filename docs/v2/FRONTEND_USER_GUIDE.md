@@ -55,3 +55,7 @@ Open [Demo](http://127.0.0.1:4185/v2/). Demo bookmarks and conversations reset o
 5. Add a local interview. Compare the device-time entry with the workspace-time preview, month view, agenda and summary. Review approvals separately. Verify that Settings describes the disconnected integrations and links to original controls.
 6. Change a profile fact, explicitly review the proposal and compare a prior revision. Confirm restore only in the disposable workspace. Check that the old history remains and a new revision appears.
 7. Check narrow layout, keyboard return focus, system motion and both themes. In an isolated test session, clear its site cookie and refresh. Sign in via the private file. On a failed write check the actual record before any further change. Do not use live credentials or authorize an external action.
+
+### Discover employer boards
+
+On the connected workbench, open **Discover → Sources** to inspect available boards, eligibility, last attempt, last full check and the next permitted refresh. Choose a board and press **Refresh now**. Use **Cancel refresh** to discard a pending result. Saved roles can retain historical information after closure. Open **Watched vacancies** for recent local notices and **Watchlist and source review** for company watches or reviewed imports. No page visit requests a board. **Recorded · offline** identifies synthetic observations. See the [local source setup](LOCAL_WORKBENCH.md) and [evidence matrix](R4A_DISCOVERY_REPORT.md).

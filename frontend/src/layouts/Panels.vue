@@ -122,6 +122,22 @@ function reset() {
           <button class="text-action" @click="store.open('assistant', role)">
             Ask about this opportunity
           </button>
+          <p v-if="role.boardLabel">
+            {{ role.boardLabel }} · {{ role.boardRecorded ? 'Recorded · offline' : 'Public listing' }} ·
+            Published
+            {{
+              role.publishedAt
+                ? stamp(role.publishedAt, data.local.timezone, { dateStyle: 'medium' })
+                : 'date unknown'
+            }}
+          </p>
+          <a
+            v-if="role.boardLink && !role.boardRecorded"
+            :href="role.boardLink"
+            target="_blank"
+            rel="noreferrer noopener"
+            >View public source</a
+          >
           <p v-if="role.eligibility">Eligibility · {{ role.eligibility }}</p>
           <p>
             {{

@@ -150,6 +150,8 @@ class AggregatorAdapter:
                     job = normalize(row, source, datetime.now(UTC))
                     evidence["records"][job.external_id] = job.source_metadata
                     if row.get("closed_at"):
+                        if timestamp(row["closed_at"]) <= job.discovered_at:
+                            evidence.setdefault("closed_ids", []).append(job.external_id)
                         skipped += 1
                     else:
                         jobs.append(job)

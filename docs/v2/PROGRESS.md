@@ -261,3 +261,11 @@ Parent d5dddc5cf1cfa8c16b7756674d440ca3a63b586f on careerpilot-v2. Bounded Postg
 The full suite passed all 1,981 cases including the original 1,963 identities and 18 R3 cases. Also verified 11 frontend unit tests, 15 browser scenarios, two connected operator journeys, the workspace smoke and five R1 probes. Stop at R3.
 
 Checkpoint subject `perf: batch discovery writes and per-company duplicate review without changing results`.
+
+## R4A · Local manual board discovery
+
+Parent `533a7663e1d59c5366fa0d97af70f45ff28ab65f`. Discover now offers scoped manual refresh and recorded source status through the shared R3 ingestion and Aurora reader. Normal launch remains off. See [source setup](LOCAL_WORKBENCH.md), [contracts](API_CONTRACTS.md) and [evidence and limitations](R4A_DISCOVERY_REPORT.md).
+
+Full Python verification retained 1,981 R3 identities and added 21, all passing. Frontend verification covered 11 unit cases, 15 existing browser scenarios and four additional recorded journeys. The 10,000-record core repeat took 2.062 seconds median and 122 SQL calls. The separate one-board connected repeat took 3.527 seconds. No live provider or recurring operation. Stop at R4A.
+
+Checkpoint subject `feat: connect manual employer board discovery to Aurora with workspace-bound refreshes`.

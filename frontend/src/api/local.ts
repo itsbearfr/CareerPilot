@@ -58,7 +58,9 @@ export async function api<T>(
 ): Promise<T> {
   if (lifetime.signal.aborted) throw new WorkspaceError(401)
   const headers: Record<string, string> = scope ? { 'X-Workspace-Scope': scope } : {}
-  const limits = AbortSignal.timeout(body instanceof File ? 60000 : 15000)
+  const limits = AbortSignal.timeout(
+    path === '/boards/refresh' ? 145000 : body instanceof File ? 60000 : 15000,
+  )
   const response = await fetch(path.startsWith('/api/') ? path : '/api/v2/aurora' + path, {
     method,
     mode: 'same-origin',

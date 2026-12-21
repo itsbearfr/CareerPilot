@@ -104,3 +104,36 @@ For the full matrix, use the marked disposable cluster, the separate migration t
 - In an isolated branch, undo code checkpoints in reverse dependency order, beginning with Phase 14 and ending with Phase 4, using the commit list in the verification record. Restore each checkpoint's manifest with its code. Do not reset shared history or alter existing application ledgers. The reference for pre-workbench behavior is f2c968bc7bf883962906f09a4e3a021b6a6bf4fd.
 
 See [the verification record](LOCAL_VERIFICATION.md) for measured results and limitations.
+
+## R4A · Recorded employer boards
+
+The default remains off. With the existing locked dependencies, built-in PostgreSQL runtime and Chromium already present, use PowerShell in the clean worktree.
+
+```powershell
+Set-Location -LiteralPath 'D:\CareerPilot-V2'
+$env:npm_config_offline = 'true'
+Push-Location frontend
+try {
+    & npm.cmd run build
+    if ($LASTEXITCODE) { throw 'Aurora build failed' }
+} finally { Pop-Location }
+& .\.venv\Scripts\python.exe scripts\workbench_demo.py --recorded-boards
+```
+
+Open the printed private OPEN.html, sign in and visit http://127.0.0.1:8017/v2/#/discover in that browser. Open **Sources**. The recorded registry contains only `demo-greenhouse` from `config/sources.json` and `synthetic-lever` and `synthetic-ashby` from `config/sources_expansion.example.json`. The HTTP transport uses synthetic robots policy and existing provider fixtures. It cannot reach the Internet. No candidate profile, JSON paste or database edit is required.
+
+1. Under **Watchlist and source review**, watch **CareerPilot Synthetic Demo**. Close that subsection. A watch can exist without a board or a vacancy. It grants no provider permission.
+2. Choose that company's Greenhouse board and press **Refresh now** once. Read its timestamp, coverage and outcome. Expand **Watched vacancies**. The two synthetic posts each qualify once. Opening another board does not refresh it.
+3. Close Sources and search for **Software Engineering**. Ask the local assistant for Python internships with Alt+J. Bookmark the engineering role, reload and check Saved. These bookmarks last for the life of the database. Ctrl+C removes this demonstration cluster and its private directory. A new demo launch deliberately starts empty.
+4. After cooldown a deliberate repeat should add no notices. Earlier listings remain available after a failure. Read the warning, check the last full check time and verify availability independently. A rate limit can postpone the next attempt. Cancel fences the write even if a GET already left. After a crash let the lease expire, inspect status and issue a new deliberate operation only when eligible. A policy denial needs source review. Never clear a block to get around a denial.
+5. For a company without an approved board, use **Watchlist and source review → Import a listing** only with permitted content. Preview and confirm through the existing manual workflow. A source label on an import provides no retrieval authority.
+
+### Host configuration boundary
+
+Only a connected, isolated dashboard can be given `boards`. Keep it absent to disable. Supply a separate validated `BoardAccess` at construction for each approved workspace. R2A selects the engine, membership, session and private directory. No UI action changes registry entries. The recorded factory requires fixture-mode sources and an in-memory transport. The future real path also requires an enabled host, explicit permitted IDs, live mode and live flag, reviewed provenance and a permission reference. These are independent of watchlists. Tracker data remains blocked for written permission and denied boards stay blocked. No real registry is activated by this launcher. See the [verification and approval boundary](R4A_DISCOVERY_REPORT.md).
+
+To run the connected verification separately with the same built assets, stop the demo first and use the following command. It creates its own loopback databases and writes synthetic, ignored screenshots.
+
+```powershell
+& .\.venv\Scripts\python.exe scripts\board_smoke.py
+```

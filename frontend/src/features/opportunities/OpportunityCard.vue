@@ -53,6 +53,7 @@ const saved = computed(() => store.saved.includes(props.role.id))
           role.compensation,
           role.duration && role.duration + (role.duration === '1' ? ' month' : ' months'),
           role.source,
+          role.boardRecorded && 'Recorded',
           role.freshness,
         ]
           .filter(Boolean)
