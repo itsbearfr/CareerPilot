@@ -2,6 +2,7 @@
 
 from pathlib import Path
 
+from fastapi import Request
 from fastapi.responses import FileResponse, HTMLResponse
 from fastapi.staticfiles import StaticFiles
 
@@ -31,7 +32,20 @@ def install(app, *, connected=False):
 
     @app.get("/v2")
     @app.get("/v2/")
-    def aurora():
-        return HTMLResponse(html) if connected else FileResponse(entry)
+    def aurora(request: Request):
+        if not connected:
+            return FileResponse(entry)
+        stamp = getattr(request.state, "workspace_stamp", None)
+        if stamp:
+            return HTMLResponse(
+                html.replace(
+                    'data-aurora="connected"', f'data-aurora="connected" data-scope="{stamp}"'
+                )
+            )
+        return HTMLResponse(html)
+
+    @app.get("/api/v2/session")
+    def check_session():
+        return {"active": True}
 
     app.mount("/v2/assets", StaticFiles(directory=assets), name="aurora_assets")

@@ -437,3 +437,7 @@ All Aurora paths below are relative to /api/v2/aurora. Existing local mount and 
 The local workflow endpoint accepts a deadline action with expected_version, title, kind and an instant. The calendar previews the conversion from device time and uses the profile zone for display. Profile revisions, preference history, document previews, base selection and readiness use existing services. A readable upload produces proposals. A reviewed base choice uses the exact document digest. Neither operation grants permission to contact an employer.
 
 A client must not retry a mutation following a timeout. On conflict, reload and inspect the current record. A stale assistant context is detached. Protected reads can be retried explicitly after recovery. Session expiry requires the private sign-in path. Existing external outcomes that are uncertain remain held until reconciled.
+
+## R2A · Local authenticated workspaces
+
+The optional WorkspaceHost resolves the host-issued cp_local session and current membership before selecting a prebound dashboard. Missing or revoked sessions return 401. Conflicting workspace selectors or unavailable privileges return 403. Connected HTML on this host provides an opaque scope stamp. The client echoes it in X-Workspace-Scope and checks the same response header. GET /api/v2/session on the authenticated Aurora host returns active true for an authorized session. A stale stamp requires a fresh document. Existing single-operator clients retain their login and payloads. See [ownership evidence](R2A_WORKSPACE_OWNERSHIP.md).

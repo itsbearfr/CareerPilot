@@ -4,7 +4,7 @@ import { useRoute } from 'vue-router'
 import { PanelLeft, Menu, Search, Bell, Sparkles, FlaskConical, Database } from '@lucide/vue'
 import { useDashboard } from '@/composables/dashboard'
 import { useQueryClient } from '@tanstack/vue-query'
-import { connected, WorkspaceError } from '@/api/local'
+import { checkSession, connected, WorkspaceError } from '@/api/local'
 import { useWorkspace } from '@/stores/workspace'
 import { useDisplay } from '@/composables/display'
 import QueryState from '@/components/ui/QueryState.vue'
@@ -71,6 +71,8 @@ function resize() {
 const client = useQueryClient()
 function expire() {
   store.fail(new WorkspaceError(401))
+  store.turns = []
+  store.writing = ''
   store.versions = undefined
   store.findText = ''
   store.viewedUpdates = false
@@ -86,6 +88,8 @@ function resume(event: PageTransitionEvent) {
 }
 onMounted(() => {
   window.addEventListener('aurora-expired', expire)
+  window.addEventListener('focus', checkSession)
+  document.addEventListener('visibilitychange', checkSession)
   window.addEventListener('pagehide', leave)
   window.addEventListener('pageshow', resume)
   window.addEventListener('keydown', shortcuts)
@@ -93,6 +97,8 @@ onMounted(() => {
 })
 onUnmounted(() => {
   window.removeEventListener('aurora-expired', expire)
+  window.removeEventListener('focus', checkSession)
+  document.removeEventListener('visibilitychange', checkSession)
   window.removeEventListener('pagehide', leave)
   window.removeEventListener('pageshow', resume)
   window.removeEventListener('keydown', shortcuts)

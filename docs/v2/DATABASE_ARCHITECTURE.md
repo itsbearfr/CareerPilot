@@ -135,3 +135,7 @@ Its independent version table and all nine new tables are in candidate_local.
 See the [ER diagram and key boundaries](PROFILE_ARCHITECTURE.md) and
 [backfill and disable procedure](MIGRATION_GUIDE.md). The historical JSON and
 immutable document references remain readable. No application ledger is copied.
+
+## R2A · Isolated local binds
+
+The optional host uses a separate prebound database for each account and workspace pair. A workspace-authority row in the existing planning table binds a fresh marked disposable database to one full owner digest. No new schema history or persistent backfill. Existing operator databases are excluded from member setup. See [ownership and rollback](R2A_WORKSPACE_OWNERSHIP.md).

@@ -5,6 +5,39 @@ import type { LocalSnapshot, Results, RoleRecord, SnapshotVersion } from '@/type
 // browser storage are a source of mode, identity, access tokens or profile facts.
 export const connected = document.documentElement.dataset.aurora === 'connected'
 
+export const scope = connected ? document.documentElement.dataset.scope : undefined
+const lifetime = new AbortController()
+
+function expire() {
+  if (!connected || lifetime.signal.aborted) return
+  lifetime.abort()
+  window.dispatchEvent(new Event('aurora-expired'))
+}
+
+async function validate(response: Response) {
+  if (response.status === 401 || (scope && response.headers.get('X-Workspace-Scope') !== scope)) expire()
+  if (lifetime.signal.aborted) throw new WorkspaceError(401)
+  if (!response.ok) throw new WorkspaceError(response.status)
+}
+
+export async function checkSession() {
+  if (!scope || lifetime.signal.aborted) return
+  try {
+    await validate(
+      await fetch('/api/v2/session', {
+        cache: 'no-store',
+        credentials: 'same-origin',
+        mode: 'same-origin',
+        redirect: 'error',
+        headers: { 'X-Workspace-Scope': scope },
+        signal: AbortSignal.timeout(5000),
+      }),
+    )
+  } catch {
+    expire()
+  }
+}
+
 export class WorkspaceError extends Error {
   constructor(readonly status: number) {
     super(
@@ -23,6 +56,8 @@ export async function api<T>(
   body?: object,
   signal?: AbortSignal,
 ): Promise<T> {
+  if (lifetime.signal.aborted) throw new WorkspaceError(401)
+  const headers: Record<string, string> = scope ? { 'X-Workspace-Scope': scope } : {}
   const limits = AbortSignal.timeout(body instanceof File ? 60000 : 15000)
   const response = await fetch(path.startsWith('/api/') ? path : '/api/v2/aurora' + path, {
     method,
@@ -30,22 +65,26 @@ export async function api<T>(
     credentials: 'same-origin',
     cache: 'no-store',
     redirect: 'error',
-    signal: signal ? AbortSignal.any([limits, signal]) : limits,
+    signal: AbortSignal.any([limits, lifetime.signal, ...(signal ? [signal] : [])]),
     ...(body instanceof File
       ? {
           headers: {
+            ...headers,
             'Content-Type': 'application/octet-stream',
             'X-Document-Name': encodeURIComponent(body.name),
           },
           body,
         }
       : body
-        ? { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }
-        : {}),
+        ? { headers: { ...headers, 'Content-Type': 'application/json' }, body: JSON.stringify(body) }
+        : { headers }),
   })
-  if (response.status === 401 && connected) window.dispatchEvent(new Event('aurora-expired'))
-  if (!response.ok) throw new WorkspaceError(response.status)
-  return response.json()
+  await validate(response)
+  const value = await response.json()
+  // A response can have been buffered before a change of membership.
+  if (scope) await checkSession()
+  if (lifetime.signal.aborted) throw new WorkspaceError(401)
+  return value
 }
 
 export function message(error: unknown) {

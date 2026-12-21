@@ -27,7 +27,7 @@ def binaries():
 
 
 @contextmanager
-def cluster(folder):
+def cluster(folder, port=PORT):
     import psycopg
 
     base = binaries()
@@ -35,7 +35,7 @@ def cluster(folder):
     password = secrets.token_hex(24)
     pw = folder / "pw"
     with socket.socket() as sock:
-        sock.bind(("127.0.0.1", PORT))
+        sock.bind(("127.0.0.1", port))
 
     def pg(name, *args):
         command = base / (name + ".exe" if os.name == "nt" else name)
@@ -64,7 +64,7 @@ def cluster(folder):
         "--encoding=UTF8",
     )
     pw.unlink()
-    flags = f"-p {PORT} -h 127.0.0.1 -c log_min_error_statement=panic"
+    flags = f"-p {port} -h 127.0.0.1 -c log_min_error_statement=panic"
     if os.name != "nt":
         flags += " -c unix_socket_directories=''"
     try:
@@ -73,7 +73,7 @@ def cluster(folder):
             user="phase0_test",
             password=password,
             host="127.0.0.1",
-            port=PORT,
+            port=port,
             dbname="postgres",
             connect_timeout=5,
             autocommit=True,
@@ -85,7 +85,7 @@ def cluster(folder):
                 raise ValueError("unexpected_server")
             db.execute("CREATE DATABASE careerpilot_test")
             db.execute("COMMENT ON DATABASE careerpilot_test IS 'careerpilot-phase0-disposable'")
-        yield f"postgresql+psycopg://phase0_test:{password}@127.0.0.1:{PORT}/careerpilot_test"
+        yield f"postgresql+psycopg://phase0_test:{password}@127.0.0.1:{port}/careerpilot_test"
     finally:
         if (data / "postmaster.pid").exists():
             pg("pg_ctl", "-D", data, "-w", "stop", "-m", "fast")

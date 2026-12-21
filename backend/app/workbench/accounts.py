@@ -45,6 +45,8 @@ class Accounts:
             or not user.account
             or user not in self.memberships
             or user.workspace == "operator"
+            or user.account == "operator"
+            or user.role != "member"
         ):
             raise PermissionError("unavailable")
         return fingerprint([user.account, user.workspace])
@@ -73,14 +75,21 @@ class Accounts:
         for key in keys:
             if self.scope(session) != scope:
                 raise PermissionError("session_changed")
-            yield self.read(session, "events", key)
+            item = self.read(session, "events", key)
+            if self.scope(session) != scope:
+                raise PermissionError("session_changed")
+            yield item
 
     def run(self, session, task):
         with self.lock:
+            scope = self.scope(session)
             ticket = self.read(session, "tasks", task)
-            if not ticket:
+            if not ticket or self.scope(session) != scope:
                 raise PermissionError("unavailable")
-            return self.read(session, "search", ticket["search"])
+            result = self.read(session, "search", ticket["search"])
+            if self.scope(session) != scope:
+                raise PermissionError("session_changed")
+            return result
 
     def legacy(self, session, read_operator):
         user = self.resolve(session) if self.enabled else None
@@ -163,7 +172,10 @@ class DurableAccounts(Accounts):
         for key in keys:
             if self.scope(session) != scope:
                 raise PermissionError("session_changed")
-            yield self.read(session, "events", key)
+            item = self.read(session, "events", key)
+            if self.scope(session) != scope:
+                raise PermissionError("session_changed")
+            yield item
 
     def run(self, session, task):
         scope = self.scope(session)

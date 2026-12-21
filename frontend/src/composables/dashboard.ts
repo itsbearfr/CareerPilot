@@ -1,13 +1,13 @@
 import { computed, watch } from 'vue'
 import { useQuery } from '@tanstack/vue-query'
-import { connected, loadLocal, message } from '@/api/local'
+import { connected, loadLocal, message, scope } from '@/api/local'
 import { readDemo } from '@/api/demo'
 import { useWorkspace } from '@/stores/workspace'
 
 export function useDashboard() {
   const store = useWorkspace()
   const query = useQuery({
-    queryKey: ['aurora', connected ? 'local' : 'synthetic'],
+    queryKey: ['aurora', connected ? (scope ?? 'local') : 'synthetic'],
     queryFn: ({ signal }) => (connected ? loadLocal(signal) : readDemo()),
     staleTime: connected ? 30000 : Infinity,
     refetchInterval: connected ? 60000 : false,

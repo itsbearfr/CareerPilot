@@ -239,3 +239,9 @@ Parent e41079c6d2ff59c9c3bb875d450c50fdf44d938e on careerpilot-v2. Corrected wor
 Verified locally with 1,924 Python tests including 27 R1 cases, 11 Vitest tests, 15 Playwright scenarios and two connected smoke runs. See the [R1 correctness report](R1_CORRECTNESS_REPORT.md) for evidence, limitations and rollback to the parent. Stop at R1. Workspace ownership and competing-trigger recovery remain separate P0 work.
 
 Local checkpoint subject `fix: enforce eligibility and search rules, resolve CV context and reconcile draft reviews`.
+
+## R2A / local ownership
+
+Parent 77190622952606eaaf1766f9741c4c461705ca6b on careerpilot-v2. Optional verified host with separate disposable databases and document roots. No persistent migration or additional execution authority. The affected 192 Python cases, 11 Vitest, 15 Playwright, two operator journeys and the multi-session smoke passed. See [ownership report](R2A_WORKSPACE_OWNERSHIP.md) for the isolation model, remaining host requirements and rollback. Next authorized step is local execution recovery.
+
+Checkpoint subject `fix: enforce workspace ownership across local product sessions, files and tasks`.

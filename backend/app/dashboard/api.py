@@ -95,7 +95,35 @@ def create_dashboard(
     profiles_enabled=False,
     aurora_enabled=False,
     aurora_connected=False,
+    accounts=None,
+    principal=None,
+    storage_root=None,
 ):
+    from app.dashboard.ownership import (
+        OPERATOR,
+        guarded,
+        namespace,
+        protect_transactions,
+        storage,
+        verify_database,
+    )
+
+    if accounts is not None and principal is None:
+        raise ValueError("explicit_principal_required")
+    principal = OPERATOR if principal is None else principal
+    scope = namespace(principal)
+    if accounts is not None and (production_review or campaign_factory is not None):
+        raise ValueError("disposable_workspace_required")
+    if principal != OPERATOR:
+        if (
+            accounts is None
+            or not aurora_connected
+            or not storage_root
+            or any(x is not None for x in (profile, reviews, history, assistant_config))
+            or public_discovery_enabled
+        ):
+            raise ValueError("private_workspace_configuration_required")
+        assistant_config = {"storage_root": storage(storage_root, principal)}
     if aurora_connected and not (profiles_enabled and aurora_enabled):
         raise ValueError("connected_aurora_requires_local_profiles")
     if aurora_enabled and (production_review or campaign_factory is not None):
@@ -119,6 +147,8 @@ def create_dashboard(
     with sessions.begin() as s:
         if s.scalar(text("select current_database()")) != url.database:
             raise ValueError("dashboard_database_mismatch")
+        if not production_review:
+            verify_database(s, scope)
         if production_review:
             from app.applications.production import check_database
 
@@ -148,6 +178,8 @@ def create_dashboard(
     cookie_token = secrets.token_urlsafe(32)
     expires = time.monotonic() + 12 * 3600
     origin = f"http://127.0.0.1:{port}"
+    app.state.principal = principal
+    app.state.accounts = accounts
     app.state.sessions = sessions
     app.state.public_discovery_enabled = public_discovery_enabled
     app.state.production_review = production_review
@@ -192,8 +224,10 @@ def create_dashboard(
             return JSONResponse({"detail": "loopback_host_required"}, status_code=403)
         if request.method not in {"GET", "POST", "PUT"}:
             return JSONResponse({"detail": "method_not_allowed"}, status_code=405)
-        if request.url.path.startswith("/api/v2/") and request.method != "GET" and (
-            "content-length" not in request.headers or "transfer-encoding" in request.headers
+        if (
+            request.url.path.startswith("/api/v2/")
+            and request.method != "GET"
+            and ("content-length" not in request.headers or "transfer-encoding" in request.headers)
         ):
             return JSONResponse({"detail": "bounded_request_required"}, status_code=413)
         length = request.headers.get("content-length", "0")
@@ -233,7 +267,12 @@ def create_dashboard(
                     request.headers.get("x-workspace-key", ""), scoped_key(campaign_trigger_key)
                 )
             )
-            if not machine and not workspace_machine and (not valid or time.monotonic() > expires):
+            if (
+                app.state.accounts is None
+                and not machine
+                and not workspace_machine
+                and (not valid or time.monotonic() > expires)
+            ):
                 return JSONResponse({"detail": "local_login_required"}, status_code=401)
             if production_review and not (
                 request.url.path == "/api/product"
@@ -244,7 +283,7 @@ def create_dashboard(
                 return JSONResponse(
                     {"detail": "synthetic_route_unavailable_in_production_review"}, status_code=403
                 )
-        response = await call_next(request)
+        response = await guarded(request, call_next, app.state.accounts, principal)
         response.headers.update(
             {
                 "Cache-Control": "no-store",
@@ -273,6 +312,8 @@ def create_dashboard(
     @app.post("/login")
     async def login(request: Request):
         nonlocal cookie_token, expires
+        if app.state.accounts is not None:
+            raise HTTPException(403, "host_session_required")
         if int(request.headers.get("content-length", "0")) > 1024:
             raise HTTPException(413, "login_too_large")
         body = await request.json()
@@ -302,9 +343,11 @@ def create_dashboard(
             from fastapi.responses import HTMLResponse
 
             link = '<a class="text-button" href="/api/v2/setup">My profile</a>'
-            return HTMLResponse(path.read_text("utf-8").replace(
-                '<div class="top-actions">', '<div class="top-actions">' + link, 1
-            ))
+            return HTMLResponse(
+                path.read_text("utf-8").replace(
+                    '<div class="top-actions">', '<div class="top-actions">' + link, 1
+                )
+            )
         return FileResponse(path)
 
     @app.get("/developer")
@@ -524,4 +567,5 @@ def create_dashboard(
             )
             return {"job_id": job_id, "state": queued["state"], "replayed": False}
 
+    protect_transactions(sessions, scope)
     return app

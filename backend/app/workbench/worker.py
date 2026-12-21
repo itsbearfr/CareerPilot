@@ -5,6 +5,7 @@ from contextlib import contextmanager
 from copy import deepcopy
 from datetime import datetime, timedelta
 
+from app.dashboard.ownership import task_scope
 from app.repositories.planning import state
 from app.workbench.common import clock
 from app.workbench.planner import fingerprint
@@ -92,9 +93,10 @@ def locked(sessions):
 
 
 def run(sessions, key, revision):
+    owner = task_scope()
     with locked(sessions) as local:
         task = local.get("tasks", {}).get(key)
-        if not task or task["scope"] != "operator" or task["revision"] != revision:
+        if not task or task["scope"] != owner or task["revision"] != revision:
             return "obsolete"
         attempt = claim(task, clock())
         if not attempt:
@@ -104,6 +106,8 @@ def run(sessions, key, revision):
         task = local["tasks"][key]
         if task["attempts"] != attempt or task["status"] != "working":
             return "superseded"
+        if task_scope() != owner or task["scope"] != owner or task["revision"] != revision:
+            raise PermissionError("session_changed")
         target = {"documents": "studio", "notifications": "notices", "discovery": "vacancies"}[
             task["queue"]
         ]
@@ -172,5 +176,5 @@ def install(router, app):
         if queue not in QUEUES[:3]:
             raise HTTPException(422, "unsupported_queue")
         with edit(app, body.version) as (local, s, row):
-            key = reserve(local, queue, "inventory", row.version, clock())
+            key = reserve(local, queue, "inventory", row.version, clock(), task_scope())
         return {"status": run(app.state.sessions, key, body.version)}
