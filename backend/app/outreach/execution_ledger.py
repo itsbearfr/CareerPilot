@@ -3,7 +3,7 @@
 from datetime import datetime, timedelta
 from uuid import uuid4
 
-from sqlalchemy import select, text
+from sqlalchemy import or_, select, text
 
 from app.applications.domain import digest
 from app.outreach.execution_domain import (
@@ -371,13 +371,14 @@ def accounting(s, account, now):
 
 
 def gates(s, package, approval, raw, now, authority_sessions=None, assets=None):
+    lock(s)
+    c = control(s, package.account)
+    require(not c.stopped, "emergency_stop_active")
     if approval.campaign_authority is not None:
         from app.campaigns.outreach import revalidate
 
         revalidate(s, package, approval, now, authority_sessions, assets)
     approval.bind(package, raw, now)
-    c = control(s, package.account)
-    require(not c.stopped, "emergency_stop_active")
     b = accounting(s, package.account, now)
     require(
         now.astimezone(IST).weekday() < 5 or b.get("weekday_only") is False,
@@ -404,6 +405,18 @@ def gates(s, package, approval, raw, now, authority_sessions=None, assets=None):
     return c, b
 
 
+def contact_keys(package):
+    # Existing uniqueness domains include the sender. Follow-ups additionally
+    # require the canonical parent and sequence in validate_parent.
+    def key(value):
+        parts = [package.account.casefold(), value]
+        if package.reply:
+            parts.append(package.reply)
+        return digest(parts)
+
+    return key(package.recipient.casefold()), key(package.company_domain)
+
+
 def reserve(
     s,
     package: MessagePackage,
@@ -412,6 +425,7 @@ def reserve(
     *,
     authority_sessions=None,
     assets=None,
+    chat_binding=None,
 ):
     now = now or utcnow()
     raw = mime(package, approval.operation_id, assets)
@@ -425,12 +439,29 @@ def reserve(
         require(all(old.data[k] == v for k, v in binding.items()), "operation_replay_conflict")
         return snapshot(old)
     c, b = gates(s, package, approval, raw, now, authority_sessions, assets)
+    contact_key, company_key = contact_keys(package)
     limit = 10
     if approval.campaign_authority is None:
         require(s.scalar(select(Operation.id).limit(1)) is None, "single_pilot_slot_already_used")
     else:
         from app.campaigns.outreach import revalidate
 
+        prior = s.scalar(
+            select(Operation).where(
+                Operation.account == account_key(package.account),
+                or_(Operation.contact_key == contact_key, Operation.company_key == company_key),
+            )
+        )
+        if prior:
+            existing = prior.data["approval"]
+            require(
+                prior.data["package"] == binding["package"]
+                and existing["campaign_id"] == approval.campaign_id
+                and existing.get("campaign_authority") is not None,
+                "campaign_contact_conflict",
+            )
+            # Never rebind or dispatch the original approval from a different trigger.
+            return {**snapshot(prior), "replayed_without_dispatch": True}
         limit = min(
             b.get("limit", 10), revalidate(s, package, approval, now, authority_sessions, assets)
         )
@@ -449,20 +480,12 @@ def reserve(
         if approval.campaign_authority is None
         else "campaign-" + digest([package.account, approval.operation_id])[:23],
         account=account_key(package.account),
-        # Initial enquiries keep their original company/contact unique keys. A follow-up
-        # has a separate parent+sequence namespace, validated by campaign permission.
-        # This retains one initial enquiry/company and one child per approved sequence.
-        contact_key=digest(
-            [package.account.casefold(), package.recipient.casefold(), package.reply]
-        )
-        if package.reply
-        else digest([package.account.casefold(), package.recipient.casefold()]),
-        company_key=digest([package.account.casefold(), package.company_domain, package.reply])
-        if package.reply
-        else digest([package.account.casefold(), package.company_domain]),
+        contact_key=contact_key,
+        company_key=company_key,
         status="reserved",
         data={
             **binding,
+            "chat_binding": chat_binding,
             "epoch": c.epoch,
             "day": b["day"],
             "budget_scope": b["scope"],
@@ -495,8 +518,41 @@ def status(s, operation_id):
     return snapshot(row)
 
 
+def check_dispatch(s, row, p, a, raw, now, authority_sessions, assets):
+    require(
+        row.data["package"] == p.model_dump(mode="json")
+        and row.data["approval"] == a.model_dump(mode="json")
+        and row.id == a.operation_id
+        and row.account == account_key(p.account)
+        and (row.contact_key, row.company_key) == contact_keys(p),
+        "persisted_binding_changed",
+    )
+    require(mime(p, row.id, assets) == raw, "message_changed")
+    c, b = gates(s, p, a, raw, now, authority_sessions, assets)
+    require(c.epoch == row.data["epoch"], "stale_control_epoch")
+    require(now < datetime.fromisoformat(row.data["lease_expires_at"]), "claim_lease_expired")
+    limit = b.get("limit", 10)
+    if a.campaign_authority is not None:
+        from app.campaigns.outreach import revalidate
+
+        limit = min(limit, revalidate(s, p, a, now, authority_sessions, assets))
+    require(
+        usage(s, p.account, b["day"], prospective=b["scope"] == "careerpilot_prospective_only")
+        + b["known_cp_additional"]
+        <= limit,
+        "campaign_capacity_exhausted",
+    )
+
+
 def dispatch(
-    sessions, operation_id, transport, *, clock=utcnow, authority_sessions=None, assets=None
+    sessions,
+    operation_id,
+    transport,
+    *,
+    clock=utcnow,
+    authority_sessions=None,
+    assets=None,
+    verify_chat=None,
 ):
     # Only this explicit command can dispatch. No scheduler or recover method calls it.
     with sessions() as s:
@@ -508,6 +564,10 @@ def dispatch(
         p = MessagePackage.model_validate(row.data["package"])
         a = SendApproval.model_validate(row.data["approval"])
         raw = mime(p, operation_id, assets)
+        chat = row.data.get("chat_binding")
+        if chat is not None:
+            require(callable(verify_chat), "chat_revalidation_required")
+            verify_chat(chat)
         gates(s, p, a, raw, clock(), authority_sessions, assets)
     # Refresh and independently verify account BEFORE irreversible intent.
     transport.prepare(a, p, raw)
@@ -516,36 +576,29 @@ def dispatch(
         row = s.get(Operation, operation_id)
         if row.status != "reserved":
             return snapshot(row)
-        require(
-            row.data["package"] == p.model_dump(mode="json")
-            and row.data["approval"] == a.model_dump(mode="json"),
-            "persisted_binding_changed",
-        )
-        c, b = gates(s, p, a, raw, clock(), authority_sessions, assets)
-        require(c.epoch == row.data["epoch"], "stale_control_epoch")
-        require(
-            clock() < datetime.fromisoformat(row.data["lease_expires_at"]), "claim_lease_expired"
-        )
-        require(
-            usage(s, p.account, b["day"], prospective=b["scope"] == "careerpilot_prospective_only")
-            + b["known_cp_additional"]
-            <= b.get("limit", 10),
-            "campaign_capacity_exhausted",
-        )
+        require(row.data.get("chat_binding") == chat, "chat_command_changed")
+        if chat is not None:
+            verify_chat(chat)
+        check_dispatch(s, row, p, a, raw, clock(), authority_sessions, assets)
         row.status = "dispatching"
-        dispatch_epoch = c.epoch
-        row.data = {**row.data, "began_at": clock().isoformat()}
+        intent = str(uuid4())
+        row.data = {**row.data, "began_at": clock().isoformat(), "dispatch_token": intent}
         event(s, p.account, "dispatch_intent_committed", {}, row.id, clock())
     receipt = None
+    attempted = False
     try:
-        with sessions() as s:
-            c = control(s, p.account)
-            require(not c.stopped and c.epoch == dispatch_epoch, "stopped_before_http")
-            if a.campaign_authority is not None:
-                from app.campaigns.outreach import revalidate
-
-                revalidate(s, p, a, clock(), authority_sessions, assets)
-        a.check(clock())
+        # Refresh suppression and all other gates after the intent commit.
+        # No database lock is held across a network call, so STOP remains available.
+        with sessions.begin() as s:
+            lock(s)
+            current = s.get(Operation, operation_id)
+            if current.status != "dispatching" or current.data.get("dispatch_token") != intent:
+                return snapshot(current)
+            require(current.data.get("chat_binding") == chat, "chat_command_changed")
+            if chat is not None:
+                verify_chat(chat)
+            check_dispatch(s, current, p, a, raw, clock(), authority_sessions, assets)
+        attempted = True
         receipt = transport.send(a, p, raw)
         proof = transport.verify(a, p, receipt)
         require(proof["package_sha256"] == p.fingerprint(), "acceptance_binding_mismatch")
@@ -553,16 +606,23 @@ def dispatch(
         with sessions.begin() as s:
             lock(s)
             current = s.get(Operation, operation_id)
-            if current.status == "dispatching":
+            if current.status == "dispatching" and current.data.get("dispatch_token") == intent:
                 current.status = "uncertain"
-                current.data = {**current.data, "receipt": receipt}
+                current.data = {
+                    **current.data,
+                    "receipt": receipt,
+                    "dispatch_evidence": "provider_outcome_unknown"
+                    if attempted
+                    else "stopped_before_send",
+                }
                 event(s, p.account, "acceptance_uncertain", {}, operation_id, clock())
             return snapshot(current)
     # Failure here leaves dispatching; recovery never sends again.
     with sessions.begin() as s:
         lock(s)
         current = s.get(Operation, operation_id)
-        require(current.status in {"dispatching", "uncertain"}, "result_state_conflict")
+        if current.status != "dispatching" or current.data.get("dispatch_token") != intent:
+            return snapshot(current)
         current.status = "accepted"
         current.data = {
             **current.data,

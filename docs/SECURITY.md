@@ -31,3 +31,7 @@ The workbench does not accept browser-chosen owner IDs or provider endpoints. Th
 ## R2A optional local host
 
 Use only prebound isolated disposable databases and independent storage roots for verified member sessions. The resolver must reject unknown, expired and revoked sessions. The legacy operator is explicit. Never share operator history, account-specific catalogue projections, attachments or working directories. See [ownership limits](v2/R2A_WORKSPACE_OWNERSHIP.md).
+
+## R2B dispatch and recovery
+
+Keep each sender and its suppression, STOP and budget records on the same authoritative ledger. A scheduler occurrence, model response or second request ID supplies no authority. Verify the current chat command and exact package again at dispatch. Keep separate STOP controls for applications and outreach. Expiry alone never permits another attempt. Only explicit recovery with durable proof that effects were impossible can renew a browser claim. Preserve every uncertain hold through restart and rollback. See [recovery boundaries](v2/R2B_EXECUTION_RECOVERY.md).

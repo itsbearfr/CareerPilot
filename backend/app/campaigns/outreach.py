@@ -33,7 +33,10 @@ def permission(
     recipes=None,
     assets=None,
 ):
-    from app.outreach.execution_ledger import accounting, control
+    from app.outreach.execution_ledger import accounting, control, lock
+
+    # Same order as reservation and dispatch, including in a single-database host.
+    lock(session)
 
     manifest, fence = read_authority(session, budget_id, now, authority_sessions=authority_sessions)
     require(

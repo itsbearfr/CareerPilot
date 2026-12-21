@@ -441,3 +441,7 @@ A client must not retry a mutation following a timeout. On conflict, reload and 
 ## R2A · Local authenticated workspaces
 
 The optional WorkspaceHost resolves the host-issued cp_local session and current membership before selecting a prebound dashboard. Missing or revoked sessions return 401. Conflicting workspace selectors or unavailable privileges return 403. Connected HTML on this host provides an opaque scope stamp. The client echoes it in X-Workspace-Scope and checks the same response header. GET /api/v2/session on the authenticated Aurora host returns active true for an authorized session. A stale stamp requires a fresh document. Existing single-operator clients retain their login and payloads. See [ownership evidence](R2A_WORKSPACE_OWNERSHIP.md).
+
+## R2B · Internal execution contracts
+
+There is no new public action or automatic retry endpoint. An equivalent approved campaign enquiry arriving under another trigger ID returns the original operation snapshot with `replayed_without_dispatch`. Consumers must treat this as a read of the existing outcome. A chat-bound dispatch requires the current user request and command verifier. The application worker may request `resume_pre_effect=True` only for a fenced `awaiting_reclaim` job. A normal start cannot take that job. Unknown outcomes remain held. Result publication and manual reconciliation are independently idempotent. See [execution and recovery](R2B_EXECUTION_RECOVERY.md).

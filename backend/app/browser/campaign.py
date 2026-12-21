@@ -17,7 +17,15 @@ from app.campaigns.authorization import ApplicationScope, require
 
 
 def run(
-    sessions, key, *, asset_loader, adapter, local_document=None, headed=False, browser_channel=None
+    sessions,
+    key,
+    *,
+    asset_loader,
+    adapter,
+    local_document=None,
+    headed=False,
+    browser_channel=None,
+    resume_pre_effect=False,
 ):
     from sqlalchemy import text
 
@@ -45,6 +53,7 @@ def run(
                 local_document=local_document,
                 headed=headed,
                 browser_channel=browser_channel,
+                resume_pre_effect=resume_pre_effect,
             )
         finally:
             owner.execute(
@@ -53,14 +62,24 @@ def run(
 
 
 def _run(
-    sessions, key, *, asset_loader, adapter, local_document=None, headed=False, browser_channel=None
+    sessions,
+    key,
+    *,
+    asset_loader,
+    adapter,
+    local_document=None,
+    headed=False,
+    browser_channel=None,
+    resume_pre_effect=False,
 ):
     """Internal worker entry, not an exposed dashboard mutation or scheduled consumer.
 
     asset_loader resolves an already approved hash, never a page-supplied path. Production
     cannot use local_document and local tests cannot open real network destinations.
     """
-    token = execution.start(sessions, key)
+    token = (
+        execution.reclaim(sessions, key) if resume_pre_effect else execution.start(sessions, key)
+    )
     if token is None:
         return None
     ledger_guard = execution.Guard(sessions, key, token)
@@ -151,6 +170,7 @@ def _run(
             )
             # Authorized form filling may cause employer autosave/upload POSTs. Network
             # mutation remains behind the ledger guard and the exact destination rules.
+            execution.before_fill(sessions, key, token)
             boundary.effects_enabled = True
             preview = form.fill(asset=asset, expected_asset_hash=scope.resume_sha256)
 

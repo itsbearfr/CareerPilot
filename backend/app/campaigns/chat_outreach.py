@@ -202,6 +202,32 @@ def prepare(host, request):
             connection.commit()
 
 
+def check_request(host, binding, operation_id):
+    """Recheck the exact user command. A model or a scheduled tick cannot supply it."""
+    require(
+        host.config.get("workspace_outreach_commands_enabled") is True
+        and host.config.get("monitoring_enabled") is True,
+        "chat_command_not_active",
+    )
+    with host.sessions.begin() as s:
+        data = state(s).data
+        entry = data.get("chat_outreach_requests", {}).get(binding["id"], {})
+        current = [
+            item
+            for item in data.get("outreach_candidates", [])
+            if item.get("operation_id") == operation_id
+        ]
+        require(
+            entry.get("status") == "dispatching"
+            and entry.get("actor") == "authenticated_user_chat"
+            and entry.get("request_hash") == binding["request"]
+            and operation_id in entry.get("selected_operations", [])
+            and len(current) == 1
+            and digest(current[0]) == binding["item"],
+            "chat_command_changed",
+        )
+
+
 def execute(host, request):
     # Same lock as hourly execution, and durable request intent before any external call.
     with host.sessions.kw["bind"].connect() as connection:
@@ -263,7 +289,8 @@ def execute(host, request):
                     # Existing method verifies authority, package/assets, current company history,
                     # STOP, daily reservation, opt-outs and acceptance.
                     # It never resends uncertainty.
-                    outcome = host.send_candidate(item)
+                    binding = dict(id=request.operation_id, request=fingerprint, item=digest(item))
+                    outcome = host.send_candidate({**item, "_chat_binding": binding})
                     outcomes.append(
                         {
                             "operation_id": item["operation_id"],

@@ -209,12 +209,27 @@ class OperationalHost:
         cfg = self.config
         p = MessagePackage.model_validate(item["package"])
         key = item["operation_id"]
+        chat = item.get("_chat_binding")
+
+        def verify_chat(binding):
+            from app.campaigns.chat_outreach import check_request
+
+            require(binding == chat, "chat_request_identity_conflict")
+            check_request(self, binding, key)
+
         with self.outreach_sessions.begin() as s:
             old = s.get(Operation, key)
             if old:
+                require(
+                    old.account == ledger.account_key(p.account)
+                    and old.data["package"]["recipient"] == p.recipient,
+                    "operation_replay_conflict",
+                )
                 # Even a reserved operation is never silently replayed after interruption.
                 return {**ledger.snapshot(old), "replayed_without_dispatch": True}
             require(not ledger.control(s, p.account).stopped, "outreach_stop_active")
+        if chat is not None:
+            verify_chat(chat)
         # An already recorded operation returns above: adding an attachment can never
         # reopen an old send or silently change a pending/uncertain package.
         family = cfg.get("outreach_attachment_family")
@@ -258,7 +273,16 @@ class OperationalHost:
                     authority_sessions=self.sessions,
                     assets=assets,
                 )
-                ledger.reserve(s, p, approval, authority_sessions=self.sessions, assets=assets)
+                reservation = ledger.reserve(
+                    s,
+                    p,
+                    approval,
+                    authority_sessions=self.sessions,
+                    assets=assets,
+                    chat_binding=chat,
+                )
+                if reservation.get("replayed_without_dispatch"):
+                    return reservation
             transport = ControlledGmail(
                 client,
                 lambda a, capability: load_capability(
@@ -270,6 +294,7 @@ class OperationalHost:
                 self.outreach_sessions,
                 key,
                 transport,
+                verify_chat=verify_chat,
                 authority_sessions=self.sessions,
                 assets=assets,
             )

@@ -245,3 +245,11 @@ Local checkpoint subject `fix: enforce eligibility and search rules, resolve CV 
 Parent 77190622952606eaaf1766f9741c4c461705ca6b on careerpilot-v2. Optional verified host with separate disposable databases and document roots. No persistent migration or additional execution authority. The affected 192 Python cases, 11 Vitest, 15 Playwright, two operator journeys and the multi-session smoke passed. See [ownership report](R2A_WORKSPACE_OWNERSHIP.md) for the isolation model, remaining host requirements and rollback. Next authorized step is local execution recovery.
 
 Checkpoint subject `fix: enforce workspace ownership across local product sessions, files and tasks`.
+
+## R2B / local execution and recovery
+
+Parent 9c1471686131d7ff30a6d2dc1006cd22ba5b7e93 on careerpilot-v2. Reused the existing outreach operation, application attempt, budget and outbox. Duplicate triggers share a decision. Recovery fences previous workers and holds possible effects for reconciliation. No new external execution authority or persistent migration.
+
+The final local run passed 1,963 Python tests including 27 R1, 10 R2A and 29 R2B, 11 Vitest, 15 Playwright, two connected operator journeys and the multi-session workspace smoke. The [execution report](R2B_EXECUTION_RECOVERY.md) records attempt counts, synthetic boundaries, interrupted checks and rollback. Stop after R2. R3 requires separate authorization.
+
+Checkpoint subject `fix: fence duplicate dispatch and preserve uncertain outcomes across worker recovery`.
