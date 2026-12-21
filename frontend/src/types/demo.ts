@@ -16,6 +16,8 @@ export interface Opportunity {
   responsibilities?: string[]
   publishedAt?: string | null
   boardLink?: string | null
+  upstream?: string | null
+  employerUrlProvided?: boolean
   boardLabel?: string
   boardRecorded?: boolean
   observedAt?: string | null

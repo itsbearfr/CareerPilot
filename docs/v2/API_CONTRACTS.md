@@ -459,3 +459,14 @@ All paths below are relative to `/api/v2/aurora` on the authenticated connected 
 | GET /assistant | A local recommendation turn includes roleKeys from the persisted selection. These are the same workspace keys used for bookmarks. Existing conversation and approval semantics are unchanged. |
 
 A completed refresh can return HTTP 200 with status failed. Read status and error even on HTTP 200. Success requires complete coverage. Partial results may include useful observations. A failed response never advances lastSuccess. All timestamps are UTC instants localized by Aurora. Source observation and job visibility are different measures. See [R4A evidence](R4A_DISCOVERY_REPORT.md) for counts, budgets and rollback. Existing product discovery, legacy operator routes and manual import contracts remain separate.
+
+## R4B bounded discovery
+
+A dedicated personal host can supply a single operation through `launchOperation` on a board. Submit that value unchanged to the existing refresh endpoint. A normal board still uses a client UUID. Viewing a panel, replaying an operation or reading the assistant cannot initiate retrieval. An expired or spent pilot remains closed.
+
+- `attempts` includes the robots read and failed calls. `requests` counts only listing calls. A failure has no successful catalogue coverage.
+- On normalized Greenhouse and FreeHire responses, `received`, `valid`, `skipped`, `qualifying`, `responseCoverage`, `reportedTotal` and `totalStatus` separate provider rows, successful parsing, internship selection and total evidence. Qualifying counts unique source identifiers passing the existing internship and deadline checks. Discover can apply additional local filters.
+- `status=sample` with `coverage=bounded_search` means a parsed search page. Skips produce partial status. Missing or ambiguous Greenhouse totals leave coverage unknown. Only proven complete checks advance `lastSuccess`. No omission closes a role.
+- FreeHire details expose `upstream` and `employerUrlProvided`, suppress `boardLink` and require independent employer verification. The sample does not grant application authority.
+
+See [R4B readiness](R4B_PILOT_READINESS.md) for the single-use controls and journal failure states.

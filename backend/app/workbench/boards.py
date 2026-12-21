@@ -22,6 +22,7 @@ from app.repositories.planning import PlanningState, state
 from app.services.discovery import discover
 from app.workbench.board_data import observe
 from app.workbench.common import Strict
+from app.workbench.freehire_pilot import ID as PILOT_ID
 
 
 def station(source):
@@ -37,7 +38,15 @@ class BoardAccess:
     """Server-only configuration. No runtime changes to source permissions."""
 
     def __init__(
-        self, sources, *, permitted=(), enabled=False, transport=None, cooldown=60, clock=time.time
+        self,
+        sources,
+        *,
+        permitted=(),
+        enabled=False,
+        transport=None,
+        cooldown=60,
+        clock=time.time,
+        pilot=None,
     ):
         configs = SourceFile(sources=sources).sources
         self.sources = {s.id: s.model_copy(deep=True) for s in configs}
@@ -47,6 +56,9 @@ class BoardAccess:
             type(transport) is not httpx.MockTransport or any(s.mode != "fixture" for s in configs)
         ):
             raise ValueError("fixture_transport_required")
+        self.pilot = pilot
+        if pilot and set(self.sources) != {PILOT_ID}:
+            raise ValueError("single_source_required")
         self.enabled = enabled
         self.transport = transport
         self.permitted = frozenset(permitted)
@@ -72,6 +84,19 @@ class BoardAccess:
             return "disabled"
         if source.id not in self.permitted:
             return "not_permitted"
+        if (
+            source.id != PILOT_ID
+            and self.transport is None
+            and source.adapter == "freehire"
+            and source.board == "india"
+        ):
+            return "dedicated_session_required"
+        if source.id == PILOT_ID:
+            if not self.pilot or self.cooldown != 60:
+                return "dedicated_session_required"
+            problem = self.pilot.reason(source, self.transport is not None)
+            if problem:
+                return problem
         if self.transport is None:
             if source.mode != "live" or not source.live_enabled:
                 return "disabled"
@@ -104,14 +129,18 @@ def summary(source, access, data):
         "http_451",
         "unapproved_or_blocked_public_source",
         "public_get_only",
+        "journal_review_required",
     }:
         blocked = blocked or "source_access_blocked"
+    if last and access.pilot:
+        blocked = blocked or "pilot_spent"
     busy = last.get("status") == "running" and last["until"] > now
     expired = last.get("status") == "running" and not busy
     due = data.get("next", 0)
     status = "interrupted" if expired else last.get("status", "never_checked")
     return dict(
         id=source.id,
+        launchOperation=access.pilot.operation if access.pilot else None,
         company=source.company,
         board=source.board,
         region=source.region,
@@ -144,7 +173,11 @@ def action_key(body):
 
 
 def binding(app, source):
-    return digest([namespace(app.state.principal), source.model_dump(), app.state.boards.cooldown])
+    access = app.state.boards
+    values = [namespace(app.state.principal), source.model_dump(), access.cooldown]
+    if access.pilot:
+        values.extend([access.pilot.owner, access.pilot.fingerprint])
+    return digest(values)
 
 
 def check(app, source, fingerprint):
@@ -154,6 +187,7 @@ def check(app, source, fingerprint):
         not access
         or access.sources.get(source.id) != source
         or access.reason(source)
+        or (access.pilot and access.pilot.owner != namespace(app.state.principal))
         or binding(app, source) != fingerprint
     ):
         raise HTTPException(409, "board_access_changed")
@@ -162,6 +196,8 @@ def check(app, source, fingerprint):
 def reserve(app, body, source):
     access = app.state.boards
     now = access.clock()
+    if access.pilot and body.operation != access.pilot.operation:
+        raise HTTPException(409, "pilot_operation_required")
     fingerprint = binding(app, source)
     with app.state.sessions.begin() as s:
         check(app, source, fingerprint)
@@ -225,7 +261,7 @@ def execute(app, body, source, lease):
             current_lease(s, app, body, source, lease)
 
     directory = app.state.assistant.root / "board-reads" / slot(source)
-    reader = BoardRead(access, settings, directory, verify)
+    reader = BoardRead(access, settings, directory, verify, started=lease["started"])
     result = {}
 
     def finish(s, run_id, batch, counts, error):
@@ -233,12 +269,25 @@ def execute(app, body, source, lease):
         current = current_lease(s, app, body, source, lease)
         payload = deepcopy(current.data)
         evidence = counts.get("source_evidence", {})
-        coverage = evidence.get("coverage", "unknown")
+        coverage = "unknown" if error else evidence.get("coverage", "unknown")
         now = access.clock()
         delay = max(access.cooldown, min(31536000, evidence.get("retrySeconds", 0)))
+        bounded = coverage == "bounded_search"
+        status = (
+            "failed"
+            if error
+            else (
+                "sample"
+                if bounded and not batch.skipped
+                else "partial"
+                if coverage != "complete"
+                else "succeeded"
+            )
+        )
         result.update(
+            attempts=reader.attempts,
             run=run_id,
-            status="failed" if error else "partial" if coverage != "complete" else "succeeded",
+            status=status,
             coverage=coverage,
             requests=reader.requests,
             failed=int(bool(error)),
@@ -251,6 +300,14 @@ def execute(app, body, source, lease):
                 existing=counts["updated"],
                 **{k: v for k, v in changes.items() if isinstance(v, int)},
             )
+            if source.adapter in {"greenhouse", "freehire"}:
+                result.update(
+                    valid=len(batch.jobs),
+                    reportedTotal=evidence.get("reported_total"),
+                    totalStatus=evidence.get("total_status", "unknown"),
+                    responseCoverage="partial" if batch.skipped else "parsed",
+                    qualifying=len({j.external_id for j in batch.jobs}) - changes["filtered"],
+                )
             if coverage == "complete":
                 payload["success"] = now
         else:
@@ -264,7 +321,7 @@ def execute(app, body, source, lease):
         current.data = {**payload, "next": now + delay, "last": last}
         s.get(PlanningState, action_key(body)).data = last
         warnings = set(plan.data.get("boardWarnings", []))
-        if result["status"] == "succeeded":
+        if result["status"] in {"succeeded", "sample"}:
             warnings.discard(source.id)
         else:
             warnings.add(source.id)
@@ -285,6 +342,8 @@ def install(router, app):
         access = app.state.boards
         if not access:
             return dict(boards=[], notifications=[])
+        if access.pilot and access.pilot.owner != namespace(app.state.principal):
+            raise HTTPException(403, "pilot_owner_changed")
         with app.state.sessions() as s:
             keys = [slot(source) for source in access.sources.values()]
             rows = {

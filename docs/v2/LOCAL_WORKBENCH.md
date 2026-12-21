@@ -137,3 +137,16 @@ To run the connected verification separately with the same built assets, stop th
 ```powershell
 & .\.venv\Scripts\python.exe scripts\board_smoke.py
 ```
+
+## FreeHire India preparation
+
+The regular workbench has no personal search grant. For local verification on the prepared Windows host, use the built frontend, installed Chrome and the existing disposable database harness.
+
+```powershell
+& .\.venv\Scripts\python.exe .\scripts\freehire_pilot.py --describe
+& .\.venv\Scripts\python.exe .\scripts\freehire_pilot.py --rehearse
+```
+
+The first command prints the review, URLs, fingerprint and receipt status without issuing a request. The second runs synthetic isolated Aurora journeys with in-memory HTTP responses. Neither consumes the personal operation. The existing `--recorded-boards` demonstration remains separate.
+
+A personal launch needs a separate decision for the exact operation in [R4B readiness](R4B_PILOT_READINESS.md). Do not reuse approval after any scope change. Stop on a spent receipt, uncertain outcome or missing evidence. Leave the receipt intact.

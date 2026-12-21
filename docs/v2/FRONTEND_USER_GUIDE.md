@@ -59,3 +59,9 @@ Open [Demo](http://127.0.0.1:4185/v2/). Demo bookmarks and conversations reset o
 ### Discover employer boards
 
 On the connected workbench, open **Discover → Sources** to inspect available boards, eligibility, last attempt, last full check and the next permitted refresh. Choose a board and press **Refresh now**. Use **Cancel refresh** to discard a pending result. Saved roles can retain historical information after closure. Open **Watched vacancies** for recent local notices and **Watchlist and source review** for company watches or reviewed imports. No page visit requests a board. **Recorded · offline** identifies synthetic observations. See the [local source setup](LOCAL_WORKBENCH.md) and [evidence matrix](R4A_DISCOVERY_REPORT.md).
+
+## Reading a personal search sample
+
+In the dedicated FreeHire India session, Discover opens Sources. **Refresh now** starts the one permitted check. Loading, viewing and saving never start another check. The status includes the policy attempt. A full page or a provider total can still describe a sample. The last full check only changes after complete coverage.
+
+Compare valid rows with qualifying internships before applying additional Discover filters. Verify leads with the original employer independently. FreeHire links and tracking redirects are unavailable in this session. A failed or interrupted check can leave older records visible. Review freshness and stop if local evidence could not be saved. Close the private window when finished. The launcher discards the workspace.

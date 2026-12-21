@@ -12,6 +12,7 @@ from app.adapters.base import SourceError
 from app.adapters.registry import AdapterRegistry
 from app.adapters.standing import PublicRun
 from app.browser.inspection import InspectionBlocked
+from app.workbench.freehire_pilot import ROBOTS, SEARCH
 
 
 def retry_seconds(header):
@@ -26,7 +27,10 @@ def retry_seconds(header):
 
 
 class BoardRead:
-    def __init__(self, access, settings, directory, verify):
+    def __init__(self, access, settings, directory, verify, *, started=None):
+        self.started = started
+        self.attempts = 0
+        self.journal = None
         self.access, self.settings, self.directory, self.verify = (
             access,
             settings,
@@ -78,7 +82,31 @@ class BoardRead:
             return bytes(body), mime
 
     def fetch(self, source):
-        self.deadline = self.clock() + source.max_run_seconds
+        try:
+            return self._fetch(source)
+        except OSError:
+            problem = "journal_review_required" if self.attempts else "journal_unavailable"
+            raise SourceError(
+                problem,
+                dict(
+                    journal=self.journal,
+                    attempts=self.attempts,
+                    requests=self.requests,
+                    recorded=bool(self.access.transport),
+                ),
+            ) from None
+
+    def _fetch(self, source):
+        start = self.access.clock() if self.started is None else self.started
+        self.deadline = self.clock() + source.max_run_seconds - max(0, self.access.clock() - start)
+        root = self.directory.parent.parent
+        journal_root = root / "br"
+        if (
+            self.directory.resolve() != root.resolve() / "board-reads" / self.directory.name
+            or journal_root.resolve() != root.resolve() / "br"
+            or (self.directory / "access_blocks.json").is_symlink()
+        ):
+            raise OSError("unsafe_journal_directory")
         self.limit = min(source.max_response_bytes, 2097152)
         # Recorded sources exercise the request-building branch but every durable
         # identity and run remains a fixture. Never substitute a real transport.
@@ -91,12 +119,21 @@ class BoardRead:
             self.directory,
             [source],
             authority="recorded_local" if self.access.transport else "explicit_board_read",
+            journal_root=journal_root,
+            strict_policy=bool(self.access.pilot),
             min_interval=source.min_interval_seconds,
             max_bytes=self.limit,
             fetch=self.recorded if self.access.transport else None,
             clock=self.clock,
             sleep=self.sleep,
         )
+        self.journal = run.data["id"]
+        if self.access.pilot:
+            if run.allowed != {SEARCH} or run.policies != {ROBOTS}:
+                raise SourceError("pilot_scope_changed")
+            run.data.update(limit=2, per_host_limit=2, operation=self.access.pilot.operation)
+        # Test a second atomic replacement before allowing any transport.
+        run.save()
         raw = run.fetch
 
         def bounded(url, timeout):
@@ -105,12 +142,20 @@ class BoardRead:
             if remaining <= 0:
                 self.failure = "source_time_budget"
                 raise SourceError(self.failure)
+            if self.access.pilot:
+                if self.attempts >= 2 or url != (ROBOTS, SEARCH)[self.attempts]:
+                    self.failure = "request_budget"
+                    raise SourceError(self.failure)
+                if remaining < source.timeout_seconds:
+                    self.failure = "source_time_budget"
+                    raise SourceError(self.failure)
             if url in run.allowed:
                 if self.requests >= source.max_requests:
                     self.failure = "request_budget"
                     raise SourceError(self.failure)
                 self.requests += 1
             try:
+                self.attempts += 1
                 content, mime = raw(url, min(timeout, source.timeout_seconds, remaining))
                 if self.clock() >= self.deadline:
                     raise SourceError("source_time_budget")
@@ -159,8 +204,7 @@ class BoardRead:
                     ):
                         raise SourceError("invalid_job_link")
             evidence = batch.evidence
-            if source.adapter == "greenhouse":
-                evidence["coverage"] = "incomplete" if batch.skipped else "complete"
+            evidence["attempts"] = self.attempts
             evidence.update(
                 journal=run.data["id"],
                 requests=self.requests,
@@ -188,5 +232,6 @@ class BoardRead:
                 bytes=self.size,
                 recorded=bool(self.access.transport),
                 retrySeconds=self.retry,
+                attempts=self.attempts,
             )
             raise SourceError(code, evidence) from None

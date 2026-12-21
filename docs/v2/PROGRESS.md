@@ -269,3 +269,9 @@ Parent `533a7663e1d59c5366fa0d97af70f45ff28ab65f`. Discover now offers scoped ma
 Full Python verification retained 1,981 R3 identities and added 21, all passing. Frontend verification covered 11 unit cases, 15 existing browser scenarios and four additional recorded journeys. The 10,000-record core repeat took 2.062 seconds median and 122 SQL calls. The separate one-board connected repeat took 3.527 seconds. No live provider or recurring operation. Stop at R4A.
 
 Checkpoint subject `feat: connect manual employer board discovery to Aurora with workspace-bound refreshes`.
+
+## R4B preparation · 22 December 2026
+
+[FreeHire India readiness and offline evidence](R4B_PILOT_READINESS.md) records the coverage and Windows journal fixes and the dedicated single-use launcher. No personal read has been approved or attempted. Standing configuration is unchanged. Enterpret remains pending. R5 has not started.
+
+Checkpoint subject `feat: prepare a single-use personal FreeHire India search and harden discovery evidence`.

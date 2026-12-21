@@ -120,6 +120,14 @@ def install(router, app, overview, catalogue):
                         raise HTTPException(422, "title_required")
                     data.setdefault("aurora_titles", {})[body.thread] = body.text.strip()
                 else:
+                    access = getattr(app.state, "boards", None)
+                    pilot_status = None
+                    if access and access.pilot:
+                        from app.repositories.planning import PlanningState
+                        from app.workbench.boards import PILOT_ID, slot
+
+                        board = s.get(PlanningState, slot(access.sources[PILOT_ID]))
+                        pilot_status = board.data["last"]["status"] if board else "never checked"
                     answer = read_answer(
                         body,
                         view,
@@ -127,6 +135,7 @@ def install(router, app, overview, catalogue):
                         snapshot,
                         data,
                         row.data.get("workbench", {}),
+                        pilot_status=pilot_status,
                     )
                     data["chat"] = [
                         *data.get("chat", []),
@@ -141,7 +150,7 @@ def install(router, app, overview, catalogue):
             return {"version": row.version, "external_action": False}
 
 
-def read_answer(body, view, catalog, overview, assistant, local=None):
+def read_answer(body, view, catalog, overview, assistant, local=None, *, pilot_status=None):
     q = body.text.strip()
     if not q:
         raise HTTPException(422, "empty_question")
@@ -157,6 +166,13 @@ def read_answer(body, view, catalog, overview, assistant, local=None):
     )
 
     def reply(text, kind="Information", rows=None, source="Local workspace"):
+        if pilot_status:
+            text += f" FreeHire search {pilot_status}. Any results are a sample."
+            text += " Verify leads with the employer."
+            source = "Local workspace · FreeHire"
+        elif (kind == "Recommendation" or job) and any(j.get("aggregator") for j in catalog):
+            text += " FreeHire results are a search sample. Verify each lead with the employer."
+            source = "Local listings · FreeHire sample"
         return {
             **answer,
             "text": text,
@@ -210,6 +226,8 @@ def read_answer(body, view, catalog, overview, assistant, local=None):
         if response:
             return response
     if "draft" in lower or "enquiry" in lower:
+        if job and job.get("aggregator"):
+            return reply("Verify the original employer and application route first.", "Blocked")
         if job and (job.get("route") == "portal_only" or job.get("stale")):
             return reply("Verify this opportunity through its official portal.", "Blocked")
         if not job:

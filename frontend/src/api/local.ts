@@ -23,16 +23,17 @@ async function validate(response: Response) {
 export async function checkSession() {
   if (!scope || lifetime.signal.aborted) return
   try {
-    await validate(
-      await fetch('/api/v2/session', {
-        cache: 'no-store',
-        credentials: 'same-origin',
-        mode: 'same-origin',
-        redirect: 'error',
-        headers: { 'X-Workspace-Scope': scope },
-        signal: AbortSignal.timeout(5000),
-      }),
-    )
+    const response = await fetch('/api/v2/session', {
+      cache: 'no-store',
+      credentials: 'same-origin',
+      mode: 'same-origin',
+      redirect: 'error',
+      headers: { 'X-Workspace-Scope': scope },
+      signal: AbortSignal.timeout(5000),
+    })
+    await validate(response)
+    // Finish the small loopback response before the next workspace request.
+    await response.arrayBuffer()
   } catch {
     expire()
   }

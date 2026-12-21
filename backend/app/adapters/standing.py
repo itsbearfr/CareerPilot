@@ -55,7 +55,10 @@ class PublicRun:
         authority="final_product_standing_public_read",
         min_interval=3,
         max_bytes=2097152,
+        journal_root=None,
+        strict_policy=False,
     ):
+        self.strict_policy = strict_policy
         self.min_interval = max(3, min_interval)
         self.clock, self.sleep, self.start = clock, sleep, clock()
         self.allowed = {url for source in sources for url in urls_for(source)}
@@ -67,9 +70,14 @@ class PublicRun:
         }
         self.policies = {"https://" + urlsplit(u).netloc + "/robots.txt" for u in self.allowed}
         self.block_path = Path(directory) / "access_blocks.json"
-        self.blocks = (
-            json.loads(self.block_path.read_text("utf-8")) if self.block_path.exists() else {}
-        )
+        try:
+            self.blocks = json.loads(self.block_path.read_text("utf-8"))
+        except FileNotFoundError:
+            self.blocks = {}
+        except ValueError:
+            raise OSError("invalid_denial_record") from None
+        if not isinstance(self.blocks, dict):
+            raise OSError("invalid_denial_record")
         self.counts, self.last, self.policy, self.denied = Counter(), {}, {}, set()
         self.data = {
             "id": str(uuid4()),
@@ -82,6 +90,20 @@ class PublicRun:
             "results": [],
         }
         self.path = Path(directory) / self.data["id"] / "journal.json"
+        if journal_root is not None:
+            # Short file under the same private owner. Keep access_blocks at its old path.
+            self.path = Path(journal_root) / (self.data["id"] + ".json")
+            if os.name == "nt" and (
+                max(len(str(self.path)), len(str(self.block_path))) >= 260
+                or len(str(self.block_path.parent)) >= 248
+            ):
+                raise OSError("journal_path_too_long")
+            if (
+                self.block_path.with_suffix(".tmp").exists()
+                or self.block_path.with_suffix(".tmp").is_symlink()
+            ):
+                raise OSError("incomplete_denial_record")
+            self.block_path.parent.mkdir(parents=True, exist_ok=True)
         self.path.parent.mkdir(parents=True, exist_ok=True)
         namespace = dict(vars(passive))
         namespace.update(
@@ -108,8 +130,8 @@ class PublicRun:
         if url not in self.allowed | self.policies or url in self.denied or url in self.blocks:
             raise SourceError("unapproved_or_blocked_public_source")
         if (
-            len(self.data["requests"]) >= 150
-            or self.counts[host] >= 20
+            len(self.data["requests"]) >= min(self.data["limit"], 150)
+            or self.counts[host] >= min(20, self.data["per_host_limit"])
             or self.clock() - self.start > 600
         ):
             raise SourceError("public_run_budget_exhausted")
@@ -156,7 +178,14 @@ class PublicRun:
         host = urlsplit(url).netloc
         if host not in self.policy:
             self.policy[host] = self.get("https://" + host + "/robots.txt")[0]
-        permitted, interval = robots_policy(self.policy[host], url)
+        if self.strict_policy:
+            self.last[host] = self.clock()
+            try:
+                permitted, interval = robots_policy(self.policy[host], url, require_rules=True)
+            except (ValueError, UnicodeError, passive.InspectionBlocked):
+                raise SourceError("policy_inconclusive") from None
+        else:
+            permitted, interval = robots_policy(self.policy[host], url)
         if not permitted:
             self.block(url, "robots_disallowed")
             raise SourceError("robots_disallowed")

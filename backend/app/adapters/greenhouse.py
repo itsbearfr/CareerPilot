@@ -57,7 +57,15 @@ def normalize(payload: object, source: SourceConfig) -> FetchResult:
     # silently recording an incomplete board as a successful full fetch.
     raw_jobs = payload["jobs"]
     total = payload.get("meta", {}).get("total") if isinstance(payload.get("meta"), dict) else None
-    if total is not None and total != len(raw_jobs):
+    meta = payload.get("meta")
+    exact = (
+        type(total) is int
+        and total >= 0
+        and isinstance(meta, dict)
+        and set(meta) == {"total"}
+        and set(payload) == {"jobs", "meta"}
+    )
+    if exact and total != len(raw_jobs):
         raise SourceError("incomplete_payload")
     jobs = []
     skipped = 0
@@ -87,7 +95,16 @@ def normalize(payload: object, source: SourceConfig) -> FetchResult:
             skipped += 1
     if raw_jobs and not jobs:
         raise SourceError("all_records_invalid")
-    return FetchResult(jobs=jobs, received=len(raw_jobs), skipped=skipped)
+    return FetchResult(
+        jobs=jobs,
+        received=len(raw_jobs),
+        skipped=skipped,
+        evidence={
+            "coverage": "incomplete" if skipped else "complete" if exact else "unknown",
+            "reported_total": total if exact else None,
+            "total_status": "exact" if exact else "unconfirmed",
+        },
+    )
 
 
 class GreenhouseAdapter:

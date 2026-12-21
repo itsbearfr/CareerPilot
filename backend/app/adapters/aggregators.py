@@ -113,7 +113,7 @@ class AggregatorAdapter:
             "requests": 0,
             "licence": "personal_noncommercial_only",
         }
-        jobs, received, skipped = [], 0, 0
+        jobs, received, skipped, invalid = [], 0, 0, 0
         began = time.monotonic()
         for url in urls(source):
             if time.monotonic() - began > source.max_run_seconds:
@@ -136,17 +136,35 @@ class AggregatorAdapter:
                 import json
 
                 payload = json.loads(body)
-            if not isinstance(payload.get("data"), list) or payload.get("meta", {}).get(
-                "ignored_params"
+            if (
+                not isinstance(payload, dict)
+                or not isinstance(payload.get("data"), list)
+                or not isinstance(payload.get("meta", {}), dict)
+                or payload.get("meta", {}).get("ignored_params")
+                or payload.get("ignored_params")
             ):
                 raise SourceError("aggregator_schema_or_filter_mismatch", evidence)
             rows = payload["data"]
             if len(rows) > source.page_size:
                 raise SourceError("aggregator_page_limit", evidence)
-            evidence["reported_total"] = payload.get("meta", {}).get("total")
+            meta = payload.get("meta", {})
+            total = meta.get("total")
+            numeric = type(total) is int and 0 <= total <= 9007199254740991
+            evidence["reported_total"] = total if numeric else None
+            evidence["total_status"] = (
+                "unknown"
+                if not numeric
+                else "inconsistent"
+                if total < received + len(rows)
+                else "unconfirmed"
+                if set(meta) != {"total"}
+                else "reported"
+            )
             for row in rows:
                 received += 1
                 try:
+                    if not isinstance(row, dict):
+                        raise ValueError("invalid_record")
                     job = normalize(row, source, datetime.now(UTC))
                     evidence["records"][job.external_id] = job.source_metadata
                     if row.get("closed_at"):
@@ -155,8 +173,11 @@ class AggregatorAdapter:
                         skipped += 1
                     else:
                         jobs.append(job)
-                except (ValueError, TypeError, KeyError):
+                except (ValueError, TypeError, KeyError, AttributeError):
+                    invalid += 1
                     skipped += 1
             if len(rows) < source.page_size:
                 break
+        if received and invalid == received:
+            raise SourceError("all_records_invalid", evidence)
         return FetchResult(jobs, received, skipped, evidence)

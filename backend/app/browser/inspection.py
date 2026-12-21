@@ -145,17 +145,28 @@ def fetch(url, timeout):
         terminate()
 
 
-def robots_policy(body, url):
+def robots_policy(body, url, *, require_rules=False):
     """Conservative robots matching, including wildcards/$ and longest matching rules."""
     text = body.decode("utf-8-sig", errors="strict")
     need("<html" not in text.lower() and "<!doctype" not in text.lower(), "invalid_robots")
     groups, agents, rules, delay, rate, has_rules = [], [], [], 0.0, 0.0, False
     for line in [*text.splitlines(), "User-agent: __end__"]:
         line = line.split("#", 1)[0].strip()
+        if require_rules and line:
+            need(
+                ":" in line
+                and line.split(":", 1)[0].strip().lower()
+                in {"user-agent", "allow", "disallow", "crawl-delay", "request-rate", "sitemap"},
+                "policy_inconclusive",
+            )
         if not line or ":" not in line:
             continue
         key, value = (s.strip() for s in line.split(":", 1))
         key = key.lower()
+        if require_rules and key not in {"user-agent", "sitemap"}:
+            need(bool(agents), "policy_inconclusive")
+        if require_rules and key == "user-agent":
+            need(bool(value), "policy_inconclusive")
         if key == "user-agent":
             if has_rules:
                 groups.append((agents, rules, delay, rate))
@@ -184,14 +195,23 @@ def robots_policy(body, url):
             selected, best = [], specificity
         if specificity == best and best >= 0:
             selected.append((rules, delay, rate))
+    if require_rules:
+        need(bool(selected) and any(rules for rules, _, _ in selected), "policy_inconclusive")
     matches, interval = [], 10.0
     path = urlsplit(url).path
+    if require_rules and urlsplit(url).query:
+        path += "?" + urlsplit(url).query
     for rules, delay, rate in selected:
         interval = max(interval, delay, rate)
         for permit, pattern in rules:
             terminal = pattern.endswith("$")
             expression = re.escape(pattern[:-1] if terminal else pattern).replace(r"\*", ".*")
-            if re.match("^" + expression + ("$" if terminal else ""), path):
+            if require_rules:
+                need(pattern.count("*") <= 1 and len(pattern) <= 1024, "policy_inconclusive")
+            matcher = re.compile("^" + expression + ("$" if terminal else ""))
+            if matcher.match(path) or (
+                require_rules and not permit and matcher.match(urlsplit(url).path)
+            ):
                 matches.append((len(pattern.replace("*", "").rstrip("$")), permit))
     return (not matches or max(matches)[1]), interval
 

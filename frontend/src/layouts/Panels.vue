@@ -122,6 +122,11 @@ function reset() {
           <button class="text-action" @click="store.open('assistant', role)">
             Ask about this opportunity
           </button>
+          <p v-if="role.employerUrlProvided !== undefined">
+            FreeHire sample · {{ role.upstream || 'Upstream source unspecified' }} ·
+            {{ role.employerUrlProvided ? 'Employer URL unverified' : 'No employer URL supplied' }}.
+            Verify with the employer before applying.
+          </p>
           <p v-if="role.boardLabel">
             {{ role.boardLabel }} · {{ role.boardRecorded ? 'Recorded · offline' : 'Public listing' }} ·
             Published

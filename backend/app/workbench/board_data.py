@@ -92,6 +92,8 @@ def observe(s, plan, data, source, batch, counts, now):
             link=public_link(job),
             url=previous["url"] if previous else raw["application_url"],
             pay=meta.get("compensation"),
+            upstream=meta.get("original_source") if job.source == "freehire" else None,
+            original=bool(meta.get("original_application_url")),
             company=job.company,
         )
         if not relevant(raw) or (
@@ -208,6 +210,16 @@ def project(s, access, base):
             source_label=source.id,
             stipend=pay if isinstance(pay, str) else None,
         )
+        if job.source == "freehire":
+            if not relevant(item):
+                continue
+            origin = record.get("upstream")
+            item.update(
+                route="unverified",
+                aggregator=True,
+                original_available=record.get("original", False),
+                upstream=origin[:100] if isinstance(origin, str) else None,
+            )
         group = entries.setdefault(record["alias"], [])
         group.append(item)
     result = []

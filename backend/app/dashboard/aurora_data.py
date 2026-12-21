@@ -254,13 +254,22 @@ def opportunities(catalog, data, view, now, query, filters, statuses):
                     dict(
                         boardLabel=j["source_label"],
                         boardRecorded=j["is_fixture"],
-                        boardLink=j.get("source_link"),
+                        boardLink=None if j.get("aggregator") else j.get("source_link"),
                         publishedAt=j.get("posted_at"),
                     )
                     if j.get("source_label")
                     else {}
                 ),
                 **details(j, match, query.track, now),
+                **(
+                    dict(
+                        route="FreeHire lead · verify with employer",
+                        upstream=j.get("upstream"),
+                        employerUrlProvided=j["original_available"],
+                    )
+                    if j.get("aggregator")
+                    else {}
+                ),
             }
         )
     page = {"items": items, "total": result.total, "page": result.page, "pages": result.pages}

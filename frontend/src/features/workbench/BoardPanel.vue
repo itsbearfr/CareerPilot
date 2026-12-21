@@ -9,6 +9,12 @@ const props = defineProps<{ timezone: string; configured: boolean; warnings: num
 type Outcome = {
   status: string
   received?: number
+  attempts?: number
+  valid?: number
+  qualifying?: number
+  totalStatus?: string
+  reportedTotal?: number | null
+  responseCoverage?: string
   inserted?: number
   existing?: number
   changed?: number
@@ -39,6 +45,7 @@ type Board = {
   coverage: string
   outcome: Outcome | null
   operation: string | null
+  launchOperation?: string | null
 }
 type BoardList = {
   boards: Board[]
@@ -78,7 +85,14 @@ const date = (v: string | null) =>
   v ? stamp(v, props.timezone, { dateStyle: 'medium', timeStyle: 'medium' }) : '—'
 const readable = (v: string) => v.replaceAll('_', ' ')
 const reasons: Record<string, string> = {
-  http_429: 'Rate limited. Wait until the next allowed refresh.',
+  http_429: 'Rate limited. Retrieval stopped.',
+  pilot_scope_changed: 'The reviewed search has changed. A new review is required.',
+  policy_inconclusive: 'The read policy could not be established.',
+  journal_unavailable: 'No request sent. Check that the private workspace path is short and writable.',
+  journal_review_required:
+    'Journal update failed. A request may have started. Stop and review the local evidence.',
+  aggregator_schema_or_filter_mismatch:
+    'The provider response or applied filters could not be verified.',
   source_timeout: 'The board timed out.',
   source_time_budget: 'The time limit was reached.',
   incomplete_payload: 'The reported total did not match the response.',
@@ -110,7 +124,7 @@ async function invalidate() {
 }
 async function refresh(board: Board) {
   if (pending.value || !board.canRefresh) return
-  const id = window.crypto.randomUUID()
+  const id = board.launchOperation ?? window.crypto.randomUUID()
   pending.value = board.id
   operation.value = id
   feedback.value = 'Checking ' + board.company + '… Earlier results remain available.'
@@ -120,7 +134,7 @@ async function refresh(board: Board) {
     feedback.value = board.company + ' · ' + readable(result.status)
   } catch (e) {
     feedback.value = ''
-    issue.value = message(e) + ' Check the board status before trying again.'
+    issue.value = message(e) + ' Check the board status.'
   } finally {
     await invalidate()
     pending.value = ''
@@ -181,12 +195,30 @@ function resetFeedback() {
         <div class="board-heading">
           <strong>{{ active.provider }} / {{ active.board }} · {{ active.region }}</strong>
           <span class="chip">{{
-            active.mode === 'recorded' ? 'Recorded · offline' : 'Configured · live unverified'
+            active.mode === 'recorded'
+              ? 'Recorded · offline'
+              : active.launchOperation
+                ? 'Personal · one use'
+                : 'Configured · live unverified'
           }}</span>
         </div>
         <p class="hint">
-          {{ active.permitted ? 'Permitted for this workspace' : 'Unavailable' }} ·
-          {{ readable(active.status) }} · {{ active.coverage }} coverage
+          {{
+            active.reason === 'pilot_spent'
+              ? 'One-use search closed'
+              : active.permitted
+                ? 'Permitted for this workspace'
+                : 'Unavailable'
+          }}
+          · {{ readable(active.status) }} · {{ readable(active.coverage) }} coverage
+        </p>
+        <p v-if="active.launchOperation">
+          FreeHire India · One private search sample of up to 25 results. The catalogue may contain more.
+          Verify each lead with the employer. Refresh checks robots first, then reads at most one page.
+        </p>
+        <p v-if="active.outcome?.attempts !== undefined" class="hint">
+          {{ active.outcome.attempts }} HTTP attempts including policy
+          {{ active.mode === 'recorded' ? '· simulated' : '' }}
         </p>
         <dl class="timings">
           <div>
@@ -224,6 +256,17 @@ function resetFeedback() {
             >{{ active.outcome.received }} received · {{ active.outcome.inserted }} inserted ·
             {{ active.outcome.existing }} existing</strong
           >
+          <p v-if="active.outcome.valid !== undefined">
+            {{ active.outcome.valid }} valid · {{ active.outcome.qualifying }} qualifying
+            {{ active.outcome.qualifying === 1 ? 'internship' : 'internships' }} ·
+            {{ active.outcome.responseCoverage }} response
+          </p>
+          <p v-if="active.outcome.totalStatus">
+            Provider total {{ active.outcome.reportedTotal ?? 'unknown' }}
+            <template v-if="active.outcome.reportedTotal != null"
+              >({{ active.outcome.totalStatus }})</template
+            >
+          </p>
           <p>
             {{ active.outcome.changed }} changed · {{ active.outcome.unchanged }} unchanged ·
             {{ active.outcome.skipped }} skipped · {{ active.outcome.closed }} closed ·
@@ -254,7 +297,9 @@ function resetFeedback() {
           <button v-if="active.status === 'interrupted' || issue" @click="refetch()">
             Check status
           </button>
-          <span v-if="active.reason">{{ reason(active.reason) }}</span>
+          <span v-if="active.reason && active.reason !== 'pilot_spent'">{{
+            reason(active.reason)
+          }}</span>
         </div>
       </div>
       <p v-else>No configured boards. Use the reviewed import below.</p>
