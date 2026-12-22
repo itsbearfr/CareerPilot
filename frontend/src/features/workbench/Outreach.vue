@@ -378,6 +378,10 @@ function back(d: Draft) {
                 </option>
               </select></label
             >
+            <p v-if="saved && form.document !== (saved.attachment?.sha256 || '')" role="status">
+              Attachment changed. Saving clears the previous approval. Revalidate and review the new
+              package.
+            </p>
             <p v-if="preview.attachment && !changed">
               CV v{{ preview.attachment.version }} · {{ preview.attachment.size_bytes }} bytes · SHA-256
               {{ preview.attachment.sha256 }}

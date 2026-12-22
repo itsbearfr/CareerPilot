@@ -202,3 +202,7 @@ Local evidence review verified on two synthetic layouts. Repository transport re
 ## R8B · [Résumé Studio](R8B_TAILORING.md)
 
 Constrained local wording, project and skill order, review controls and version recovery verified with synthetic data. No hosted model or ATS prediction.
+
+## R8C · [Résumé Studio](R8C_EXPORTS_AND_HANDOFF.md)
+
+Local, verified on fictional data. Saved versions export as PDF, DOCX, plain text and XeLaTeX. Exact attachment history requires retained package evidence. Changing an editable R7 attachment requires another review. PDF and compiled XeLaTeX were visually checked. DOCX structure and links passed, Word layout is unverified. Object storage was exercised only with a recorder. CAREERPILOT_AURORA_STUDIO=0 keeps historical access and turns off new generation.

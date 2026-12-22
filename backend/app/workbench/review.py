@@ -302,6 +302,24 @@ def render(app, s, data, view, req, old=None):
     attachment = None
     if req.document:
         attachment, _ = original(app, data, view, req.document)
+        # A registered Studio copy is historical after its evidence changes.
+        from app.workbench import tailoring
+
+        studio = [
+            v
+            for v in local.get("studioExports", {}).values()
+            if v["files"]["pdf"]["sha256"] == req.document
+        ]
+        if studio:
+            for export in studio:
+                try:
+                    item = tailoring.saved(local, export["version"])
+                    tailoring.validated(app, s, data, item, view)
+                    break
+                except HTTPException:
+                    continue
+            else:
+                holds.append("Attachment source changed. Review a new export.")
     if invited and not attachment:
         holds.append("The invited application requires a reviewed PDF.")
     if not demo:
@@ -473,9 +491,26 @@ def install(router, app):
                 if req.action == "propose" and not item["scope"]["proposal"]:
                     item["holds"].append("Scope proposal only. No campaign was changed.")
                 if old:
+                    if old.get("attachment"):
+                        local.setdefault("studioAttachmentHistory", {}).setdefault(
+                            old["key"], []
+                        ).append(
+                            dict(
+                                revision=old["revision"],
+                                attachment=old["attachment"],
+                                binding=old["binding"],
+                                packageHash=old.get("packageHash"),
+                            )
+                        )
                     item["history"] = [
                         *old.get("history", []),
-                        dict(revision=old["revision"], binding=old["binding"], scope=old["scope"]),
+                        dict(
+                            revision=old["revision"],
+                            binding=old["binding"],
+                            scope=old["scope"],
+                            attachment=old.get("attachment"),
+                            packageHash=old.get("packageHash"),
+                        ),
                     ][-20:]
             for k in ("approval", "operationId", "approvedUntil", "packageHash", "rawHash"):
                 item.pop(k, None)

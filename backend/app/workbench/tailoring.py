@@ -195,7 +195,7 @@ def candidates(job, facts, notes, preset):
                 dict(
                     id=f.id + "." + str(index),
                     fact=f.id,
-                    field=field,
+                    field=f.kind if f.kind == "full_name" else field,
                     section=group,
                     project=title if project else "",
                     source=f.reference or f.source,
@@ -262,7 +262,12 @@ def compose(rows, choices):
             if project:
                 blocks.append(dict(style="project", text=project))
             last = (section, project)
-        blocks.append(dict(style="bullet" if project else "line", text=text))
+        blocks.append(
+            dict(
+                style="name" if row["field"] == "full_name" else "bullet" if project else "line",
+                text=text,
+            )
+        )
     return blocks
 
 

@@ -546,3 +546,7 @@ Connected GET /api/v2/aurora/studio/library, POST subpaths /inspect (bounded byt
 ## R8B · Résumé Studio
 
 GET /api/v2/aurora/studio/draft lists member versions. POST supports open, check, save, reopen and restore. Every write rebuilds the supported text ledger against current evidence. Stale snapshots are historical only. See [verification and rollback](R8B_TAILORING.md).
+
+## R8C · Résumé Studio
+
+GET /api/v2/aurora/studio/export returns retained manifests and exact application and outreach references. POST to the same route accepts a saved version ID and binding, validates new publication and returns the private manifest. GET /api/v2/aurora/studio/export/{uid}/{fmt} checks the retained file, length, digest and current access for pdf, docx, txt or tex. Changed or missing bytes are refused. Existing files stay readable by authorized members during rollback. Only the registered PDF can enter the existing R7 review flow by explicit selection. The optional CAREERPILOT_STUDIO_PRIVATE_OBJECTS adapter defaults off and needs an injected private client. See [verification and rollback](R8C_EXPORTS_AND_HANDOFF.md).

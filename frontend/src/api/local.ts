@@ -166,3 +166,25 @@ export async function saveLocal(versions: SnapshotVersion, key: string, saved: b
     throw new WorkspaceError(409)
   return result
 }
+
+export async function downloadDocument(path: string, sha256: string) {
+  const response = await fetch('/api/v2/aurora' + path, {
+    cache: 'no-store',
+    mode: 'same-origin',
+    credentials: 'same-origin',
+    redirect: 'error',
+    headers: scope ? { 'X-Workspace-Scope': scope } : {},
+    signal: AbortSignal.any([lifetime.signal, AbortSignal.timeout(15000)]),
+  })
+  await validate(response)
+  const bytes = await response.arrayBuffer()
+  const digest = Array.from(new Uint8Array(await window.crypto.subtle.digest('SHA-256', bytes)))
+    .map((n) => n.toString(16).padStart(2, '0'))
+    .join('')
+  if (digest !== sha256) throw new WorkspaceError(409)
+  if (scope) await checkSession()
+  if (lifetime.signal.aborted) throw new WorkspaceError(401)
+  return new window.Blob([bytes], {
+    type: response.headers.get('Content-Type') ?? 'application/octet-stream',
+  })
+}

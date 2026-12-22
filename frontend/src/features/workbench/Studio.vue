@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import ExportHistory from './ExportHistory.vue'
 import { computed, ref, watch } from 'vue'
 import { useLocal } from './useLocal'
 const props = defineProps<{ roleKey: string }>()
@@ -65,6 +66,7 @@ async function output(action: string) {
 <template>
   <article class="glass studio">
     <h2>Résumé studio</h2>
+    <ExportHistory />
     <RouterLink :to="{ path: '/studio', query: { key: roleKey } }">Review project evidence</RouterLink>
     <p>
       Build a separate draft from facts you confirmed in My profile. Choose each line to include. Your

@@ -45,6 +45,7 @@ const buffer = new Map<string, { page: Page; choices: Decision[]; saved?: Saved 
 window.addEventListener('aurora-expired', () => buffer.clear())
 </script>
 <script setup lang="ts">
+import ExportHistory from './ExportHistory.vue'
 import { computed, onMounted, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import { useQueryClient } from '@tanstack/vue-query'
@@ -355,6 +356,13 @@ onMounted(init)
       <div class="proof">
         <p v-for="(b, i) in page.blocks" :key="i" :class="b.style">{{ b.text }}</p>
       </div>
+      <ExportHistory
+        v-if="saved"
+        :key="saved.id"
+        :version="saved.id"
+        :binding="saved.page.binding"
+        :locked="dirty || saved.stale || JSON.stringify(saved.page.choices) !== JSON.stringify(choices)"
+      />
       <label>Plain text in reading order<textarea rows="8" readonly :value="plain" /></label>
     </template>
   </article>

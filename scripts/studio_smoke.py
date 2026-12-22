@@ -265,6 +265,87 @@ def prepare_roles(c):
     res.raise_for_status()
 
 
+def downloads(page, c, folder, n, width):
+    from hashlib import sha256
+
+    from playwright.sync_api import expect
+    from verify_studio import verify
+
+    box = page.locator(".tailor .copies")
+    box.get_by_role("button", name="Export reviewed version").click()
+    expect(box.get_by_text("Files ready", exact=False)).to_be_visible(timeout=20000)
+    manifest = next(r for r in c.get(API + "/studio/export").json()["versions"] if r["number"] == n)
+    payload = {}
+    for fmt, meta in manifest["files"].items():
+        with page.expect_download() as info:
+            box.get_by_role("button", name="Download " + fmt.upper(), exact=True).click()
+        path = folder / f"{width}-{n}.{fmt}"
+        info.value.save_as(path)
+        payload[fmt] = path.read_bytes()
+        assert sha256(payload[fmt]).hexdigest() == meta["sha256"]
+    stored = c.post(
+        API + "/studio/draft", json=dict(action="reopen", previous=manifest["version"])
+    ).json()
+    assert verify(stored["page"]["blocks"], payload) == 1
+    assert page.get_by_label("Plain text in reading order").input_value() == payload["txt"].decode()
+    print(width, n, "all four downloads and preview match", flush=True)
+
+
+def archive(c, target, rows):
+    from uuid import uuid4
+
+    from app.opportunities.identity import legacy_key
+    from board_smoke import read
+    from outreach_smoke import employer, pdf, post
+    from sqlalchemy.orm import Session
+
+    v = read(c, "/studio/library")["profile"]
+    raw = pdf("Example second CV")
+    res = c.post(
+        "/api/v2/resumes",
+        params=dict(expected_version=v["version"]),
+        content=raw,
+        headers={"X-Document-Name": "example.pdf", "Content-Type": "application/octet-stream"},
+    )
+    res.raise_for_status()
+    doc = res.json()["resumes"][1]
+    assert doc["version"] == 2
+    with Session(target[0]) as s, s.begin():
+        for row in rows:
+            employer(s, row, row["external_id"])
+    args = dict(key=legacy_key(rows[0]), document=doc["sha256"])
+    draft = post(c, **args)
+    record = post(c, **args, action="save", binding=draft["binding"], operation=str(uuid4()))
+    assert record["attachment"]["version"] == 2
+    return record, raw
+
+
+def confirm_history(c, other, prior, rows):
+    from uuid import uuid4
+
+    from app.opportunities.identity import legacy_key
+    from board_smoke import read
+    from outreach_smoke import post
+
+    original, raw = prior
+    book = c.get(API + "/studio/export").json()
+    assert other.get(API + "/studio/export").json() == dict(versions=[], attachments=[])
+    exported = next(r for r in book["versions"] if r["number"] == 2)
+    assert other.get(API + "/studio/export/" + exported["version"] + "/pdf").status_code == 409
+    original_id = original["attachment"]["sha256"]
+    assert c.get("/api/product/assistant/download/" + original_id + "/original").content == raw
+    role = next(j for j in rows if legacy_key(j) != original["roleKey"])
+    args = dict(key=legacy_key(role), document=exported["files"]["pdf"]["sha256"])
+    draft = post(c, **args)
+    assert not draft["simulation"] and draft["permission"] == "none"
+    changed = post(c, **args, action="save", binding=draft["binding"], operation=str(uuid4()))
+    assert changed["attachment"]["version"] == exported["cv"] and "approval" not in changed
+    history = read(c, "/outreach")["items"]
+    old = next(r for r in history if r["key"] == original["key"])
+    assert old["binding"] == original["binding"] and old["attachment"] == original["attachment"]
+    print("Existing review unchanged at CV v2. Separate draft only", flush=True)
+
+
 def restart(apps, host, token, rows, browser, network, width, folder):
     from playwright.sync_api import expect
 
@@ -282,6 +363,7 @@ def restart(apps, host, token, rows, browser, network, width, folder):
             page.get_by_text("Open version " + str(n), exact=False).click()
             expect(page.locator(".proof .project").first).to_contain_text(expected)
             expect(page.locator(".tailor [role=alert]")).to_have_count(0)
+            downloads(page, c, folder, n, width)
             if n == 2:
                 for zoom in (1.25, 1.5, 2):
                     page.set_viewport_size(dict(width=round(1440 / zoom), height=800))
@@ -301,11 +383,41 @@ def restart(apps, host, token, rows, browser, network, width, folder):
     print(width, "restart and independent versions passed", flush=True)
 
 
+def switch_accounts(browser, host, tokens, targets, width, network):
+    from playwright.sync_api import expect
+
+    ctx = context(browser, tokens[0], width, network)
+    page = ctx.new_page()
+    page.goto(ORIGIN + "/v2/#/studio")
+    expect(page.get_by_text("Evidence library", exact=True)).to_be_visible()
+
+    def switched(route):
+        buffered = route.fetch()
+        assert buffered.status == 200
+        ctx.add_cookies(
+            [dict(name="cp_local", value=tokens[1], url=ORIGIN, httpOnly=True, sameSite="Strict")]
+        )
+        route.fulfill(response=buffered)
+
+    page.route(ORIGIN + LIB, switched, times=1)
+    page.reload()
+    expect(page.locator("body")).to_contain_text("session expired")
+    expect(page.locator("body")).not_to_contain_text("Document lab")
+    page.reload()
+    expect(page.get_by_text("Evidence library", exact=True)).to_be_visible()
+    expect(page.locator("body")).not_to_contain_text("Document lab")
+    host.accounts.memberships.remove(targets[1][1])
+    page.evaluate("window.dispatchEvent(new Event('focus'))")
+    expect(page.locator("body")).to_contain_text("session expired")
+    ctx.close()
+    print("Buffered library response withheld after switch. Revocation passed.", flush=True)
+
+
 def run(private, width, ext):
     from playwright.sync_api import sync_playwright
     from studio_cases import roles
 
-    folder = private / "v2-r8" / "screens-b"
+    folder = private / "v2-r8" / "screens-c"
     assert folder.resolve().parent.parent == private
     folder.mkdir(parents=True, exist_ok=True)
     network = []
@@ -315,6 +427,8 @@ def run(private, width, ext):
             for i in range(2)
         ]
         rows = roles()
+        for row in rows:
+            row.update(route="email", accepts_enquiries=True)
         host, tokens, apps = host_for(stack, targets, rows, network)
         c, other = [stack.enter_context(client(host, t)) for t in tokens]
         for user in (c, other):
@@ -335,6 +449,7 @@ def run(private, width, ext):
         page.on("pageerror", lambda _: errors.append("page"))
         facts(page, c, other, ext, folder)
         prepare_roles(c)
+        prior = archive(c, targets[0], rows)
         tailor(page, c, rows, folder, width)
         assert not errors
         ctx.close()
@@ -343,13 +458,123 @@ def run(private, width, ext):
             host, tokens, apps = host_for(again, targets, rows, network)
             again.enter_context(serving(host))
             restart(apps, host, tokens[0], rows, browser, network, width, folder)
+            with client(host, tokens[0]) as member, client(host, tokens[1]) as foreign:
+                confirm_history(member, foreign, prior, rows)
+            switch_accounts(browser, host, tokens, targets, width, network)
         browser.close()
     assert network == []
     print(width, "external attempts", len(network))
 
 
+def session(private, seconds, rollback=False):
+    """Start from the synthetic student. No credential, port or file supplied by the caller."""
+    import os
+
+    from board_smoke import read
+    from conversation_smoke import FIND
+    from playwright.sync_api import TimeoutError as PlaywrightTimeout
+    from playwright.sync_api import expect, sync_playwright
+    from studio_cases import roles
+
+    network = []
+    with ExitStack() as stack:
+        target = stack.enter_context(isolated(private, network, 45481, "studiodemo"))
+        rows = roles()
+        for row in rows:
+            row.update(route="email", accepts_enquiries=True)
+        host, tokens, _ = host_for(stack, [target], rows, network)
+        c = stack.enter_context(client(host, tokens[0]))
+        first = c.post("/api/v2/profile", json=dict(mode="blank")).json()
+        source = upload(c, sample(), "pdf")
+        entries = []
+        from studio_cases import inputs
+
+        facts, notes = inputs()
+        projects = [f for f in facts if f.project]
+        for i, r in enumerate(source["proposals"]):
+            item = dict(kind=r["kind"], span=r["span"], value=r["value"], decision="confirm")
+            if i == 1:
+                item.update(value="Python")
+            if i == 4:
+                item.update(decision="propose")
+            if i >= 5:
+                project = projects[i - 5]
+                note = notes[project.id]
+                item.update(
+                    scope=note["scope"],
+                    metric=note["metric"],
+                    teamTools=note["teamTools"],
+                    contribution=project.project.contributions,
+                )
+            entries.append(item)
+        c.post(
+            LIB + "/review",
+            json=dict(
+                source=source["source"],
+                approveBase=True,
+                expected_version=first["version"],
+                entries=entries,
+            ),
+        ).raise_for_status()
+        prepare_roles(c)
+        archive(c, target, rows)
+        if rollback:
+            os.environ["CAREERPILOT_AURORA_STUDIO"] = "0"
+            assert c.get(LIB).status_code == 404
+            assert c.get(API + "/studio/draft").status_code == 404
+            from app.opportunities.identity import legacy_key
+
+            c.post(
+                API + "/studio",
+                json=dict(key=legacy_key(rows[0]), version=read(c)["version"], template="ai"),
+            ).raise_for_status()
+            print("Rollback verified. Manual Studio available. Disposable workspace closed.")
+            return
+        stack.enter_context(serving(host))
+        pw = stack.enter_context(sync_playwright())
+        browser = pw.chromium.launch(
+            headless=False,
+            executable_path=r"C:\Program Files\Google\Chrome\Application\chrome.exe",
+            args=[
+                "--disable-background-networking",
+                "--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1",
+            ],
+        )
+        ctx = context(browser, tokens[0], 1440, network)
+        page = ctx.new_page()
+        page.goto(ORIGIN + "/v2/")
+        prompt = page.get_by_label("Search local opportunities", exact=True)
+        expect(prompt).to_be_visible()
+        prompt.fill(FIND)
+        print(
+            "Fictional student ready. Choose Ask assistant. Close this window to discard.",
+            flush=True,
+        )
+        try:
+            page.wait_for_event("close", timeout=seconds * 1000)
+        except PlaywrightTimeout:
+            pass
+        finally:
+            ctx.close()
+            browser.close()
+    assert not network
+    print("Demo closed. External attempts", len(network))
+
+
 def main():
+    import argparse
+
+    parser = argparse.ArgumentParser()
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument("--demo", action="store_true")
+    modes.add_argument("--rollback", action="store_true")
+    parser.add_argument("--seconds", type=int, default=600)
+    args = parser.parse_args()
+    if not 10 <= args.seconds <= 900:
+        parser.error("Choose 10 to 900 seconds")
     private = initialize()
+    if args.demo or args.rollback:
+        return session(private, args.seconds, args.rollback)
     for width, ext in [(1440, "pdf"), (390, "docx")]:
         run(private, width, ext)
 

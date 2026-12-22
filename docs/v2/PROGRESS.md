@@ -319,3 +319,7 @@ Staged private PDF/DOCX review, structured contributions and immutable profile r
 ## R8B · [Local checkpoint](R8B_TAILORING.md)
 
 Versioned local tailoring from stable R6 targets or private pasted descriptions. The manual Studio remains available.
+
+## R8C · [Local checkpoint](R8C_EXPORTS_AND_HANDOFF.md)
+
+R8C adds a private export manifest, content-checked downloads and exact application and enquiry references. The final local run passed 2,212 Python tests including all R7C identities, 14 frontend tests and 15 Playwright scenarios. Desktop and phone verified 16/16 file downloads. The original CV v2 and package remained unchanged. Explicit replacement on the separate draft cleared approval. Direct PDF and compiled XeLaTeX pages were inspected. Word layout remains unverified. See the linked report for synthetic timing ranges, limitations, demo and rollback. No live activation.
