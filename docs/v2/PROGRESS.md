@@ -285,3 +285,9 @@ R5B adds scoped local retrieval, bounded fusion and optional reranking interface
 The local R4B FreeHire pilot is spent. R5 neither consumed nor removed its receipt. Permanent live access remains disabled and Enterpret stays pending. No R6 work, operational migrations, external actions or scheduling.
 
 Checkpoint subject `feat: evaluate local ranking and gate optional retrieval pending model verification`.
+
+## R6A · Aurora conversation
+
+The [assistant contract](R6A_CONVERSATIONAL_ASSISTANT.md) records the original flow and measured overhead. Named threads now preserve typed R5 filters, page-scoped references and preview evidence. Authenticated desktop and mobile checks cover the permitted enquiry, missing evidence, reorder and process restart. No provider or consequential command was activated. R6A remains an advisory local interface.
+
+Checkpoint subject `feat: preserve Aurora conversation references and ground local previews`.

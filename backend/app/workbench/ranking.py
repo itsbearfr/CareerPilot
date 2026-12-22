@@ -148,6 +148,7 @@ def rank(
     offset=0,
     details=None,
     encoder=None,
+    references=None,
 ):
     """Admit first. Ranking changes order only, never the decision or its evidence."""
     policy = Policy(spec, facts, view, track, now, contacts)
@@ -159,7 +160,12 @@ def rank(
             project_terms[f.id] = set(tokens(" ".join([f.value, *tech])))
     skills = " ".join(f.value for f in facts if f.kind == "skill")
     candidates = []
-    for j in {legacy_key(j): j for j in jobs}.values():
+    if references is None:
+        unique = {legacy_key(j): j for j in jobs}.values()
+    else:
+        references.update((legacy_key(j), (j, i)) for i, j in enumerate(jobs))
+        unique = (j for j, _ in references.values())
+    for j in unique:
         doc = listing_text(j)
         decision = policy.assess(j, doc)
         candidates.append((j, doc, decision, identify(j)))

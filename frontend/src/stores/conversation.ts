@@ -5,7 +5,41 @@ export interface Reference {
   key: string
   label: string
 }
+export interface Citation {
+  key: string
+  id: string
+  revision: string
+  at: string | null
+  label: string
+  company: string
+  title: string
+}
+export interface Match {
+  key: string
+  company: string
+  title: string
+  pay: string
+  eligibility: string
+  technical: number | null
+  priority: number
+  readiness: string
+  preference: string[]
+  reasons: string[]
+  projects: number
+  python: boolean
+}
 export interface Message {
+  id?: string
+  groups?: Record<string, Match[]>
+  totals?: Record<string, number>
+  page?: number
+  filters?: Record<string, unknown>
+  profileVersion?: number | null
+  profileEvidence?: { id: string; label: string; source: string; status: string }[]
+  sources?: Citation[]
+  binding?: string
+  steps?: { tool: string; status: string }[]
+  handoff?: string
   thread: string
   question: string
   text: string
@@ -32,20 +66,24 @@ export const useConversation = defineStore('conversation', {
     input: '',
     quick: false,
     busy: false,
+    cleared: false,
   }),
   actions: {
     select(thread = '', context: Reference | null = null) {
       if (this.busy) return
       this.thread = thread || window.crypto.randomUUID()
       this.context = context
+      this.cleared = false
       this.input = ''
     },
     start(ref?: Reference, prompt?: string) {
       if (this.busy) return
       if (!this.thread) this.select()
-      if (ref) this.context = ref
+      if (ref) {
+        this.context = ref
+        this.cleared = false
+      }
       if (prompt) {
-        this.select()
         this.input = prompt
         this.quick = true
       }

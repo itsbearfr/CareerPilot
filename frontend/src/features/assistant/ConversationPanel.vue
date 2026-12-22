@@ -4,7 +4,8 @@ import { useQuery, useQueryClient } from '@tanstack/vue-query'
 import { ArrowUp, Maximize2, Minimize2, Plus, Sparkles, X, History } from '@lucide/vue'
 import { useConversation, type Message } from '@/stores/conversation'
 import { useWorkspace } from '@/stores/workspace'
-import { api, message, WorkspaceError } from '@/api/local'
+import type { WorkspaceData } from '@/types/demo'
+import { api, message, WorkspaceError, scope } from '@/api/local'
 import type { LocalSnapshot } from '@/types/local'
 import LocalMessage from './LocalMessage.vue'
 defineProps<{ local: LocalSnapshot }>()
@@ -12,7 +13,7 @@ const client = useQueryClient(),
   store = useWorkspace(),
   chat = useConversation()
 const { data, isError, refetch, isFetching } = useQuery({
-  queryKey: ['conversations'],
+  queryKey: ['conversations', scope ?? 'operator'],
   queryFn: ({ signal }) =>
     api<{ turns: Message[]; titles: Record<string, string> }>('/assistant', 'GET', undefined, signal),
   gcTime: 0,
@@ -30,6 +31,11 @@ const search = ref(''),
   editing = ref(''),
   notice = ref(''),
   size = ref(1)
+let pending: AbortController | undefined
+let opener: HTMLElement | null = null
+const shown = ref(8)
+const historyLimit = ref(10)
+watch(search, () => (historyLimit.value = 10))
 const turns = computed(() => data.value?.turns.filter((t) => t.thread === chat.thread) ?? [])
 const threads = computed(() => {
   const all = new Map<string, { title: string; last: Message; match: boolean }>()
@@ -56,6 +62,10 @@ const prompts = computed(() =>
         ? ['Application status']
         : ['Saved opportunities', 'Upcoming interviews', 'My profile'],
 )
+function removeContext() {
+  chat.context = null
+  chat.cleared = true
+}
 function resize() {
   mobile.value = !wide.matches
 }
@@ -75,6 +85,7 @@ function display() {
 }
 function select(t?: Message) {
   chat.select(t?.thread, t?.context)
+  shown.value = 8
   editing.value = ''
   showHistory.value = false
   notice.value = ''
@@ -95,21 +106,45 @@ async function change(action: 'ask' | 'rename' | 'delete', prompt?: string) {
   chat.busy = true
   notice.value = ''
   const ctx = chat.context
+  const thread = chat.thread,
+    guard = new AbortController()
+  pending = guard
   try {
-    await api('/assistant', 'POST', {
-      ...store.versions,
-      action,
-      text,
-      thread: chat.thread,
-      context: action === 'ask' && ctx ? { kind: ctx.kind, key: ctx.key } : null,
-    })
-    if (action === 'ask') chat.input = ''
+    const result = await api<{ version: number; id: string }>(
+      '/assistant',
+      'POST',
+      {
+        operation: window.crypto.randomUUID(),
+        clear: chat.cleared,
+        ...store.versions,
+        action,
+        text,
+        thread: chat.thread,
+        context: action === 'ask' && ctx ? { kind: ctx.kind, key: ctx.key } : null,
+      },
+      guard.signal,
+    )
+    if (guard.signal.aborted || thread !== chat.thread) return
+    if (action === 'ask') {
+      chat.input = ''
+      chat.cleared = false
+    }
     editing.value = ''
-    await refreshThread()
+    client.setQueryData<WorkspaceData>(['aurora', scope ?? 'local'], (old) =>
+      old?.local && result.version > old.local.version
+        ? { ...old, local: { ...old.local, version: result.version } }
+        : old,
+    )
+    const updated = await refetch()
+    if (guard.signal.aborted || thread !== chat.thread) return
+    if (updated.isError) notice.value = 'Check history before trying again.'
+    const turn = updated.data?.turns.find((t) => t.id === result.id)
+    if (turn && action === 'ask') chat.context = turn.context
     chat.busy = false
     if (action === 'delete') select()
     else focus()
   } catch (error) {
+    if (guard.signal.aborted || thread !== chat.thread) return
     // A write may have succeeded even if its response was lost.
     if (error instanceof WorkspaceError && error.status === 409) {
       chat.context = null
@@ -117,8 +152,19 @@ async function change(action: 'ask' | 'rename' | 'delete', prompt?: string) {
       await refreshThread()
     } else store.fail(error)
   } finally {
-    chat.busy = false
+    if (pending === guard) {
+      chat.busy = false
+      pending = undefined
+    }
   }
+}
+function cancel() {
+  if (!pending) return
+  pending.abort()
+  pending = undefined
+  chat.busy = false
+  notice.value = 'Stopped waiting. Check history before asking again. No message was sent.'
+  void refreshThread()
 }
 watch(expanded, display)
 watch(
@@ -143,12 +189,15 @@ watch(data, (_, prev) => {
   if (!prev) focus()
 })
 onMounted(() => {
+  opener = document.activeElement instanceof HTMLElement ? document.activeElement : null
   wide.addEventListener('change', resize)
   display()
 })
 onBeforeUnmount(() => {
   wide.removeEventListener('change', resize)
+  cancel()
   box.value?.close()
+  opener?.focus()
 })
 function rename(name: string) {
   title.value = name
@@ -198,13 +247,19 @@ function rename(name: string) {
           placeholder="Search conversations"
         />
         <button
-          v-for="[id, item] in threads.filter(([, v]) => v.match)"
+          v-for="[id, item] in threads.filter(([, v]) => v.match).slice(0, historyLimit)"
           :key="id"
           :aria-current="chat.thread === id"
           :disabled="chat.busy"
           @click="select(item.last)"
         >
           {{ item.title }}
+        </button>
+        <button
+          v-if="threads.filter(([, v]) => v.match).length > historyLimit"
+          @click="historyLimit += 10"
+        >
+          More conversations
         </button>
         <p v-if="!threads.some(([, v]) => v.match)">No conversations found.</p>
       </aside>
@@ -237,9 +292,12 @@ function rename(name: string) {
                   Confirm deletion</button
                 ><button @click="editing = ''">Cancel</button>
               </div>
+              <button v-if="turns.length > shown" @click="shown += 8">Earlier messages</button>
               <LocalMessage
-                v-for="(t, i) in turns"
-                :key="chat.thread + i"
+                v-for="(t, i) in turns.slice(-shown)"
+                :key="t.id || chat.thread + i"
+                :latest="i === Math.min(turns.length, shown) - 1"
+                @ask="change('ask', $event)"
                 :turn="t"
                 :zone="local.timezone"
               />
@@ -266,7 +324,7 @@ function rename(name: string) {
                 <summary>{{ chat.context.kind }} · {{ chat.context.label }}</summary>
                 {{ chat.context.label }}
               </details>
-              <button aria-label="Remove context" :disabled="chat.busy" @click="chat.context = null">
+              <button aria-label="Remove context" :disabled="chat.busy" @click="removeContext">
                 <X :size="16" />
               </button>
             </div>
@@ -295,6 +353,7 @@ function rename(name: string) {
               </button>
             </form>
             <div class="caption">
+              <button v-if="chat.busy" @click="cancel">Stop waiting</button>
               <span role="status"
                 >{{
                   chat.busy

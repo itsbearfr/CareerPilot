@@ -23,7 +23,7 @@ function ask() {
       <input
         id="command"
         v-model="text"
-        maxlength="100"
+        maxlength="500"
         autocomplete="off"
         aria-label="Search local opportunities"
         placeholder="Search opportunities…"

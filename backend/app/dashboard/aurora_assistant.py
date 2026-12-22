@@ -1,8 +1,10 @@
 """Local projections of the shared conversation log. No provider or execution calls."""
 
+import os
 import re
 from datetime import UTC, datetime
 from typing import Literal
+from uuid import uuid4
 from zoneinfo import ZoneInfo
 
 from fastapi import HTTPException
@@ -15,6 +17,8 @@ from app.opportunities.projections import project_catalog
 from app.opportunities.search import matching_for
 from app.profiles.store import active
 from app.repositories.planning import state
+from app.workbench import dialogue
+from app.workbench.planner import fingerprint
 
 
 class Context(BaseModel):
@@ -31,6 +35,8 @@ class Command(BaseModel):
     action: Literal["ask", "rename", "delete"] = "ask"
     text: str = Field(min_length=1, max_length=3000)
     context: Context | None = None
+    operation: str | None = Field(None, pattern=r"^[a-zA-Z0-9_-]{16,80}$")
+    clear: bool = False
 
 
 def history_kind(answer):
@@ -60,6 +66,25 @@ def transcript(data, catalog):
         turns.append(
             dict(
                 thread=key,
+                id=turn.get("id"),
+                **{
+                    field: a[field]
+                    for field in (
+                        "groups",
+                        "filters",
+                        "sources",
+                        "binding",
+                        "profileEvidence",
+                        "profileVersion",
+                        "totals",
+                        "origin",
+                        "page",
+                        "steps",
+                        "outcome",
+                        "handoff",
+                    )
+                    if field in a
+                },
                 question=turn.get("question", ""),
                 text=a.get("text") or "See original conversation for details.",
                 at=a.get("checked_at"),
@@ -78,13 +103,59 @@ def transcript(data, catalog):
 def install(router, app, overview, catalogue):
     @router.get("/assistant")
     def read():
-        return transcript(app.state.assistant.read(), catalogue(app))
+        data = app.state.assistant.read()
+        legacy = any(
+            t.get("answer", {}).get("context_id") and not t["answer"].get("aurora_context")
+            for t in data.get("chat", [])[-60:]
+        )
+        return transcript(data, catalogue(app) if legacy else [])
+
+    @router.get("/assistant/evidence")
+    def evidence(turn: str, key: str):
+        from app.repositories.planning import PlanningState
+
+        with app.state.sessions.begin() as s:
+            row = s.get(PlanningState, "operator")
+            data = row.data if row else {}
+            item = next(
+                (t for t in data.get("assistant", {}).get("chat", []) if t.get("id") == turn), None
+            )
+            proof = (
+                next((e for e in item["answer"].get("sources", []) if e["key"] == key), None)
+                if item
+                else None
+            )
+            if not proof:
+                raise HTTPException(404, "reference_unavailable")
+            records = dialogue.Records(app, lambda: catalogue(app, data, s))
+            job, _ = records.locate(key)
+            if not job or fingerprint(job) != proof["stamp"]:
+                raise HTTPException(409, "listing_changed")
+            return dict(
+                title=job["title"],
+                company=job["company"],
+                location=job.get("location"),
+                description=(job.get("description") or "")[:2400],
+                skills=job.get("required_skills", [])[:24],
+                pay=dialogue.pay_label(job),
+                at=proof["at"],
+                revision=proof["revision"],
+            )
 
     @router.post("/assistant")
     def change(body: Command):
-        snapshot = overview() if body.action == "ask" else None
+        enabled = os.getenv("CAREERPILOT_AURORA_CONVERSATION", "1") != "0"
+        turn = str(uuid4())
+        digest = fingerprint(body.model_dump())
+        snapshot = overview() if body.action == "ask" and not enabled else None
         with app.state.sessions.begin() as s:
             row = state(s)
+            receipts = row.data.get("assistant", {}).get("turn_receipts", [])
+            previous = next((r for r in receipts if r["operation"] == body.operation), None)
+            if previous:
+                if previous["digest"] != digest:
+                    raise HTTPException(409, "operation_conflict")
+                return previous["result"]
             view = app.state.profiles.read_in(s)
             if view and view.onboarding.origin == "demo":
                 view = None
@@ -128,29 +199,92 @@ def install(router, app, overview, catalogue):
 
                         board = s.get(PlanningState, slot(access.sources[PILOT_ID]))
                         pilot_status = board.data["last"]["status"] if board else "never checked"
+                    memory = dialogue.Memory.model_validate(
+                        data.get("dialogues", {}).get(body.thread, {})
+                    )
+                    if body.clear:
+                        memory.selected = None
+                    records = dialogue.Records(app, lambda: catalogue(app, row.data, s))
+                    summary = snapshot
+                    if enabled:
+                        from app.dashboard.aurora_data import activity, cases
+                        from app.workbench.ranking import active_track
+
+                        summary = dict(
+                            saved=row.data.get("saved", []),
+                            track=active_track(view),
+                            activeResume=next(
+                                (
+                                    r.version
+                                    for r in view.resumes
+                                    if r.document_id == data.get("base_id")
+                                ),
+                                None,
+                            )
+                            if view
+                            else None,
+                        )
+                        if (body.context and body.context.kind == "application") or re.search(
+                            "application|interview|deadline|assessment|calendar", body.text, re.I
+                        ):
+                            zone = view.timezone if view else "UTC"
+                            summary.update(
+                                activity(row.data, cases(s), datetime.now(UTC), ZoneInfo(zone)),
+                                timezone=zone,
+                            )
                     answer = read_answer(
                         body,
                         view,
-                        catalogue(app, row.data),
-                        snapshot,
+                        records if enabled else catalogue(app, row.data, s),
+                        summary,
                         data,
                         row.data.get("workbench", {}),
                         pilot_status=pilot_status,
+                        memory=memory if enabled else None,
+                        turn=turn,
                     )
+                    if enabled:
+                        dialogue.finish(memory, answer)
+                        data.setdefault("dialogues", {})[body.thread] = memory.model_dump(
+                            mode="json"
+                        )
                     data["chat"] = [
                         *data.get("chat", []),
-                        dict(question=body.text, answer=answer, conversation_id=body.thread),
+                        dict(
+                            id=turn, question=body.text, answer=answer, conversation_id=body.thread
+                        ),
                     ][-60:]
                 ids = {t.get("conversation_id", "legacy") for t in data["chat"]}
+                if "dialogues" in data:
+                    data["dialogues"] = {k: v for k, v in data["dialogues"].items() if k in ids}
+                if body.operation:
+                    data["turn_receipts"] = [
+                        *receipts,
+                        dict(operation=body.operation, digest=digest, result=result),
+                    ][-120:]
                 data["aurora_titles"] = {
                     k: v for k, v in data.get("aurora_titles", {}).items() if k in ids
                 }
 
+            result = {"version": row.version + 1, "external_action": False}
+            if body.operation:
+                result["id"] = turn
             Workspace.change_in(s, update)
-            return {"version": row.version, "external_action": False}
+            return result
 
 
-def read_answer(body, view, catalog, overview, assistant, local=None, *, pilot_status=None):
+def read_answer(
+    body,
+    view,
+    catalog,
+    overview,
+    assistant,
+    local=None,
+    *,
+    pilot_status=None,
+    memory=None,
+    turn=None,
+):
     q = body.text.strip()
     if not q:
         raise HTTPException(422, "empty_question")
@@ -170,7 +304,11 @@ def read_answer(body, view, catalog, overview, assistant, local=None, *, pilot_s
             text += f" FreeHire search {pilot_status}. Any results are a sample."
             text += " Verify leads with the employer."
             source = "Local workspace · FreeHire"
-        elif (kind == "Recommendation" or job) and any(j.get("aggregator") for j in catalog):
+        elif (kind == "Recommendation" or job) and (
+            any(j.get("aggregator") for j in catalog)
+            if memory is None
+            else any(s["lead"] for s in answer.get("sources", []))
+        ):
             text += " FreeHire results are a search sample. Verify each lead with the employer."
             source = "Local listings · FreeHire sample"
         return {
@@ -186,7 +324,15 @@ def read_answer(body, view, catalog, overview, assistant, local=None, *, pilot_s
     case = None
     if context:
         if context.kind == "role":
-            job = next((j for j in catalog if legacy_key(j) == context.key), None)
+            if memory is not None:
+                hint = (
+                    memory.selected.hint
+                    if memory.selected and memory.selected.key == context.key
+                    else -1
+                )
+                job = catalog.locate(context.key, hint)[0]
+            else:
+                job = next((j for j in catalog if legacy_key(j) == context.key), None)
             if not job:
                 raise HTTPException(409, "role_unavailable")
             label = job["title"] + " · " + job["company"]
@@ -201,10 +347,19 @@ def read_answer(body, view, catalog, overview, assistant, local=None, *, pilot_s
                 raise HTTPException(409, "profile_changed")
             label = f"Profile revision {view.revision}"
         answer["aurora_context"] = {**context.model_dump(), "label": label}
+    if memory is not None:
+        q = dialogue.bare_question(q)
     route = intents.intent(q)["kind"]
     lower = q.casefold()
-    if route == "send" or re.search(
-        r"\b(send|apply|submit|approve|execute|activate|schedule|retry)\b", lower
+    readiness = memory is not None and re.fullmatch(
+        r"(?:what(?:'|’)?s|what is) (?:still )?missing before i can apply[?. ]*|"
+        r"(?:am i )?ready to apply[?. ]*",
+        lower,
+    )
+    if (
+        route == "send"
+        or not readiness
+        and re.search(r"\b(send|apply|submit|approve|execute|activate|schedule|retry)\b", lower)
     ):
         return reply(
             "No external action was taken. Use the original review workflow. "
@@ -219,39 +374,21 @@ def read_answer(body, view, catalog, overview, assistant, local=None, *, pilot_s
         if response:
             return response
 
-    if not case:
+    if memory is not None and not case:
+        request = dialogue.parse(q, memory)
+        response = dialogue.respond(
+            request, memory, catalog, job, view, now, turn, answer, reply, overview
+        )
+        if response:
+            return response
+    if not case and memory is None:
         response, job = resolve(
             q, catalog, view, now, conversation.history(assistant, body.thread), answer, reply, job
         )
         if response:
             return response
     if "draft" in lower or "enquiry" in lower:
-        if job and job.get("aggregator"):
-            return reply("Verify the original employer and application route first.", "Blocked")
-        if job and (job.get("route") == "portal_only" or job.get("stale")):
-            return reply("Verify this opportunity through its official portal.", "Blocked")
-        if not job:
-            return reply("Select an opportunity to preview an enquiry.")
-        if job.get("closed") or job.get("link_status") in {"removed", "closed"}:
-            return reply("This listing is closed. Check current source information.", "Blocked")
-        draft = dict(
-            company=job["company"],
-            recipient=None,
-            subject="Enquiry about " + job["title"],
-            body=f"Hello,\n\nCould you confirm whether the {job['title']} "
-            f"position at {job['company']} is still accepting applications? "
-            "I would appreciate details about the requirements and next steps."
-            "\n\nThank you.",
-            resume=overview["activeResume"],
-        )
-        return {
-            **reply(
-                "Unsent enquiry · Verify the recipient and review the exact content "
-                "before any approval.",
-                "Draft",
-            ),
-            "aurora_draft": draft,
-        }
+        return enquiry_preview(job, overview, reply)
     if "saved" in lower:
         saved = set(overview["saved"])
         return reply(
@@ -298,7 +435,7 @@ def read_answer(body, view, catalog, overview, assistant, local=None, *, pilot_s
         )
     if (route == "opportunities" and not job) or "find" in lower or "search" in lower:
         result = intents.opportunity_answer(
-            catalog, q, now=now, track=overview.get("track") or "summer_2027"
+            list(catalog), q, now=now, track=overview.get("track") or "summer_2027"
         )
         rows = [
             [j.get("title"), j.get("company"), j.get("location")]
@@ -345,3 +482,41 @@ def read_answer(body, view, catalog, overview, assistant, local=None, *, pilot_s
         "applications or your profile, or select a listing to compare evidence.",
         "Provider unavailable",
     )
+
+
+def enquiry_preview(job, overview, reply, *, start_date=False):
+    if job and job.get("aggregator"):
+        return reply("Verify the original employer and application route first.", "Blocked")
+    if job and (
+        job.get("route") in ("portal_only", "unverified")
+        or (job.get("portal_route") or {}).get("route") == "portal_only"
+        or job.get("stale")
+    ):
+        return reply("Verify this opportunity through its official portal.", "Blocked")
+    if not job:
+        return reply("Select an opportunity to preview an enquiry.")
+    if job.get("closed") or job.get("link_status") in {"removed", "closed"}:
+        return reply("This listing is closed. Check current source information.", "Blocked")
+    draft = dict(
+        company=job["company"],
+        recipient=None,
+        subject="Enquiry about " + job["title"],
+        body=f"Hello,\n\nCould you confirm whether the {job['title']} "
+        f"position at {job['company']} is still accepting applications? "
+        "I would appreciate details about the requirements and next steps."
+        "\n\nThank you.",
+        resume=overview["activeResume"],
+    )
+    if start_date:
+        draft["body"] = (
+            f"Hello,\n\nCould you confirm the start date for {job['title']} at {job['company']} "
+            "and whether enquiries are welcome?\n\nThank you."
+        )
+    return {
+        **reply(
+            "Unsent enquiry · Verify the recipient and review the exact content "
+            "before any approval.",
+            "Draft",
+        ),
+        "aurora_draft": draft,
+    }
