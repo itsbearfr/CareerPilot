@@ -470,3 +470,47 @@ A dedicated personal host can supply a single operation through `launchOperation
 - FreeHire details expose `upstream` and `employerUrlProvided`, suppress `boardLink` and require independent employer verification. The sample does not grant application authority.
 
 See [R4B readiness](R4B_PILOT_READINESS.md) for the single-use controls and journal failure states.
+
+## R5 · Personal search and optional retrieval
+
+The [matching contract](R5A_MATCHING_CONTRACT.md) defines precedence and [ranking report](R5B_RANKING_EVALUATION.md) defines evaluation limits. The routes below use the existing authenticated /api/v2/aurora workspace and origin checks. No new login, provider, permission or scheduler is involved.
+
+| Method and path under Aurora | Request and result |
+|---|---|
+| POST /search | Existing workspace search with up to 500 characters. Supported explicit active queries apply personal admission before workspace pagination. Literal browsing, historical bookmarks and existing filters retain their contracts. |
+| POST /ranking/interpret | Workspace version and text (1–500 characters). Returns a local Spec for inspection or 422 for unsupported criteria. Does not save a prompt. |
+| GET /ranking | Available method names, named specs, ten most recent distinct specs and current reactions keyed by legacy opportunity key. |
+| POST /ranking | version and spec are required. Optional profileVersion detects a changed profile. saved_name restores a validated server copy, save_as stores the current spec, remember defaults to true, page starts at 1. A request with remember false and no save_as uses a consistent read snapshot without the writer lock. |
+| PUT /ranking/forget | version and name remove one named spec. Empty name clears structured recent history. |
+| PUT /feedback | version, key and answer. Allowed values are relevant, wrong location, duplicate, no longer interested and clear. The last value removes a reaction. No ranking or training effect. |
+| POST /rules | The existing preview action with an optional profileVersion returns matching rows as well as review, excluded and capped workflow content. Preview is inactive with zero sends. |
+| POST /assistant | Prior result order, canonical references, listing fingerprints and profile revision stay in the thread. Compare or choose a position within that selection. Changed evidence can require clarification. |
+
+Example read-only structured search, substituting the current authenticated workspace and profile revisions.
+
+```json
+{
+  "version": 1,
+  "profileVersion": 4,
+  "details": true,
+  "remember": false,
+  "spec": {
+    "roles": ["AI", "backend"],
+    "country": "India",
+    "mode": "remote",
+    "graduate": 2028,
+    "amount": 25000,
+    "period": "month",
+    "currency": "INR",
+    "unknown_pay": "review",
+    "unknowns": "review",
+    "limit": 10
+  }
+}
+```
+
+The default response keeps matches, review and excluded. With details true, groups contains these arrays alongside info, profileVersion and spec. The limit applies independently to each group. info returns totals before slicing, zero-based offset, limit, policy, requested method and actual method, plus fallback, revision or rerankFallback when applicable. Inspect the actual method before reporting model results. A stale workspace, stale supplied profile version or missing named spec produces 409. Reload and review the current criteria before resubmitting.
+
+Spec adds authorization, available_from, available_until, unknowns, retrieval option rrf and rerank_k (0–20). Date fields are ISO calendar dates. Other typed fields include roles, required, preferred, locations, country, mode, graduate, minimum_months, employer_type, industry, exclusions via exclude, after, lookback, unpaid, paid_only, amount, currency, period and unknown_pay. Unknown settings accept review, include or exclude. The existing default remains keyword. BM25 is local. MiniLM, legacy hybrid and reciprocal rank fusion require explicit local model selection. An encoder cannot be uploaded or selected by file path.
+
+Each ranked item retains the legacy key, score components, scoreVersion and readiness. Additions include canonicalId, retrievalMethod, fallbackReason and assessment with its policy version, eligibility, technicalFit, preferenceFit, actionPriority, applicationReadiness, pay, evidence and provenance. Each evidence row carries code, state, source, reason and value. Unknowns admitted by policy remain uncertain. The client must never treat any of these fields as authority to act.

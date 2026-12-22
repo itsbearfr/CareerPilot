@@ -275,3 +275,13 @@ Checkpoint subject `feat: connect manual employer board discovery to Aurora with
 [FreeHire India readiness and offline evidence](R4B_PILOT_READINESS.md) records the coverage and Windows journal fixes and the dedicated single-use launcher. No personal read has been approved or attempted. Standing configuration is unchanged. Enterpret remains pending. R5 has not started.
 
 Checkpoint subject `feat: prepare a single-use personal FreeHire India search and harden discovery evidence`.
+
+## R5 · Personalized matching and recommendation quality
+
+R5A is checkpoint `c4650e44e01ef97f32ca9ba81227a2a9a8bb4420`. [The contract](R5A_MATCHING_CONTRACT.md) covers personal eligibility across Discover, assistant, saved searches and inactive preview. Explanations, comparison, profile preferences, history and reversible feedback were exercised on local fixtures.
+
+R5B adds scoped local retrieval, bounded fusion and optional reranking interfaces. The [evaluation report](R5B_RANKING_EVALUATION.md) covers the fixed historical comparison, service-level conflict checks, synthetic judged rankings, performance regression and verification. The default stays keyword. BM25 improved average NDCG@3 on six held-out queries without improving precision at two. No live or model-backed claim follows. Pinned MiniLM files are missing and there is no approved cross-encoder. A separate decision is needed before external acquisition.
+
+The local R4B FreeHire pilot is spent. R5 neither consumed nor removed its receipt. Permanent live access remains disabled and Enterpret stays pending. No R6 work, operational migrations, external actions or scheduling.
+
+Checkpoint subject `feat: evaluate local ranking and gate optional retrieval pending model verification`.

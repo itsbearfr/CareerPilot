@@ -4,6 +4,7 @@ import math
 import os
 import re
 from collections import Counter
+from contextlib import contextmanager
 from datetime import date
 from functools import lru_cache
 from pathlib import Path
@@ -22,6 +23,7 @@ from app.opportunities.search import (
 from app.profiles.search import contains
 from app.workbench.common import Revision, Strict, clock, confirmed, edit
 from app.workbench.constraints import POLICY, Policy, pay_label, wanted
+from app.workbench.retrieval import rerank, retrieve
 
 
 class Spec(Strict):
@@ -72,7 +74,8 @@ class Spec(Strict):
 
     lookback: int = Field(0, ge=0, le=3650)
     limit: int = Field(10, ge=1, le=50)
-    retrieval: Literal["keyword", "bm25", "minilm", "hybrid"] = "keyword"
+    retrieval: Literal["keyword", "bm25", "minilm", "hybrid", "rrf"] = "keyword"
+    rerank_k: int = Field(0, ge=0, le=20)
 
 
 def tokens(value):
@@ -83,7 +86,8 @@ def bm25(documents, query):
     docs = [Counter(tokens(v)) for v in documents]
     avg = sum(c.total() for c in docs) / max(len(docs), 1) or 1
     weights = {
-        t: math.log((len(docs) + 1) / (sum(t in c for c in docs) + 0.5)) for t in set(tokens(query))
+        t: math.log((len(docs) + 1) / (sum(t in c for c in docs) + 0.5))
+        for t in sorted(set(tokens(query)))
     }
     return [
         sum(
@@ -104,7 +108,7 @@ def model():
 def available():
     assets = Path(__file__).resolve().parents[3] / "private/models/minilm/manifest.json"
     if os.getenv("CAREERPILOT_LOCAL_MINILM") == "1" and assets.is_file():
-        return ["keyword", "bm25", "minilm", "hybrid"]
+        return ["keyword", "bm25", "minilm", "hybrid", "rrf"]
     return ["keyword", "bm25"]
 
 
@@ -133,7 +137,17 @@ def active_track(view):
 
 
 def rank(
-    jobs, spec, facts, now, contacts=None, *, track="summer_2027", view=None, offset=0, details=None
+    jobs,
+    spec,
+    facts,
+    now,
+    contacts=None,
+    *,
+    track="summer_2027",
+    view=None,
+    offset=0,
+    details=None,
+    encoder=None,
 ):
     """Admit first. Ranking changes order only, never the decision or its evidence."""
     policy = Policy(spec, facts, view, track, now, contacts)
@@ -148,12 +162,15 @@ def rank(
     for j in {legacy_key(j): j for j in jobs}.values():
         doc = listing_text(j)
         decision = policy.assess(j, doc)
-        candidates.append((j, doc, decision))
+        candidates.append((j, doc, decision, identify(j)))
     q = " ".join(spec.roles + spec.preferred + spec.required)
-    documents = [doc for _, doc, d in candidates if not d.blocked]
-    scores = iter(retrieval(documents, q, spec.retrieval))
-    for j, doc, d in candidates:
-        score = 0 if d.blocked else next(scores)
+    info = {}
+    pool = [
+        (identity.canonical_id, doc) for _, doc, d, identity in candidates if d.bucket == "matches"
+    ]
+    scores = iter(retrieve(pool, q, spec.retrieval, getattr(view, "version", None), info))
+    for j, doc, d, identity in candidates:
+        score = next(scores) if d.bucket == "matches" else 0
         required = j.get("required_skills") or []
         matched = [s for s in required if contains(skills, [s])]
         terms = set(tokens(doc)) if project_terms else set()
@@ -167,7 +184,6 @@ def rank(
         urgency = 0.25 if days is not None and 0 <= days <= 7 else 0
         recent = fresh(j, now)
         priority = round(score + urgency + (fit or 0) + len(signals) + 0.25 * int(recent), 4)
-        identity = identify(j)
         legacy_veto = any(v["code"].startswith("policy.") for v in d.evidence)
         conflict = any(e["state"] == "conflict" for e in d.evidence)
         eligible = "conflict" if conflict else "uncertain" if d.uncertain else "passes_filters"
@@ -209,7 +225,9 @@ def rank(
                 projects=projects,
                 preference=signals,
                 priority=priority,
-                scoreVersion="v2.1-" + spec.retrieval,
+                scoreVersion="v2.1-" + info["method"],
+                retrievalMethod=info["method"],
+                fallbackReason=info.get("fallback"),
                 reasons=d.blocked + d.held,
                 readiness="review_required",
                 fresh=recent,
@@ -234,13 +252,16 @@ def rank(
     if details is not None:
         details.update(
             totals={k: len(v) for k, v in buckets.items()},
-            method=spec.retrieval,
+            **info,
             offset=offset,
             limit=spec.limit,
             policy=POLICY,
         )
     for name, items in buckets.items():
         items.sort(key=lambda i: (-i["priority"], i["canonicalId"], i["key"]))
+        if name == "matches" and spec.rerank_k:
+            texts = {i.legacy_key: doc for _, doc, d, i in candidates if d.bucket == "matches"}
+            rerank(items, q, texts, spec.rerank_k, encoder, details if details is not None else {})
         buckets[name] = items[offset : offset + spec.limit]
     return buckets
 
@@ -266,6 +287,24 @@ class Feedback(Revision):
 
 class Forget(Revision):
     name: str = Field("", max_length=60)
+
+
+@contextmanager
+def search_scope(app, body):
+    from app.repositories.planning import PlanningState
+
+    if body.remember or body.save_as:
+        with edit(app, body.version) as current:
+            yield current
+        return
+    with app.state.sessions.begin() as s:
+        s.connection(execution_options={"isolation_level": "REPEATABLE READ"})
+        row = s.get(PlanningState, "operator")
+        if row is None:
+            row = PlanningState(id="operator", version=1, data={})
+        if row.version != body.version:
+            raise HTTPException(409, "stale_workspace")
+        yield row.data.get("workbench", {}), s, row
 
 
 def install(router, app):
@@ -302,7 +341,7 @@ def install(router, app):
 
     @router.post("/ranking")
     def search(body: Query):
-        with edit(app, body.version) as (local, s, row):
+        with search_scope(app, body) as (local, s, row):
             source = catalogue(app, row.data, s)
             view = app.state.profiles.read_in(s)
             revision = view.version if view and view.onboarding.origin != "demo" else None

@@ -160,3 +160,14 @@ See [onboarding](ONBOARDING.md) and [performance comparisons](PHASE_2_PERFORMANC
 | Original frontend | Authenticated entry, context, legacy reviews, existing execution controls and workflows retained | Existing grants and checks still required. No operational execution tested |
 
 **Implemented but partially verified** covers arbitrary operator data mixes, hardware keyboards with IME, screen readers and physical devices. The separate MVP launcher requires local configuration. **Demonstration only** covers Vite samples and the explicitly selected onboarding example. **Disabled** includes sends, live AI, external application submission and scheduling in Aurora. **Deferred** includes provider work, advanced agent behavior, OCR and other missing upstream services. **Blocked** applies to invalid or stale authorizations, pending reconciliation and unverified outcomes. No bypass is offered.
+
+## R5 · Matching status
+
+| Feature | Verified locally | Remaining boundary |
+|---|---|---|
+| Discover, structured saved searches, chat, inactive preview | Shared admission, explanations, missing evidence, grouped pages, comparison, reversible workspace feedback and profile change checks | The local grammar covers supported phrases. Inspect parsed fields and use the structured form for other constraints. |
+| Eligibility and scoring | Deterministic production keyword, isolated keyword retrieval, BM25, separate priority and readiness, strict unit checks and negative controls | Small synthetic judgment set. No independent quality guarantee or change of default. |
+| Optional model retrieval | Disabled and absent-asset fallback, bounded cache, fusion and reranking mechanics with simulated encoders | Real MiniLM, hybrid, reciprocal rank fusion and cross-encoder inference remain unverified. No weights installed. |
+| External actions | Existing permission checks, STOP and holds preserved | The spent FreeHire pilot stays closed. Enterpret remains pending. No new activation. |
+
+See [R5A matching](R5A_MATCHING_CONTRACT.md) and [R5B evaluation](R5B_RANKING_EVALUATION.md).

@@ -1,0 +1,790 @@
+{
+  "version": "r5.1",
+  "pools": {
+    "maps": [
+      {
+        "id": "maps-1",
+        "title": "Trail mapping with QGIS",
+        "skills": [
+          "GIS"
+        ]
+      },
+      {
+        "id": "maps-2",
+        "title": "Spatial data pipelines in PostGIS",
+        "skills": [
+          "SQL"
+        ]
+      },
+      {
+        "id": "maps-3",
+        "title": "GIS for environmental surveys",
+        "skills": [
+          "QGIS"
+        ]
+      },
+      {
+        "id": "maps-4",
+        "title": "Digitize rivers and roads",
+        "skills": [
+          "Cartography"
+        ]
+      },
+      {
+        "id": "maps-5",
+        "title": "GIS mapping event sales",
+        "skills": [
+          "Sales"
+        ]
+      },
+      {
+        "id": "maps-6",
+        "title": "QGIS software billing",
+        "skills": [
+          "Accounting"
+        ]
+      },
+      {
+        "id": "maps-7",
+        "title": "Build transit map tiles",
+        "skills": [
+          "GIS"
+        ]
+      },
+      {
+        "id": "maps-8",
+        "title": "Landscape photography",
+        "skills": [
+          "Art"
+        ]
+      },
+      {
+        "id": "maps-9",
+        "title": "GIS intern, duties unspecified",
+        "skills": []
+      },
+      {
+        "id": "maps-10",
+        "title": "Mapping sales territories in Excel",
+        "skills": [
+          "Sales"
+        ]
+      },
+      {
+        "id": "maps-11",
+        "title": "Photogrammetry lab assistant",
+        "skills": [
+          "Surveying"
+        ]
+      },
+      {
+        "id": "maps-12",
+        "title": "Archive administration",
+        "skills": [
+          "Office"
+        ]
+      }
+    ],
+    "visual": [
+      {
+        "id": "visual-1",
+        "title": "UX interviews and Figma prototypes",
+        "skills": [
+          "Figma"
+        ]
+      },
+      {
+        "id": "visual-2",
+        "title": "Accessibility research",
+        "skills": [
+          "UX"
+        ]
+      },
+      {
+        "id": "visual-3",
+        "title": "Illustration for packaging",
+        "skills": [
+          "Art"
+        ]
+      },
+      {
+        "id": "visual-4",
+        "title": "Recruit UX research participants",
+        "skills": [
+          "Operations"
+        ]
+      },
+      {
+        "id": "visual-5",
+        "title": "Frontend style systems",
+        "skills": [
+          "CSS"
+        ]
+      },
+      {
+        "id": "visual-6",
+        "title": "Usability testing",
+        "skills": [
+          "UX"
+        ]
+      },
+      {
+        "id": "visual-7",
+        "title": "Create mobile wireframes",
+        "skills": [
+          "Figma"
+        ]
+      },
+      {
+        "id": "visual-8",
+        "title": "Create user journeys",
+        "skills": [
+          "Research"
+        ]
+      },
+      {
+        "id": "visual-9",
+        "title": "Figma license inventory",
+        "skills": [
+          "Finance"
+        ]
+      },
+      {
+        "id": "visual-10",
+        "title": "UX research and Figma class sales",
+        "skills": [
+          "Sales"
+        ]
+      },
+      {
+        "id": "visual-11",
+        "title": "Prototype and test a storefront",
+        "skills": [
+          "Design"
+        ]
+      },
+      {
+        "id": "visual-12",
+        "title": "Account research",
+        "skills": [
+          "Sales"
+        ]
+      }
+    ],
+    "backend": [
+      {
+        "id": "backend-1",
+        "title": "Build Python REST services",
+        "skills": [
+          "FastAPI",
+          "SQL"
+        ]
+      },
+      {
+        "id": "backend-2",
+        "title": "Transactional APIs in Django",
+        "skills": [
+          "Python"
+        ]
+      },
+      {
+        "id": "backend-3",
+        "title": "SQL dashboard reports",
+        "skills": [
+          "Analytics"
+        ]
+      },
+      {
+        "id": "backend-4",
+        "title": "Python FastAPI SQL course promotion",
+        "skills": [
+          "Marketing"
+        ]
+      },
+      {
+        "id": "backend-5",
+        "title": "Build JSON endpoints",
+        "skills": [
+          "Flask"
+        ]
+      },
+      {
+        "id": "backend-6",
+        "title": "Tune SQL query plans for API servers",
+        "skills": [
+          "SQL"
+        ]
+      },
+      {
+        "id": "backend-7",
+        "title": "Python script for expense reconciliation",
+        "skills": [
+          "Excel"
+        ]
+      },
+      {
+        "id": "backend-8",
+        "title": "Backend service tests",
+        "skills": [
+          "Python"
+        ]
+      },
+      {
+        "id": "backend-9",
+        "title": "FastAPI middleware",
+        "skills": [
+          "Python"
+        ]
+      },
+      {
+        "id": "backend-10",
+        "title": "SQL textbook proofreading",
+        "skills": [
+          "Editing"
+        ]
+      },
+      {
+        "id": "backend-11",
+        "title": "Software placement details pending",
+        "skills": []
+      },
+      {
+        "id": "backend-12",
+        "title": "CRUD microservices",
+        "skills": [
+          "PostgreSQL"
+        ]
+      }
+    ],
+    "vision": [
+      {
+        "id": "vision-1",
+        "title": "Train PyTorch segmentation models",
+        "skills": [
+          "Vision"
+        ]
+      },
+      {
+        "id": "vision-2",
+        "title": "Label road scenes for vision",
+        "skills": [
+          "Annotation"
+        ]
+      },
+      {
+        "id": "vision-3",
+        "title": "Customer segmentation in Excel",
+        "skills": [
+          "Excel"
+        ]
+      },
+      {
+        "id": "vision-4",
+        "title": "PyTorch vision hardware promotions",
+        "skills": [
+          "Sales"
+        ]
+      },
+      {
+        "id": "vision-5",
+        "title": "Image masks in OpenCV",
+        "skills": [
+          "Python"
+        ]
+      },
+      {
+        "id": "vision-6",
+        "title": "CNN inference optimization",
+        "skills": [
+          "CUDA"
+        ]
+      },
+      {
+        "id": "vision-7",
+        "title": "Train an object detector",
+        "skills": [
+          "PyTorch"
+        ]
+      },
+      {
+        "id": "vision-8",
+        "title": "Market vision and segmentation talks",
+        "skills": [
+          "Events"
+        ]
+      },
+      {
+        "id": "vision-9",
+        "title": "Semantic segmentation evaluation",
+        "skills": [
+          "Python"
+        ]
+      },
+      {
+        "id": "vision-10",
+        "title": "Video montage",
+        "skills": [
+          "Editing"
+        ]
+      },
+      {
+        "id": "vision-11",
+        "title": "Vision lab placement unspecified",
+        "skills": []
+      },
+      {
+        "id": "vision-12",
+        "title": "Build image recognition tools",
+        "skills": [
+          "OpenCV"
+        ]
+      }
+    ],
+    "platform": [
+      {
+        "id": "platform-1",
+        "title": "Provision Kubernetes via Terraform",
+        "skills": [
+          "Linux"
+        ]
+      },
+      {
+        "id": "platform-2",
+        "title": "Kubernetes Linux Terraform conference catering",
+        "skills": [
+          "Hospitality"
+        ]
+      },
+      {
+        "id": "platform-3",
+        "title": "Operate pods and Helm charts",
+        "skills": [
+          "Kubernetes"
+        ]
+      },
+      {
+        "id": "platform-4",
+        "title": "Linux help desk",
+        "skills": [
+          "Support"
+        ]
+      },
+      {
+        "id": "platform-5",
+        "title": "Automate virtual networks",
+        "skills": [
+          "Terraform"
+        ]
+      },
+      {
+        "id": "platform-6",
+        "title": "Cloud deployment platform",
+        "skills": [
+          "Docker"
+        ]
+      },
+      {
+        "id": "platform-7",
+        "title": "Manage cluster deployments",
+        "skills": [
+          "Linux"
+        ]
+      },
+      {
+        "id": "platform-8",
+        "title": "Linux subscription renewals",
+        "skills": [
+          "Sales"
+        ]
+      },
+      {
+        "id": "platform-9",
+        "title": "Infrastructure as code",
+        "skills": [
+          "Ansible"
+        ]
+      },
+      {
+        "id": "platform-10",
+        "title": "Cloud accounts operations unspecified",
+        "skills": []
+      },
+      {
+        "id": "platform-11",
+        "title": "Container security hardening",
+        "skills": [
+          "Kubernetes"
+        ]
+      },
+      {
+        "id": "platform-12",
+        "title": "Agriculture field operations",
+        "skills": [
+          "Biology"
+        ]
+      }
+    ],
+    "mobile": [
+      {
+        "id": "mobile-1",
+        "title": "Compose Android interfaces",
+        "skills": [
+          "Kotlin"
+        ]
+      },
+      {
+        "id": "mobile-2",
+        "title": "Build Android widgets",
+        "skills": [
+          "Java"
+        ]
+      },
+      {
+        "id": "mobile-3",
+        "title": "Kotlin JVM build tools",
+        "skills": [
+          "Gradle"
+        ]
+      },
+      {
+        "id": "mobile-4",
+        "title": "Compose music for games",
+        "skills": [
+          "Music"
+        ]
+      },
+      {
+        "id": "mobile-5",
+        "title": "Maintain mobile layouts",
+        "skills": [
+          "Jetpack"
+        ]
+      },
+      {
+        "id": "mobile-6",
+        "title": "Android device sales",
+        "skills": [
+          "Sales"
+        ]
+      },
+      {
+        "id": "mobile-7",
+        "title": "Android Kotlin Compose video subtitles",
+        "skills": [
+          "Editing"
+        ]
+      },
+      {
+        "id": "mobile-8",
+        "title": "Phone app navigation",
+        "skills": [
+          "Kotlin"
+        ]
+      },
+      {
+        "id": "mobile-9",
+        "title": "Mobile application testing",
+        "skills": [
+          "Android"
+        ]
+      },
+      {
+        "id": "mobile-10",
+        "title": "Compose UI state",
+        "skills": [
+          "Kotlin"
+        ]
+      },
+      {
+        "id": "mobile-11",
+        "title": "Mobile internship unclear",
+        "skills": []
+      },
+      {
+        "id": "mobile-12",
+        "title": "Mobile game artwork",
+        "skills": [
+          "Art"
+        ]
+      }
+    ],
+    "language": [
+      {
+        "id": "language-1",
+        "title": "Evaluate machine translation",
+        "skills": [
+          "NLP"
+        ]
+      },
+      {
+        "id": "language-2",
+        "title": "Train multilingual encoders",
+        "skills": [
+          "Transformers"
+        ]
+      },
+      {
+        "id": "language-3",
+        "title": "Electrical transformers maintenance",
+        "skills": [
+          "Electrical"
+        ]
+      },
+      {
+        "id": "language-4",
+        "title": "Translation of receipts",
+        "skills": [
+          "French"
+        ]
+      },
+      {
+        "id": "language-5",
+        "title": "Neural language model evaluation",
+        "skills": [
+          "PyTorch"
+        ]
+      },
+      {
+        "id": "language-6",
+        "title": "NLP transformers translation course sales",
+        "skills": [
+          "Sales"
+        ]
+      },
+      {
+        "id": "language-7",
+        "title": "Build text tokenizers",
+        "skills": [
+          "NLP"
+        ]
+      },
+      {
+        "id": "language-8",
+        "title": "Translation dataset curation",
+        "skills": [
+          "Languages"
+        ]
+      },
+      {
+        "id": "language-9",
+        "title": "Fine tune a bilingual model",
+        "skills": [
+          "Python"
+        ]
+      },
+      {
+        "id": "language-10",
+        "title": "Travel guide writing",
+        "skills": [
+          "Writing"
+        ]
+      },
+      {
+        "id": "language-11",
+        "title": "NLP internship scope unknown",
+        "skills": []
+      },
+      {
+        "id": "language-12",
+        "title": "Chatbot intent detection",
+        "skills": [
+          "NLP"
+        ]
+      }
+    ]
+  },
+  "queries": [
+    {
+      "split": "development",
+      "id": "maps",
+      "pool": "maps",
+      "terms": [
+        "GIS",
+        "QGIS",
+        "mapping"
+      ],
+      "judgments": {
+        "maps-1": 3,
+        "maps-2": 3,
+        "maps-3": 3,
+        "maps-4": 2,
+        "maps-5": 0,
+        "maps-6": 0,
+        "maps-7": 3,
+        "maps-8": 0,
+        "maps-9": 1,
+        "maps-10": 1,
+        "maps-11": 2,
+        "maps-12": 0
+      }
+    },
+    {
+      "split": "development",
+      "id": "visual",
+      "pool": "visual",
+      "terms": [
+        "Figma",
+        "UX",
+        "research"
+      ],
+      "judgments": {
+        "visual-1": 3,
+        "visual-2": 3,
+        "visual-3": 0,
+        "visual-4": 1,
+        "visual-5": 1,
+        "visual-6": 3,
+        "visual-7": 3,
+        "visual-8": 2,
+        "visual-9": 0,
+        "visual-10": 0,
+        "visual-11": 3,
+        "visual-12": 0
+      }
+    },
+    {
+      "split": "held_out",
+      "id": "backend",
+      "pool": "backend",
+      "terms": [
+        "Python",
+        "FastAPI",
+        "SQL"
+      ],
+      "judgments": {
+        "backend-1": 3,
+        "backend-2": 3,
+        "backend-3": 1,
+        "backend-4": 0,
+        "backend-5": 3,
+        "backend-6": 2,
+        "backend-7": 1,
+        "backend-8": 2,
+        "backend-9": 3,
+        "backend-10": 0,
+        "backend-11": 1,
+        "backend-12": 3
+      }
+    },
+    {
+      "split": "held_out",
+      "id": "vision",
+      "pool": "vision",
+      "terms": [
+        "vision",
+        "PyTorch",
+        "segmentation"
+      ],
+      "judgments": {
+        "vision-1": 3,
+        "vision-2": 2,
+        "vision-3": 0,
+        "vision-4": 0,
+        "vision-5": 3,
+        "vision-6": 3,
+        "vision-7": 3,
+        "vision-8": 0,
+        "vision-9": 3,
+        "vision-10": 0,
+        "vision-11": 1,
+        "vision-12": 3
+      }
+    },
+    {
+      "split": "held_out",
+      "id": "platform",
+      "pool": "platform",
+      "terms": [
+        "Kubernetes",
+        "Terraform",
+        "Linux"
+      ],
+      "judgments": {
+        "platform-1": 3,
+        "platform-2": 0,
+        "platform-3": 3,
+        "platform-4": 1,
+        "platform-5": 3,
+        "platform-6": 2,
+        "platform-7": 3,
+        "platform-8": 0,
+        "platform-9": 3,
+        "platform-10": 1,
+        "platform-11": 2,
+        "platform-12": 0
+      }
+    },
+    {
+      "split": "held_out",
+      "id": "mobile",
+      "pool": "mobile",
+      "terms": [
+        "Android",
+        "Kotlin",
+        "Compose"
+      ],
+      "judgments": {
+        "mobile-1": 3,
+        "mobile-2": 3,
+        "mobile-3": 1,
+        "mobile-4": 0,
+        "mobile-5": 3,
+        "mobile-6": 0,
+        "mobile-7": 0,
+        "mobile-8": 3,
+        "mobile-9": 2,
+        "mobile-10": 3,
+        "mobile-11": 1,
+        "mobile-12": 0
+      }
+    },
+    {
+      "split": "held_out",
+      "id": "language",
+      "pool": "language",
+      "terms": [
+        "NLP",
+        "transformers",
+        "translation"
+      ],
+      "judgments": {
+        "language-1": 3,
+        "language-2": 3,
+        "language-3": 0,
+        "language-4": 0,
+        "language-5": 3,
+        "language-6": 0,
+        "language-7": 2,
+        "language-8": 2,
+        "language-9": 3,
+        "language-10": 0,
+        "language-11": 1,
+        "language-12": 2
+      }
+    },
+    {
+      "split": "held_out",
+      "id": "language-data",
+      "pool": "language",
+      "terms": [
+        "NLP",
+        "annotation",
+        "curation"
+      ],
+      "judgments": {
+        "language-1": 2,
+        "language-2": 1,
+        "language-3": 0,
+        "language-4": 1,
+        "language-5": 2,
+        "language-6": 0,
+        "language-7": 2,
+        "language-8": 3,
+        "language-9": 1,
+        "language-10": 0,
+        "language-11": 1,
+        "language-12": 1
+      }
+    }
+  ]
+}

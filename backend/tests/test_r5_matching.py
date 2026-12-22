@@ -297,3 +297,18 @@ def test_confirmed_windows_and_authorizations():
         assert rank([{**good, **change}], q, facts, NOW, view=view)["excluded"]
     with pytest.raises(ValueError):
         spec(available_from="2027-04-01", available_until="2027-03-02")
+
+
+@pytest.mark.integration
+def test_stateless_matching_does_not_write(connected, monkeypatch):
+    monkeypatch.delenv("CAREERPILOT_LOCAL_MINILM", raising=False)
+    connected.app.state.catalog = [job(), job("veto", work_authorization=False)]
+    v = connected.get(ROOT).json()["version"]
+    packet = dict(version=v, remember=False, details=True, spec=spec(retrieval="rrf").model_dump())
+    result = connected.post(ROOT + "/ranking", json=packet).json()
+    assert result["info"]["method"] == "keyword"
+    assert result["info"]["fallback"] == "local_model_disabled"
+    assert result["info"]["totals"] == dict(matches=1, review=0, excluded=1)
+    assert not connected.get(ROOT + "/ranking").json()["recent"]
+    assert connected.get(ROOT).json()["version"] == v
+    assert connected.post(ROOT + "/ranking", json={**packet, "version": v + 1}).status_code == 409

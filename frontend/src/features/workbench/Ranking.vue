@@ -46,6 +46,7 @@ type Results = {
     limit: number
     method: string
     fallback?: string
+    rerankFallback?: string
   }
   profileVersion: number | null
   spec: Spec
@@ -130,7 +131,7 @@ function form() {
             .split(',')
             .map((s) => s.trim())
             .filter(Boolean)
-        : ['amount', 'graduate', 'limit', 'lookback', 'minimum_months'].includes(k)
+        : ['amount', 'graduate', 'limit', 'lookback', 'minimum_months', 'rerank_k'].includes(k)
           ? Number(v)
           : k === 'paid_only'
             ? v === 'true'
@@ -305,6 +306,9 @@ function compare(item: Item) {
           <button :disabled="busy || !more" @click="find(page + 1)">Next group page</button>
           <button :disabled="busy" @click="simulate">Preview inactive rule</button>
         </div>
+        <p v-if="current.rerankFallback" class="hint">
+          Reranking unavailable · {{ readable(current.rerankFallback) }}
+        </p>
         <p v-if="current.fallback" class="hint">Fallback · {{ readable(current.fallback) }}</p>
         <p class="hint">
           Priority orders local results. It does not predict selection or authorize an application.
