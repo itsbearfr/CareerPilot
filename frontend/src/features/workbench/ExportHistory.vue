@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import JobPanel from './JobPanel.vue'
 import { onMounted, ref } from 'vue'
 import { useQueryClient } from '@tanstack/vue-query'
 import { api, downloadDocument, message, WorkspaceError } from '@/api/local'
@@ -79,6 +80,13 @@ function download(v: Published, fmt: string) {
       >
         Export reviewed version
       </button>
+      <JobPanel
+        v-if="ledger && !ledger.versions.some((v) => v.version === version)"
+        :version="version"
+        :binding="binding"
+        :locked="busy || locked"
+        @settled="run(load)"
+      />
     </template>
     <p v-if="issue" role="alert">
       {{ issue }} <button :disabled="busy" @click="run(load)">Reload files</button>

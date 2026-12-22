@@ -550,3 +550,20 @@ GET /api/v2/aurora/studio/draft lists member versions. POST supports open, check
 ## R8C · Résumé Studio
 
 GET /api/v2/aurora/studio/export returns retained manifests and exact application and outreach references. POST to the same route accepts a saved version ID and binding, validates new publication and returns the private manifest. GET /api/v2/aurora/studio/export/{uid}/{fmt} checks the retained file, length, digest and current access for pdf, docx, txt or tex. Changed or missing bytes are refused. Existing files stay readable by authorized members during rollback. Only the registered PDF can enter the existing R7 review flow by explicit selection. The optional CAREERPILOT_STUDIO_PRIVATE_OBJECTS adapter defaults off and needs an injected private client. See [verification and rollback](R8C_EXPORTS_AND_HANDOFF.md).
+
+## R9 · Background work
+
+Connected hosts expose the following routes under `/api/v2/aurora`. They inherit the current authentication, workspace, session, origin and no-store protections. See [local workers and recovery](R9_WORKERS_AND_RECOVERY.md) for ownership, delivery, limits and rollback.
+
+| Method and path | Contract |
+|---|---|
+| GET /jobs | Mode, last broker publication status, unread count, notice snapshot, jobs and optional before cursor. Supply the returned before value to read the next page. At most 20 rows. Disabled hosts return disabled mode, disabled broker and no jobs. |
+| POST /jobs/discovery | Same version, batch and exact confirmation from the existing source preview. The worker reloads the private batch and verifies the current workspace version. |
+| POST /jobs/documents | Same saved version and binding as Studio publication. Downloads remain under the R8 export routes. |
+| POST /jobs/notifications | Snapshot from GET /jobs. Produces a private digest for unread events only. |
+| POST /jobs/executor | Existing R7 Decision, only the explicit simulate action in a separately provisioned recording fixture. No send or submission authority. |
+| GET /jobs/{id} | Single scoped record. ID, queue, creation timestamp, status, delivery marker, attempts, progress, categorical error, optional count summary, retryAt, cancellable and resumable. |
+| POST /jobs/{id}/cancel | Cancel a queued or working safe job. Final and dispatched records refuse cancellation. |
+| POST /jobs/{id}/resume or /local | Relay eligible safe work or use the same claim inline. A non-eligible job returns its existing state. Neither command retries an executor request. |
+
+An accepted request returns a job record. Only the authoritative ledger can establish an external outcome. A duplicate returns the same logical identity. Status may be queued, working, dispatched, done, failed, held or cancelled. Disabled endpoints and unknown references return 404. Other responses include 403 for unavailable rehearsal, 409 for invalidated input or capacity and 422 for malformed requests. The pre-existing inventory contract under /tasks remains unchanged. With jobs enabled, /health adds the durable active, failed and held counts to the inventory summary, with the oldest active age and broker publication state. It exposes no job payloads.

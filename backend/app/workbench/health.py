@@ -35,6 +35,24 @@ def install(router, app):
     def readiness():
         start = time.monotonic()
         metrics = health(history(app), clock())
+        from app.workbench import job_queue as queue
+        from app.workbench import jobs
+
+        if jobs.mode() != "disabled":
+            with app.state.sessions() as s:
+                book = queue.read(s, queue.owner(app))
+            now = clock()
+            records = [queue.view(k, t, now) for k, t in book["tasks"].items()]
+            metrics["broker"] = (
+                book.get("broker", "unverified") if jobs.mode() == "broker" else "disabled"
+            )
+            for label in ("failed", "held"):
+                metrics[label] += sum(t["status"] == label for t in records)
+            for record in records:
+                if record["status"] in {"queued", "working", "dispatched"}:
+                    metrics["queued"] += 1
+                    age = int((now - datetime.fromisoformat(record["created"])).total_seconds())
+                    metrics["oldest_seconds"] = max(metrics["oldest_seconds"], age)
         record = dict(
             operation="workspace_health",
             correlation=uuid4().hex,

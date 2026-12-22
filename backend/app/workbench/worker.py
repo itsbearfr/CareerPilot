@@ -117,7 +117,7 @@ def run(sessions, key, revision):
         return "done"
 
 
-def broker(handler, url="memory://", eager=False):
+def broker(handler, url="memory://", eager=False, *, domain=None):
     from celery import Celery
     from kombu import Queue
 
@@ -134,14 +134,40 @@ def broker(handler, url="memory://", eager=False):
         task_soft_time_limit=50,
         task_publish_retry=False,
         broker_connection_timeout=2,
+        broker_transport_options={
+            "socket_connect_timeout": 2,
+            "socket_timeout": 2,
+            "max_retries": 0,
+        },
+        task_send_sent_event=False,
+        worker_send_task_events=False,
         task_store_errors_even_if_ignored=False,
     )
 
-    @app.task(name="local.inspect", max_retries=0, acks_late=False)
+    @app.task(name="local.inspect", shared=False, max_retries=0, acks_late=False)
     def inspect(key, revision):
-        if not re.fullmatch("[a-f0-9]{64}", key) or type(revision) is not int:
+        if (
+            type(key) is not str
+            or not re.fullmatch("[a-f0-9]{64}", key)
+            or type(revision) is not int
+        ):
             return "invalid"
         return handler(key, revision)
+
+    if domain is not None:
+
+        @app.task(
+            name="local.work", shared=False, max_retries=0, acks_late=False, ignore_result=True
+        )
+        def work(key, revision):
+            if (
+                not isinstance(key, str)
+                or not re.fullmatch("[a-f0-9]{64}", key)
+                or type(revision) is not int
+                or revision < 1
+            ):
+                return "invalid"
+            return domain(key, revision)
 
     return app, inspect
 
@@ -157,7 +183,10 @@ def publish(task, key, record):
 def install(router, app):
     from fastapi import HTTPException
 
+    from app.workbench import jobs
     from app.workbench.common import Revision, edit, history
+
+    jobs.install(router, app)
 
     @router.get("/tasks")
     def tasks():

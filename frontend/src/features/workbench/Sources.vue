@@ -2,6 +2,7 @@
 import { ref, watch } from 'vue'
 import { useQuery } from '@tanstack/vue-query'
 import { api } from '@/api/local'
+import JobPanel from './JobPanel.vue'
 import { useLocal } from './useLocal'
 const { run, busy, issue, store } = useLocal()
 const company = ref(''),
@@ -37,7 +38,9 @@ watch(
   [company, title, url, description, feed, origin, board, () => store.versions?.version],
   () => (review.value = undefined),
 )
-async function capture() {
+const jobsPanel = ref<InstanceType<typeof JobPanel>>()
+const available = ref(false)
+async function capture(background = false) {
   let jobs
   try {
     jobs = feed.value.trim()
@@ -56,14 +59,15 @@ async function capture() {
   }
   const confirm = review.value?.fingerprint
   const result = await run<Preview>(
-    '/sources',
+    background ? '/jobs/discovery' : '/sources',
     { batch: { board: board.value, source: origin.value, jobs }, confirm },
     'POST',
     !!confirm,
   )
   if (result && confirm) {
     review.value = undefined
-    store.notify('Reviewed listings recorded')
+    store.notify(background ? 'Check Local jobs for the reviewed import' : 'Reviewed listings recorded')
+    await jobsPanel.value?.refresh()
     await refetch()
   } else review.value = result
 }
@@ -89,6 +93,7 @@ async function track(name: string, enabled: boolean) {
 }
 </script>
 <template>
+  <JobPanel ref="jobsPanel" @available="available = $event" @settled="refetch()" />
   <details class="glass studio">
     <summary>Watchlist and source review · {{ data?.notices.length ?? 0 }} recent changes</summary>
     <div class="studio">
@@ -183,9 +188,12 @@ async function track(name: string, enabled: boolean) {
       <button
         class="primary"
         :disabled="busy || (!feed && (!company || !url || !title))"
-        @click="capture"
+        @click="capture()"
       >
         {{ review ? 'Confirm reviewed import' : 'Preview import' }}
+      </button>
+      <button v-if="review && available" :disabled="busy" @click="capture(true)">
+        Queue reviewed import
       </button>
       <p role="alert" v-if="issue">{{ issue }}</p>
       <p v-for="s in data?.sources" :key="s.source">

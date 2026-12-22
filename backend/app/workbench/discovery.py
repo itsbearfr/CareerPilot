@@ -214,6 +214,19 @@ def ingest(data, batch, now):
         raise HTTPException(422, "local_catalogue_limit")
 
 
+def capture_signature(body):
+    if body.batch.status != "captured" or not body.batch.jobs:
+        raise HTTPException(422, "listing_required")
+    return digest([body.version, body.batch.model_dump()])
+
+
+def confirmed_capture(body):
+    signature = capture_signature(body)
+    if body.confirm != signature:
+        raise HTTPException(409, "preview_changed")
+    return signature
+
+
 def install(router, app):
     @router.get("/sources")
     def read_sources():
@@ -226,9 +239,7 @@ def install(router, app):
 
     @router.post("/sources")
     def review(body: Review):
-        if body.batch.status != "captured" or not body.batch.jobs:
-            raise HTTPException(422, "listing_required")
-        signature = digest([body.version, body.batch.model_dump()])
+        signature = capture_signature(body)
         with edit(app, body.version) as (local, _, _row):
             if not body.confirm:
                 titles = {
@@ -247,8 +258,7 @@ def install(router, app):
                         for j in body.batch.jobs
                     ],
                 }
-            if body.confirm != signature:
-                raise HTTPException(409, "preview_changed")
+            confirmed_capture(body)
             ingest(local, body.batch, clock())
         return {"confirmed": True}
 

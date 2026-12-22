@@ -206,3 +206,7 @@ Constrained local wording, project and skill order, review controls and version 
 ## R8C · [Résumé Studio](R8C_EXPORTS_AND_HANDOFF.md)
 
 Local, verified on fictional data. Saved versions export as PDF, DOCX, plain text and XeLaTeX. Exact attachment history requires retained package evidence. Changing an editable R7 attachment requires another review. PDF and compiled XeLaTeX were visually checked. DOCX structure and links passed, Word layout is unverified. Object storage was exercised only with a recorder. CAREERPILOT_AURORA_STUDIO=0 keeps historical access and turns off new generation.
+
+## R9 · [Local queue and recovery](R9_WORKERS_AND_RECOVERY.md)
+
+F65 now supports authenticated, inspectable background imports, Studio exports, private digest creation, safe recovery and a synchronous rehearsal-only executor boundary. The default is off. Inline, bounded local and eager memory transport tests passed. Actual Redis transport, independent service redelivery, production throughput and live execution are unverified. F37–F39 and application and outreach ledgers keep their existing controls.

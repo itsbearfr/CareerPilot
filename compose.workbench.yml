@@ -1,4 +1,4 @@
-# Optional disposable inventory worker only. No published ports or scheduler.
+# Optional disposable operator jobs and inventory only. No published ports or scheduler.
 services:
   inventory-broker:
     image: redis:7.4-alpine
@@ -14,6 +14,7 @@ services:
     networks: [inventory]
     environment:
       CAREERPILOT_DISPOSABLE_WORKER: '1'
+      CAREERPILOT_LOCAL_JOBS: broker
       TEST_DATABASE_URL: ${TEST_DATABASE_URL:-}
     command: [celery, -A, app.workbench.local_worker:application, worker, --concurrency=1, --loglevel=WARNING, -Q, "discovery,documents,notifications", --without-gossip, --without-mingle]
 networks:

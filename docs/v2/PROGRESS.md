@@ -323,3 +323,11 @@ Versioned local tailoring from stable R6 targets or private pasted descriptions.
 ## R8C · [Local checkpoint](R8C_EXPORTS_AND_HANDOFF.md)
 
 R8C adds a private export manifest, content-checked downloads and exact application and enquiry references. The final local run passed 2,212 Python tests including all R7C identities, 14 frontend tests and 15 Playwright scenarios. Desktop and phone verified 16/16 file downloads. The original CV v2 and package remained unchanged. Explicit replacement on the separate draft cleared approval. Direct PDF and compiled XeLaTeX pages were inspected. Word layout remains unverified. See the linked report for synthetic timing ranges, limitations, demo and rollback. No live activation.
+
+## R9 · [Local workers and recovery](R9_WORKERS_AND_RECOVERY.md)
+
+Parent c6c70ec81603d98e31e390d504b5df60f7c00349 on careerpilot-v2. Connected jobs stage reviewed imports, Studio exports and private digests. R7 recording requests are explicit and cannot be retried by the worker. New /jobs routes use the existing workspace guards and private PostgreSQL planning schema. No persistent migration or provider activation.
+
+2,230 Python tests, 15 Vitest cases, all 15 Playwright scenarios, both connected job journeys, original workspace smoke in both modes, recording-only recovery, eager Celery and the offline publication audit passed. The live broker profile remains unverified and off. For rollback omit --jobs and disable CAREERPILOT_LOCAL_JOBS. Existing history and holds survive. No R10 work started.
+
+Checkpoint subject `feat: add fenced local workspace jobs and recover safe work without replaying dispatch`.

@@ -137,10 +137,14 @@ def manifest(data, uid):
     return item
 
 
-def publish(app, req):
+def publish(app, req, *, on_commit=None):
+    from sqlalchemy import text as sql
+
     library.enabled()
     ws = app.state.assistant
     with app.state.sessions.begin() as s:
+        if on_commit:
+            s.execute(sql("SET LOCAL statement_timeout = '10s'"))
         row = state(s)
         local = deepcopy(row.data.get("workbench", {}))
         book = local.setdefault("studioExports", {})
@@ -150,6 +154,8 @@ def publish(app, req):
             old = manifest(row.data, req.version)
             for fmt, entry in old["files"].items():
                 read(ws.root, entry, fmt)
+            if on_commit:
+                on_commit(s)
             return old
         app.state.profiles.lock(s)
         view = app.state.profiles.read_in(s)
@@ -197,6 +203,8 @@ def publish(app, req):
         book[item["id"]] = result
         row.data = {**row.data, "workbench": local}
         row.version += 1
+        if on_commit:
+            on_commit(s)
         return result
 
 

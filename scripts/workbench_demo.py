@@ -103,6 +103,9 @@ def main():
         action="store_true",
         help="Opt into offline recorded source refresh in Discover",
     )
+    parser.add_argument(
+        "--jobs", choices=["inline", "local"], help="Opt in to offline workspace jobs"
+    )
     args = parser.parse_args()
     os.chdir(ROOT)
     if (ROOT / ".env").exists() or not (ROOT / "frontend/dist/index.html").is_file():
@@ -111,6 +114,8 @@ def main():
     env = clean_environment()
     os.environ.clear()
     os.environ.update(env)
+    if args.jobs:
+        os.environ["CAREERPILOT_LOCAL_JOBS"] = args.jobs
     if args.referrals:
         os.environ["CAREERPILOT_LOCAL_REFERRALS"] = "1"
     sys.path.insert(0, str(ROOT / "backend"))
