@@ -14,7 +14,9 @@ def main():
         with apply_configuration(
             zlib_maximum_output_length=8_000_000, maximum_declared_stream_length=8_000_000
         ):
-            result = extract(raw, "upload" + sys.argv[1], 16 * 1024 * 1024)
+            result = extract(
+                raw, "upload" + sys.argv[1], 16 * 1024 * 1024, detailed=sys.argv[2:] == ["spans"]
+            )
     except Exception:
         # Parser error strings can include document contents; never log them.
         result = {"error": "document_unreadable_or_unsafe"}

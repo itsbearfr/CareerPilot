@@ -102,7 +102,7 @@ class Workspace:
 
         return self.change(save) if session is None else self.change_in(session, save)
 
-    def approve_base(self, key, expected_hash, reviewed_changes):
+    def approve_base(self, key, expected_hash, reviewed_changes, *, session=None):
         def approve(data):
             row = data.get("documents", {}).get(key)
             if not row or row["kind"] != "cv" or row["sha256"] != expected_hash:
@@ -134,7 +134,7 @@ class Workspace:
                 "external_use_approved": False,
             }
 
-        return self.change(approve)
+        return self.change(approve) if session is None else self.change_in(session, approve)
 
     def seed_approved(self, raw, filename, expected_hash):
         """Operator-only import of an already approved asset, not a public upload flag."""

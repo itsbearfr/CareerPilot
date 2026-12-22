@@ -194,3 +194,7 @@ Disposable simulation supports exact approval, separate execution, explicit pre-
 ## R7C · [Outreach](R7C_REPLY_MONITORING.md)
 
 Simulated acceptance, reply, bounce and follow-up suppression remain distinct from application and interview metrics. The desktop and mobile timeline links to dashboard, calendar, applications and role views. Synthetic weekday and all-days controls each exercised two permitted child operations. No live mailbox integration was enabled.
+
+## R8A · [Résumé Studio](R8A_EVIDENCE_LIBRARY.md)
+
+Local evidence review verified on two synthetic layouts. Repository transport remains disabled. No OCR.

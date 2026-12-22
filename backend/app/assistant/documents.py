@@ -19,7 +19,7 @@ def sha(raw):
     return hashlib.sha256(raw).hexdigest()
 
 
-def extract_bounded(raw, filename, limit=MAX_UPLOAD):
+def extract_bounded(raw, filename, limit=MAX_UPLOAD, *, detailed=False):
     """Untrusted parsing in a short-lived worker; no macros, OCR or network fetches."""
     if not 0 < len(raw) <= limit:
         raise ValueError("document_size_limit")
@@ -28,7 +28,13 @@ def extract_bounded(raw, filename, limit=MAX_UPLOAD):
         raise ValueError("pdf_or_docx_content_required")
     try:
         result = subprocess.run(
-            [sys.executable, "-m", "app.assistant.document_worker", suffix],
+            [
+                sys.executable,
+                "-m",
+                "app.assistant.document_worker",
+                suffix,
+                *(["spans"] if detailed else []),
+            ],
             input=raw,
             capture_output=True,
             timeout=20,
@@ -45,11 +51,11 @@ def extract_bounded(raw, filename, limit=MAX_UPLOAD):
     return value
 
 
-def extract(raw, filename, limit=MAX_UPLOAD):
+def extract(raw, filename, limit=MAX_UPLOAD, *, detailed=False):
     if not 0 < len(raw) <= limit:
         raise ValueError("document_size_limit")
     suffix = Path(filename).suffix.lower()
-    pages, links = [], []
+    pages, links, warnings, anchors = [], [], [], []
     if suffix == ".pdf" and raw.startswith(b"%PDF-"):
         from pypdf import PdfReader
 
@@ -60,10 +66,13 @@ def extract(raw, filename, limit=MAX_UPLOAD):
             if len(page.get_contents().get_data() if page.get_contents() else b"") > 8_000_000:
                 raise ValueError("pdf_page_content_limit")
             pages.append({"reference": f"page {i + 1}", "text": page.extract_text() or ""})
+            if not pages[-1]["text"].strip():
+                warnings.append(f"Page {i + 1} has no readable text")
             for annotation in page.get("/Annots", []):
                 uri = annotation.get_object().get("/A", {}).get("/URI", "")
                 if isinstance(uri, str) and uri.startswith("https://"):
                     links.append(uri)
+                    anchors.append(dict(reference=f"page {i + 1} link", text=uri))
     elif suffix == ".docx" and raw.startswith(b"PK"):
         with zipfile.ZipFile(io.BytesIO(raw)) as archive:
             entries = archive.infolist()
@@ -71,7 +80,10 @@ def extract(raw, filename, limit=MAX_UPLOAD):
                 len(entries) > 1000
                 or sum(x.file_size for x in entries) > 30_000_000
                 or any(x.flag_bits & 1 for x in entries)
-                or any("vbaProject" in x.filename or "embeddings/" in x.filename for x in entries)
+                or any(
+                    "vbaproject" in x.filename.lower() or "embeddings/" in x.filename.lower()
+                    for x in entries
+                )
                 or "word/document.xml" not in archive.namelist()
             ):
                 raise ValueError("unsafe_docx_container")
@@ -85,15 +97,42 @@ def extract(raw, filename, limit=MAX_UPLOAD):
         )
         lines = [p.text for p in doc.paragraphs]
         lines.extend(" | ".join(c.text for c in r.cells) for t in doc.tables for r in t.rows)
-        pages.append({"reference": "document paragraphs/tables", "text": "\n".join(lines)})
+        if detailed:
+            from docx.text.paragraph import Paragraph
+
+            p = t = 0
+            for block in doc.iter_inner_content():
+                if isinstance(block, Paragraph):
+                    p += 1
+                    pages.append(dict(reference=f"paragraph {p}", text=block.text))
+                else:
+                    t += 1
+                    for index, row in enumerate(block.rows, 1):
+                        pages.append(
+                            dict(
+                                reference=f"table {t} row {index}",
+                                text=" | ".join(c.text for c in row.cells),
+                            )
+                        )
+            anchors = [dict(reference=f"document link {i}", text=u) for i, u in enumerate(links, 1)]
+            if doc.inline_shapes or any(
+                r.reltype.endswith(("/header", "/footer", "/footnotes", "/endnotes"))
+                for r in doc.part.rels.values()
+            ):
+                warnings.append("Images, headers, notes and footers may contain additional text")
+        else:
+            pages.append({"reference": "document paragraphs/tables", "text": "\n".join(lines)})
     else:
         raise ValueError("pdf_or_docx_content_required")
     text = "\n".join(p["text"] for p in pages)
-    if len(text) > MAX_TEXT:
+    if len(text) > MAX_TEXT or (
+        detailed and (len(pages) > 3000 or sum(len(x) for x in links) > MAX_TEXT)
+    ):
         raise ValueError("document_text_limit")
     return {
         "text": text,
         "pages": pages,
+        **({"warnings": warnings, "anchors": anchors} if detailed else {}),
         "extraction_status": "readable"
         if len(re.sub(r"\W", "", text)) >= 30
         else "unreadable_or_scanned",

@@ -538,3 +538,7 @@ POST `/outreach/simulation` accepts only the current workspace version, key, rev
 ## R7C · Aurora outreach
 
 POST `/outreach/monitor` accepts only the current workspace version, saved key and poll or reply action in the verified synthetic host. Reply injects a fixed fictional event. An accepted review exposes timeline metadata, decision, source references and proposals. GET is read-only. Cursor updates are transactional and the optional notification adapter has no public endpoint. See [verification and rollback](R7C_REPLY_MONITORING.md).
+
+## R8A · Résumé Studio
+
+Connected GET /api/v2/aurora/studio/library, POST subpaths /inspect (bounded bytes), /review (optimistic profile version) and /repository (disabled recorded reader). No execution permission. CAREERPILOT_AURORA_STUDIO=0 disables the extension. See [verification and rollback](R8A_EVIDENCE_LIBRARY.md).

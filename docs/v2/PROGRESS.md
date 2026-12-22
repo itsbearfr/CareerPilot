@@ -311,3 +311,7 @@ R7A is `86dc57a74af208a3626ae2c776a7f8eb20c3b29d`. Exact approval and explicit r
 ## R7C · [Local checkpoint](R7C_REPLY_MONITORING.md)
 
 R7B is `4ac9d7e76537fc11cb4d9e2a6f20e827b2ad0fae`. The private timeline, bounded history replay and follow-up controls passed in local simulation. 2,193 Python, 13 frontend and 15 Playwright tests passed. Live providers and schedules remain disabled. Stop before R8.
+
+## R8A · [Local checkpoint](R8A_EVIDENCE_LIBRARY.md)
+
+Staged private PDF/DOCX review, structured contributions and immutable profile revisions. R7C baseline preserved. Synthetic inputs only.

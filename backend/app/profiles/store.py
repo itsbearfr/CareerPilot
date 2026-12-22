@@ -289,9 +289,9 @@ class Profiles:
                 added=[f for f in b.facts if f not in a.facts],
             )
 
-    def change(self, body, *, upload=None):
+    def change(self, body, *, upload=None, amend=None):
         with self.sessions.begin() as s:
-            if upload is not None:
+            if upload is not None or amend is not None:
                 # Same lock order as the importer. File parsing already finished.
                 from app.repositories.planning import state
 
@@ -312,7 +312,10 @@ class Profiles:
             else:
                 snap = m.Snapshot(**view.model_dump(include=set(m.Snapshot.model_fields)))
                 reason = type(body).__name__
-                if upload is not None:
+                if amend is not None:
+                    amend(s, view, snap)
+                    reason = "evidence_review"
+                elif upload is not None:
                     key, proposals = upload(s, view)
                     if any(r.sha256 == key for r in view.resumes):
                         return view
