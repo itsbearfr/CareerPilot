@@ -148,7 +148,7 @@ def isolated(private, network, port=45491, workspace="outreach"):
 
 def host_for(stack, targets, rows, network):
     from app.dashboard.ownership import namespace
-    from app.workbench.simulation import Rehearsal
+    from app.workbench.simulation import Recording, Rehearsal, prepare_fixture
 
     host, tokens = application(stack, targets, rows)
     deny = outside(network)
@@ -165,7 +165,10 @@ def host_for(stack, targets, rows, network):
     apps = []
     for engine, owner, folder in targets:
         app = host.products[namespace(owner)]
-        app.state.outreach_rehearsal = Rehearsal(engine, namespace(owner), folder, NOW)
+        app.state.outreach_rehearsal = Rehearsal(
+            engine, namespace(owner), folder, NOW, Recording(engine)
+        )
+        prepare_fixture(app.state.outreach_rehearsal)
         app.state.assistant.outreach_command = deny
         apps.append(app)
     return host, tokens, apps
@@ -286,7 +289,7 @@ def run(private, width, demo=False):
 
     network = []
     rows = jobs()
-    folder = private / "v2-r7/screens"
+    folder = private / "v2-r7/screens-b"
     assert folder.resolve().parent.parent == private
     folder.mkdir(exist_ok=True, parents=True)
     with isolated(private, network) as target, sync_playwright() as pw:
@@ -326,6 +329,29 @@ def run(private, width, demo=False):
                     assert item == saved and item["company"] == "Example monthly"
                     no_effect(target[0])
                     screens(width, "restart", p, folder)
+                    from evaluate_outreach import check
+
+                    area = p.locator(".outreach")
+                    approve = area.get_by_role("button", name="Approve this simulation", exact=True)
+                    approve.press("Enter")
+                    send = area.get_by_role("button", name="Simulate send", exact=True)
+                    expect(send).to_be_enabled()
+                    check(app, 0)
+                    subject = area.get_by_label("Subject", exact=True)
+                    previous = subject.input_value()
+                    subject.fill("Different")
+                    expect(send).to_be_disabled()
+                    expect(area).to_contain_text("Changed fields")
+                    subject.fill(previous)
+                    send.press("Enter")
+                    expect(area).to_contain_text("Simulated acceptance", timeout=12000)
+                    expect(area).to_contain_text("Delivery unknown")
+                    check(app, 1)
+                    p.reload()
+                    expect(area).to_contain_text("Simulated acceptance")
+                    expect(area).to_contain_text("Review queue · 0")
+                    screens(width, "accepted", p, folder)
+                    check(app, 1)
                 assert not errors
                 ctx.close()
         browser.close()

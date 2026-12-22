@@ -186,3 +186,7 @@ See [R6A interaction](R6A_CONVERSATIONAL_ASSISTANT.md) and [R6B verification and
 ## R7A · [Outreach](R7A_OUTREACH_REVIEW.md)
 
 Private review and role links work in connected Aurora. Verification uses synthetic evidence and two fixture PDF versions. Unsupported claims and search proposals cannot authorize a send.
+
+## R7B · [Outreach](R7B_CONTROLLED_HANDOFF.md)
+
+Disposable simulation supports exact approval, separate execution, explicit pre-intent recovery and reconciliation. Ordinary connected mode remains draft only. Acceptance alone creates no delivery or submission evidence.

@@ -530,3 +530,7 @@ See [the bounded planner and evaluation](R6B_ASSISTANT_EVALUATION.md) for the bu
 ## R7A · Aurora outreach
 
 The authenticated local router exposes GET `/outreach` for the scoped queue and POST `/outreach` for read-only inspect or explicit save, propose, pause and withdraw. Mutations require the current version, revision and operation ID. Saving requires the inspected binding. Extra authority fields fail validation. Desk and overview include additive counts and role links. See [verification and rollback](R7A_OUTREACH_REVIEW.md).
+
+## R7B · Aurora outreach
+
+POST `/outreach/simulation` accepts only the current workspace version, key, revision, binding, request operation ID and a decision of approve, simulate, recover or reconcile. The server derives the execution ID. GET never dispatches. Replays return current ledger state. Recovery replaces a reserved claim only. Unknown outcomes require exact recorded evidence. See [verification and rollback](R7B_CONTROLLED_HANDOFF.md).

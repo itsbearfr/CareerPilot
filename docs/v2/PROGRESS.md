@@ -303,3 +303,7 @@ Checkpoint subject `feat: bound Aurora tool plans and verify grounded local answ
 ## R7A · [Local checkpoint](R7A_OUTREACH_REVIEW.md)
 
 R6B is `f3ce4da79afe49c7a27832fb6bb71ae4c1bbff2b`. Connected saved reviews preserve the R6 source, exact PDF and grounded evidence. Ordinary use is draft only.
+
+## R7B · [Local checkpoint](R7B_CONTROLLED_HANDOFF.md)
+
+R7A is `86dc57a74af208a3626ae2c776a7f8eb20c3b29d`. Exact approval and explicit recording-only dispatch share existing campaign and outreach decisions. The API refuses ordinary sessions.

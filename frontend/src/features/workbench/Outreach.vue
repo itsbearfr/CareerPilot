@@ -12,7 +12,15 @@ type Evidence = {
   purpose?: string
   skills?: string[]
 }
+type Decision = 'approve' | 'simulate' | 'recover' | 'reconcile'
 type Draft = {
+  approvedUntil?: string
+  rawHash?: string
+  packageHash?: string
+  changedFields?: string[]
+  receipt?: string
+  delivery?: string
+  accepted?: boolean
   key?: string
   revision?: number
   status?: string
@@ -193,6 +201,46 @@ async function update(action: 'inspect' | 'save' | 'pause' | 'withdraw') {
     if (!guard?.signal.aborted) busy.value = false
   }
 }
+const differences = computed(() => {
+  const d = saved.value
+  if (!d) return []
+  return Array.from(
+    new Set([
+      ...(preview.value?.changedFields || []),
+      ...(['subject', 'body', 'recipient'] as const).filter((k) => form.value[k] !== d[k]),
+      ...(form.value.document !== (d.attachment?.sha256 || '') ? ['attachment'] : []),
+    ]),
+  )
+})
+async function decide(action: Decision) {
+  const item = saved.value,
+    guard = controller
+  if (!item || !queue.value?.simulation || busy.value || dirty.value || !guard) return
+  busy.value = true
+  issue.value = notice.value = ''
+  try {
+    await api<Draft>(
+      '/outreach/simulation',
+      'POST',
+      {
+        action,
+        key: item.key,
+        version: queue.value.version,
+        revision: item.revision,
+        binding: item.binding,
+        operation: window.crypto.randomUUID(),
+      },
+      guard.signal,
+    )
+    if (guard.signal.aborted) return
+    await client.invalidateQueries({ queryKey: ['aurora'] })
+    if (!guard.signal.aborted) await load()
+  } catch (e) {
+    if (!guard.signal.aborted) issue.value = message(e)
+  } finally {
+    if (!guard.signal.aborted) busy.value = false
+  }
+}
 function back(d: Draft) {
   if (!d.thread || dirty.value) return
   chat.select(d.thread)
@@ -232,8 +280,10 @@ function back(d: Draft) {
         <p>{{ preview.title }} · {{ preview.kind }} · {{ preview.route }}</p>
         <p>
           <strong>{{
-            saved?.status === 'paused'
-              ? 'Paused'
+            saved && saved.status !== 'review'
+              ? saved.status === 'paused'
+                ? 'Paused'
+                : saved.status
               : preview.holds.length
                 ? 'Blocked'
                 : saved
@@ -267,7 +317,7 @@ function back(d: Draft) {
             {{ preview.remaining }}
           </p>
           <p>
-            Policy · Draft only.
+            Policy · {{ queue.simulation ? 'Local simulation only' : 'Draft only' }}.
             {{ preview.optional ? 'An attachment is optional.' : 'A PDF is required.' }}
           </p>
           <fieldset :disabled="busy || (!!saved && !['review', 'paused'].includes(saved.status || ''))">
@@ -321,6 +371,53 @@ function back(d: Draft) {
               <button v-if="saved" @click="update('withdraw')">Withdraw</button>
             </div>
           </fieldset>
+          <section v-if="saved && queue.simulation" aria-label="Simulation controls">
+            <h3>Disposable simulation · v{{ saved.revision }}</h3>
+            <p v-if="differences.length">
+              Changed fields · {{ differences.join(', ') }}. Review and save again before approval.
+            </p>
+            <p v-if="saved.approvedUntil">Approved saved version until {{ saved.approvedUntil }}</p>
+            <details v-if="saved.packageHash">
+              <summary>Approved fingerprints</summary>
+              <p>Package · {{ saved.packageHash }}</p>
+              <p>Encoded message · {{ saved.rawHash }}</p>
+            </details>
+            <template v-if="saved.status === 'review'">
+              <p>
+                One simulated message. Approval lasts at most ten minutes. Saving a revision clears
+                approval.
+              </p>
+              <button
+                :disabled="
+                  busy ||
+                  dirty ||
+                  !!differences.length ||
+                  !!preview.holds.length ||
+                  !!saved.holds.length ||
+                  !preview.remaining
+                "
+                @click="decide(saved.approvedUntil ? 'simulate' : 'approve')"
+              >
+                {{ saved.approvedUntil ? 'Simulate send' : 'Approve this simulation' }}
+              </button>
+            </template>
+            <template v-else-if="saved.status === 'reserved'">
+              <p>Capacity reserved. Verify that the previous worker stopped before recovery.</p>
+              <button :disabled="busy || !!saved.holds.length" @click="decide('recover')">
+                Authorize reservation recovery
+              </button>
+            </template>
+            <template v-else-if="saved.status === 'uncertain'">
+              <p>Uncertain outcome. Capacity held. No automatic retry.</p>
+              <button :disabled="busy" @click="decide('reconcile')">
+                Check exact simulated acceptance
+              </button>
+            </template>
+            <template v-else-if="saved.accepted">
+              <p role="status">Simulated acceptance · {{ saved.receipt }}</p>
+              <p>Delivery {{ saved.delivery }} · No application submission recorded</p>
+            </template>
+          </section>
         </template>
       </article>
       <p v-else-if="!busy && !issue">

@@ -21,7 +21,7 @@ from app.workbench.common import Revision, clock, confirmed
 from app.workbench.constraints import Policy
 from app.workbench.planner import fingerprint
 from app.workbench.ranking import Spec, active_track
-from app.workbench.simulation import runtime
+from app.workbench.simulation import remaining, runtime
 
 
 def enabled():
@@ -292,7 +292,7 @@ def render(app, s, data, view, req, old=None):
     if old and old.get("recipient") != recipient and req.recipient is None:
         holds.append("Recipient changed. Review the new evidence explicitly.")
     if any(
-        v.get("status") in {"review", "accepted", "uncertain", "dispatching"}
+        v.get("status") in {"review", "reserved", "accepted", "uncertain", "dispatching"}
         and normalized_company(v["company"]) == normalized_company(company)
         and v.get("key") != req.key
         for v in local.get("drafts", {}).values()
@@ -353,8 +353,36 @@ def render(app, s, data, view, req, old=None):
         holds=holds,
     )
     item["binding"] = fingerprint([item, req.key, req.revision])
-    item.update(hint=hint, remaining=demo.limit if demo else 0, documents=documents(data, view))
+    item.update(hint=hint, remaining=remaining(demo, s), documents=documents(data, view))
     return item
+
+
+def changes(old, fresh):
+    return [
+        k
+        for k in (
+            "sender",
+            "recipient",
+            "subject",
+            "body",
+            "attachment",
+            "proof",
+            "claims",
+            "profileVersion",
+            "listingStamp",
+            "roleKey",
+            "company",
+            "kind",
+            "turn",
+            "thread",
+            "holds",
+            "expires",
+            "grounded",
+            "simulation",
+            "owner",
+        )
+        if old.get(k) != fresh.get(k)
+    ]
 
 
 def reviews(local):
@@ -362,10 +390,16 @@ def reviews(local):
 
 
 def public(item):
-    return {k: v for k, v in item.items() if k not in {"owner", "approval", "hint", "origin"}}
+    return {
+        k: v for k, v in item.items() if k not in {"owner", "approval", "claim", "hint", "origin"}
+    }
 
 
 def install(router, app):
+    from app.workbench import handoff
+
+    handoff.install(router, app)
+
     @router.get("/outreach")
     def queue():
         if not enabled():
@@ -375,7 +409,7 @@ def install(router, app):
             local = (row.data if row else {}).get("workbench", {})
             demo = runtime(app, s)
             return dict(
-                items=[public(v) for v in reviews(local).values()],
+                items=[handoff.project(s, demo, v) for v in reviews(local).values()],
                 watch=[dict(key=k, company=v["company"]) for k, v in drafts.watched(local).items()],
                 activeReviews=len(drafts.pending_reviews(local)),
                 simulation=bool(demo),
@@ -410,6 +444,8 @@ def install(router, app):
             else:
                 view = app.state.profiles.read_in(s)
                 item = render(app, s, data, view, req, old)
+                if old:
+                    item["changedFields"] = changes(old, item)
                 if inspecting:
                     return public(item)
                 require(item["body"], "manual_route_only")
@@ -429,7 +465,8 @@ def install(router, app):
                         *old.get("history", []),
                         dict(revision=old["revision"], binding=old["binding"], scope=old["scope"]),
                     ][-20:]
-            item.pop("approval", None)
+            for k in ("approval", "operationId", "approvedUntil", "packageHash", "rawHash"):
+                item.pop(k, None)
             item["revision"] = req.revision + 1
             records[item["key"]] = item
             logged[req.operation] = dict(payload=payload, id=item["key"])
