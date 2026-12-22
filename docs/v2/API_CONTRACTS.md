@@ -526,3 +526,7 @@ The connected client uses the authenticated workspace transport under `/api/v2/a
 - `POST /assistant/cancel` accepts only operation and returns active. It signals an in-flight ask in the same owner and app process. It cannot undo a completed turn. A cancelled or conflicting write returns 409. Timeouts return 408. Invalid bodies return 422. On conflict, reload history, confirm the current context and start a fresh operation only on user intent. No automatic retry after a timeout or scope change.
 
 See [the bounded planner and evaluation](R6B_ASSISTANT_EVALUATION.md) for the budgets, compatibility path and rollback.
+
+## R7A · Aurora outreach
+
+The authenticated local router exposes GET `/outreach` for the scoped queue and POST `/outreach` for read-only inspect or explicit save, propose, pause and withdraw. Mutations require the current version, revision and operation ID. Saving requires the inspected binding. Extra authority fields fail validation. Desk and overview include additive counts and role links. See [verification and rollback](R7A_OUTREACH_REVIEW.md).

@@ -2,7 +2,7 @@
 import { ref } from 'vue'
 import { api, stamp } from '@/api/local'
 import { useConversation, type Citation, type Message } from '@/stores/conversation'
-const props = defineProps<{ turn: Message; zone: string; latest: boolean }>()
+const props = defineProps<{ turn: Message; zone: string; latest: boolean; outreach?: boolean }>()
 defineEmits<{ ask: [value: string] }>()
 const chat = useConversation()
 const record = ref<{
@@ -200,6 +200,13 @@ async function copy(text: string) {
         attachment
       </p>
       <strong>Exact approval required · Sending disabled</strong>
+      <p v-if="outreach && turn.local && turn.id && turn.context?.kind === 'role'">
+        <RouterLink
+          :to="{ path: '/outreach', query: { key: turn.context.key, turn: turn.id } }"
+          @click="profile"
+          >Open in Outreach</RouterLink
+        >
+      </p>
     </section>
     <div class="message-meta">
       <span>{{ turn.source || 'Original conversation' }}</span><button

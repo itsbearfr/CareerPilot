@@ -309,6 +309,7 @@ function rename(name: string) {
                 :latest="i === Math.min(turns.length, shown) - 1"
                 @ask="change('ask', $event)"
                 :turn="t"
+                :outreach="local.outreach?.enabled"
                 :zone="local.timezone"
               />
             </div>

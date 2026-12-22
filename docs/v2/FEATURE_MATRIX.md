@@ -182,3 +182,7 @@ See [R5A matching](R5A_MATCHING_CONTRACT.md) and [R5B evaluation](R5B_RANKING_EV
 | Recovery | Receipts, version conflicts, owner checks, revocation and existing STOP, reconciliation and outbox protection | Never infer submission, retry an uncertain send or resume a consequential step |
 
 See [R6A interaction](R6A_CONVERSATIONAL_ASSISTANT.md) and [R6B verification and rollback](R6B_ASSISTANT_EVALUATION.md).
+
+## R7A · [Outreach](R7A_OUTREACH_REVIEW.md)
+
+Private review and role links work in connected Aurora. Verification uses synthetic evidence and two fixture PDF versions. Unsupported claims and search proposals cannot authorize a send.

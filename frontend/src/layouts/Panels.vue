@@ -122,6 +122,23 @@ function reset() {
           <button class="text-action" @click="store.open('assistant', role)">
             Ask about this opportunity
           </button>
+          <div v-if="data.local.outreach?.enabled">
+            <p>
+              {{
+                data.local.outreach.roles.filter((r) => r.role === role?.id && r.status === 'review')
+                  .length
+              }}
+              pending outreach reviews for this role
+            </p>
+            <RouterLink :to="{ path: '/outreach', query: { key: role.id } }" @click="store.close"
+              >Open in Outreach</RouterLink
+            >
+            <p v-for="d in data.local.outreach.roles.filter((r) => r.role === role?.id)" :key="d.key">
+              <RouterLink :to="{ path: '/outreach', query: { key: d.key } }" @click="store.close"
+                >Saved outreach · {{ d.status }}</RouterLink
+              >
+            </p>
+          </div>
           <p v-if="role.employerUrlProvided !== undefined">
             FreeHire sample · {{ role.upstream || 'Upstream source unspecified' }} ·
             {{ role.employerUrlProvided ? 'Employer URL unverified' : 'No employer URL supplied' }}.

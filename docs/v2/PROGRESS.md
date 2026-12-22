@@ -299,3 +299,7 @@ R6A is `a851e67ad4fa6dd02b0b454c6b9da9e5fe80d032`. [R6B](R6B_ASSISTANT_EVALUATIO
 The full Python run passed 2,145 tests with all 2,120 previous identities retained. The frontend suites retained 11 unit and 15 browser scenarios. Separate connected checks cover isolation, R1, the four recorded board journeys, R5 matching and R6 desktop and mobile interaction. The linked evaluation includes timings, limitations and rollback instructions. The R4B grant remains spent. R7 is outside this checkpoint.
 
 Checkpoint subject `feat: bound Aurora tool plans and verify grounded local answers`.
+
+## R7A · [Local checkpoint](R7A_OUTREACH_REVIEW.md)
+
+R6B is `f3ce4da79afe49c7a27832fb6bb71ae4c1bbff2b`. Connected saved reviews preserve the R6 source, exact PDF and grounded evidence. Ordinary use is draft only.

@@ -34,6 +34,7 @@ Tool = Literal[
     "saved",
     "profile",
     "history",
+    "reviews",
     "saved_searches",
     "watchlist",
     "pause_preview",
@@ -99,6 +100,8 @@ def plan(q, memory, context, job):
     def single(tool):
         return Recipe(request=request, steps=[Step(tool=tool)])
 
+    if re.fullmatch(r"(?:show )?(?:my )?(?:outreach|draft) (?:reviews|status)[?. ]*", low):
+        return single("reviews")
     if context and context.kind == "application":
         return single("applications")
     if re.search(r"\b(bookmark|save (?:this |the )?(?:role|opportunity))\b", low):
@@ -365,6 +368,17 @@ class Execution:
                 self.reply,
                 self.overview,
                 resolve_only=tool == "resolve",
+            )
+        if tool == "reviews":
+            from app.workbench.drafts import pending_reviews
+
+            active = pending_reviews(self.local)
+            self.answer["handoff"] = "desk"
+            return self.reply(
+                f"{len(active)} pending desk reviews.",
+                rows=[
+                    [v["company"], v["subject"], v["status"]] for v in list(active.values())[:20]
+                ],
             )
         if tool == "history":
             return self.reply(

@@ -360,6 +360,15 @@ def install(app):
         return {
             "source": "local",
             "localAssistant": True,
+            "outreach": dict(
+                enabled=review.enabled(),
+                roles=[
+                    dict(key=k, role=v["roleKey"], status=v["status"])
+                    for k, v in review.reviews(data.get("workbench", {})).items()
+                ]
+                if review.enabled()
+                else [],
+            ),
             "boardAccess": bool(getattr(app.state, "boards", None)),
             "boardWarnings": len(data.get("boardWarnings", [])),
             "asOf": now.isoformat(),
@@ -468,9 +477,11 @@ def install(app):
     from app.workbench.ranking import install as install_ranking
 
     install_ranking(router, app)
+    from app.workbench import review
     from app.workbench.drafts import install as install_drafts
 
     install_drafts(router, app)
+    review.install(router, app)
     from app.workbench.studio import install as install_studio
 
     install_studio(router, app)

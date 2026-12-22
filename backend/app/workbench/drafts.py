@@ -223,6 +223,8 @@ def install(router, app):
 
     @router.get("/desk")
     def desk():
+        from app.workbench.review import enabled
+
         state = history(app)
         local = state.get("workbench", {})
         jobs = [
@@ -239,8 +241,12 @@ def install(router, app):
                 dict(key=k, label=v["company"] + " · General enquiry", route="company")
                 for k, v in watched(local).items()
             ],
-            items=list(local.get("drafts", {}).values()),
+            items=[v for v in local.get("drafts", {}).values() if not v.get("schema")],
+            outreach=sum(
+                v.get("schema") == "outreach.v1" for v in local.get("drafts", {}).values()
+            ),
             activeReviews=len(pending_reviews(local)),
+            enabled=enabled(),
             referrals=app.state.local_referrals,
             inbox=local.get("mail", {}).get("threads", {}),
         )
@@ -250,7 +256,7 @@ def install(router, app):
         with edit(app, body.version) as (local, s, row):
             drafts = local.get("drafts", {})
             if body.action == "pause":
-                if body.key not in drafts:
+                if body.key not in drafts or drafts[body.key].get("schema"):
                     raise HTTPException(409, "draft_unavailable")
                 drafts[body.key]["status"] = "paused"
                 return drafts[body.key]

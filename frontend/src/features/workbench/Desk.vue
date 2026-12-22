@@ -29,6 +29,8 @@ const { data, isError, refetch } = useQuery({
   queryFn: ({ signal }) =>
     api<{
       jobs: { key: string; label: string; route: string }[]
+      outreach: number
+      enabled: boolean
       referrals: boolean
       items: Item[]
       activeReviews: number
@@ -173,6 +175,9 @@ async function submit(action: string, id = key.value) {
           </div>
         </article>
         <h2>Review queue · {{ data.activeReviews }}</h2>
+        <RouterLink v-if="data.enabled" to="/outreach"
+          >Open Outreach · {{ data.outreach }} saved</RouterLink
+        >
         <p class="hint">All pending draft reviews. Paused drafts remain visible below.</p>
         <details v-for="d in data.items" :key="d.key" class="glass studio">
           <summary>{{ d.company }} · {{ d.status }} · {{ d.subject }}</summary>
