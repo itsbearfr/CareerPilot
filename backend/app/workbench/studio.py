@@ -130,9 +130,10 @@ class Review(Revision):
 
 def install(router, app):
     from app.dashboard.aurora_data import catalogue
-    from app.workbench import library
+    from app.workbench import library, tailoring
 
     library.install(router, app)
+    tailoring.install(router, app)
 
     @router.post("/studio")
     def studio(body: Review):

@@ -198,3 +198,7 @@ Simulated acceptance, reply, bounce and follow-up suppression remain distinct fr
 ## R8A · [Résumé Studio](R8A_EVIDENCE_LIBRARY.md)
 
 Local evidence review verified on two synthetic layouts. Repository transport remains disabled. No OCR.
+
+## R8B · [Résumé Studio](R8B_TAILORING.md)
+
+Constrained local wording, project and skill order, review controls and version recovery verified with synthetic data. No hosted model or ATS prediction.

@@ -190,6 +190,12 @@ async function copy(text: string) {
     <p v-if="turn.binding" class="reference">
       Preview {{ turn.binding.slice(0, 12) }} · Historical copy. Recheck before use.
     </p>
+    <RouterLink
+      v-if="turn.local && turn.binding && turn.id && turn.context?.kind === 'role'"
+      :to="{ path: '/studio', query: { key: turn.context.key, turn: turn.id } }"
+      @click="profile"
+      >Open in Résumé Studio</RouterLink
+    >
     <section class="draft" v-if="turn.draft">
       <strong>Unsent draft · {{ turn.draft.company }}</strong>
       <p>To · {{ turn.draft.recipient || 'Unverified recipient' }}</p>

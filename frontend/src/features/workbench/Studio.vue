@@ -65,7 +65,7 @@ async function output(action: string) {
 <template>
   <article class="glass studio">
     <h2>Résumé studio</h2>
-    <RouterLink to="/studio">Review project evidence</RouterLink>
+    <RouterLink :to="{ path: '/studio', query: { key: roleKey } }">Review project evidence</RouterLink>
     <p>
       Build a separate draft from facts you confirmed in My profile. Choose each line to include. Your
       base CV and existing applications stay unchanged.

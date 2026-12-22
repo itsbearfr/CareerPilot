@@ -542,3 +542,7 @@ POST `/outreach/monitor` accepts only the current workspace version, saved key a
 ## R8A · Résumé Studio
 
 Connected GET /api/v2/aurora/studio/library, POST subpaths /inspect (bounded bytes), /review (optimistic profile version) and /repository (disabled recorded reader). No execution permission. CAREERPILOT_AURORA_STUDIO=0 disables the extension. See [verification and rollback](R8A_EVIDENCE_LIBRARY.md).
+
+## R8B · Résumé Studio
+
+GET /api/v2/aurora/studio/draft lists member versions. POST supports open, check, save, reopen and restore. Every write rebuilds the supported text ledger against current evidence. Stale snapshots are historical only. See [verification and rollback](R8B_TAILORING.md).

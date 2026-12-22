@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import Tailor from './Tailor.vue'
 import { computed, onMounted, ref } from 'vue'
 import { useQueryClient } from '@tanstack/vue-query'
 import { api, message, WorkspaceError } from '@/api/local'
@@ -194,6 +195,7 @@ const labels = {
     <p v-if="issue" role="alert">{{ issue }} <button @click="run(load)">Reload library</button></p>
     <p role="status">{{ busy ? 'Checking local records…' : notice }}</p>
     <template v-if="data">
+      <Tailor v-if="data.profile" :key="$route.fullPath" />
       <article class="glass studio">
         <h2>Evidence library</h2>
         <p v-if="!data.profile">Create a blank profile in My profile to start reviewing evidence.</p>

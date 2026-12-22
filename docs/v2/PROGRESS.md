@@ -315,3 +315,7 @@ R7B is `4ac9d7e76537fc11cb4d9e2a6f20e827b2ad0fae`. The private timeline, bounded
 ## R8A · [Local checkpoint](R8A_EVIDENCE_LIBRARY.md)
 
 Staged private PDF/DOCX review, structured contributions and immutable profile revisions. R7C baseline preserved. Synthetic inputs only.
+
+## R8B · [Local checkpoint](R8B_TAILORING.md)
+
+Versioned local tailoring from stable R6 targets or private pasted descriptions. The manual Studio remains available.

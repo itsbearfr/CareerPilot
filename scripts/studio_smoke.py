@@ -132,10 +132,10 @@ def facts(page, c, other, ext, folder):
         (
             5,
             "Team project",
-            "Implemented PDF text extraction and evaluated "
+            "I implemented PDF text extraction and evaluated "
             "the team’s NLP summarizer on 100 held-out documents",
         ),
-        (6, "Prototype", "Implemented FastAPI endpoints and PostgreSQL indexes"),
+        (6, "Prototype", "I implemented FastAPI endpoints and PostgreSQL indexes"),
         (7, "Solo project", "Designed a garden planner"),
     ]:
         item = form.nth(idx)
@@ -188,11 +188,124 @@ def facts(page, c, other, ext, folder):
     check(page, folder, ext + "-history")
 
 
-def run(private, width, ext):
-    from app.workbench.samples import catalogue
-    from playwright.sync_api import sync_playwright
+def tailor(page, c, rows, folder, width):
+    from app.opportunities.identity import legacy_key
+    from board_smoke import read
+    from conversation_smoke import COMPARE, FIND
+    from playwright.sync_api import expect
 
-    folder = private / "v2-r8" / "screens-a"
+    page.goto(ORIGIN + "/v2/")
+    page.get_by_label("Search local opportunities", exact=True).fill(FIND)
+    page.get_by_role("button", name="Ask assistant", exact=True).click()
+    box = page.get_by_role("dialog", name="Local assistant")
+    expect(box.locator(".question").last).to_have_text(FIND)
+    for q in (COMPARE, "Prepare a CV for the second"):
+        prompt = box.get_by_label("Ask local assistant", exact=True)
+        expect(box.get_by_text("Updating conversation…", exact=False)).to_have_count(0)
+        prompt.fill(q)
+        prompt.press("Enter")
+        expect(box.locator(".question").last).to_have_text(q)
+    link = box.get_by_role("link", name="Open in Résumé Studio").last
+    expect(link).to_be_visible()
+    turns = read(c, "/assistant")["turns"]
+    key = turns[-1]["context"]["key"]
+    assert key == turns[0]["roleKeys"][1]
+    rows.reverse()
+    link.click()
+    panel = page.locator(".tailor")
+    selected = next(j for j in rows if legacy_key(j) == key)
+    expect(panel.locator("h3").first).to_contain_text(selected["company"])
+
+    def button(name):
+        return panel.get_by_role("button", name=name, exact=True)
+
+    for i, (preset, project) in enumerate([("ai", "Document lab"), ("backend", "Query lab")]):
+        job = next(j for j in rows if j["external_id"] == str(101 + i))
+        if legacy_key(job) != key or i:
+            page.goto(ORIGIN + "/v2/#/studio?key=" + legacy_key(job))
+        expect(panel.locator("h3").first).to_contain_text(job["company"])
+        panel.get_by_label("Role preset").select_option(preset)
+        button("Start from selected role").click()
+        expect(panel.locator(".proof .project").first).to_contain_text(project)
+        item = panel.locator(".decision").filter(has_text=project).first
+        item.get_by_role("button", name="Accept", exact=True).click()
+        item.get_by_role("button", name="Edit", exact=True).click()
+        button("Undo").click()
+        expect(item).to_contain_text("Accepted")
+        button("Reject").first.click()
+        if i:
+            item.get_by_role("button", name="Edit", exact=True).click()
+        button("Check preview").click()
+        expect(panel.get_by_text("Preview checked", exact=False)).to_be_visible()
+        expect(panel.get_by_text("Redis · required · missing", exact=False)).to_be_visible()
+        button("Save version").click()
+        expect(panel.get_by_text("Saved version " + str(i + 1), exact=True)).to_be_visible()
+        check(page, folder, f"{width}-{preset}")
+    print(width, "compare second, reorder, AI and SDE reviews passed", flush=True)
+
+
+def prepare_roles(c):
+    from board_smoke import read
+
+    v = read(c, "/studio/library")["profile"]
+    res = c.post(
+        LIB + "/review",
+        json=dict(
+            expected_version=v["version"],
+            entries=[
+                dict(kind=kind, value=value, decision="confirm")
+                for kind, value in [
+                    ("graduation_year", "2028"),
+                    ("residence_country", "India"),
+                    ("work_permission", "India"),
+                ]
+            ],
+        ),
+    )
+    res.raise_for_status()
+
+
+def restart(apps, host, token, rows, browser, network, width, folder):
+    from playwright.sync_api import expect
+
+    with client(host, token) as c:
+        versions = c.get(API + "/studio/draft").json()
+        assert len(versions) == 2 and versions[0]["revision"] == versions[1]["revision"]
+        ctx = context(browser, token, width, network)
+        ctx.add_init_script(
+            "localStorage.setItem('aurora:theme','" + ("light" if width > 600 else "dark") + "')"
+        )
+        page = ctx.new_page()
+        page.goto(ORIGIN + "/v2/#/studio")
+        page.locator(".tailor").get_by_text("Saved versions", exact=False).click()
+        for n, expected in [(1, "Document lab"), (2, "Query lab")]:
+            page.get_by_text("Open version " + str(n), exact=False).click()
+            expect(page.locator(".proof .project").first).to_contain_text(expected)
+            expect(page.locator(".tailor [role=alert]")).to_have_count(0)
+            if n == 2:
+                for zoom in (1.25, 1.5, 2):
+                    page.set_viewport_size(dict(width=round(1440 / zoom), height=800))
+                    page.evaluate("document.body.offsetHeight")
+                    assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+                page.set_viewport_size(dict(width=width, height=890))
+                button = page.get_by_role("button", name="Project down", exact=True).first
+                button.press("Enter")
+                expect(
+                    page.locator(".decision strong").filter(has_text="Document lab").first
+                ).to_be_visible()
+                page.get_by_role("button", name="Undo", exact=True).click()
+                page.get_by_role("button", name="Check preview", exact=True).click()
+                expect(page.get_by_text("Preview checked", exact=False)).to_be_visible()
+                check(page, folder, f"{width}-opposite")
+        ctx.close()
+    print(width, "restart and independent versions passed", flush=True)
+
+
+def run(private, width, ext):
+    from playwright.sync_api import sync_playwright
+    from studio_cases import roles
+
+    folder = private / "v2-r8" / "screens-b"
     assert folder.resolve().parent.parent == private
     folder.mkdir(parents=True, exist_ok=True)
     network = []
@@ -201,11 +314,14 @@ def run(private, width, ext):
             stack.enter_context(isolated(private, network, 45481 + i, "studio" + str(i)))
             for i in range(2)
         ]
-        host, tokens, apps = host_for(stack, targets, catalogue(), network)
+        rows = roles()
+        host, tokens, apps = host_for(stack, targets, rows, network)
         c, other = [stack.enter_context(client(host, t)) for t in tokens]
         for user in (c, other):
             user.post("/api/v2/profile", json=dict(mode="blank")).raise_for_status()
-        stack.enter_context(serving(host))
+        server = ExitStack()
+        stack.enter_context(server)
+        server.enter_context(serving(host))
         pw = stack.enter_context(sync_playwright())
         browser = pw.chromium.launch(
             args=[
@@ -218,8 +334,15 @@ def run(private, width, ext):
         errors = []
         page.on("pageerror", lambda _: errors.append("page"))
         facts(page, c, other, ext, folder)
+        prepare_roles(c)
+        tailor(page, c, rows, folder, width)
         assert not errors
         ctx.close()
+        server.close()
+        with ExitStack() as again:
+            host, tokens, apps = host_for(again, targets, rows, network)
+            again.enter_context(serving(host))
+            restart(apps, host, tokens[0], rows, browser, network, width, folder)
         browser.close()
     assert network == []
     print(width, "external attempts", len(network))
