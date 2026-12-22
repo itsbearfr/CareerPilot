@@ -94,6 +94,8 @@ class Rehearsal:
     folder: Path
     now: datetime
     transport: Recording
+    history: object = None
+    followup_policy: dict | None = None
     weekdays: bool = True
     sender: str = "student@study.invalid"
     limit: int = 10

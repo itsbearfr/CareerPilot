@@ -36,7 +36,9 @@ class Decision(Revision):
 def proposal(demo, item, op):
     proof = item["proof"]
     now = demo.now
-    expiry = now + timedelta(minutes=10)
+    from app.campaigns.followups import FOLLOWUP_BODY
+
+    expiry = now + (timedelta(days=14) if demo.followup_policy else timedelta(minutes=10))
     doc = item["attachment"]
     base = next((v["id"] for v in item["documents"] if v["base"]), None)
     require(doc or base, "verified_resume_required")
@@ -54,8 +56,27 @@ def proposal(demo, item, op):
         resume_hashes={"sde": doc["sha256"] if doc else base},
         outreach_resume_hashes=[doc["sha256"]] if doc else [],
         outreach_account_sha256=digest(demo.sender.casefold()),
-        verified_contact_hashes=[digest(clearance)],
-        answer_hashes={k: digest(item[k]) for k in ("subject", "body")},
+        followup_policy=demo.followup_policy,
+        verified_contact_hashes=[digest(clearance)]
+        + (
+            [
+                digest(
+                    {
+                        k: clearance[k]
+                        for k in (
+                            "recipient",
+                            "company_domain",
+                            "professional",
+                            "source_evidence_sha256",
+                        )
+                    }
+                )
+            ]
+            if demo.followup_policy
+            else []
+        ),
+        answer_hashes={k: digest(item[k]) for k in ("subject", "body")}
+        | (dict(followup=digest(FOLLOWUP_BODY)) if demo.followup_policy else {}),
         outreach_limit=demo.limit,
         outreach_weekdays_only=demo.weekdays,
         application_limit=0,
@@ -137,6 +158,7 @@ def inputs(app, s, row, item, demo):
             item["binding"],
             demo.limit,
             demo.weekdays,
+            demo.followup_policy,
         ]
     )
     p = MessagePackage(
@@ -183,11 +205,36 @@ def status(item, operation):
     return item
 
 
-def project(s, demo, item):
+def projects(s, demo, items):
+    from sqlalchemy import select
+
+    ids = [v["operationId"] for v in items if v.get("operationId")]
+    operations = (
+        {v.id: v for v in s.scalars(select(Operation).where(Operation.id.in_(ids)))}
+        if demo and ids
+        else {}
+    )
+    capacity = remaining(demo, s)
+    return [project(s, demo, item, operations, capacity) for item in items]
+
+
+def project(s, demo, item, operations=None, capacity=None):
     result = deepcopy(item)
     if item.get("operationId") and demo:
-        status(result, s.get(Operation, item["operationId"]))
-    result["remaining"] = remaining(demo, s)
+        operation = (
+            s.get(Operation, item["operationId"])
+            if operations is None
+            else operations.get(item["operationId"])
+        )
+        status(result, operation)
+        if operation and result.get("accepted"):
+            from app.workbench.mail_review import summary
+
+            result["timeline"] = {
+                **result.get("timeline", {}),
+                **summary(operation.data.get("monitoring", {}), demo.now),
+            }
+    result["remaining"] = remaining(demo, s) if capacity is None else capacity
     return review.public(result)
 
 

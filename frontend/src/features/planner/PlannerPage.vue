@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import OutreachUpdates from '@/features/workbench/OutreachUpdates.vue'
 import { useRoute } from 'vue-router'
 import type { WorkspaceData } from '@/types/demo'
 import ApplicationsBoard from './ApplicationsBoard.vue'
@@ -12,6 +13,7 @@ const calendar = useRoute().name === 'Calendar'
   <section class="inner-page" :class="{ studio: data.local }">
     <h1>{{ calendar ? 'Calendar' : 'Applications' }}</h1>
     <template v-if="data.local">
+      <OutreachUpdates :local="data.local" />
       <WorkspaceCalendar v-if="calendar" :local="data.local" />
       <template v-else
         ><ApplicationsBoard :local="data.local" />

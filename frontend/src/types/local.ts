@@ -22,7 +22,10 @@ export interface LocalSnapshot extends SnapshotVersion {
   boardAccess?: boolean
   boardWarnings?: number
   localAssistant?: boolean
-  outreach?: { enabled: boolean; roles: { key: string; role: string; status: string }[] }
+  outreach?: {
+    enabled: boolean
+    roles: { key: string; role: string; status: string; tracking?: string; company?: string }[]
+  }
   planningStopped?: boolean
   activeResume?: number | null
   searches?: SavedSearch[]

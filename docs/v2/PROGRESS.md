@@ -307,3 +307,7 @@ R6B is `f3ce4da79afe49c7a27832fb6bb71ae4c1bbff2b`. Connected saved reviews prese
 ## R7B · [Local checkpoint](R7B_CONTROLLED_HANDOFF.md)
 
 R7A is `86dc57a74af208a3626ae2c776a7f8eb20c3b29d`. Exact approval and explicit recording-only dispatch share existing campaign and outreach decisions. The API refuses ordinary sessions.
+
+## R7C · [Local checkpoint](R7C_REPLY_MONITORING.md)
+
+R7B is `4ac9d7e76537fc11cb4d9e2a6f20e827b2ad0fae`. The private timeline, bounded history replay and follow-up controls passed in local simulation. 2,193 Python, 13 frontend and 15 Playwright tests passed. Live providers and schedules remain disabled. Stop before R8.

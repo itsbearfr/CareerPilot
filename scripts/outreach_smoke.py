@@ -168,6 +168,10 @@ def host_for(stack, targets, rows, network):
         app.state.outreach_rehearsal = Rehearsal(
             engine, namespace(owner), folder, NOW, Recording(engine)
         )
+        from app.workbench.mail_review import History
+
+        demo = app.state.outreach_rehearsal
+        demo.history = History(demo.sender, demo.owner)
         prepare_fixture(app.state.outreach_rehearsal)
         app.state.assistant.outreach_command = deny
         apps.append(app)
@@ -218,6 +222,7 @@ def screens(width, stage, p, folder):
     assert p.evaluate("document.documentElement.scrollWidth<=innerWidth")
     violations = area.evaluate("""async el=>(await axe.run(el)).violations.map(v=>v.id)""")
     assert not violations, violations
+    p.evaluate("window.scrollTo({top:0, behavior:'instant'})")
     p.screenshot(path=folder / f"{width}-{stage}.png", full_page=True)
 
 
@@ -284,17 +289,45 @@ def journey(p, rows, width, folder, engine):
     return p.url
 
 
-def run(private, width, demo=False):
+def stopped(app, c):
+    from app.models import CommunicationNotification, IncomingCommunication
+    from evaluate_outreach import check
+    from sqlalchemy import select
+
+    stats = check(app, 1)
+    with fixture_sessions(app)() as s:
+        events = s.scalars(select(IncomingCommunication)).all()
+        notices = s.scalars(select(CommunicationNotification)).all()
+        assert len(events) == len(notices) == 1
+        assert notices[0].payload["message_id"] == events[0].message_id
+    saved = read(c, "/outreach")["items"][0]
+    assert saved["timeline"]["decision"] == "Follow-up stopped"
+    assert len(saved["timeline"]["events"]) == 1 and saved["delivery"] == "unknown"
+    link = read(c)["outreach"]["roles"][0]
+    assert link["role"] == saved["roleKey"] and "Follow-up stopped" in link["tracking"]
+    print("Stopped", stats, "events", len(events), "notices", len(notices), flush=True)
+
+
+def run(private, width, demo=False, seconds=600):
     from playwright.sync_api import expect, sync_playwright
 
     network = []
     rows = jobs()
-    folder = private / "v2-r7/screens-b"
+    folder = private / "v2-r7/screens-c"
     assert folder.resolve().parent.parent == private
     folder.mkdir(exist_ok=True, parents=True)
     with isolated(private, network) as target, sync_playwright() as pw:
-        browser = pw.chromium.launch(headless=not demo)
-        for restart in (False, True):
+        browser = pw.chromium.launch(
+            headless=not demo,
+            executable_path=r"C:\Program Files\Google\Chrome\Application\chrome.exe"
+            if demo
+            else None,
+            args=[
+                "--disable-background-networking",
+                "--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1",
+            ],
+        )
+        for restart in range(3):
             with ExitStack() as stack:
                 host, tokens, apps = host_for(stack, [target], rows, network)
                 app = apps[0]
@@ -314,7 +347,14 @@ def run(private, width, demo=False):
                     p.goto(ORIGIN + "/v2/")
                     p.get_by_label("Search local opportunities", exact=True).fill(FIND)
                     print("Disposable simulation. Close the tab to discard.", flush=True)
-                    p.wait_for_event("close", timeout=0)
+                    from playwright.sync_api import TimeoutError as PlaywrightTimeout
+
+                    no_effect(target[0])
+                    try:
+                        p.wait_for_event("close", timeout=seconds * 1000)
+                    except PlaywrightTimeout:
+                        ctx.close()
+                    assert not errors
                     break
                 if not restart:
                     url = journey(p, rows, width, folder, target[0])
@@ -322,7 +362,7 @@ def run(private, width, demo=False):
                     assert read(c)["counts"]["drafts"] == 1
                     assert saved["attachment"]["sha256"] == docs[1]["document_id"]
                     rows.reverse()
-                else:
+                elif restart == 1:
                     p.goto(url)
                     expect(p.locator(".outreach")).to_contain_text("Ready for review")
                     item = read(c, "/outreach")["items"][0]
@@ -352,10 +392,58 @@ def run(private, width, demo=False):
                     expect(area).to_contain_text("Review queue · 0")
                     screens(width, "accepted", p, folder)
                     check(app, 1)
+                    area.get_by_role("button", name="Check simulated history").press("Enter")
+                    expect(area).to_contain_text("confirmed zero")
+                    area.get_by_role("button", name="Add fictional recruiter reply").press("Enter")
+                    expect(area).to_contain_text("Follow-up stopped")
+                    expect(area).to_contain_text("Friday at 3")
+                    expect(area).to_contain_text("Time zone unknown")
+                    screens(width, "reply", p, folder)
+                    with p.expect_response(lambda r: r.url.endswith("/outreach/monitor")):
+                        area.get_by_role("button", name="Replay fictional reply").click()
+                    expect(area.locator("ol li")).to_have_count(1)
+                    stopped(app, c)
+                else:
+                    from datetime import timedelta
+
+                    demo_state = app.state.outreach_rehearsal
+                    for day in [4, 6, 9, 10]:
+                        demo_state.now = NOW + timedelta(days=day)
+                        stopped(app, c)
+                    p.goto(url)
+                    expect(p.locator(".outreach")).to_contain_text("Follow-up stopped")
+                    expect(p.locator(".outreach")).to_contain_text("Coverage stale")
+                    for page in ["calendar", "applications", ""]:
+                        p.goto(ORIGIN + "/v2/#/" + page)
+                        expect(p.get_by_label("Simulated conversations")).to_contain_text(
+                            "Follow-up stopped"
+                        )
+                    p.goto(ORIGIN + "/v2/#/discover")
+                    expect(
+                        p.get_by_role("heading", name="Discover internships", exact=True)
+                    ).to_be_visible()
+                    card = p.locator(".role-card").filter(has_text="Example monthly")
+                    card.locator("h3 button").first.click(timeout=8000)
+                    expect(p.get_by_role("dialog")).to_contain_text("Follow-up stopped")
+                    p.keyboard.press("Escape")
+                    p.goto(ORIGIN + "/v2/#/")
+                    cmd = p.get_by_label("Search local opportunities", exact=True)
+                    cmd.fill("Outreach status")
+                    p.get_by_role("button", name="Ask assistant", exact=True).click()
+                    box = p.get_by_role("dialog", name="Local assistant")
+                    expect(box).to_contain_text("Follow-up stopped")
+                    stopped(app, c)
                 assert not errors
                 ctx.close()
         browser.close()
-    print("Outreach", width, "restart passed. External attempts", len(network), flush=True)
+    print(
+        "Outreach",
+        width,
+        "demo closed" if demo else "restart passed",
+        "External attempts",
+        len(network),
+        flush=True,
+    )
 
 
 def boundaries(private):
@@ -378,6 +466,15 @@ def boundaries(private):
             PATH, json=dict(version=read(first)["version"], key=key, document=foreign)
         )
         assert response.status_code == 409 and foreign not in response.text
+        # Persist a legacy desk item with the bridge disabled, then upgrade in place.
+        with patch.dict("os.environ", CAREERPILOT_AURORA_OUTREACH="0"):
+            request = dict(version=read(first)["version"], key=legacy_key(rows[15]))
+            legacy = first.post(API + "/desk", json=request).json()
+            saved_old = first.post(
+                API + "/desk", json={**request, "action": "keep", "binding": legacy["binding"]}
+            )
+            assert saved_old.is_success
+        assert read(first, "/desk")["items"] == [saved_old.json()]
         draft = post(first, key=key)
         saved = post(
             first, key=key, action="save", operation=str(uuid4()), binding=draft["binding"]
@@ -401,6 +498,11 @@ def boundaries(private):
         expect(a.locator(".outreach")).to_contain_text("Unsaved changes")
         a.reload()
         expect(a.locator(".outreach").get_by_label("Subject")).to_have_value(saved["subject"])
+        with patch.dict("os.environ", CAREERPILOT_AURORA_OUTREACH="0"):
+            assert (
+                read(first, "/desk")["items"] == [saved_old.json()]
+                and first.get(PATH).status_code == 404
+            )
         host.accounts.memberships.remove(targets[0][1])
         a.locator(".outreach").get_by_role("button", name="Revalidate", exact=True).click()
         expect(a.locator(".outreach article")).to_have_count(0)
@@ -423,12 +525,15 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--boundaries", action="store_true")
     parser.add_argument("--demo", action="store_true")
+    parser.add_argument("--seconds", type=int, default=600)
     args = parser.parse_args()
+    if not 10 <= args.seconds <= 1800:
+        parser.error("Choose 10 to 1800 seconds")
     private = initialize()
     if args.boundaries:
         return boundaries(private)
     for width in [1440] if args.demo else [1440, 390]:
-        run(private, width, args.demo)
+        run(private, width, args.demo, args.seconds)
 
 
 if __name__ == "__main__":

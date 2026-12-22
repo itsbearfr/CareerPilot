@@ -363,7 +363,17 @@ def install(app):
             "outreach": dict(
                 enabled=review.enabled(),
                 roles=[
-                    dict(key=k, role=v["roleKey"], status=v["status"])
+                    dict(
+                        key=k,
+                        role=v["roleKey"],
+                        company=v["company"],
+                        status=v["status"],
+                        **(
+                            {"tracking": review.tracking(v)}
+                            if v.get("accepted") and v.get("simulation")
+                            else {}
+                        ),
+                    )
                     for k, v in review.reviews(data.get("workbench", {})).items()
                 ]
                 if review.enabled()

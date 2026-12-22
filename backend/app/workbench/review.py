@@ -41,6 +41,7 @@ class Review(Revision):
     document: str | None = Field(None, pattern=r"^[a-f0-9]{64}$")
     role: str = Field("", max_length=100)
     location: str = Field("", max_length=100)
+    calendar: Literal["", "weekdays", "all_days"] = ""
 
 
 def require(value, code="review_changed"):
@@ -308,10 +309,13 @@ def render(app, s, data, view, req, old=None):
     scope = dict(
         role=req.role or title,
         location=req.location or job.get("location", ""),
-        proposal=bool(req.role or req.location),
+        proposal=bool(req.role or req.location or req.calendar),
+        calendar=req.calendar,
         mode="draft_only",
         version=(old or {}).get("revision", 0) + 1,
     )
+    if scope["proposal"]:
+        holds.append("Scope proposal only. No campaign was changed.")
     expiry = None
     checked = proof.get("clearance", {}).get("checked_at")
     if current(checked, now, timedelta(hours=1)):
@@ -357,6 +361,13 @@ def render(app, s, data, view, req, old=None):
     return item
 
 
+def tracking(v):
+    m = v.get("timeline", {})
+    event = m.get("events", [])
+    label = event[-1]["category"].replace("_", " ") if event else "No reply confirmed"
+    return f"Simulation · {label} · {m.get('decision', 'Hold for review')}"
+
+
 def changes(old, fresh):
     return [
         k
@@ -396,8 +407,9 @@ def public(item):
 
 
 def install(router, app):
-    from app.workbench import handoff
+    from app.workbench import handoff, mail_review
 
+    mail_review.install(router, app)
     handoff.install(router, app)
 
     @router.get("/outreach")
@@ -409,7 +421,7 @@ def install(router, app):
             local = (row.data if row else {}).get("workbench", {})
             demo = runtime(app, s)
             return dict(
-                items=[handoff.project(s, demo, v) for v in reviews(local).values()],
+                items=handoff.projects(s, demo, reviews(local).values()),
                 watch=[dict(key=k, company=v["company"]) for k, v in drafts.watched(local).items()],
                 activeReviews=len(drafts.pending_reviews(local)),
                 simulation=bool(demo),
@@ -458,7 +470,7 @@ def install(router, app):
                     status="review",
                     at=(runtime(app, s).now if item["simulation"] else clock()).isoformat(),
                 )
-                if req.action == "propose" or req.role or req.location:
+                if req.action == "propose" and not item["scope"]["proposal"]:
                     item["holds"].append("Scope proposal only. No campaign was changed.")
                 if old:
                     item["history"] = [

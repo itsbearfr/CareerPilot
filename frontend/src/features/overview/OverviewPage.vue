@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import OutreachUpdates from '@/features/workbench/OutreachUpdates.vue'
 import DailyBrief from './DailyBrief.vue'
 import { useQueryClient, useIsFetching } from '@tanstack/vue-query'
 import { stamp } from '@/api/local'
@@ -81,6 +82,7 @@ const fresh = computed(() => props.data.roles.filter((r) => r.newMatch).length)
     </section>
     <LocalCommand v-if="local" :assistant="local.localAssistant" />
     <CommandBar v-else @ask="(q) => store.ask(q, data)" />
+    <OutreachUpdates v-if="local" :local="local" />
     <DailyBrief v-if="local" :local="local" />
     <div class="overview-grid">
       <section>

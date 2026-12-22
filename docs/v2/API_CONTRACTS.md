@@ -534,3 +534,7 @@ The authenticated local router exposes GET `/outreach` for the scoped queue and 
 ## R7B · Aurora outreach
 
 POST `/outreach/simulation` accepts only the current workspace version, key, revision, binding, request operation ID and a decision of approve, simulate, recover or reconcile. The server derives the execution ID. GET never dispatches. Replays return current ledger state. Recovery replaces a reserved claim only. Unknown outcomes require exact recorded evidence. See [verification and rollback](R7B_CONTROLLED_HANDOFF.md).
+
+## R7C · Aurora outreach
+
+POST `/outreach/monitor` accepts only the current workspace version, saved key and poll or reply action in the verified synthetic host. Reply injects a fixed fictional event. An accepted review exposes timeline metadata, decision, source references and proposals. GET is read-only. Cursor updates are transactional and the optional notification adapter has no public endpoint. See [verification and rollback](R7C_REPLY_MONITORING.md).

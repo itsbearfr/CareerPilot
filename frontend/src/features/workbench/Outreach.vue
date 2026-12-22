@@ -12,7 +12,7 @@ type Evidence = {
   purpose?: string
   skills?: string[]
 }
-type Decision = 'approve' | 'simulate' | 'recover' | 'reconcile'
+type Decision = 'approve' | 'simulate' | 'recover' | 'reconcile' | 'reply' | 'poll'
 type Draft = {
   approvedUntil?: string
   rawHash?: string
@@ -21,6 +21,24 @@ type Draft = {
   receipt?: string
   delivery?: string
   accepted?: boolean
+  timeline?: {
+    coverage: string
+    checked?: string
+    decision: string
+    recovery?: string
+    watch: string
+    watchExpiry?: string
+    events: {
+      id: string
+      at: string
+      human: boolean
+      category: string
+      date?: { original: string; timezone?: string; needs_review: boolean }
+      suggestion?: string
+      reminder?: string
+    }[]
+    proposals?: { sequence: number; due_at: string }[]
+  }
   key?: string
   revision?: number
   status?: string
@@ -52,7 +70,7 @@ type Draft = {
   claims: { text: string; source: string; id: string }[]
   attachment?: { version: number; sha256: string; size_bytes: number }
   verifiedSubject: string
-  scope: { proposal: boolean; role: string; location: string; version: number }
+  scope: { calendar?: string; proposal: boolean; role: string; location: string; version: number }
 }
 type Queue = {
   version: number
@@ -73,7 +91,15 @@ const queue = ref<Queue>(),
 const editor = ref<HTMLElement>()
 const key = computed(() => String(route.query.key || ''))
 const saved = computed(() => queue.value?.items.find((v) => v.key === key.value))
-const form = ref({ subject: '', body: '', recipient: '', document: '', role: '', location: '' })
+const form = ref({
+  subject: '',
+  body: '',
+  recipient: '',
+  document: '',
+  role: '',
+  location: '',
+  calendar: '',
+})
 const checked = ref(''),
   stored = ref('')
 const fingerprint = computed(() => JSON.stringify(form.value))
@@ -91,6 +117,7 @@ function reset(d: Draft) {
     recipient: d.recipient,
     document: d.attachment?.sha256 || '',
     role: d.scope.proposal ? d.scope.role : '',
+    calendar: d.scope.calendar || '',
     location: d.scope.proposal ? d.scope.location : '',
   }
 }
@@ -107,6 +134,7 @@ function payload() {
     document: f.document || null,
     role: f.role,
     location: f.location,
+    calendar: f.calendar,
   }
 }
 async function load() {
@@ -219,19 +247,27 @@ async function decide(action: Decision) {
   busy.value = true
   issue.value = notice.value = ''
   try {
-    await api<Draft>(
-      '/outreach/simulation',
-      'POST',
-      {
-        action,
-        key: item.key,
-        version: queue.value.version,
-        revision: item.revision,
-        binding: item.binding,
-        operation: window.crypto.randomUUID(),
-      },
-      guard.signal,
-    )
+    if (action === 'reply' || action === 'poll')
+      await api(
+        '/outreach/monitor',
+        'POST',
+        { action, key: item.key, version: queue.value.version },
+        guard.signal,
+      )
+    else
+      await api<Draft>(
+        '/outreach/simulation',
+        'POST',
+        {
+          action,
+          key: item.key,
+          version: queue.value.version,
+          revision: item.revision,
+          binding: item.binding,
+          operation: window.crypto.randomUUID(),
+        },
+        guard.signal,
+      )
     if (guard.signal.aborted) return
     await client.invalidateQueries({ queryKey: ['aurora'] })
     if (!guard.signal.aborted) await load()
@@ -347,12 +383,20 @@ function back(d: Draft) {
               {{ preview.attachment.sha256 }}
             </p>
             <details>
-              <summary>Propose a different search scope</summary>
+              <summary>Propose a new scope or follow-up policy</summary>
               <p>Proposal v{{ preview.scope.version }} · Draft only. Existing grants stay unchanged.</p>
               <label>Proposed role<input v-model="form.role" :placeholder="preview.scope.role" /></label>
               <label
                 >Proposed location<input v-model="form.location" :placeholder="preview.scope.location"
               /></label>
+              <label
+                >Proposed follow-up calendar
+                <select v-model="form.calendar" aria-label="Proposed follow-up calendar">
+                  <option value="">Keep existing policy</option>
+                  <option value="weekdays">Weekdays · Day 4 and Day 9</option>
+                  <option value="all_days">All days · Day 4 and Day 9</option>
+                </select></label
+              >
             </details>
             <p v-if="dirty" role="status">
               Unsaved changes{{ changed ? ' · Revalidate before saving' : '' }}
@@ -416,6 +460,48 @@ function back(d: Draft) {
             <template v-else-if="saved.accepted">
               <p role="status">Simulated acceptance · {{ saved.receipt }}</p>
               <p>Delivery {{ saved.delivery }} · No application submission recorded</p>
+              <section v-if="saved.timeline" aria-label="Private timeline">
+                <h3>Conversation timeline</h3>
+                <p>Known thread and delivery notices · Coverage {{ saved.timeline.coverage }}</p>
+                <p>
+                  Last successful check · {{ saved.timeline.checked || 'Never' }} · Watch
+                  {{ saved.timeline.watch }} {{ saved.timeline.watchExpiry }}
+                </p>
+                <p v-if="saved.timeline.recovery">{{ saved.timeline.recovery }}</p>
+                <p role="status">
+                  <strong>{{ saved.timeline.decision }}</strong>
+                </p>
+                <ol>
+                  <li v-for="e in saved.timeline.events" :key="e.id">
+                    <strong>{{ e.category.replaceAll('_', ' ') }}</strong> · {{ e.at }} ·
+                    {{ e.human ? 'Possible human reply' : 'Review evidence' }}
+                    <p v-if="e.date">
+                      {{ e.date.original }} · {{ e.date.timezone || 'Time zone unknown' }} · Confirm
+                      before acting
+                    </p>
+                    <p v-if="e.suggestion">Suggested reply · {{ e.suggestion }}</p>
+                    <p v-if="e.reminder">{{ e.reminder }}</p>
+                    <small>Private evidence · {{ e.id }}</small>
+                  </li>
+                </ol>
+                <details v-if="saved.timeline.proposals?.length">
+                  <summary>Original follow-up proposal · Weekdays</summary>
+                  <p v-for="entry in saved.timeline.proposals" :key="entry.sequence">
+                    Day {{ entry.sequence === 1 ? 4 : 9 }} · {{ entry.due_at }} ·
+                    {{ saved.timeline.decision }}
+                  </p>
+                </details>
+                <div class="buttons">
+                  <button :disabled="busy" @click="decide('poll')">Check simulated history</button>
+                  <button :disabled="busy" @click="decide('reply')">
+                    {{
+                      saved.timeline.events.length
+                        ? 'Replay fictional reply'
+                        : 'Add fictional recruiter reply'
+                    }}
+                  </button>
+                </div>
+              </section>
             </template>
           </section>
         </template>

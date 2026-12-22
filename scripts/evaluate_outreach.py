@@ -353,6 +353,9 @@ def main():
     private = initialize()
     net = []
     tests(private, net)
+    from outreach_cases import run
+
+    run(private, net)
     assert not net
     print("External attempts", len(net))
 

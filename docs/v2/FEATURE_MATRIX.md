@@ -190,3 +190,7 @@ Private review and role links work in connected Aurora. Verification uses synthe
 ## R7B · [Outreach](R7B_CONTROLLED_HANDOFF.md)
 
 Disposable simulation supports exact approval, separate execution, explicit pre-intent recovery and reconciliation. Ordinary connected mode remains draft only. Acceptance alone creates no delivery or submission evidence.
+
+## R7C · [Outreach](R7C_REPLY_MONITORING.md)
+
+Simulated acceptance, reply, bounce and follow-up suppression remain distinct from application and interview metrics. The desktop and mobile timeline links to dashboard, calendar, applications and role views. Synthetic weekday and all-days controls each exercised two permitted child operations. No live mailbox integration was enabled.

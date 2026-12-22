@@ -135,7 +135,7 @@ function reset() {
             >
             <p v-for="d in data.local.outreach.roles.filter((r) => r.role === role?.id)" :key="d.key">
               <RouterLink :to="{ path: '/outreach', query: { key: d.key } }" @click="store.close"
-                >Saved outreach · {{ d.status }}</RouterLink
+                >Saved outreach · {{ d.tracking || d.status }}</RouterLink
               >
             </p>
           </div>

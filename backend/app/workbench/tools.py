@@ -371,14 +371,24 @@ class Execution:
             )
         if tool == "reviews":
             from app.workbench.drafts import pending_reviews
+            from app.workbench.review import enabled, reviews, tracking
 
+            tracked = [
+                [v["company"], tracking(v), v["status"]]
+                for v in reviews(self.local).values()
+                if enabled() and v.get("accepted") and v.get("simulation")
+            ]
             active = pending_reviews(self.local)
             self.answer["handoff"] = "desk"
             return self.reply(
                 f"{len(active)} pending desk reviews.",
                 rows=[
-                    [v["company"], v["subject"], v["status"]] for v in list(active.values())[:20]
-                ],
+                    *tracked,
+                    *[
+                        [v["company"], v["subject"], v["status"]]
+                        for v in list(active.values())[:20]
+                    ],
+                ][:20],
             )
         if tool == "history":
             return self.reply(

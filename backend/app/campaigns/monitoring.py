@@ -172,7 +172,9 @@ def classify_message(resource, account, *, detached=False):
     }
 
 
-def store_message(session, account, operation_id, message, result, now):
+def store_message(
+    session, account, operation_id, message, result, now, *, source="campaign_gmail_readonly"
+):
     key = digest([account.casefold(), message.id])
     session.execute(
         text("SELECT pg_advisory_xact_lock(hashtextextended(:key,0))"),
@@ -202,7 +204,7 @@ def store_message(session, account, operation_id, message, result, now):
             classification={
                 **result,
                 "operation_id": operation_id,
-                "source": "campaign_gmail_readonly",
+                "source": source,
             },
             received_at=datetime.fromisoformat(message.received_at),
         )
