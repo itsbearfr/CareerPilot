@@ -46,12 +46,12 @@ class Request(Strict):
     spec: Spec | None = None
     page: int = Field(1, ge=1, le=10000)
     group: Literal["matches", "review", "excluded"] = "matches"
-    index: int | None = None
+    index: int | None = Field(None, ge=0, le=4)
     distinct: bool = False
     cv: bool = False
     enquiry: bool = False
     edit: bool = False
-    message: str = ""
+    message: str = Field("", max_length=500)
 
 
 class Records:
@@ -173,6 +173,8 @@ def parse(text, memory):
         return change(amount=edit.spec.amount, period=edit.spec.period, currency=edit.spec.currency)
     if "redis" in q and any(k in q for k in ("my", "claim", "evidence", "experience")):
         return Request(action="verify")
+    if q in ("prepare my application", "prepare an application", "application preparation"):
+        return Request(action="fit")
     if "before i can apply" in q or "before applying" in q or "ready to apply" in q:
         return Request(action="fit")
     if q in (
@@ -443,7 +445,9 @@ def preview(job, ref, view, now, req, overview, answer, reply):
     )
 
 
-def respond(req, memory, records, job, view, now, turn, answer, reply, overview):
+def respond(
+    req, memory, records, job, view, now, turn, answer, reply, overview, *, resolve_only=False
+):
     last = memory.search
     revision = getattr(view, "version", None)
     if req.action == "search":
@@ -568,6 +572,8 @@ def respond(req, memory, records, job, view, now, turn, answer, reply, overview)
     if req.action == "preview":
         if last and any(ref.key == x.key for x in last.groups["excluded"]):
             return reply("This role is excluded. Review the search evidence first.", "Blocked")
+        if resolve_only:
+            return reply("Selected " + job["title"] + " · " + job["company"])
         return preview(job, ref, view, now, req, overview, answer, reply)
     skill_rows = [f.value.casefold() for f in facts if f.kind == "skill"]
     gaps = [v for v in job.get("required_skills", []) if v.casefold() not in skill_rows]

@@ -171,3 +171,14 @@ See [onboarding](ONBOARDING.md) and [performance comparisons](PHASE_2_PERFORMANC
 | External actions | Existing permission checks, STOP and holds preserved | The spent FreeHire pilot stays closed. Enterpret remains pending. No new activation. |
 
 See [R5A matching](R5A_MATCHING_CONTRACT.md) and [R5B evaluation](R5B_RANKING_EVALUATION.md).
+
+## R6 · Local assistant capabilities
+
+| Capability | Implemented and checked | Boundary |
+| --- | --- | --- |
+| Conversation and evidence | Authenticated saved threads, R5 filters, stable references, grouped results, source checks, previews and restart on desktop and mobile | Latest 60 shared turns, no independent catalogue or lasting grant |
+| Tool use | Typed plans, deterministic reads, review handoffs, bound previews, cancellation, private outcomes and optional LangGraph execution | Real graph with simulated proposals in evaluation. No model inference or new execution capability |
+| Provider contracts | Synthetic public-only and local recording doubles, existing authorized typed-chat checks | Live providers and pinned local model quality remain unverified |
+| Recovery | Receipts, version conflicts, owner checks, revocation and existing STOP, reconciliation and outbox protection | Never infer submission, retry an uncertain send or resume a consequential step |
+
+See [R6A interaction](R6A_CONVERSATIONAL_ASSISTANT.md) and [R6B verification and rollback](R6B_ASSISTANT_EVALUATION.md).

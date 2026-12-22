@@ -32,6 +32,7 @@ const search = ref(''),
   notice = ref(''),
   size = ref(1)
 let pending: AbortController | undefined
+let activeOperation: string | undefined
 let opener: HTMLElement | null = null
 const shown = ref(8)
 const historyLimit = ref(10)
@@ -109,12 +110,14 @@ async function change(action: 'ask' | 'rename' | 'delete', prompt?: string) {
   const thread = chat.thread,
     guard = new AbortController()
   pending = guard
+  const operation = window.crypto.randomUUID()
+  activeOperation = action === 'ask' ? operation : undefined
   try {
     const result = await api<{ version: number; id: string }>(
       '/assistant',
       'POST',
       {
-        operation: window.crypto.randomUUID(),
+        operation,
         clear: chat.cleared,
         ...store.versions,
         action,
@@ -155,11 +158,18 @@ async function change(action: 'ask' | 'rename' | 'delete', prompt?: string) {
     if (pending === guard) {
       chat.busy = false
       pending = undefined
+      activeOperation = undefined
     }
   }
 }
 function cancel() {
   if (!pending) return
+  if (activeOperation) {
+    void api('/assistant/cancel', 'POST', { operation: activeOperation }).catch(() => {
+      // A completed turn remains in the authenticated log even if cancellation raced it.
+    })
+    activeOperation = undefined
+  }
   pending.abort()
   pending = undefined
   chat.busy = false

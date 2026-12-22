@@ -39,6 +39,7 @@ export interface Message {
   sources?: Citation[]
   binding?: string
   steps?: { tool: string; status: string }[]
+  outcome?: string
   handoff?: string
   thread: string
   question: string

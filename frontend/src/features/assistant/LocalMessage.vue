@@ -14,6 +14,11 @@ const record = ref<{
   skills: string[]
   revision: string
 }>()
+const expanded = ref<Record<string, boolean>>({ matches: true })
+function toggle(event: Event, name: string) {
+  expanded.value[name] =
+    event.currentTarget instanceof window.HTMLElement && event.currentTarget.hasAttribute('open')
+}
 const selected = ref('')
 const issue = ref('')
 const readable = (s: string) => s.replaceAll('_', ' ')
@@ -39,6 +44,14 @@ function choose(c: Citation) {
 function profile() {
   chat.opened = false
 }
+const destinations = new Map([
+  ['desk', 'Review desk'],
+  ['discover', 'Discover'],
+  ['applications', 'Applications'],
+  ['profile', 'Profile'],
+  ['saved', 'Saved'],
+  ['calendar', 'Calendar'],
+])
 const copied = ref('')
 async function copy(text: string) {
   try {
@@ -59,6 +72,9 @@ async function copy(text: string) {
       }}</time>
     </div>
     <p class="reference" v-if="turn.context">{{ turn.context.kind }} · {{ turn.context.label }}</p>
+    <strong v-if="turn.steps?.some((s) => s.tool === 'fit' && s.status === 'complete')"
+      >Eligibility and evidence gaps</strong
+    >
     <!-- Only plain text, line breaks, bullets and strong emphasis. No HTML or links. -->
     <div v-for="(line, i) in turn.text.split('\n')" :key="i" class="line">
       <template v-for="(part, j) in line.replace(/^[-*] /, '• ').split(/(\*\*[^*]+\*\*)/g)" :key="j"
@@ -66,14 +82,34 @@ async function copy(text: string) {
         ><template v-else>{{ part }}</template></template
       >
     </div>
+    <details v-if="turn.steps?.length" class="reference">
+      <summary>Local tools · {{ turn.outcome }}</summary>
+      <ol>
+        <li v-for="step in turn.steps" :key="step.tool">
+          {{ readable(step.tool) }} · {{ step.status }}
+        </li>
+      </ol>
+    </details>
+    <RouterLink
+      v-if="turn.handoff && destinations.has(turn.handoff)"
+      :to="'/' + turn.handoff"
+      @click="profile"
+    >
+      Open {{ destinations.get(turn.handoff) }}
+    </RouterLink>
     <section v-if="turn.groups" class="results" role="group" aria-label="Search evidence">
       <p>Page {{ turn.page }} · Inference only · Verify availability</p>
-      <details v-for="(items, name) in turn.groups" :key="name" :open="name === 'matches'">
+      <details
+        v-for="(items, name) in turn.groups"
+        :key="name"
+        :open="expanded[name]"
+        @toggle="toggle($event, name)"
+      >
         <summary>
           {{ name === 'review' ? 'Missing evidence' : name === 'excluded' ? 'Excluded' : 'Matches' }} ·
           {{ turn.totals?.[name] }}
         </summary>
-        <ol>
+        <ol v-if="expanded[name]">
           <li v-for="item in items" :key="item.key" class="reference">
             <strong>{{ item.title }} · {{ item.company }}</strong>
             <p>{{ item.pay }} · {{ readable(item.eligibility) }}</p>
@@ -109,31 +145,37 @@ async function copy(text: string) {
       <summary>Active search filters</summary>
       <p v-for="(value, k) in turn.filters" :key="k">{{ readable(String(k)) }} · {{ value }}</p>
     </details>
-    <details v-if="turn.sources?.length || turn.profileEvidence" class="evidence">
+    <details
+      v-if="turn.sources?.length || turn.profileEvidence"
+      class="evidence"
+      @toggle="toggle($event, 'sources')"
+    >
       <summary>Check evidence</summary>
-      <div v-for="source in turn.sources" :key="source.key" class="reference">
-        <p>{{ source.label }} · {{ source.at || 'Date unknown' }} · {{ source.revision }}</p>
-        <button :disabled="chat.busy" @click="evidence(source)">
-          View {{ source.title }} · {{ source.company }}
-        </button>
-        <template v-if="selected === source.key">
-          <p v-if="issue" role="alert">{{ issue }}</p>
-          <article v-else-if="record">
-            <strong>{{ record.title }} · {{ record.company }}</strong>
-            <p>{{ record.location }} · {{ record.pay }}</p>
-            <p>{{ record.description }}</p>
-            <p>{{ record.skills?.join(' · ') }}</p>
-            <button :disabled="chat.busy" @click="choose(source)">Use this role</button>
-            <button @click="selected = ''">Back to conversation</button>
-          </article>
-          <p v-else role="status">Reading local evidence…</p>
-        </template>
-      </div>
-      <p v-if="turn.profileVersion">Profile version {{ turn.profileVersion }}</p>
-      <p v-for="fact in turn.profileEvidence" :key="fact.id">
-        {{ fact.label }} · {{ fact.status }} · {{ fact.source }}
-      </p>
-      <RouterLink to="/profile" @click="profile">Review profile evidence</RouterLink>
+      <template v-if="expanded.sources">
+        <div v-for="source in turn.sources" :key="source.key" class="reference">
+          <p>{{ source.label }} · {{ source.at || 'Date unknown' }} · {{ source.revision }}</p>
+          <button :disabled="chat.busy" @click="evidence(source)">
+            View {{ source.title }} · {{ source.company }}
+          </button>
+          <template v-if="selected === source.key">
+            <p v-if="issue" role="alert">{{ issue }}</p>
+            <article v-else-if="record">
+              <strong>{{ record.title }} · {{ record.company }}</strong>
+              <p>{{ record.location }} · {{ record.pay }}</p>
+              <p>{{ record.description }}</p>
+              <p>{{ record.skills?.join(' · ') }}</p>
+              <button :disabled="chat.busy" @click="choose(source)">Use this role</button>
+              <button @click="selected = ''">Back to conversation</button>
+            </article>
+            <p v-else role="status">Reading local evidence…</p>
+          </template>
+        </div>
+        <p v-if="turn.profileVersion">Profile version {{ turn.profileVersion }}</p>
+        <p v-for="fact in turn.profileEvidence" :key="fact.id">
+          {{ fact.label }} · {{ fact.status }} · {{ fact.source }}
+        </p>
+        <RouterLink to="/profile" @click="profile">Review profile evidence</RouterLink>
+      </template>
     </details>
     <div class="actions" v-if="latest && turn.filters">
       <button

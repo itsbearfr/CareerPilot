@@ -33,7 +33,7 @@ def initialize():
 
 
 @contextmanager
-def database(private, port=45455, workspace="one"):
+def database(private, port=45455, workspace="one", *, account="benchmark"):
     from alembic import command
     from alembic.config import Config
     from app.dashboard.ownership import namespace, provision_empty, verify_database
@@ -41,7 +41,7 @@ def database(private, port=45455, workspace="one"):
     from sqlalchemy import create_engine, text
     from sqlalchemy.orm import Session
 
-    owner = Principal("benchmark", workspace)
+    owner = Principal(account, workspace)
     with tempfile.TemporaryDirectory(dir=private, prefix="ingestion-") as tmp:
         folder = Path(tmp).resolve()
         if folder.parent != private:

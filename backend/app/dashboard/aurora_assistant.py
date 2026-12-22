@@ -3,6 +3,7 @@
 import os
 import re
 from datetime import UTC, datetime
+from threading import Event, Lock
 from typing import Literal
 from uuid import uuid4
 from zoneinfo import ZoneInfo
@@ -17,7 +18,7 @@ from app.opportunities.projections import project_catalog
 from app.opportunities.search import matching_for
 from app.profiles.store import active
 from app.repositories.planning import state
-from app.workbench import dialogue
+from app.workbench import dialogue, planner, tools
 from app.workbench.planner import fingerprint
 
 
@@ -142,8 +143,39 @@ def install(router, app, overview, catalogue):
                 revision=proof["revision"],
             )
 
+    pending = {}
+    lock = Lock()
+
+    @router.post("/assistant/cancel")
+    def cancel(body: tools.Cancel):
+        from app.dashboard.ownership import revalidate
+
+        with lock:
+            event = pending.get((revalidate(), body.operation))
+            if event:
+                event.set()
+            return {"active": bool(event)}
+
     @router.post("/assistant")
     def change(body: Command):
+        from app.dashboard.ownership import revalidate
+
+        owner = revalidate()
+        event = Event()
+        key = (owner, body.operation)
+        if not body.operation or body.action != "ask":
+            return process(body, owner, event)
+        with lock:
+            if key in pending:
+                raise HTTPException(409, "operation_pending")
+            pending[key] = event
+        try:
+            return process(body, owner, event)
+        finally:
+            with lock:
+                pending.pop(key, None)
+
+    def process(body, owner, event):
         enabled = os.getenv("CAREERPILOT_AURORA_CONVERSATION", "1") != "0"
         turn = str(uuid4())
         digest = fingerprint(body.model_dump())
@@ -155,6 +187,13 @@ def install(router, app, overview, catalogue):
             if previous:
                 if previous["digest"] != digest:
                     raise HTTPException(409, "operation_conflict")
+                tools.validate_replay(
+                    owner,
+                    previous,
+                    row.data.get("assistant", {}),
+                    dialogue.Records(app, lambda: catalogue(app, row.data, s)),
+                    app.state.profiles.read_in(s),
+                )
                 return previous["result"]
             view = app.state.profiles.read_in(s)
             if view and view.onboarding.origin == "demo":
@@ -213,16 +252,7 @@ def install(router, app, overview, catalogue):
                         summary = dict(
                             saved=row.data.get("saved", []),
                             track=active_track(view),
-                            activeResume=next(
-                                (
-                                    r.version
-                                    for r in view.resumes
-                                    if r.document_id == data.get("base_id")
-                                ),
-                                None,
-                            )
-                            if view
-                            else None,
+                            activeResume=tools.resume_version(view, data),
                         )
                         if (body.context and body.context.kind == "application") or re.search(
                             "application|interview|deadline|assessment|calendar", body.text, re.I
@@ -242,7 +272,15 @@ def install(router, app, overview, catalogue):
                         pilot_status=pilot_status,
                         memory=memory if enabled else None,
                         turn=turn,
+                        execution=dict(
+                            owner=owner,
+                            cancelled=event,
+                            options=getattr(app.state, "assistant_options", tools.Options()),
+                            mail=lambda reply: tools.replies(s, row.data, reply),
+                        ),
                     )
+                    if event.is_set():
+                        raise HTTPException(409, "turn_cancelled")
                     if enabled:
                         dialogue.finish(memory, answer)
                         data.setdefault("dialogues", {})[body.thread] = memory.model_dump(
@@ -284,6 +322,7 @@ def read_answer(
     pilot_status=None,
     memory=None,
     turn=None,
+    execution=None,
 ):
     q = body.text.strip()
     if not q:
@@ -369,6 +408,28 @@ def read_answer(
         )
     from app.workbench.planner import resolve, tool_reply
 
+    if memory is not None and execution:
+        runner = tools.Execution(
+            q=q,
+            context=context,
+            job=job,
+            records=catalog,
+            view=view,
+            memory=memory,
+            now=now,
+            turn=turn,
+            overview=overview,
+            local=local or {},
+            answer=answer,
+            reply=reply,
+            history=conversation.history(assistant, body.thread),
+            workspace=lambda tool: workspace_read(
+                tool, job, catalog, overview, case, context, view, reply, lower
+            ),
+            **execution,
+        )
+        return planner.orchestrate(q, execution["options"].graph, execution=runner)
+
     if not case:
         response = tool_reply(q, local or {}, job, answer, reply)
         if response:
@@ -389,13 +450,24 @@ def read_answer(
             return response
     if "draft" in lower or "enquiry" in lower:
         return enquiry_preview(job, overview, reply)
-    if "saved" in lower:
+    response = workspace_read(None, job, catalog, overview, case, context, view, reply, lower)
+    if response:
+        return response
+    return legacy_read(route, job, view, catalog, now, overview, assistant, lower, q, reply)
+
+
+def workspace_read(tool, job, catalog, overview, case, context, view, reply, lower):
+    if tool == "saved" or tool is None and "saved" in lower:
         saved = set(overview["saved"])
         return reply(
             f"{len(saved)} saved opportunities.",
             rows=[[j["company"], j["title"]] for j in catalog if legacy_key(j) in saved][:10],
         )
-    if any(word in lower for word in ("interview", "deadline", "assessment", "calendar")):
+    if (
+        tool == "events"
+        or tool is None
+        and any(word in lower for word in ("interview", "deadline", "assessment", "calendar"))
+    ):
         kinds = [k for k in ("interview", "deadline", "assessment") if k in lower]
         pending = [e for e in overview["events"] if not kinds or e["kind"] in kinds]
         return reply(
@@ -411,7 +483,7 @@ def read_answer(
                 for e in pending[:20]
             ],
         )
-    if case or "application" in lower:
+    if tool == "applications" or tool is None and (case or "application" in lower):
         records = [case] if case else overview["applications"]
         held = any(a["status"] == "needs_verification" for a in records)
         return reply(
@@ -421,7 +493,11 @@ def read_answer(
             "Uncertain" if held else "Information",
             [[a["title"], a["company"], a["status"]] for a in records[:20]],
         )
-    if "profile" in lower or (context and context.kind == "profile"):
+    if (
+        tool == "profile"
+        or tool is None
+        and ("profile" in lower or (context and context.kind == "profile"))
+    ):
         if not view:
             return reply("No connected profile.")
         return reply(
@@ -433,6 +509,10 @@ def read_answer(
                 if f.kind == "skill" and active(f) and f.source != "demo"
             ][:20],
         )
+    return None
+
+
+def legacy_read(route, job, view, catalog, now, overview, assistant, lower, q, reply):
     if (route == "opportunities" and not job) or "find" in lower or "search" in lower:
         result = intents.opportunity_answer(
             list(catalog), q, now=now, track=overview.get("track") or "summer_2027"

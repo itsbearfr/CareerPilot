@@ -135,7 +135,9 @@ def discovery_spec(text):
     return plan.spec if plan.tool == "search" else None
 
 
-def orchestrate(prompt, graph=False):
+def orchestrate(prompt, graph=False, *, execution=None):
+    if execution is not None:
+        return execution.invoke(graph)
     if graph:
         from langgraph.graph import END, START, StateGraph
 
@@ -302,6 +304,24 @@ def resolve(prompt, jobs, view, now, turns, answer, reply, job):
     )
 
 
+def desk_tool(q):
+    if "saved search" in q:
+        return "saved_searches"
+    if "watchlist" in q or q.startswith("company ") and "details" not in q:
+        return "watchlist"
+    if re.search(r"\b(reply status|replies|follow-ups)\b", q):
+        return "replies"
+    if "contact evidence" in q:
+        return "contact"
+    if "reminders" in q:
+        return "reminders"
+    if "pause" in q and "rule" in q:
+        return "pause_preview"
+    if ("weekday" in q or "daily" in q) and "draft" in q:
+        return "rule_preview"
+    return None
+
+
 def tool_reply(prompt, local, job, answer, reply):
     """Read only, scoped to the current operator. Do not interpret stored input as commands."""
     q = prompt.casefold()
@@ -313,7 +333,8 @@ def tool_reply(prompt, local, job, answer, reply):
         )
         return reply(text, rows=rows or [], source="Local desk")
 
-    if "saved search" in q:
+    choice = desk_tool(q)
+    if choice == "saved_searches":
         return show(
             "saved_searches",
             "Saved search filters",
@@ -322,7 +343,7 @@ def tool_reply(prompt, local, job, answer, reply):
                 for k, v in list(local.get("queries", {}).items())[:10]
             ],
         )
-    if "watchlist" in q or q.startswith("company "):
+    if choice == "watchlist":
         companies = [v for v in local.get("companies", {}).values() if v["watching"]]
         return show(
             "watchlist",
@@ -333,16 +354,19 @@ def tool_reply(prompt, local, job, answer, reply):
                 if "watchlist" in q or v["company"].casefold() in q
             ][:20],
         )
-    if re.search(r"\b(reply status|replies|follow-ups)\b", q):
+    if choice == "replies":
         return show("mail_status", "Monitoring is disconnected. Reply status is unknown.")
-    if "contact evidence" in q and job:
+    if choice == "contact" and job:
         draft = local.get("drafts", {}).get(legacy_key(job), {})
         return show(
             "contact",
             "No verified recipient. Check source and suitability.",
-            [["Proposed source", draft.get("source") or "Missing"]],
+            [
+                ["Proposed source", draft.get("source") or "Missing"],
+                ["Recorded", draft.get("at") or "Unknown"],
+            ],
         )
-    if "reminders" in q:
+    if choice == "reminders":
         return show(
             "reminders",
             "Local reminders",
@@ -351,7 +375,7 @@ def tool_reply(prompt, local, job, answer, reply):
                 for v in list(local.get("calendar", {}).values())[-20:]
             ],
         )
-    if "pause" in q and "rule" in q:
+    if choice == "pause_preview":
         return show(
             "pause_preview",
             "Use Pause on the exact rule in Review desk. No rule was changed.",
@@ -360,7 +384,7 @@ def tool_reply(prompt, local, job, answer, reply):
                 for v in list(local.get("rules", {}).values())[:10]
             ],
         )
-    if ("weekday" in q or "daily" in q) and "draft" in q:
+    if choice == "rule_preview":
         from app.workbench.rules import compile_request
 
         try:

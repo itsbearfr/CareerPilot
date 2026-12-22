@@ -291,3 +291,11 @@ Checkpoint subject `feat: evaluate local ranking and gate optional retrieval pen
 The [assistant contract](R6A_CONVERSATIONAL_ASSISTANT.md) records the original flow and measured overhead. Named threads now preserve typed R5 filters, page-scoped references and preview evidence. Authenticated desktop and mobile checks cover the permitted enquiry, missing evidence, reorder and process restart. No provider or consequential command was activated. R6A remains an advisory local interface.
 
 Checkpoint subject `feat: preserve Aurora conversation references and ground local previews`.
+
+## R6B · Local planning and evaluation
+
+R6A is `a851e67ad4fa6dd02b0b454c6b9da9e5fe80d032`. [R6B](R6B_ASSISTANT_EVALUATION.md) verifies typed local planning, source-bound previews, authority checks, cancellation, proposal-only handoffs and a real LangGraph traversal with simulated proposals. All 50 synthetic evaluation cases passed. No external action, authorized-command replay, provider inference or live activation was performed by this planner.
+
+The full Python run passed 2,145 tests with all 2,120 previous identities retained. The frontend suites retained 11 unit and 15 browser scenarios. Separate connected checks cover isolation, R1, the four recorded board journeys, R5 matching and R6 desktop and mobile interaction. The linked evaluation includes timings, limitations and rollback instructions. The R4B grant remains spent. R7 is outside this checkpoint.
+
+Checkpoint subject `feat: bound Aurora tool plans and verify grounded local answers`.

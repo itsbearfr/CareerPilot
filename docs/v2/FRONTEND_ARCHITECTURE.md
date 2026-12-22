@@ -222,3 +222,9 @@ Quick questions, the width-adjustable nonmodal dock, the full conversation dialo
 ## R2A · Session changes
 
 The optional verified host supplies the connected document with an opaque session scope. A workspace switch uses a fresh document and cache. The transport aborts expired work and checks current membership after buffered responses. The shell clears the conversation, selection, saved keys and query cache on expiry. Focus and visibility changes recheck the host. The host handles sign-out. See [browser evidence](R2A_WORKSPACE_OWNERSHIP.md).
+
+## R6 · Shared conversation and tool outcomes
+
+LocalCommand and selected opportunities open the same connected ConversationPanel. The compact view, expanded workspace and mobile dialog share the conversation store. LocalMessage renders escaped text, verified source details, draft metadata and server-reported tool outcomes. Collapsed groups and evidence hydrate on expansion so excluded rows do not appear in the initial matches. No listing HTML, provider links, remote images or generated navigation targets are executed. Review links use a fixed map to existing Aurora screens. Choosing one closes the panel and retains the thread. An explicit action in the owning screen is still required.
+
+The panel assigns operation IDs, aborts stale requests, signals server cancellation for an active ask and rechecks history. An aborted browser request can race a successful commit. A late reply cannot choose another thread. Workspace expiry clears private UI state. The assistant keeps the existing focus, keyboard, theme, reduced motion and mobile paths. The synthetic demo remains separate. See [conversation behavior](R6A_CONVERSATIONAL_ASSISTANT.md) and [local checks and rollback](R6B_ASSISTANT_EVALUATION.md).
