@@ -105,8 +105,9 @@ def main():
 
     private = initialize()
     from app.workbench.formats import render
+    from benchmark_ingestion import evidence_root
 
-    folder = private / "v2-r8" / "documents"
+    folder = evidence_root(private, "v2-r8") / "documents"
     assert folder.resolve().parent.parent == private
     folder.mkdir(parents=True, exist_ok=True)
     for length in (False, True):

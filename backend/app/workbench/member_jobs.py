@@ -149,14 +149,17 @@ def product(engine, user, folder, rows, now):
 
 
 def deliver(app, envelope):
-    from app.workbench import jobs
+    from app.workbench import diagnostics, jobs
 
     try:
         grant = resolve(app.state.sessions.kw["bind"], app.state.principal, envelope)
         token = ownership._current.set(grant)
         try:
-            return jobs.consume(app, grant.key, envelope["revision"], standalone=True)
+            state = jobs.consume(app, grant.key, envelope["revision"], standalone=True)
+            diagnostics.event("consumer", grant.key, state)
+            return state
         finally:
             ownership._current.reset(token)
     except Exception:
+        diagnostics.event("consumer", None, "denied")
         return "denied"

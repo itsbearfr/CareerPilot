@@ -138,7 +138,9 @@ def journey(private, width, interactive, seconds, rollback):
     from playwright.sync_api import sync_playwright
 
     net = []
-    folder = private / "v2-r10"
+    from benchmark_ingestion import evidence_root
+
+    folder = evidence_root(private, "v2-r10")
     folder.mkdir(exist_ok=True)
     with ExitStack() as stack:
         targets = [

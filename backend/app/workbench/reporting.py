@@ -369,7 +369,7 @@ def gather(app, s, data, jobs, now, simulation):
     )
 
 
-def latest(app, s, data, view, jobs, start="", end="", zone="", now=None):
+def latest(app, s, data, view, jobs, start="", end="", zone="", now=None, *, snapshot=None):
     owner = revalidate()
     now = now or agenda.now_for(app)
     zone = zone or getattr(view, "timezone", None) or "UTC"
@@ -380,7 +380,13 @@ def latest(app, s, data, view, jobs, start="", end="", zone="", now=None):
 
         agenda.require(type(lab) is Rehearsal)
         lab.verify(s, owner)
-    rows, coverage, status = gather(app, s, data, jobs, now, lab is not None)
+    if snapshot is None:
+        snapshot = {}
+    marker = (owner, id(s), id(data), id(jobs), now, lab is not None)
+    if marker not in snapshot:
+        snapshot[marker] = gather(app, s, data, jobs, now, lab is not None)
+    rows, coverage, observed = snapshot[marker]
+    status = observed.copy()
     result = summarize(rows, left, right, now, coverage)
     tasks = job_queue.read(s, job_queue.owner(app))["tasks"].values()
     states = Counter(t["status"] for t in tasks)
@@ -439,6 +445,7 @@ def digest(app, s, row, run, plan):
     today = now.astimezone(zone).date()
     days = 7 if "analytics" in plan.steps else 1
     jobs = catalogue(app, row.data, s)
+    snapshot = {}
     period = latest(
         app,
         s,
@@ -448,6 +455,7 @@ def digest(app, s, row, run, plan):
         (today - timedelta(days=days - 1)).isoformat(),
         (today + timedelta(days=1)).isoformat(),
         now=now,
+        snapshot=snapshot,
     )
     current = agenda.project(activity(row.data, cases(s), now, zone), row.data, jobs, now, zone)
     events = [
@@ -458,7 +466,7 @@ def digest(app, s, row, run, plan):
     ]
     run["review"] = dict(
         days=days,
-        month=brief(latest(app, s, row.data, view, jobs, now=now)),
+        month=brief(latest(app, s, row.data, view, jobs, now=now, snapshot=snapshot)),
         period=brief(period),
         pending=len(current["actions"]),
         upcoming=len(events),

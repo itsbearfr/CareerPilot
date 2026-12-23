@@ -363,3 +363,7 @@ Added an isolated sign-in issuer, rotating local sessions, database membership c
 ## R12B · [Local checkpoint](R12B_WORKER_AUTHORIZATION.md)
 
 Standalone disposable consumers recovered five reviews without reranking and stopped at two on removal. Local worker, retention and affected regression checks passed. Real infrastructure remains off.
+
+## R12C · [Local checkpoint](R12C_EVALUATION_AND_CI.md)
+
+Quick and full offline checks passed. All 2,291 baseline identities and markers retained. Results include 2,302 Python, 15 frontend, 15 Playwright and 50 assistant cases. A staging guard caught a relocated R6 output. The original evaluator is byte-identical and its 50 cases passed again.

@@ -223,10 +223,11 @@ def rehearse(page, folder, width):
 
 
 def journey(private, width, args):
+    from benchmark_ingestion import evidence_root
     from playwright.sync_api import TimeoutError as Expired
     from playwright.sync_api import expect, sync_playwright
 
-    folder = private / "v2-r11"
+    folder = evidence_root(private, "v2-r11")
     folder.mkdir(exist_ok=True)
     net = []
     from studio_cases import roles

@@ -599,3 +599,7 @@ Only the isolated StudentHost mounts GET /student, POST /student/signin, POST /s
 ## R12B · [Local checkpoint](R12B_WORKER_AUTHORIZATION.md)
 
 Process-mode delivery accepts only scope, ID, revision and queue. The database resolves a ten-minute, job-specific membership reference. A browser session cannot substitute for a worker grant.
+
+## R12C · [Local checkpoint](R12C_EVALUATION_AND_CI.md)
+
+GET /student/live returns one boolean on the disposable host. Authenticated GET /api/v2/aurora/health adds dependency, source age and queue status. Authorized job GET returns the correlation in the body and X-Job-Correlation.

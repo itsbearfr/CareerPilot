@@ -176,7 +176,10 @@ def export(c, child, root):
 
 
 def job(c, k):
-    return c.get(API + "/jobs/" + k).json()
+    response = c.get(API + "/jobs/" + k)
+    if response.is_success:
+        assert response.headers["X-Job-Correlation"] == response.json()["correlation"]
+    return response.json()
 
 
 def outcomes(m, rows, rid):

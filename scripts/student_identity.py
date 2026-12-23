@@ -204,6 +204,13 @@ def browser(host, targets, net, seconds):
                     ]
                 )
                 page = ctx.new_page()
+                assets = []
+                page.on(
+                    "request",
+                    lambda r, assets=assets: (
+                        assets.append(r.url) if "PlannerPage-" in r.url and ".js" in r.url else None
+                    ),
+                )
                 page.goto(ORIGIN + "/student")
                 page.get_by_role("button", name="Sign in to the local demo").press("Enter")
                 page.get_by_role("button", name="Study " + str(workspace)).press("Enter")
@@ -214,6 +221,12 @@ def browser(host, targets, net, seconds):
             if seconds:
                 a.wait_for_timeout(seconds * 1000)
                 return
+            assert not assets
+            peer_page = sessions[2][1]
+            with peer_page.expect_request("**/PlannerPage-*.js"):
+                peer_page.goto(ORIGIN + "/v2/#/calendar")
+            assert len(assets) == 1
+            print("Planner assets at overview 0, calendar 1")
             other = sessions[1][1]
             peer = sessions[2][1]
             grant(targets[0], "Peer", "removed")
@@ -269,6 +282,8 @@ def verify(seconds=0):
         a = login(stack, host, "Robin", one[1])
         b = login(stack, host, "Robyn", two[1])
         peer = login(stack, host, "Peer", one[1])
+        assert a.get("/student/live").json() == {"live": True}
+        assert a.get(API + "/health").json()["ready"]
         assert a.get("/api/product").status_code == 403
         assert (
             a.post("/student/logout", headers={"origin": "https://other.invalid"}).status_code

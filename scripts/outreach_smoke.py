@@ -313,7 +313,9 @@ def run(private, width, demo=False, seconds=600):
 
     network = []
     rows = jobs()
-    folder = private / "v2-r7/screens-c"
+    from benchmark_ingestion import evidence_root
+
+    folder = evidence_root(private, "v2-r7") / "screens-c"
     assert folder.resolve().parent.parent == private
     folder.mkdir(exist_ok=True, parents=True)
     with isolated(private, network) as target, sync_playwright() as pw:

@@ -4,21 +4,11 @@ permissions:
   contents: read
 jobs:
   regression:
-    runs-on: ubuntu-latest
-    timeout-minutes: 60
-    services:
-      postgres:
-        image: postgres:17.12-bookworm
-        env:
-          POSTGRES_DB: careerpilot_test
-          POSTGRES_USER: test
-          POSTGRES_PASSWORD: test
-        ports: ['127.0.0.1:5432:5432']
-        options: --health-cmd "pg_isready -U test" --health-interval 5s --health-timeout 4s --health-retries 10
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
     env:
-      PYTHONPATH: backend
-      TEST_DATABASE_URL: postgresql+psycopg://test:test@127.0.0.1:5432/careerpilot_test
-      DISCOVERY_API_KEY: synthetic-offline-automation-fixture-only-for-test
+      UV_NO_PROGRESS: '1'
+      PLAYWRIGHT_BROWSERS_PATH: ${{ github.workspace }}/private/phase5/browsers
     steps:
       - uses: actions/checkout@v4
         with:
@@ -30,25 +20,17 @@ jobs:
         with:
           node-version: '22'
       - uses: astral-sh/setup-uv@v6
-      - run: uv sync --frozen --extra assistant --extra intelligence
-      - run: .venv/bin/ruff check backend scripts
-      - run: .venv/bin/python -m app.workbench.benchmark
-      - run: node backend/tests/workspace_language.cjs
-      - run: .venv/bin/python -m playwright install --with-deps chromium
-      - name: Mark disposable database and exercise migrations and fixtures
+      - name: Prepare locked test tools and local binaries
         run: |
-          export DATABASE_URL="$TEST_DATABASE_URL" BROWSER_TEST_DATABASE_URL="$TEST_DATABASE_URL" OUTREACH_DATABASE_URL="$TEST_DATABASE_URL" PILOT_DATABASE_URL="$TEST_DATABASE_URL"
-          PGPASSWORD=test psql -h 127.0.0.1 -U test -d careerpilot_test -c "COMMENT ON DATABASE careerpilot_test IS 'careerpilot-phase0-disposable'"
-          .venv/bin/python -m pytest -q backend/tests
-      - name: Frontend
-        working-directory: frontend
-        run: |
-          npm ci
-          npx --no-install playwright install chromium
-          npm run lint
-          npm run typecheck
-          npm run format:check
-          npm test
-          npm run build
-          npm run test:e2e
-      - run: .venv/bin/python scripts/build_release_candidate.py --audit-only
+          set -eu
+          uv lock --check
+          uv sync --frozen --extra assistant --extra intelligence
+          npm ci --prefix frontend --no-audit --no-fund
+          .venv/bin/python -m playwright install --with-deps chromium
+          (cd frontend && npx --no-install playwright install chromium)
+          test -x /usr/lib/postgresql/17/bin/pg_ctl
+          echo /usr/lib/postgresql/17/bin >> "$GITHUB_PATH"
+      - name: Lint, format baseline, typecheck, unit, build, legacy and browser tests, disposable migrations, regression and evaluations
+        run: .venv/bin/python -B scripts/offline_quality.py --full
+      - name: Audit the local publication boundary
+        run: .venv/bin/python scripts/build_release_candidate.py --audit-only

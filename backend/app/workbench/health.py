@@ -34,7 +34,36 @@ def install(router, app):
     @router.get("/health")
     def readiness():
         start = time.monotonic()
-        metrics = health(history(app), clock())
+        from fastapi import HTTPException
+
+        from app.dashboard.ownership import revalidate
+        from app.workbench.diagnostics import dependencies
+
+        owner = revalidate()
+        required = dependencies(app)
+        if not required["ready"]:
+            raise HTTPException(503, required)
+        data = history(app)
+        metrics = health(data, clock())
+        metrics.update(required)
+        sources = data.get("workbench", {}).get("sources", {}).values()
+        overdue = sum(
+            not t.get("nextCheck") or datetime.fromisoformat(t["nextCheck"]) <= clock()
+            for t in sources
+        )
+        metrics.update(
+            overdue=overdue,
+            monitoring="local_counts_only",
+            fallback="local_only",
+            tracing="disabled",
+            freshness="no_sources"
+            if not metrics["sources"]
+            else "degraded"
+            if metrics["degraded"]
+            else "overdue"
+            if overdue
+            else "current",
+        )
         from app.workbench import job_queue as queue
         from app.workbench import jobs
 
@@ -53,6 +82,8 @@ def install(router, app):
                     metrics["queued"] += 1
                     age = int((now - datetime.fromisoformat(record["created"])).total_seconds())
                     metrics["oldest_seconds"] = max(metrics["oldest_seconds"], age)
+        revalidate(owner)
+        metrics["transport"] = jobs.mode()
         record = dict(
             operation="workspace_health",
             correlation=uuid4().hex,

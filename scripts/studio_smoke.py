@@ -414,10 +414,11 @@ def switch_accounts(browser, host, tokens, targets, width, network):
 
 
 def run(private, width, ext):
+    from benchmark_ingestion import evidence_root
     from playwright.sync_api import sync_playwright
     from studio_cases import roles
 
-    folder = private / "v2-r8" / "screens-c"
+    folder = evidence_root(private, "v2-r8") / "screens-c"
     assert folder.resolve().parent.parent == private
     folder.mkdir(parents=True, exist_ok=True)
     network = []

@@ -242,3 +242,7 @@ Local student identity uses CAREERPILOT_STUDENT_LAB=1 plus explicit disposable h
 ## R12B · [Local checkpoint](R12B_WORKER_AUTHORIZATION.md)
 
 Independent Python consumer, private notices and résumé export verified locally. Redis, container delivery and scheduler activation remain outside this proof.
+
+## R12C · [Local checkpoint](R12C_EVALUATION_AND_CI.md)
+
+Local diagnostics and offline quality gates report counts, known formatting findings and unavailable integrations. CI has local validation only.

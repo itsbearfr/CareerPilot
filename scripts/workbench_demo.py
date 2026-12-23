@@ -27,7 +27,7 @@ def binaries():
 
 
 @contextmanager
-def cluster(folder, port=PORT):
+def cluster(folder, port=PORT, *, volatile=False):
     import psycopg
 
     base = binaries()
@@ -65,6 +65,8 @@ def cluster(folder, port=PORT):
     )
     pw.unlink()
     flags = f"-p {port} -h 127.0.0.1 -c log_min_error_statement=panic"
+    if volatile:
+        flags += " -F -c synchronous_commit=off -c full_page_writes=off"
     if os.name != "nt":
         flags += " -c unix_socket_directories=''"
     try:

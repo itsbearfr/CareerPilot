@@ -202,8 +202,15 @@ def install(router, app):
 
     @router.get("/jobs/{key}")
     def inspect(key: str):
+        from fastapi.responses import JSONResponse
+
+        from app.workbench.diagnostics import event
+
         job_work.ready()
-        return status(app, key)
+        result = status(app, key)
+        return JSONResponse(
+            result, headers={"X-Job-Correlation": event("request", key, result["status"])}
+        )
 
     @router.post("/jobs/{key}/resume")
     def resume(key: str):

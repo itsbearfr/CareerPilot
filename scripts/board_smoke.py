@@ -352,9 +352,10 @@ def measure_boards(c, engine, tape):
 
 
 def verify(private, host, targets, tokens, tapes):
+    from benchmark_ingestion import evidence_root
     from playwright.sync_api import sync_playwright
 
-    folder = private / "v2-r4a/screens"
+    folder = evidence_root(private, "v2-r4a") / "screens"
     folder.mkdir(exist_ok=True, parents=True)
     assert folder.resolve().parent.parent == private.resolve()
     with serving(host), sync_playwright() as p:

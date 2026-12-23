@@ -84,7 +84,9 @@ def main():
 
     os.environ["CAREERPILOT_AUTOMATIONS"] = "1"
     network = []
-    folder = private / "v2-r10"
+    from benchmark_ingestion import evidence_root
+
+    folder = evidence_root(private, "v2-r10")
     folder.mkdir(exist_ok=True)
     for width in (1440, 390):
         with ExitStack() as stack:

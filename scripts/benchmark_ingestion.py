@@ -17,6 +17,19 @@ from pathlib import Path
 
 from workbench_demo import ROOT, clean_environment, cluster
 
+_RUN = os.environ.get("CAREERPILOT_EVAL_RUN", "")
+
+
+def evidence_root(private, default):
+    import re
+
+    if not _RUN:
+        return private / default
+    path = private / _RUN
+    if not re.fullmatch("eval-[a-f0-9]{10}", _RUN) or path.resolve() != path or not path.is_dir():
+        raise ValueError("private_evaluation_directory_required")
+    return path
+
 
 def initialize():
     os.chdir(ROOT)

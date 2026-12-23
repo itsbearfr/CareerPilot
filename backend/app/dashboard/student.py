@@ -285,6 +285,8 @@ class StudentHost(ownership.WorkspaceHost):
         accounts = self.accounts
         key = request.cookies.get("cp_local", "")
         if request.method == "GET":
+            if path == "/student/live":
+                return JSONResponse({"live": True}, headers=HEADERS)
             if path == "/student/style":
                 return Response(CSS, media_type="text/css", headers=HEADERS)
             if path != "/student":

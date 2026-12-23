@@ -75,6 +75,8 @@ def settle(task, now):
 
 
 def view(key, task, now):
+    from app.workbench.diagnostics import correlation
+
     task = task.copy()
     settle(task, now)
     active = task["status"] in {"working", "queued"}
@@ -96,6 +98,7 @@ def view(key, task, now):
     }
     return dict(
         id=key,
+        correlation=correlation(key),
         **result,
         **({"automation": True} if str(task.get("resource", "")).startswith("automation:") else {}),
         cancellable=active,

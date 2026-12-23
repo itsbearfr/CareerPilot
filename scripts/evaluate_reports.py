@@ -216,11 +216,12 @@ def application_control(m, job):
 
 def stale_browser(host, m, other, private, net):
     from automation_demo import check
+    from benchmark_ingestion import evidence_root
     from board_smoke import ORIGIN, serving
     from outreach_smoke import context
     from playwright.sync_api import expect, sync_playwright
 
-    folder = private / "v2-r11"
+    folder = evidence_root(private, "v2-r11")
     folder.mkdir(exist_ok=True)
     with serving(host), sync_playwright() as pw:
         web = pw.chromium.launch()

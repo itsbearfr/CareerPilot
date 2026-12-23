@@ -238,8 +238,9 @@ def main():
     if args.models:
         os.environ["CAREERPILOT_LOCAL_MINILM"] = "1"
     from app.workbench.ranking import available
+    from benchmark_ingestion import evidence_root
 
-    destination = private / "v2-r5"
+    destination = evidence_root(private, "v2-r5")
     destination.mkdir(exist_ok=True)
     if destination.is_symlink() or destination.resolve().parent != private:
         raise ValueError("private_output")
