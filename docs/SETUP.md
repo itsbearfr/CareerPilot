@@ -58,3 +58,7 @@ Use an isolated PostgreSQL container with its own loopback port and disposable
 ## V2 development on Windows or Linux
 
 After setting up the locked dependencies and building the frontend, follow the [local workbench guide](v2/LOCAL_WORKBENCH.md). Run the disposable launcher from an environment without operator configuration. Its startup check and connected smoke test are independent of a live account or installed broker.
+
+## Student rehearsal
+
+Start at the [R12 Windows runbook](v2/R12D_RELEASE_READINESS.md). Use a separate clean directory with the lock files, Python 3.11, PostgreSQL 17 local binaries, installed browser revisions and Node 22.12 or newer. The script selects its own loopback databases and creates temporary fixture identities. Do not provide operator settings. See [offline quality](v2/R12C_EVALUATION_AND_CI.md) for test selection and exit codes.

@@ -134,3 +134,7 @@ provisioned private configuration; public installation contains no runtime crede
 ## V2 connected workbench
 
 The [local guide](docs/v2/LOCAL_WORKBENCH.md) covers the disposable launcher, synthetic data, reviewed imports, ranking, draft review, résumé exports, inactive rule simulations, practice and optional components. Read the [verification matrix](docs/v2/LOCAL_VERIFICATION.md) before evaluating coverage. These paths are isolated from the existing operator workflow.
+
+## Disposable student demo
+
+See the [R12 local runbook](docs/v2/R12D_RELEASE_READINESS.md) for prerequisites and limitations. After setup, run `.\.venv\Scripts\python.exe -B scripts\rehearse_student.py --demo --seconds 300` from PowerShell. Sign in through the local fixture and choose Study 1. Close its tab to discard this session. Use `scripts/offline_quality.py --quick` or `--full` with the same interpreter for synthetic checks. No personal account or provider configuration is needed.

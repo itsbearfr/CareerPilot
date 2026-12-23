@@ -210,3 +210,6 @@ docs/product_ui_verification.json
 /logs/
 secrets/
 *.har
+
+# Never include private implementation audit originals in a build context.
+docs/v2/audit/

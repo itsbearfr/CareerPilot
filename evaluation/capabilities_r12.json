@@ -1,0 +1,2005 @@
+{
+  "version": "R12.1",
+  "requirements": {
+    "0 · 92": [
+      "CP001",
+      "CP002"
+    ],
+    "0 · 93": [
+      "CP003"
+    ],
+    "0 · 94": [
+      "CP004"
+    ],
+    "0 · 95": [
+      "CP005"
+    ],
+    "0 · 97": [
+      "CP006"
+    ],
+    "1 · 101": [
+      "CP007"
+    ],
+    "1 · 102": [
+      "CP008",
+      "CP009"
+    ],
+    "1 · 103": [
+      "CP012",
+      "CP013"
+    ],
+    "1 · 104": [
+      "CP010"
+    ],
+    "1 · 106": [
+      "CP011"
+    ],
+    "2 · 110": [
+      "CP014",
+      "CP015",
+      "CP016",
+      "CP017",
+      "CP018"
+    ],
+    "2 · 111": [
+      "CP019",
+      "CP020",
+      "CP021"
+    ],
+    "2 · 112": [
+      "CP022",
+      "CP023",
+      "CP024"
+    ],
+    "2 · 113": [
+      "CP025"
+    ],
+    "2 · 114": [
+      "CP026"
+    ],
+    "2 · 116": [
+      "CP027"
+    ],
+    "3 · 120": [
+      "CP028",
+      "CP029",
+      "CP172"
+    ],
+    "3 · 121": [
+      "CP030"
+    ],
+    "3 · 122": [
+      "CP031",
+      "CP173",
+      "CP174"
+    ],
+    "3 · 123": [
+      "CP032",
+      "CP033",
+      "CP182"
+    ],
+    "3 · 124": [
+      "CP036",
+      "CP037",
+      "CP038"
+    ],
+    "3 · 125": [
+      "CP034"
+    ],
+    "3 · 127": [
+      "CP035"
+    ],
+    "4 · 131": [
+      "CP039",
+      "CP040",
+      "CP041",
+      "CP042",
+      "CP043",
+      "CP044",
+      "CP056",
+      "CP057"
+    ],
+    "4 · 132": [
+      "CP045",
+      "CP046",
+      "CP047",
+      "CP048"
+    ],
+    "4 · 133": [
+      "CP049",
+      "CP050"
+    ],
+    "4 · 134": [
+      "CP051",
+      "CP052",
+      "CP053",
+      "CP175"
+    ],
+    "4 · 135": [
+      "CP054"
+    ],
+    "4 · 137": [
+      "CP055"
+    ],
+    "5 · 141": [
+      "CP058"
+    ],
+    "5 · 142": [
+      "CP059",
+      "CP060",
+      "CP061",
+      "CP062"
+    ],
+    "5 · 143": [
+      "CP063",
+      "CP064",
+      "CP176"
+    ],
+    "5 · 144": [
+      "CP065",
+      "CP066",
+      "CP067",
+      "CP068"
+    ],
+    "5 · 145": [
+      "CP069",
+      "CP070"
+    ],
+    "5 · 147": [
+      "CP071"
+    ],
+    "6 · 151": [
+      "CP072",
+      "CP073",
+      "CP083"
+    ],
+    "6 · 152": [
+      "CP074",
+      "CP084"
+    ],
+    "6 · 153": [
+      "CP075",
+      "CP076",
+      "CP085",
+      "CP177"
+    ],
+    "6 · 154": [
+      "CP077",
+      "CP078"
+    ],
+    "6 · 155": [
+      "CP079",
+      "CP080"
+    ],
+    "6 · 156": [
+      "CP081"
+    ],
+    "6 · 158": [
+      "CP082"
+    ],
+    "7 · 162": [
+      "CP086",
+      "CP087"
+    ],
+    "7 · 163": [
+      "CP089",
+      "CP090",
+      "CP091"
+    ],
+    "7 · 164": [
+      "CP088",
+      "CP092",
+      "CP098",
+      "CP178"
+    ],
+    "7 · 165": [
+      "CP093",
+      "CP094",
+      "CP095"
+    ],
+    "7 · 166": [
+      "CP096",
+      "CP099",
+      "CP100"
+    ],
+    "7 · 167": [
+      "CP101",
+      "CP102",
+      "CP103"
+    ],
+    "7 · 169": [
+      "CP097"
+    ],
+    "8 · 173": [
+      "CP104",
+      "CP105",
+      "CP106",
+      "CP107"
+    ],
+    "8 · 174": [
+      "CP108"
+    ],
+    "8 · 175": [
+      "CP110",
+      "CP111",
+      "CP112",
+      "CP113",
+      "CP179"
+    ],
+    "8 · 176": [
+      "CP109",
+      "CP114",
+      "CP115",
+      "CP116"
+    ],
+    "8 · 178": [
+      "CP117"
+    ],
+    "9 · 182": [
+      "CP118",
+      "CP119",
+      "CP120",
+      "CP180"
+    ],
+    "9 · 183": [
+      "CP121",
+      "CP125"
+    ],
+    "9 · 184": [
+      "CP122"
+    ],
+    "9 · 185": [
+      "CP123"
+    ],
+    "9 · 187": [
+      "CP124"
+    ],
+    "10 · 191": [
+      "CP126",
+      "CP127"
+    ],
+    "10 · 192": [
+      "CP128",
+      "CP129"
+    ],
+    "10 · 193": [
+      "CP130",
+      "CP131"
+    ],
+    "10 · 194": [
+      "CP132",
+      "CP133"
+    ],
+    "10 · 198": [
+      "CP134"
+    ],
+    "10 · 200": [
+      "CP135"
+    ],
+    "10 · 202": [
+      "CP136"
+    ],
+    "11 · 206": [
+      "CP137",
+      "CP138",
+      "CP139"
+    ],
+    "11 · 207": [
+      "CP140",
+      "CP141"
+    ],
+    "11 · 208": [
+      "CP142",
+      "CP143",
+      "CP144",
+      "CP181"
+    ],
+    "11 · 209": [
+      "CP145"
+    ],
+    "11 · 210": [
+      "CP146"
+    ],
+    "11 · 212": [
+      "CP147"
+    ],
+    "12 · 216": [
+      "CP148"
+    ],
+    "12 · 217": [
+      "CP149"
+    ],
+    "12 · 218": [
+      "CP150",
+      "CP151",
+      "CP152"
+    ],
+    "12 · 219": [
+      "CP153"
+    ],
+    "12 · 220": [
+      "CP154",
+      "CP155"
+    ],
+    "12 · 221": [
+      "CP156"
+    ],
+    "12 · 223": [
+      "CP157"
+    ],
+    "13A · 229": [
+      "CP158",
+      "CP159",
+      "CP160"
+    ],
+    "13B · 230": [
+      "CP161",
+      "CP162"
+    ],
+    "13C · 231": [
+      "CP163",
+      "CP164"
+    ],
+    "13C · 233": [
+      "CP165"
+    ],
+    "14 · 237": [
+      "CP166"
+    ],
+    "14 · 238": [
+      "CP167"
+    ],
+    "14 · 239": [
+      "CP168"
+    ],
+    "14 · 240": [
+      "CP169"
+    ],
+    "14 · 241": [
+      "CP170"
+    ],
+    "14 · 243": [
+      "CP171"
+    ]
+  },
+  "capabilities": {
+    "CP001": {
+      "capability": "Baseline identity and inventory",
+      "owner": "Regression harness",
+      "original": "IMPLEMENTED_AND_VERIFIED",
+      "current": "offline_verified",
+      "evidence": "scripts/offline_quality.py",
+      "limitation": "Local machine and available locked packages only",
+      "next_test": "Rebuild in a second clean operating system"
+    },
+    "CP002": {
+      "capability": "Dependency and tool availability",
+      "owner": "Regression harness",
+      "original": "IMPLEMENTED_PARTIALLY_VERIFIED",
+      "current": "partial",
+      "evidence": "scripts/offline_quality.py",
+      "limitation": "Local machine and available locked packages only",
+      "next_test": "Rebuild in a second clean operating system"
+    },
+    "CP003": {
+      "capability": "Launch and authority compatibility",
+      "owner": "Regression harness",
+      "original": "PARTIALLY_IMPLEMENTED",
+      "current": "partial",
+      "evidence": "scripts/offline_quality.py",
+      "limitation": "Local machine and available locked packages only",
+      "next_test": "Rebuild in a second clean operating system"
+    },
+    "CP004": {
+      "capability": "Golden contracts and migrations",
+      "owner": "Regression harness",
+      "original": "IMPLEMENTED_AND_VERIFIED",
+      "current": "offline_verified",
+      "evidence": "scripts/offline_quality.py",
+      "limitation": "Local machine and available locked packages only",
+      "next_test": "Rebuild in a second clean operating system"
+    },
+    "CP005": {
+      "capability": "Synthetic test boundary",
+      "owner": "Regression harness",
+      "original": "IMPLEMENTED_AND_VERIFIED",
+      "current": "offline_verified",
+      "evidence": "scripts/offline_quality.py",
+      "limitation": "Local machine and available locked packages only",
+      "next_test": "Rebuild in a second clean operating system"
+    },
+    "CP006": {
+      "capability": "Clean-room reproducibility",
+      "owner": "Regression harness",
+      "original": "IMPLEMENTED_PARTIALLY_VERIFIED",
+      "current": "partial",
+      "evidence": "scripts/offline_quality.py",
+      "limitation": "Local machine and available locked packages only",
+      "next_test": "Rebuild in a second clean operating system"
+    },
+    "CP007": {
+      "capability": "Shared opportunity query",
+      "owner": "Opportunity services",
+      "original": "IMPLEMENTED_AND_VERIFIED",
+      "current": "offline_verified",
+      "evidence": "backend/tests/test_r1_correctness.py",
+      "limitation": "Legacy callers still have separate presentation paths",
+      "next_test": "Compare the same saved query across every supported client"
+    },
+    "CP008": {
+      "capability": "Shared typed services",
+      "owner": "Opportunity services",
+      "original": "PARTIALLY_IMPLEMENTED",
+      "current": "partial",
+      "evidence": "backend/tests/test_r1_correctness.py",
+      "limitation": "Legacy callers still have separate presentation paths",
+      "next_test": "Compare the same saved query across every supported client"
+    },
+    "CP009": {
+      "capability": "Injected dependencies",
+      "owner": "Opportunity services",
+      "original": "IMPLEMENTED_PARTIALLY_VERIFIED",
+      "current": "partial",
+      "evidence": "backend/tests/test_r1_correctness.py",
+      "limitation": "Legacy callers still have separate presentation paths",
+      "next_test": "Compare the same saved query across every supported client"
+    },
+    "CP010": {
+      "capability": "Common decisions across callers",
+      "owner": "Opportunity services",
+      "original": "PARTIALLY_IMPLEMENTED",
+      "current": "partial",
+      "evidence": "backend/tests/test_r1_correctness.py",
+      "limitation": "Legacy callers still have separate presentation paths",
+      "next_test": "Compare the same saved query across every supported client"
+    },
+    "CP011": {
+      "capability": "Equivalent query consistency",
+      "owner": "Opportunity services",
+      "original": "BROKEN",
+      "current": "offline_verified",
+      "evidence": "backend/tests/test_r1_correctness.py",
+      "limitation": "Reproduced cases and local regression probes only",
+      "next_test": "Add an independently specified negative case for the same user action"
+    },
+    "CP012": {
+      "capability": "Provider identity and fixture split",
+      "owner": "Opportunity services",
+      "original": "IMPLEMENTED_AND_VERIFIED",
+      "current": "offline_verified",
+      "evidence": "backend/tests/test_r1_correctness.py",
+      "limitation": "Legacy callers still have separate presentation paths",
+      "next_test": "Compare the same saved query across every supported client"
+    },
+    "CP013": {
+      "capability": "Common eligibility and route veto",
+      "owner": "Opportunity services",
+      "original": "PARTIALLY_IMPLEMENTED",
+      "current": "partial",
+      "evidence": "backend/tests/test_r1_correctness.py",
+      "limitation": "Legacy callers still have separate presentation paths",
+      "next_test": "Compare the same saved query across every supported client"
+    },
+    "CP014": {
+      "capability": "Blank local onboarding",
+      "owner": "Profile and workspace repositories",
+      "original": "IMPLEMENTED_AND_VERIFIED",
+      "current": "offline_verified",
+      "evidence": "scripts/workspace_smoke.py",
+      "limitation": "Disposable per-workspace storage only",
+      "next_test": "Interrupt an upgrade at a different version and compare ownership and counts"
+    },
+    "CP015": {
+      "capability": "Sample profile",
+      "owner": "Profile and workspace repositories",
+      "original": "DEMONSTRATION_ONLY",
+      "current": "simulated",
+      "evidence": "scripts/workspace_smoke.py",
+      "limitation": "Disposable per-workspace storage only",
+      "next_test": "Interrupt an upgrade at a different version and compare ownership and counts"
+    },
+    "CP016": {
+      "capability": "PDF and DOCX review intake",
+      "owner": "Profile and workspace repositories",
+      "original": "IMPLEMENTED_AND_VERIFIED",
+      "current": "offline_verified",
+      "evidence": "scripts/workspace_smoke.py",
+      "limitation": "Disposable per-workspace storage only",
+      "next_test": "Interrupt an upgrade at a different version and compare ownership and counts"
+    },
+    "CP017": {
+      "capability": "Education, projects, experience and skills extraction",
+      "owner": "Profile and workspace repositories",
+      "original": "PARTIALLY_IMPLEMENTED",
+      "current": "partial",
+      "evidence": "scripts/workspace_smoke.py",
+      "limitation": "Disposable per-workspace storage only",
+      "next_test": "Interrupt an upgrade at a different version and compare ownership and counts"
+    },
+    "CP018": {
+      "capability": "Integration readiness",
+      "owner": "Profile and workspace repositories",
+      "original": "PARTIALLY_IMPLEMENTED",
+      "current": "partial",
+      "evidence": "scripts/workspace_smoke.py",
+      "limitation": "Disposable per-workspace storage only",
+      "next_test": "Interrupt an upgrade at a different version and compare ownership and counts"
+    },
+    "CP019": {
+      "capability": "Fact approval and provenance",
+      "owner": "Profile and workspace repositories",
+      "original": "IMPLEMENTED_AND_VERIFIED",
+      "current": "offline_verified",
+      "evidence": "scripts/workspace_smoke.py",
+      "limitation": "Disposable per-workspace storage only",
+      "next_test": "Interrupt an upgrade at a different version and compare ownership and counts"
+    },
+    "CP020": {
+      "capability": "Search preference independence",
+      "owner": "Profile and workspace repositories",
+      "original": "IMPLEMENTED_AND_VERIFIED",
+      "current": "offline_verified",
+      "evidence": "scripts/workspace_smoke.py",
+      "limitation": "Disposable per-workspace storage only",
+      "next_test": "Interrupt an upgrade at a different version and compare ownership and counts"
+    },
+    "CP021": {
+      "capability": "Existing campaign snapshots",
+      "owner": "Profile and workspace repositories",
+      "original": "IMPLEMENTED_PARTIALLY_VERIFIED",
+      "current": "partial",
+      "evidence": "scripts/workspace_smoke.py",
+      "limitation": "Disposable per-workspace storage only",
+      "next_test": "Interrupt an upgrade at a different version and compare ownership and counts"
+    },
+    "CP022": {
+      "capability": "Custom tracks",
+      "owner": "Profile and workspace repositories",
+      "original": "PARTIALLY_IMPLEMENTED",
+      "current": "partial",
+      "evidence": "scripts/workspace_smoke.py",
+      "limitation": "Disposable per-workspace storage only",
+      "next_test": "Interrupt an upgrade at a different version and compare ownership and counts"
+    },
+    "CP023": {
+      "capability": "Preference versions and availability",
+      "owner": "Profile and workspace repositories",
+      "original": "IMPLEMENTED_AND_VERIFIED",
+      "current": "offline_verified",
+      "evidence": "scripts/workspace_smoke.py",
+      "limitation": "Disposable per-workspace storage only",
+      "next_test": "Interrupt an upgrade at a different version and compare ownership and counts"
+    },
+    "CP024": {
+      "capability": "Project version associations",
+      "owner": "Profile and workspace repositories",
+      "original": "IMPLEMENTED_AND_VERIFIED",
+      "current": "offline_verified",
+      "evidence": "scripts/workspace_smoke.py",
+      "limitation": "Disposable per-workspace storage only",
+      "next_test": "Interrupt an upgrade at a different version and compare ownership and counts"
+    },
+    "CP025": {
+      "capability": "Relational ownership",
+      "owner": "Profile and workspace repositories",
+      "original": "PARTIALLY_IMPLEMENTED",
+      "current": "partial",
+      "evidence": "scripts/workspace_smoke.py",
+      "limitation": "Disposable per-workspace storage only",
+      "next_test": "Interrupt an upgrade at a different version and compare ownership and counts"
+    },
+    "CP026": {
+      "capability": "Preview, replay and interrupted recovery",
+      "owner": "Profile and workspace repositories",
+      "original": "IMPLEMENTED_AND_VERIFIED",
+      "current": "offline_verified",
+      "evidence": "scripts/workspace_smoke.py",
+      "limitation": "Disposable per-workspace storage only",
+      "next_test": "Interrupt an upgrade at a different version and compare ownership and counts"
+    },
+    "CP027": {
+      "capability": "Re-enable after migration",
+      "owner": "Profile and workspace repositories",
+      "original": "IMPLEMENTED_PARTIALLY_VERIFIED",
+      "current": "partial",
+      "evidence": "scripts/workspace_smoke.py",
+      "limitation": "Disposable per-workspace storage only",
+      "next_test": "Interrupt an upgrade at a different version and compare ownership and counts"
+    },
+    "CP028": {
+      "capability": "Opt-in Vue shell and legacy access",
+      "owner": "Aurora and dashboard API",
+      "original": "IMPLEMENTED_AND_VERIFIED",
+      "current": "offline_verified",
+      "evidence": "scripts/student_journey.py",
+      "limitation": "Sampled routes, widths and keyboard controls",
+      "next_test": "Test an independent screen reader on both themes"
+    },
+    "CP029": {
+      "capability": "Accessibility across all surfaces",
+      "owner": "Aurora and dashboard API",
+      "original": "IMPLEMENTED_PARTIALLY_VERIFIED",
+      "current": "partial",
+      "evidence": "scripts/student_journey.py",
+      "limitation": "Sampled routes, widths and keyboard controls",
+      "next_test": "Test an independent screen reader on both themes"
+    },
+    "CP030": {
+      "capability": "Same-origin local gate",
+      "owner": "Aurora and dashboard API",
+      "original": "IMPLEMENTED_AND_VERIFIED",
+      "current": "offline_verified",
+      "evidence": "scripts/student_journey.py",
+      "limitation": "Sampled routes, widths and keyboard controls",
+      "next_test": "Test an independent screen reader on both themes"
+    },
+    "CP031": {
+      "capability": "Destination completeness",
+      "owner": "Aurora and dashboard API",
+      "original": "PARTIALLY_IMPLEMENTED",
+      "current": "partial",
+      "evidence": "scripts/student_journey.py",
+      "limitation": "Sampled routes, widths and keyboard controls",
+      "next_test": "Test an independent screen reader on both themes"
+    },
+    "CP032": {
+      "capability": "Calendar and legacy action scopes",
+      "owner": "Aurora and dashboard API",
+      "original": "IMPLEMENTED_AND_VERIFIED",
+      "current": "offline_verified",
+      "evidence": "scripts/student_journey.py",
+      "limitation": "Sampled routes, widths and keyboard controls",
+      "next_test": "Test an independent screen reader on both themes"
+    },
+    "CP033": {
+      "capability": "Dashboard prompts and freshness",
+      "owner": "Aurora and dashboard API",
+      "original": "PARTIALLY_IMPLEMENTED",
+      "current": "partial",
+      "evidence": "scripts/student_journey.py",
+      "limitation": "Sampled routes, widths and keyboard controls",
+      "next_test": "Test an independent screen reader on both themes"
+    },
+    "CP034": {
+      "capability": "Paging and refresh",
+      "owner": "Aurora and dashboard API",
+      "original": "PARTIALLY_IMPLEMENTED",
+      "current": "partial",
+      "evidence": "scripts/student_journey.py",
+      "limitation": "Sampled routes, widths and keyboard controls",
+      "next_test": "Test an independent screen reader on both themes"
+    },
+    "CP035": {
+      "capability": "Regression journey breadth",
+      "owner": "Aurora and dashboard API",
+      "original": "IMPLEMENTED_PARTIALLY_VERIFIED",
+      "current": "partial",
+      "evidence": "scripts/student_journey.py",
+      "limitation": "Sampled routes, widths and keyboard controls",
+      "next_test": "Test an independent screen reader on both themes"
+    },
+    "CP036": {
+      "capability": "Guarded status transitions",
+      "owner": "Aurora and dashboard API",
+      "original": "IMPLEMENTED_AND_VERIFIED",
+      "current": "offline_verified",
+      "evidence": "scripts/student_journey.py",
+      "limitation": "Sampled routes, widths and keyboard controls",
+      "next_test": "Test an independent screen reader on both themes"
+    },
+    "CP037": {
+      "capability": "End-to-end application tracker",
+      "owner": "Aurora and dashboard API",
+      "original": "PARTIALLY_IMPLEMENTED",
+      "current": "partial",
+      "evidence": "scripts/student_journey.py",
+      "limitation": "Sampled routes, widths and keyboard controls",
+      "next_test": "Test an independent screen reader on both themes"
+    },
+    "CP038": {
+      "capability": "Opportunity state and timeline",
+      "owner": "Aurora and dashboard API",
+      "original": "PARTIALLY_IMPLEMENTED",
+      "current": "partial",
+      "evidence": "scripts/student_journey.py",
+      "limitation": "Sampled routes, widths and keyboard controls",
+      "next_test": "Test an independent screen reader on both themes"
+    },
+    "CP039": {
+      "capability": "Public Greenhouse board",
+      "owner": "Discovery and source registry",
+      "original": "CONFIGURATION_REQUIRED",
+      "current": "externally_unverified",
+      "evidence": "Local guards and recorded contract only",
+      "limitation": "Live identity, source or provider behavior has no current acceptance result",
+      "next_test": "Obtain separate authorization for a scoped sandbox contract and rollback test"
+    },
+    "CP040": {
+      "capability": "Lever board",
+      "owner": "Discovery and source registry",
+      "original": "CONFIGURATION_REQUIRED",
+      "current": "externally_unverified",
+      "evidence": "Local guards and recorded contract only",
+      "limitation": "Live identity, source or provider behavior has no current acceptance result",
+      "next_test": "Obtain separate authorization for a scoped sandbox contract and rollback test"
+    },
+    "CP041": {
+      "capability": "Ashby board",
+      "owner": "Discovery and source registry",
+      "original": "CONFIGURATION_REQUIRED",
+      "current": "externally_unverified",
+      "evidence": "Local guards and recorded contract only",
+      "limitation": "Live identity, source or provider behavior has no current acceptance result",
+      "next_test": "Obtain separate authorization for a scoped sandbox contract and rollback test"
+    },
+    "CP042": {
+      "capability": "FreeHire search",
+      "owner": "Discovery and source registry",
+      "original": "CONFIGURATION_REQUIRED",
+      "current": "externally_unverified",
+      "evidence": "Local guards and recorded contract only",
+      "limitation": "Live identity, source or provider behavior has no current acceptance result",
+      "next_test": "Obtain separate authorization for a scoped sandbox contract and rollback test"
+    },
+    "CP043": {
+      "capability": "GitHub tracker transport",
+      "owner": "Discovery and source registry",
+      "original": "DISABLED",
+      "current": "disabled",
+      "evidence": "Boundary only. scripts/board_smoke.py",
+      "limitation": "Recorded sources only, standing discovery disabled",
+      "next_test": "Replay a changed recorded page and verify stale and duplicate handling"
+    },
+    "CP044": {
+      "capability": "Source registry integration",
+      "owner": "Discovery and source registry",
+      "original": "PARTIALLY_IMPLEMENTED",
+      "current": "partial",
+      "evidence": "scripts/board_smoke.py",
+      "limitation": "Recorded sources only, standing discovery disabled",
+      "next_test": "Replay a changed recorded page and verify stale and duplicate handling"
+    },
+    "CP045": {
+      "capability": "Manual reviewed import",
+      "owner": "Discovery and source registry",
+      "original": "IMPLEMENTED_AND_VERIFIED",
+      "current": "offline_verified",
+      "evidence": "scripts/board_smoke.py",
+      "limitation": "Recorded sources only, standing discovery disabled",
+      "next_test": "Replay a changed recorded page and verify stale and duplicate handling"
+    },
+    "CP046": {
+      "capability": "Startup and campus feeds",
+      "owner": "Discovery and source registry",
+      "original": "SCAFFOLDING_ONLY",
+      "current": "partial",
+      "evidence": "scripts/board_smoke.py",
+      "limitation": "Recorded sources only, standing discovery disabled",
+      "next_test": "Replay a changed recorded page and verify stale and duplicate handling"
+    },
+    "CP047": {
+      "capability": "Career pages and alert subscriptions",
+      "owner": "Discovery and source registry",
+      "original": "SCAFFOLDING_ONLY",
+      "current": "partial",
+      "evidence": "scripts/board_smoke.py",
+      "limitation": "Recorded sources only, standing discovery disabled",
+      "next_test": "Replay a changed recorded page and verify stale and duplicate handling"
+    },
+    "CP048": {
+      "capability": "Dedicated CSV job import in Aurora",
+      "owner": "Discovery and source registry",
+      "original": "MISSING",
+      "current": "missing",
+      "evidence": "Boundary only. scripts/board_smoke.py",
+      "limitation": "Recorded sources only, standing discovery disabled",
+      "next_test": "Replay a changed recorded page and verify stale and duplicate handling"
+    },
+    "CP049": {
+      "capability": "Watch company with zero openings",
+      "owner": "Discovery and source registry",
+      "original": "IMPLEMENTED_AND_VERIFIED",
+      "current": "offline_verified",
+      "evidence": "scripts/board_smoke.py",
+      "limitation": "Recorded sources only, standing discovery disabled",
+      "next_test": "Replay a changed recorded page and verify stale and duplicate handling"
+    },
+    "CP050": {
+      "capability": "Company evidence model",
+      "owner": "Discovery and source registry",
+      "original": "PARTIALLY_IMPLEMENTED",
+      "current": "partial",
+      "evidence": "scripts/board_smoke.py",
+      "limitation": "Recorded sources only, standing discovery disabled",
+      "next_test": "Replay a changed recorded page and verify stale and duplicate handling"
+    },
+    "CP051": {
+      "capability": "Alias and replay handling",
+      "owner": "Discovery and source registry",
+      "original": "IMPLEMENTED_AND_VERIFIED",
+      "current": "offline_verified",
+      "evidence": "scripts/board_smoke.py",
+      "limitation": "Recorded sources only, standing discovery disabled",
+      "next_test": "Replay a changed recorded page and verify stale and duplicate handling"
+    },
+    "CP052": {
+      "capability": "Vacancy state and notifications",
+      "owner": "Discovery and source registry",
+      "original": "PARTIALLY_IMPLEMENTED",
+      "current": "partial",
+      "evidence": "scripts/board_smoke.py",
+      "limitation": "Recorded sources only, standing discovery disabled",
+      "next_test": "Replay a changed recorded page and verify stale and duplicate handling"
+    },
+    "CP053": {
+      "capability": "Fuzzy duplicates",
+      "owner": "Discovery and source registry",
+      "original": "PARTIALLY_IMPLEMENTED",
+      "current": "partial",
+      "evidence": "scripts/board_smoke.py",
+      "limitation": "Recorded sources only, standing discovery disabled",
+      "next_test": "Replay a changed recorded page and verify stale and duplicate handling"
+    },
+    "CP054": {
+      "capability": "Common projection and cache invalidation",
+      "owner": "Discovery and source registry",
+      "original": "PARTIALLY_IMPLEMENTED",
+      "current": "partial",
+      "evidence": "scripts/board_smoke.py",
+      "limitation": "Recorded sources only, standing discovery disabled",
+      "next_test": "Replay a changed recorded page and verify stale and duplicate handling"
+    },
+    "CP055": {
+      "capability": "Discovery exit boundary",
+      "owner": "Discovery and source registry",
+      "original": "IMPLEMENTED_PARTIALLY_VERIFIED",
+      "current": "partial",
+      "evidence": "scripts/board_smoke.py",
+      "limitation": "Recorded sources only, standing discovery disabled",
+      "next_test": "Replay a changed recorded page and verify stale and duplicate handling"
+    },
+    "CP056": {
+      "capability": "Database upsert and lock",
+      "owner": "Discovery and source registry",
+      "original": "IMPLEMENTED_AND_VERIFIED",
+      "current": "offline_verified",
+      "evidence": "scripts/board_smoke.py",
+      "limitation": "Recorded sources only, standing discovery disabled",
+      "next_test": "Replay a changed recorded page and verify stale and duplicate handling"
+    },
+    "CP057": {
+      "capability": "Bulk ingestion",
+      "owner": "Discovery and source registry",
+      "original": "MISSING",
+      "current": "partial",
+      "evidence": "scripts/benchmark_ingestion.py",
+      "limitation": "Synthetic imports do not establish sustained live throughput",
+      "next_test": "Repeat upsert and replay with a larger recorded mix"
+    },
+    "CP058": {
+      "capability": "Shared specification",
+      "owner": "Ranking and eligibility",
+      "original": "PARTIALLY_IMPLEMENTED",
+      "current": "partial",
+      "evidence": "scripts/evaluate_ranking.py",
+      "limitation": "Small synthetic judgments without temporal validation",
+      "next_test": "Evaluate on an independently labeled, time-separated cohort"
+    },
+    "CP059": {
+      "capability": "Pay period and missing treatment",
+      "owner": "Ranking and eligibility",
+      "original": "IMPLEMENTED_AND_VERIFIED",
+      "current": "offline_verified",
+      "evidence": "scripts/evaluate_ranking.py",
+      "limitation": "Small synthetic judgments without temporal validation",
+      "next_test": "Evaluate on an independently labeled, time-separated cohort"
+    },
+    "CP060": {
+      "capability": "Standalone unpaid exclusion",
+      "owner": "Ranking and eligibility",
+      "original": "BROKEN",
+      "current": "offline_verified",
+      "evidence": "backend/tests/test_r1_correctness.py",
+      "limitation": "Reproduced cases and local regression probes only",
+      "next_test": "Add an independently specified negative case for the same user action"
+    },
+    "CP061": {
+      "capability": "Country and graduation constraints",
+      "owner": "Ranking and eligibility",
+      "original": "IMPLEMENTED_AND_VERIFIED",
+      "current": "offline_verified",
+      "evidence": "scripts/evaluate_ranking.py",
+      "limitation": "Small synthetic judgments without temporal validation",
+      "next_test": "Evaluate on an independently labeled, time-separated cohort"
+    },
+    "CP062": {
+      "capability": "Existing policy conflict",
+      "owner": "Ranking and eligibility",
+      "original": "BROKEN",
+      "current": "offline_verified",
+      "evidence": "backend/tests/test_r1_correctness.py",
+      "limitation": "Reproduced cases and local regression probes only",
+      "next_test": "Add an independently specified negative case for the same user action"
+    },
+    "CP063": {
+      "capability": "Explainable dimensions",
+      "owner": "Ranking and eligibility",
+      "original": "PARTIALLY_IMPLEMENTED",
+      "current": "partial",
+      "evidence": "scripts/evaluate_ranking.py",
+      "limitation": "Small synthetic judgments without temporal validation",
+      "next_test": "Evaluate on an independently labeled, time-separated cohort"
+    },
+    "CP064": {
+      "capability": "Project and experience match",
+      "owner": "Ranking and eligibility",
+      "original": "PARTIALLY_IMPLEMENTED",
+      "current": "partial",
+      "evidence": "scripts/evaluate_ranking.py",
+      "limitation": "Small synthetic judgments without temporal validation",
+      "next_test": "Evaluate on an independently labeled, time-separated cohort"
+    },
+    "CP065": {
+      "capability": "Lexical and BM25 retrieval",
+      "owner": "Ranking and eligibility",
+      "original": "IMPLEMENTED_AND_VERIFIED",
+      "current": "offline_verified",
+      "evidence": "scripts/evaluate_ranking.py",
+      "limitation": "Small synthetic judgments without temporal validation",
+      "next_test": "Evaluate on an independently labeled, time-separated cohort"
+    },
+    "CP066": {
+      "capability": "Local MiniLM and hybrid",
+      "owner": "Ranking and eligibility",
+      "original": "CONFIGURATION_REQUIRED",
+      "current": "configuration_required",
+      "evidence": "Offline fallback and adapter coverage only",
+      "limitation": "Optional assets or independent service required",
+      "next_test": "Validate the exact local dependency and repeat with a controlled failure"
+    },
+    "CP067": {
+      "capability": "Cross-encoder reranker",
+      "owner": "Ranking and eligibility",
+      "original": "MISSING",
+      "current": "missing",
+      "evidence": "Boundary only. scripts/evaluate_ranking.py",
+      "limitation": "Small synthetic judgments without temporal validation",
+      "next_test": "Evaluate on an independently labeled, time-separated cohort"
+    },
+    "CP068": {
+      "capability": "pgvector adoption",
+      "owner": "Ranking and eligibility",
+      "original": "DISABLED",
+      "current": "disabled",
+      "evidence": "Boundary only. scripts/evaluate_ranking.py",
+      "limitation": "Small synthetic judgments without temporal validation",
+      "next_test": "Evaluate on an independently labeled, time-separated cohort"
+    },
+    "CP069": {
+      "capability": "Named searches and recent queries",
+      "owner": "Ranking and eligibility",
+      "original": "IMPLEMENTED_AND_VERIFIED",
+      "current": "offline_verified",
+      "evidence": "scripts/evaluate_ranking.py",
+      "limitation": "Small synthetic judgments without temporal validation",
+      "next_test": "Evaluate on an independently labeled, time-separated cohort"
+    },
+    "CP070": {
+      "capability": "Feedback and comparison",
+      "owner": "Ranking and eligibility",
+      "original": "PARTIALLY_IMPLEMENTED",
+      "current": "partial",
+      "evidence": "scripts/evaluate_ranking.py",
+      "limitation": "Small synthetic judgments without temporal validation",
+      "next_test": "Evaluate on an independently labeled, time-separated cohort"
+    },
+    "CP071": {
+      "capability": "Cross-channel filter fidelity",
+      "owner": "Ranking and eligibility",
+      "original": "BROKEN",
+      "current": "offline_verified",
+      "evidence": "backend/tests/test_r1_correctness.py",
+      "limitation": "Reproduced cases and local regression probes only",
+      "next_test": "Add an independently specified negative case for the same user action"
+    },
+    "CP072": {
+      "capability": "Scoped ordinal selection",
+      "owner": "Assistant tools and execution policy",
+      "original": "IMPLEMENTED_AND_VERIFIED",
+      "current": "offline_verified",
+      "evidence": "scripts/evaluate_assistant.py",
+      "limitation": "Synthetic proposals, no hosted inference",
+      "next_test": "Run an approved isolated model through the same factual and boundary cases"
+    },
+    "CP073": {
+      "capability": "LangGraph orchestration",
+      "owner": "Assistant tools and execution policy",
+      "original": "SCAFFOLDING_ONLY",
+      "current": "simulated",
+      "evidence": "scripts/evaluate_assistant.py, scripts/evaluate_outreach.py or scripts/student_journey.py according to area",
+      "limitation": "Only recorded input or synthetic outcomes are covered",
+      "next_test": "Repeat the corresponding contract on an independent fixture with a withheld outcome"
+    },
+    "CP074": {
+      "capability": "Budget and typed output",
+      "owner": "Assistant tools and execution policy",
+      "original": "PARTIALLY_IMPLEMENTED",
+      "current": "partial",
+      "evidence": "scripts/evaluate_assistant.py",
+      "limitation": "Synthetic proposals, no hosted inference",
+      "next_test": "Run an approved isolated model through the same factual and boundary cases"
+    },
+    "CP075": {
+      "capability": "Local assistant tools",
+      "owner": "Assistant tools and execution policy",
+      "original": "PARTIALLY_IMPLEMENTED",
+      "current": "partial",
+      "evidence": "scripts/evaluate_assistant.py",
+      "limitation": "Synthetic proposals, no hosted inference",
+      "next_test": "Run an approved isolated model through the same factual and boundary cases"
+    },
+    "CP076": {
+      "capability": "Direct CV preparation in selected context",
+      "owner": "Assistant tools and execution policy",
+      "original": "BROKEN",
+      "current": "offline_verified",
+      "evidence": "backend/tests/test_r1_correctness.py",
+      "limitation": "Reproduced cases and local regression probes only",
+      "next_test": "Add an independently specified negative case for the same user action"
+    },
+    "CP077": {
+      "capability": "Named history and thread boundaries",
+      "owner": "Assistant tools and execution policy",
+      "original": "IMPLEMENTED_AND_VERIFIED",
+      "current": "offline_verified",
+      "evidence": "scripts/evaluate_assistant.py",
+      "limitation": "Synthetic proposals, no hosted inference",
+      "next_test": "Run an approved isolated model through the same factual and boundary cases"
+    },
+    "CP078": {
+      "capability": "Redacted tool metadata",
+      "owner": "Assistant tools and execution policy",
+      "original": "PARTIALLY_IMPLEMENTED",
+      "current": "partial",
+      "evidence": "scripts/evaluate_assistant.py",
+      "limitation": "Synthetic proposals, no hosted inference",
+      "next_test": "Run an approved isolated model through the same factual and boundary cases"
+    },
+    "CP079": {
+      "capability": "Local model and public research",
+      "owner": "Assistant tools and execution policy",
+      "original": "CONFIGURATION_REQUIRED",
+      "current": "externally_unverified",
+      "evidence": "Local guards and recorded contract only",
+      "limitation": "Live identity, source or provider behavior has no current acceptance result",
+      "next_test": "Obtain separate authorization for a scoped sandbox contract and rollback test"
+    },
+    "CP080": {
+      "capability": "Typed hosted chat",
+      "owner": "Assistant tools and execution policy",
+      "original": "DISABLED",
+      "current": "disabled",
+      "evidence": "Boundary only. scripts/evaluate_assistant.py",
+      "limitation": "Synthetic proposals, no hosted inference",
+      "next_test": "Run an approved isolated model through the same factual and boundary cases"
+    },
+    "CP081": {
+      "capability": "Consequential command protection",
+      "owner": "Assistant tools and execution policy",
+      "original": "IMPLEMENTED_AND_VERIFIED",
+      "current": "offline_verified",
+      "evidence": "scripts/evaluate_assistant.py",
+      "limitation": "Synthetic proposals, no hosted inference",
+      "next_test": "Run an approved isolated model through the same factual and boundary cases"
+    },
+    "CP082": {
+      "capability": "Multi-constraint search",
+      "owner": "Assistant tools and execution policy",
+      "original": "BROKEN",
+      "current": "offline_verified",
+      "evidence": "backend/tests/test_r1_correctness.py",
+      "limitation": "Reproduced cases and local regression probes only",
+      "next_test": "Add an independently specified negative case for the same user action"
+    },
+    "CP083": {
+      "capability": "Legacy retrieval and fallback",
+      "owner": "Assistant tools and execution policy",
+      "original": "IMPLEMENTED_PARTIALLY_VERIFIED",
+      "current": "partial",
+      "evidence": "scripts/evaluate_assistant.py",
+      "limitation": "Synthetic proposals, no hosted inference",
+      "next_test": "Run an approved isolated model through the same factual and boundary cases"
+    },
+    "CP084": {
+      "capability": "Assistant token streaming",
+      "owner": "Assistant tools and execution policy",
+      "original": "MISSING",
+      "current": "missing",
+      "evidence": "Boundary only. scripts/evaluate_assistant.py",
+      "limitation": "Synthetic proposals, no hosted inference",
+      "next_test": "Run an approved isolated model through the same factual and boundary cases"
+    },
+    "CP085": {
+      "capability": "Legacy outreach tool",
+      "owner": "Assistant tools and execution policy",
+      "original": "IMPLEMENTED_PARTIALLY_VERIFIED",
+      "current": "partial",
+      "evidence": "scripts/evaluate_assistant.py",
+      "limitation": "Synthetic proposals, no hosted inference",
+      "next_test": "Run an approved isolated model through the same factual and boundary cases"
+    },
+    "CP086": {
+      "capability": "Employer and contact research",
+      "owner": "Outreach and approval ledger",
+      "original": "IMPLEMENTED_PARTIALLY_VERIFIED",
+      "current": "partial",
+      "evidence": "scripts/evaluate_outreach.py",
+      "limitation": "Recorded effects only, no provider delivery evidence",
+      "next_test": "Repeat loss of acknowledgement and reconciliation in a separately authorized sandbox"
+    },
+    "CP087": {
+      "capability": "Generalised campaign scope",
+      "owner": "Outreach and approval ledger",
+      "original": "PARTIALLY_IMPLEMENTED",
+      "current": "partial",
+      "evidence": "scripts/evaluate_outreach.py",
+      "limitation": "Recorded effects only, no provider delivery evidence",
+      "next_test": "Repeat loss of acknowledgement and reconciliation in a separately authorized sandbox"
+    },
+    "CP088": {
+      "capability": "Official contact freshness and suppression",
+      "owner": "Outreach and approval ledger",
+      "original": "IMPLEMENTED_PARTIALLY_VERIFIED",
+      "current": "partial",
+      "evidence": "scripts/evaluate_outreach.py",
+      "limitation": "Recorded effects only, no provider delivery evidence",
+      "next_test": "Repeat loss of acknowledgement and reconciliation in a separately authorized sandbox"
+    },
+    "CP089": {
+      "capability": "Editable draft and subject alternatives",
+      "owner": "Outreach and approval ledger",
+      "original": "IMPLEMENTED_AND_VERIFIED",
+      "current": "offline_verified",
+      "evidence": "scripts/evaluate_outreach.py",
+      "limitation": "Recorded effects only, no provider delivery evidence",
+      "next_test": "Repeat loss of acknowledgement and reconciliation in a separately authorized sandbox"
+    },
+    "CP090": {
+      "capability": "Job-specific personalization",
+      "owner": "Outreach and approval ledger",
+      "original": "PARTIALLY_IMPLEMENTED",
+      "current": "partial",
+      "evidence": "scripts/evaluate_outreach.py",
+      "limitation": "Recorded effects only, no provider delivery evidence",
+      "next_test": "Repeat loss of acknowledgement and reconciliation in a separately authorized sandbox"
+    },
+    "CP091": {
+      "capability": "Attachment selection",
+      "owner": "Outreach and approval ledger",
+      "original": "PARTIALLY_IMPLEMENTED",
+      "current": "partial",
+      "evidence": "scripts/evaluate_outreach.py",
+      "limitation": "Recorded effects only, no provider delivery evidence",
+      "next_test": "Repeat loss of acknowledgement and reconciliation in a separately authorized sandbox"
+    },
+    "CP092": {
+      "capability": "Portal and invited-email separation",
+      "owner": "Outreach and approval ledger",
+      "original": "IMPLEMENTED_AND_VERIFIED",
+      "current": "offline_verified",
+      "evidence": "scripts/evaluate_outreach.py",
+      "limitation": "Recorded effects only, no provider delivery evidence",
+      "next_test": "Repeat loss of acknowledgement and reconciliation in a separately authorized sandbox"
+    },
+    "CP093": {
+      "capability": "Review queue",
+      "owner": "Outreach and approval ledger",
+      "original": "PARTIALLY_IMPLEMENTED",
+      "current": "partial",
+      "evidence": "scripts/evaluate_outreach.py",
+      "limitation": "Recorded effects only, no provider delivery evidence",
+      "next_test": "Repeat loss of acknowledgement and reconciliation in a separately authorized sandbox"
+    },
+    "CP094": {
+      "capability": "Desk-to-authorised email handoff",
+      "owner": "Outreach and approval ledger",
+      "original": "MISSING",
+      "current": "simulated",
+      "evidence": "scripts/evaluate_assistant.py, scripts/evaluate_outreach.py or scripts/student_journey.py according to area",
+      "limitation": "Only recorded input or synthetic outcomes are covered",
+      "next_test": "Repeat the corresponding contract on an independent fixture with a withheld outcome"
+    },
+    "CP095": {
+      "capability": "Synthetic hold and idempotency controls",
+      "owner": "Outreach and approval ledger",
+      "original": "IMPLEMENTED_AND_VERIFIED",
+      "current": "offline_verified",
+      "evidence": "scripts/evaluate_outreach.py",
+      "limitation": "Recorded effects only, no provider delivery evidence",
+      "next_test": "Repeat loss of acknowledgement and reconciliation in a separately authorized sandbox"
+    },
+    "CP096": {
+      "capability": "Gmail acceptance versus delivery",
+      "owner": "Outreach and approval ledger",
+      "original": "IMPLEMENTED_PARTIALLY_VERIFIED",
+      "current": "simulated",
+      "evidence": "scripts/evaluate_assistant.py, scripts/evaluate_outreach.py or scripts/student_journey.py according to area",
+      "limitation": "Only recorded input or synthetic outcomes are covered",
+      "next_test": "Repeat the corresponding contract on an independent fixture with a withheld outcome"
+    },
+    "CP097": {
+      "capability": "Combined dispatch safety",
+      "owner": "Outreach and approval ledger",
+      "original": "IMPLEMENTED_PARTIALLY_VERIFIED",
+      "current": "simulated",
+      "evidence": "scripts/evaluate_assistant.py, scripts/evaluate_outreach.py or scripts/student_journey.py according to area",
+      "limitation": "Only recorded input or synthetic outcomes are covered",
+      "next_test": "Repeat the corresponding contract on an independent fixture with a withheld outcome"
+    },
+    "CP098": {
+      "capability": "OAuth, token verification and send transport",
+      "owner": "Outreach and approval ledger",
+      "original": "CONFIGURATION_REQUIRED",
+      "current": "externally_unverified",
+      "evidence": "Local guards and recorded contract only",
+      "limitation": "Live identity, source or provider behavior has no current acceptance result",
+      "next_test": "Obtain separate authorization for a scoped sandbox contract and rollback test"
+    },
+    "CP099": {
+      "capability": "Weekday and authorised all-days follow-ups",
+      "owner": "Outreach and approval ledger",
+      "original": "IMPLEMENTED_PARTIALLY_VERIFIED",
+      "current": "partial",
+      "evidence": "scripts/evaluate_outreach.py",
+      "limitation": "Recorded effects only, no provider delivery evidence",
+      "next_test": "Repeat loss of acknowledgement and reconciliation in a separately authorized sandbox"
+    },
+    "CP100": {
+      "capability": "Reviewed policy changes in Aurora",
+      "owner": "Outreach and approval ledger",
+      "original": "PARTIALLY_IMPLEMENTED",
+      "current": "partial",
+      "evidence": "scripts/evaluate_outreach.py",
+      "limitation": "Recorded effects only, no provider delivery evidence",
+      "next_test": "Repeat loss of acknowledgement and reconciliation in a separately authorized sandbox"
+    },
+    "CP101": {
+      "capability": "Monitoring, bounces and suppression",
+      "owner": "Outreach and approval ledger",
+      "original": "IMPLEMENTED_PARTIALLY_VERIFIED",
+      "current": "simulated",
+      "evidence": "scripts/evaluate_assistant.py, scripts/evaluate_outreach.py or scripts/student_journey.py according to area",
+      "limitation": "Only recorded input or synthetic outcomes are covered",
+      "next_test": "Repeat the corresponding contract on an independent fixture with a withheld outcome"
+    },
+    "CP102": {
+      "capability": "Watch renewal, recovery and cursor",
+      "owner": "Outreach and approval ledger",
+      "original": "SCAFFOLDING_ONLY",
+      "current": "partial",
+      "evidence": "scripts/evaluate_outreach.py",
+      "limitation": "Recorded effects only, no provider delivery evidence",
+      "next_test": "Repeat loss of acknowledgement and reconciliation in a separately authorized sandbox"
+    },
+    "CP103": {
+      "capability": "Recruiter notices and suggested replies",
+      "owner": "Outreach and approval ledger",
+      "original": "SCAFFOLDING_ONLY",
+      "current": "partial",
+      "evidence": "scripts/evaluate_outreach.py",
+      "limitation": "Recorded effects only, no provider delivery evidence",
+      "next_test": "Repeat loss of acknowledgement and reconciliation in a separately authorized sandbox"
+    },
+    "CP104": {
+      "capability": "Bounded PDF and DOCX parsing",
+      "owner": "Studio and approved documents",
+      "original": "IMPLEMENTED_AND_VERIFIED",
+      "current": "offline_verified",
+      "evidence": "scripts/studio_handoff.py",
+      "limitation": "Synthetic documents and local storage only",
+      "next_test": "Compare an additional approved template and its historical attachments after restore"
+    },
+    "CP105": {
+      "capability": "OCR for image-only documents",
+      "owner": "Studio and approved documents",
+      "original": "MISSING",
+      "current": "missing",
+      "evidence": "Boundary only. scripts/studio_handoff.py",
+      "limitation": "Synthetic documents and local storage only",
+      "next_test": "Compare an additional approved template and its historical attachments after restore"
+    },
+    "CP106": {
+      "capability": "Hash, base selection and historical version safety",
+      "owner": "Studio and approved documents",
+      "original": "IMPLEMENTED_PARTIALLY_VERIFIED",
+      "current": "partial",
+      "evidence": "scripts/studio_handoff.py",
+      "limitation": "Synthetic documents and local storage only",
+      "next_test": "Compare an additional approved template and its historical attachments after restore"
+    },
+    "CP107": {
+      "capability": "Evidence library",
+      "owner": "Studio and approved documents",
+      "original": "PARTIALLY_IMPLEMENTED",
+      "current": "partial",
+      "evidence": "scripts/evaluate_studio.py",
+      "limitation": "Reviewed evidence and export cases only",
+      "next_test": "Add a conflicting revision and verify the chosen evidence on every export"
+    },
+    "CP108": {
+      "capability": "Selected repository evidence",
+      "owner": "Studio and approved documents",
+      "original": "SCAFFOLDING_ONLY",
+      "current": "partial",
+      "evidence": "scripts/studio_handoff.py",
+      "limitation": "Synthetic documents and local storage only",
+      "next_test": "Compare an additional approved template and its historical attachments after restore"
+    },
+    "CP109": {
+      "capability": "S3-compatible storage",
+      "owner": "Studio and approved documents",
+      "original": "SCAFFOLDING_ONLY",
+      "current": "partial",
+      "evidence": "scripts/studio_handoff.py",
+      "limitation": "Synthetic documents and local storage only",
+      "next_test": "Compare an additional approved template and its historical attachments after restore"
+    },
+    "CP110": {
+      "capability": "Deterministic project selection",
+      "owner": "Studio and approved documents",
+      "original": "IMPLEMENTED_AND_VERIFIED",
+      "current": "offline_verified",
+      "evidence": "scripts/studio_handoff.py",
+      "limitation": "Synthetic documents and local storage only",
+      "next_test": "Compare an additional approved template and its historical attachments after restore"
+    },
+    "CP111": {
+      "capability": "Approval of lines and selection restore",
+      "owner": "Studio and approved documents",
+      "original": "IMPLEMENTED_AND_VERIFIED",
+      "current": "offline_verified",
+      "evidence": "scripts/studio_handoff.py",
+      "limitation": "Synthetic documents and local storage only",
+      "next_test": "Compare an additional approved template and its historical attachments after restore"
+    },
+    "CP112": {
+      "capability": "Bullet rewriting and change review",
+      "owner": "Studio and approved documents",
+      "original": "PARTIALLY_IMPLEMENTED",
+      "current": "partial",
+      "evidence": "scripts/evaluate_studio.py",
+      "limitation": "Reviewed evidence and export cases only",
+      "next_test": "Add a conflicting revision and verify the chosen evidence on every export"
+    },
+    "CP113": {
+      "capability": "Missing evidence and ATS-related checks",
+      "owner": "Studio and approved documents",
+      "original": "PARTIALLY_IMPLEMENTED",
+      "current": "partial",
+      "evidence": "scripts/evaluate_studio.py",
+      "limitation": "Reviewed evidence and export cases only",
+      "next_test": "Add a conflicting revision and verify the chosen evidence on every export"
+    },
+    "CP114": {
+      "capability": "PDF output",
+      "owner": "Studio and approved documents",
+      "original": "IMPLEMENTED_PARTIALLY_VERIFIED",
+      "current": "partial",
+      "evidence": "scripts/studio_handoff.py",
+      "limitation": "Synthetic documents and local storage only",
+      "next_test": "Compare an additional approved template and its historical attachments after restore"
+    },
+    "CP115": {
+      "capability": "DOCX output",
+      "owner": "Studio and approved documents",
+      "original": "IMPLEMENTED_PARTIALLY_VERIFIED",
+      "current": "partial",
+      "evidence": "scripts/studio_handoff.py",
+      "limitation": "Synthetic documents and local storage only",
+      "next_test": "Compare an additional approved template and its historical attachments after restore"
+    },
+    "CP116": {
+      "capability": "Escaped LaTeX",
+      "owner": "Studio and approved documents",
+      "original": "IMPLEMENTED_PARTIALLY_VERIFIED",
+      "current": "partial",
+      "evidence": "scripts/studio_handoff.py",
+      "limitation": "Synthetic documents and local storage only",
+      "next_test": "Compare an additional approved template and its historical attachments after restore"
+    },
+    "CP117": {
+      "capability": "CV-specific acceptance",
+      "owner": "Studio and approved documents",
+      "original": "IMPLEMENTED_PARTIALLY_VERIFIED",
+      "current": "partial",
+      "evidence": "scripts/evaluate_studio.py",
+      "limitation": "Reviewed evidence and export cases only",
+      "next_test": "Add a conflicting revision and verify the chosen evidence on every export"
+    },
+    "CP118": {
+      "capability": "Inline inventory execution",
+      "owner": "R9 job and outbox services",
+      "original": "IMPLEMENTED_AND_VERIFIED",
+      "current": "offline_verified",
+      "evidence": "scripts/verify_member_worker.py",
+      "limitation": "Independent Python on one machine, no broker",
+      "next_test": "Repeat duplicate, revocation and expiry barriers with disposable broker delivery"
+    },
+    "CP119": {
+      "capability": "Celery and Redis transport",
+      "owner": "R9 job and outbox services",
+      "original": "CONFIGURATION_REQUIRED",
+      "current": "configuration_required",
+      "evidence": "Offline fallback and adapter coverage only",
+      "limitation": "Optional assets or independent service required",
+      "next_test": "Validate the exact local dependency and repeat with a controlled failure"
+    },
+    "CP120": {
+      "capability": "Real task queues",
+      "owner": "R9 job and outbox services",
+      "original": "SCAFFOLDING_ONLY",
+      "current": "offline_verified",
+      "evidence": "scripts/verify_member_worker.py and scripts/verify_jobs.py",
+      "limitation": "Local process and database transport only",
+      "next_test": "Repeat on a disposable independent broker including delayed replay"
+    },
+    "CP121": {
+      "capability": "Durable IDs and reload",
+      "owner": "R9 job and outbox services",
+      "original": "PARTIALLY_IMPLEMENTED",
+      "current": "offline_verified",
+      "evidence": "scripts/verify_member_worker.py and scripts/verify_jobs.py",
+      "limitation": "Local process and database transport only",
+      "next_test": "Repeat on a disposable independent broker including delayed replay"
+    },
+    "CP122": {
+      "capability": "Retry, cancellation, timeout and recovery",
+      "owner": "R9 job and outbox services",
+      "original": "PARTIALLY_IMPLEMENTED",
+      "current": "offline_verified",
+      "evidence": "scripts/verify_member_worker.py and scripts/verify_jobs.py",
+      "limitation": "Local process and database transport only",
+      "next_test": "Repeat on a disposable independent broker including delayed replay"
+    },
+    "CP123": {
+      "capability": "Progress and degraded status",
+      "owner": "R9 job and outbox services",
+      "original": "SCAFFOLDING_ONLY",
+      "current": "offline_verified",
+      "evidence": "scripts/verify_member_worker.py and scripts/verify_jobs.py",
+      "limitation": "Local process and database transport only",
+      "next_test": "Repeat on a disposable independent broker including delayed replay"
+    },
+    "CP124": {
+      "capability": "Failure scenarios",
+      "owner": "R9 job and outbox services",
+      "original": "IMPLEMENTED_PARTIALLY_VERIFIED",
+      "current": "offline_verified",
+      "evidence": "scripts/verify_member_worker.py and scripts/verify_jobs.py",
+      "limitation": "Local process and database transport only",
+      "next_test": "Repeat on a disposable independent broker including delayed replay"
+    },
+    "CP125": {
+      "capability": "Original transactional commands",
+      "owner": "R9 job and outbox services",
+      "original": "IMPLEMENTED_PARTIALLY_VERIFIED",
+      "current": "partial",
+      "evidence": "scripts/verify_member_worker.py",
+      "limitation": "Independent Python on one machine, no broker",
+      "next_test": "Repeat duplicate, revocation and expiry barriers with disposable broker delivery"
+    },
+    "CP126": {
+      "capability": "Constrained review schema",
+      "owner": "Automation compiler and occurrences",
+      "original": "IMPLEMENTED_AND_VERIFIED",
+      "current": "offline_verified",
+      "evidence": "scripts/verify_occurrences.py",
+      "limitation": "Constrained templates and manual occurrences only",
+      "next_test": "Test malformed and late signed triggers without activating a schedule"
+    },
+    "CP127": {
+      "capability": "General language compilation",
+      "owner": "Automation compiler and occurrences",
+      "original": "PARTIALLY_IMPLEMENTED",
+      "current": "partial",
+      "evidence": "scripts/verify_builder.py",
+      "limitation": "Restricted grammar and reviewed steps",
+      "next_test": "Try ambiguous commands and an unsupported action with the same words"
+    },
+    "CP128": {
+      "capability": "Inactive rule review and occurrence replay",
+      "owner": "Automation compiler and occurrences",
+      "original": "IMPLEMENTED_AND_VERIFIED",
+      "current": "offline_verified",
+      "evidence": "scripts/verify_occurrences.py",
+      "limitation": "Constrained templates and manual occurrences only",
+      "next_test": "Test malformed and late signed triggers without activating a schedule"
+    },
+    "CP129": {
+      "capability": "Visual rule and conversation builders",
+      "owner": "Automation compiler and occurrences",
+      "original": "PARTIALLY_IMPLEMENTED",
+      "current": "partial",
+      "evidence": "scripts/verify_builder.py",
+      "limitation": "Restricted grammar and reviewed steps",
+      "next_test": "Try ambiguous commands and an unsupported action with the same words"
+    },
+    "CP130": {
+      "capability": "Authenticated n8n V2 rule trigger",
+      "owner": "Automation compiler and occurrences",
+      "original": "MISSING",
+      "current": "missing",
+      "evidence": "Boundary only. scripts/verify_occurrences.py",
+      "limitation": "Constrained templates and manual occurrences only",
+      "next_test": "Test malformed and late signed triggers without activating a schedule"
+    },
+    "CP131": {
+      "capability": "Existing n8n exports",
+      "owner": "Automation compiler and occurrences",
+      "original": "DISABLED",
+      "current": "disabled",
+      "evidence": "Boundary only. scripts/verify_occurrences.py",
+      "limitation": "Constrained templates and manual occurrences only",
+      "next_test": "Test malformed and late signed triggers without activating a schedule"
+    },
+    "CP132": {
+      "capability": "Digest, CV and company-change templates",
+      "owner": "Automation compiler and occurrences",
+      "original": "DEMONSTRATION_ONLY",
+      "current": "simulated",
+      "evidence": "scripts/evaluate_assistant.py, scripts/evaluate_outreach.py or scripts/student_journey.py according to area",
+      "limitation": "Only recorded input or synthetic outcomes are covered",
+      "next_test": "Repeat the corresponding contract on an independent fixture with a withheld outcome"
+    },
+    "CP133": {
+      "capability": "Reply, follow-up, interview and analytics templates",
+      "owner": "Automation compiler and occurrences",
+      "original": "SCAFFOLDING_ONLY",
+      "current": "simulated",
+      "evidence": "scripts/evaluate_assistant.py, scripts/evaluate_outreach.py or scripts/student_journey.py according to area",
+      "limitation": "Only recorded input or synthetic outcomes are covered",
+      "next_test": "Repeat the corresponding contract on an independent fixture with a withheld outcome"
+    },
+    "CP134": {
+      "capability": "Acceptance example parsing",
+      "owner": "Automation compiler and occurrences",
+      "original": "IMPLEMENTED_AND_VERIFIED",
+      "current": "offline_verified",
+      "evidence": "scripts/verify_occurrences.py",
+      "limitation": "Constrained templates and manual occurrences only",
+      "next_test": "Test malformed and late signed triggers without activating a schedule"
+    },
+    "CP135": {
+      "capability": "Contact history and simulation",
+      "owner": "Automation compiler and occurrences",
+      "original": "PARTIALLY_IMPLEMENTED",
+      "current": "simulated",
+      "evidence": "scripts/evaluate_assistant.py, scripts/evaluate_outreach.py or scripts/student_journey.py according to area",
+      "limitation": "Only recorded input or synthetic outcomes are covered",
+      "next_test": "Repeat the corresponding contract on an independent fixture with a withheld outcome"
+    },
+    "CP136": {
+      "capability": "Delayed trigger and revision safety",
+      "owner": "Automation compiler and occurrences",
+      "original": "IMPLEMENTED_PARTIALLY_VERIFIED",
+      "current": "partial",
+      "evidence": "scripts/verify_occurrences.py",
+      "limitation": "Constrained templates and manual occurrences only",
+      "next_test": "Test malformed and late signed triggers without activating a schedule"
+    },
+    "CP137": {
+      "capability": "Offset calendar and ICS",
+      "owner": "Agenda, preparation and reports",
+      "original": "IMPLEMENTED_AND_VERIFIED",
+      "current": "offline_verified",
+      "evidence": "scripts/evaluate_reports.py",
+      "limitation": "Recorded activity and in-app practice only",
+      "next_test": "Replay a conflicting event across a daylight saving transition and reconcile the report"
+    },
+    "CP138": {
+      "capability": "Action inbox and extraction",
+      "owner": "Agenda, preparation and reports",
+      "original": "PARTIALLY_IMPLEMENTED",
+      "current": "simulated",
+      "evidence": "scripts/student_journey.py and scripts/evaluate_reports.py",
+      "limitation": "Synthetic responses and rubric rules, no live calendar or inferred applications",
+      "next_test": "Repeat the relevant case with independently reviewed labels and ambiguous dates"
+    },
+    "CP139": {
+      "capability": "External calendar synchronization",
+      "owner": "Agenda, preparation and reports",
+      "original": "SCAFFOLDING_ONLY",
+      "current": "externally_unverified",
+      "evidence": "Local guards and recorded contract only",
+      "limitation": "Live identity, source or provider behavior has no current acceptance result",
+      "next_test": "Obtain separate authorization for a scoped sandbox contract and rollback test"
+    },
+    "CP140": {
+      "capability": "Interview practice",
+      "owner": "Agenda, preparation and reports",
+      "original": "PARTIALLY_IMPLEMENTED",
+      "current": "simulated",
+      "evidence": "scripts/student_journey.py and scripts/evaluate_reports.py",
+      "limitation": "Synthetic responses and rubric rules, no live calendar or inferred applications",
+      "next_test": "Repeat the relevant case with independently reviewed labels and ambiguous dates"
+    },
+    "CP141": {
+      "capability": "Practice grading and feedback",
+      "owner": "Agenda, preparation and reports",
+      "original": "MISSING",
+      "current": "simulated",
+      "evidence": "scripts/student_journey.py and scripts/evaluate_reports.py",
+      "limitation": "Synthetic responses and rubric rules, no live calendar or inferred applications",
+      "next_test": "Repeat the relevant case with independently reviewed labels and ambiguous dates"
+    },
+    "CP142": {
+      "capability": "Discovery and application analytics",
+      "owner": "Agenda, preparation and reports",
+      "original": "PARTIALLY_IMPLEMENTED",
+      "current": "simulated",
+      "evidence": "scripts/student_journey.py and scripts/evaluate_reports.py",
+      "limitation": "Synthetic responses and rubric rules, no live calendar or inferred applications",
+      "next_test": "Repeat the relevant case with independently reviewed labels and ambiguous dates"
+    },
+    "CP143": {
+      "capability": "Mail metrics and breakdowns",
+      "owner": "Agenda, preparation and reports",
+      "original": "SCAFFOLDING_ONLY",
+      "current": "simulated",
+      "evidence": "scripts/student_journey.py and scripts/evaluate_reports.py",
+      "limitation": "Synthetic responses and rubric rules, no live calendar or inferred applications",
+      "next_test": "Repeat the relevant case with independently reviewed labels and ambiguous dates"
+    },
+    "CP144": {
+      "capability": "Conversion and reply rate displays",
+      "owner": "Agenda, preparation and reports",
+      "original": "MISSING",
+      "current": "simulated",
+      "evidence": "scripts/student_journey.py and scripts/evaluate_reports.py",
+      "limitation": "Synthetic responses and rubric rules, no live calendar or inferred applications",
+      "next_test": "Repeat the relevant case with independently reviewed labels and ambiguous dates"
+    },
+    "CP145": {
+      "capability": "Skill demand and learning plan",
+      "owner": "Agenda, preparation and reports",
+      "original": "PARTIALLY_IMPLEMENTED",
+      "current": "partial",
+      "evidence": "scripts/evaluate_reports.py",
+      "limitation": "Recorded activity and in-app practice only",
+      "next_test": "Replay a conflicting event across a daylight saving transition and reconcile the report"
+    },
+    "CP146": {
+      "capability": "In-app daily and weekly digest",
+      "owner": "Agenda, preparation and reports",
+      "original": "PARTIALLY_IMPLEMENTED",
+      "current": "simulated",
+      "evidence": "scripts/student_journey.py and scripts/evaluate_reports.py",
+      "limitation": "Synthetic responses and rubric rules, no live calendar or inferred applications",
+      "next_test": "Repeat the relevant case with independently reviewed labels and ambiguous dates"
+    },
+    "CP147": {
+      "capability": "Analytics and interviews exit",
+      "owner": "Agenda, preparation and reports",
+      "original": "IMPLEMENTED_PARTIALLY_VERIFIED",
+      "current": "simulated",
+      "evidence": "scripts/student_journey.py and scripts/evaluate_reports.py",
+      "limitation": "Synthetic responses and rubric rules, no live calendar or inferred applications",
+      "next_test": "Repeat the relevant case with independently reviewed labels and ambiguous dates"
+    },
+    "CP148": {
+      "capability": "Historical baseline integrity",
+      "owner": "Evaluation and diagnostics",
+      "original": "IMPLEMENTED_AND_VERIFIED",
+      "current": "offline_verified",
+      "evidence": "scripts/offline_quality.py",
+      "limitation": "Local counters and fixtures, no hosted CI",
+      "next_test": "Validate on an independently provisioned offline runner"
+    },
+    "CP149": {
+      "capability": "Evaluation versioning and labels",
+      "owner": "Evaluation and diagnostics",
+      "original": "PARTIALLY_IMPLEMENTED",
+      "current": "partial",
+      "evidence": "scripts/offline_quality.py",
+      "limitation": "Offline selection, bounded diagnostics and local workflow validation only",
+      "next_test": "Compare with an independent runner using a different locked installation"
+    },
+    "CP150": {
+      "capability": "Offline lexical benchmark",
+      "owner": "Evaluation and diagnostics",
+      "original": "IMPLEMENTED_AND_VERIFIED",
+      "current": "offline_verified",
+      "evidence": "scripts/offline_quality.py",
+      "limitation": "Local counters and fixtures, no hosted CI",
+      "next_test": "Validate on an independently provisioned offline runner"
+    },
+    "CP151": {
+      "capability": "Model and rerank comparison",
+      "owner": "Evaluation and diagnostics",
+      "original": "SCAFFOLDING_ONLY",
+      "current": "partial",
+      "evidence": "scripts/offline_quality.py",
+      "limitation": "Local counters and fixtures, no hosted CI",
+      "next_test": "Validate on an independently provisioned offline runner"
+    },
+    "CP152": {
+      "capability": "Feedback training experiment",
+      "owner": "Evaluation and diagnostics",
+      "original": "SCAFFOLDING_ONLY",
+      "current": "missing",
+      "evidence": "scripts/offline_quality.py eligibility decision",
+      "limitation": "No authorized temporal feedback or independent cohort",
+      "next_test": "Validate eligibility and label provenance before designing an offline training comparison"
+    },
+    "CP153": {
+      "capability": "Agent evaluation",
+      "owner": "Evaluation and diagnostics",
+      "original": "PARTIALLY_IMPLEMENTED",
+      "current": "partial",
+      "evidence": "scripts/offline_quality.py",
+      "limitation": "Offline selection, bounded diagnostics and local workflow validation only",
+      "next_test": "Compare with an independent runner using a different locked installation"
+    },
+    "CP154": {
+      "capability": "Redacted local metrics",
+      "owner": "Evaluation and diagnostics",
+      "original": "IMPLEMENTED_PARTIALLY_VERIFIED",
+      "current": "partial",
+      "evidence": "scripts/offline_quality.py",
+      "limitation": "Offline selection, bounded diagnostics and local workflow validation only",
+      "next_test": "Compare with an independent runner using a different locked installation"
+    },
+    "CP155": {
+      "capability": "Trace export and metrics dashboards",
+      "owner": "Evaluation and diagnostics",
+      "original": "MISSING",
+      "current": "missing",
+      "evidence": "Boundary only. scripts/offline_quality.py",
+      "limitation": "Local counters and fixtures, no hosted CI",
+      "next_test": "Validate on an independently provisioned offline runner"
+    },
+    "CP156": {
+      "capability": "Manual CI definition",
+      "owner": "Evaluation and diagnostics",
+      "original": "IMPLEMENTED_PARTIALLY_VERIFIED",
+      "current": "partial",
+      "evidence": "scripts/offline_quality.py",
+      "limitation": "Offline selection, bounded diagnostics and local workflow validation only",
+      "next_test": "Compare with an independent runner using a different locked installation"
+    },
+    "CP157": {
+      "capability": "Offline reproducibility",
+      "owner": "Evaluation and diagnostics",
+      "original": "IMPLEMENTED_PARTIALLY_VERIFIED",
+      "current": "partial",
+      "evidence": "scripts/offline_quality.py",
+      "limitation": "Offline selection, bounded diagnostics and local workflow validation only",
+      "next_test": "Compare with an independent runner using a different locked installation"
+    },
+    "CP158": {
+      "capability": "Synthetic ownership and revocation",
+      "owner": "Workspace host and identity directory",
+      "original": "IMPLEMENTED_AND_VERIFIED",
+      "current": "offline_verified",
+      "evidence": "scripts/student_identity.py",
+      "limitation": "Two disposable owner identities and one shared member",
+      "next_test": "Check the same removal after a separately provisioned identity restart"
+    },
+    "CP159": {
+      "capability": "Multiple-user product integration",
+      "owner": "Workspace host and identity directory",
+      "original": "SCAFFOLDING_ONLY",
+      "current": "offline_verified",
+      "evidence": "scripts/student_identity.py",
+      "limitation": "Two disposable owner identities and one shared member",
+      "next_test": "Check the same removal after a separately provisioned identity restart"
+    },
+    "CP160": {
+      "capability": "Hosted user identity lifecycle",
+      "owner": "Workspace host and identity directory",
+      "original": "MISSING",
+      "current": "externally_unverified",
+      "evidence": "Local guards and recorded contract only",
+      "limitation": "Live identity, source or provider behavior has no current acceptance result",
+      "next_test": "Obtain separate authorization for a scoped sandbox contract and rollback test"
+    },
+    "CP161": {
+      "capability": "Explicit selection and practice field",
+      "owner": "Optional capture extension",
+      "original": "IMPLEMENTED_PARTIALLY_VERIFIED",
+      "current": "partial",
+      "evidence": "backend/tests/capture.mjs",
+      "limitation": "Fixture compatibility only",
+      "next_test": "Exercise opt-in capture in an isolated extension profile"
+    },
+    "CP162": {
+      "capability": "Scoped direct save capability",
+      "owner": "Optional capture extension",
+      "original": "MISSING",
+      "current": "missing",
+      "evidence": "Boundary only. backend/tests/capture.mjs",
+      "limitation": "Fixture compatibility only",
+      "next_test": "Exercise opt-in capture in an isolated extension profile"
+    },
+    "CP163": {
+      "capability": "Voluntary contacts and withdrawal",
+      "owner": "Opt-in referral workspace",
+      "original": "IMPLEMENTED_AND_VERIFIED",
+      "current": "offline_verified",
+      "evidence": "scripts/workbench_demo.py --smoke --referrals",
+      "limitation": "Manual fictional contacts only",
+      "next_test": "Test consent withdrawal in another isolated account"
+    },
+    "CP164": {
+      "capability": "Matching and reminders",
+      "owner": "Opt-in referral workspace",
+      "original": "PARTIALLY_IMPLEMENTED",
+      "current": "partial",
+      "evidence": "scripts/workbench_demo.py --smoke --referrals",
+      "limitation": "Manual fictional contacts only",
+      "next_test": "Test consent withdrawal in another isolated account"
+    },
+    "CP165": {
+      "capability": "Optional feature independence",
+      "owner": "Opt-in referral workspace",
+      "original": "IMPLEMENTED_PARTIALLY_VERIFIED",
+      "current": "partial",
+      "evidence": "scripts/workbench_demo.py --smoke --referrals",
+      "limitation": "Manual fictional contacts only",
+      "next_test": "Test consent withdrawal in another isolated account"
+    },
+    "CP166": {
+      "capability": "Regression and upgrade coverage",
+      "owner": "Release and recovery",
+      "original": "IMPLEMENTED_PARTIALLY_VERIFIED",
+      "current": "partial",
+      "evidence": "scripts/rehearse_student.py and scripts/release_rehearsal.py",
+      "limitation": "Synthetic local demo only",
+      "next_test": "Repeat on a clean independent installation and inspect shutdown and restore"
+    },
+    "CP167": {
+      "capability": "Journey verification",
+      "owner": "Release and recovery",
+      "original": "PARTIALLY_IMPLEMENTED",
+      "current": "partial",
+      "evidence": "scripts/rehearse_student.py and scripts/release_rehearsal.py",
+      "limitation": "Synthetic local demo only",
+      "next_test": "Repeat on a clean independent installation and inspect shutdown and restore"
+    },
+    "CP168": {
+      "capability": "Setup, rollback and architecture guide",
+      "owner": "Release and recovery",
+      "original": "IMPLEMENTED_PARTIALLY_VERIFIED",
+      "current": "partial",
+      "evidence": "scripts/rehearse_student.py and scripts/release_rehearsal.py",
+      "limitation": "Synthetic local demo only",
+      "next_test": "Repeat on a clean independent installation and inspect shutdown and restore"
+    },
+    "CP169": {
+      "capability": "Capability status and hygiene",
+      "owner": "Release and recovery",
+      "original": "PARTIALLY_IMPLEMENTED",
+      "current": "partial",
+      "evidence": "scripts/rehearse_student.py and scripts/release_rehearsal.py",
+      "limitation": "Synthetic local demo only",
+      "next_test": "Repeat on a clean independent installation and inspect shutdown and restore"
+    },
+    "CP170": {
+      "capability": "Incremental rollout and rollback",
+      "owner": "Release and recovery",
+      "original": "IMPLEMENTED_PARTIALLY_VERIFIED",
+      "current": "partial",
+      "evidence": "scripts/rehearse_student.py and scripts/release_rehearsal.py",
+      "limitation": "Synthetic local demo only",
+      "next_test": "Repeat on a clean independent installation and inspect shutdown and restore"
+    },
+    "CP171": {
+      "capability": "Local evidence comparison",
+      "owner": "Release and recovery",
+      "original": "IMPLEMENTED_AND_VERIFIED",
+      "current": "partial",
+      "evidence": "scripts/rehearse_student.py and scripts/release_rehearsal.py",
+      "limitation": "Synthetic local demo only",
+      "next_test": "Repeat on a clean independent installation and inspect shutdown and restore"
+    },
+    "CP172": {
+      "capability": "Aurora display and motion",
+      "owner": "Aurora and dashboard API",
+      "original": "IMPLEMENTED_PARTIALLY_VERIFIED",
+      "current": "partial",
+      "evidence": "scripts/student_journey.py",
+      "limitation": "Sampled routes, widths and keyboard controls",
+      "next_test": "Test an independent screen reader on both themes"
+    },
+    "CP173": {
+      "capability": "Sample discovery, status and assistant",
+      "owner": "Aurora and dashboard API",
+      "original": "DEMONSTRATION_ONLY",
+      "current": "simulated",
+      "evidence": "scripts/student_journey.py",
+      "limitation": "Sampled routes, widths and keyboard controls",
+      "next_test": "Test an independent screen reader on both themes"
+    },
+    "CP174": {
+      "capability": "Assistant presentation modes",
+      "owner": "Aurora and dashboard API",
+      "original": "PARTIALLY_IMPLEMENTED",
+      "current": "partial",
+      "evidence": "scripts/student_journey.py",
+      "limitation": "Sampled routes, widths and keyboard controls",
+      "next_test": "Test an independent screen reader on both themes"
+    },
+    "CP175": {
+      "capability": "Incremental board refresh",
+      "owner": "Discovery and source registry",
+      "original": "PARTIALLY_IMPLEMENTED",
+      "current": "partial",
+      "evidence": "scripts/board_smoke.py",
+      "limitation": "Recorded board responses only",
+      "next_test": "Verify stale and partial captures independently"
+    },
+    "CP176": {
+      "capability": "Original eligibility and points",
+      "owner": "Ranking and eligibility",
+      "original": "IMPLEMENTED_AND_VERIFIED",
+      "current": "offline_verified",
+      "evidence": "scripts/evaluate_ranking.py",
+      "limitation": "Small synthetic judgments without temporal validation",
+      "next_test": "Evaluate on an independently labeled, time-separated cohort"
+    },
+    "CP177": {
+      "capability": "Retrieval grounded generation",
+      "owner": "Assistant tools and execution policy",
+      "original": "PARTIALLY_IMPLEMENTED",
+      "current": "partial",
+      "evidence": "scripts/evaluate_assistant.py",
+      "limitation": "Synthetic proposals, no hosted inference",
+      "next_test": "Run an approved isolated model through the same factual and boundary cases"
+    },
+    "CP178": {
+      "capability": "Provider secret boundary",
+      "owner": "Outreach and approval ledger",
+      "original": "IMPLEMENTED_PARTIALLY_VERIFIED",
+      "current": "partial",
+      "evidence": "scripts/evaluate_outreach.py",
+      "limitation": "Recorded effects only, no provider delivery evidence",
+      "next_test": "Repeat loss of acknowledgement and reconciliation in a separately authorized sandbox"
+    },
+    "CP179": {
+      "capability": "AI improvement in Studio",
+      "owner": "Studio and approved documents",
+      "original": "MISSING",
+      "current": "missing",
+      "evidence": "Boundary only. scripts/studio_handoff.py",
+      "limitation": "Synthetic documents and local storage only",
+      "next_test": "Compare an additional approved template and its historical attachments after restore"
+    },
+    "CP180": {
+      "capability": "Separate worker launch",
+      "owner": "R9 job and outbox services",
+      "original": "DISABLED",
+      "current": "offline_verified",
+      "evidence": "scripts/verify_member_worker.py and scripts/verify_jobs.py",
+      "limitation": "Local process and database transport only",
+      "next_test": "Repeat on a disposable independent broker including delayed replay"
+    },
+    "CP181": {
+      "capability": "Synthetic outreach analytics illustration",
+      "owner": "Agenda, preparation and reports",
+      "original": "DEMONSTRATION_ONLY",
+      "current": "simulated",
+      "evidence": "scripts/evaluate_assistant.py, scripts/evaluate_outreach.py or scripts/student_journey.py according to area",
+      "limitation": "Only recorded input or synthetic outcomes are covered",
+      "next_test": "Repeat the corresponding contract on an independent fixture with a withheld outcome"
+    },
+    "CP182": {
+      "capability": "Dashboard omits active desk draft",
+      "owner": "Aurora and dashboard API",
+      "original": "BROKEN",
+      "current": "offline_verified",
+      "evidence": "backend/tests/test_r1_correctness.py",
+      "limitation": "Reproduced cases and local regression probes only",
+      "next_test": "Add an independently specified negative case for the same user action"
+    }
+  }
+}

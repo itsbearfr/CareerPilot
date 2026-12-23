@@ -15,7 +15,7 @@ from outreach_smoke import context, isolated
 DAY = datetime.fromisoformat("2027-01-11T08:00Z")
 
 
-def notify(m, n, wording, *, role=None):
+def notify(m, n, wording, *, role=None, thread="fixture-thread"):
     from app.opportunities.identity import legacy_key
     from app.repositories.planning import state
     from app.workbench.agenda import receive
@@ -27,7 +27,7 @@ def notify(m, n, wording, *, role=None):
         local = deepcopy(row.data.get("workbench", {}))
         key = receive(
             local,
-            "fixture-thread",
+            thread,
             str(n),
             f"2027-01-10T0{n}:00Z",
             wording,
@@ -140,7 +140,7 @@ def student(a):
     assert r.is_success, r.status_code
 
 
-def practice(m, b, key):
+def practice(m, b, key, *, extra_pdf=None):
     from app.opportunities.identity import legacy_key
     from verify_occurrences import ROOT, created, done, event
 
@@ -151,7 +151,11 @@ def practice(m, b, key):
 
     assert req(b["c"], event=key).status_code == 409
     ctx = req(c, event=key).json()
-    assert not ctx["linked"] and len(ctx["docs"]) == 2
+    assert not ctx["linked"] and len(ctx["docs"]) == (3 if extra_pdf else 2)
+    if extra_pdf:
+        assert any(d["sha256"] == extra_pdf and d["version"] == 3 for d in ctx["docs"]), len(
+            ctx["docs"]
+        )
     assert req(c, event=key, action="generate", stamp=ctx["stamp"]).status_code == 409
     response = req(c, event=key, action="generate", stamp=ctx["stamp"], choice=m["doc"])
     assert response.is_success, response.status_code

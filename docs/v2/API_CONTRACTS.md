@@ -603,3 +603,7 @@ Process-mode delivery accepts only scope, ID, revision and queue. The database r
 ## R12C · [Local checkpoint](R12C_EVALUATION_AND_CI.md)
 
 GET /student/live returns one boolean on the disposable host. Authenticated GET /api/v2/aurora/health adds dependency, source age and queue status. Authorized job GET returns the correlation in the body and X-Job-Correlation.
+
+## R12D · [Local checkpoint](R12D_RELEASE_READINESS.md)
+
+The release launcher is local-only. Sign-in uses the disposable issuer. The verified student walkthrough creates no new send, scheduling or administrative API. Restore runs against its own isolated target.

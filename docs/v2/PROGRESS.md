@@ -367,3 +367,7 @@ Standalone disposable consumers recovered five reviews without reranking and sto
 ## R12C · [Local checkpoint](R12C_EVALUATION_AND_CI.md)
 
 Quick and full offline checks passed. All 2,291 baseline identities and markers retained. Results include 2,302 Python, 15 frontend, 15 Playwright and 50 assistant cases. A staging guard caught a relocated R6 output. The original evaluator is byte-identical and its 50 cases passed again.
+
+## R12D · [Local checkpoint](R12D_RELEASE_READINESS.md)
+
+The local release candidate includes a two-user student walkthrough, isolated table and document restore and a standalone rehearsal command. See the local decision and prerequisites in this checkpoint. Private pilot, distributed infrastructure, live providers and public access remain blocked.

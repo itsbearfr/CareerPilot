@@ -246,3 +246,7 @@ Independent Python consumer, private notices and résumé export verified locall
 ## R12C · [Local checkpoint](R12C_EVALUATION_AND_CI.md)
 
 Local diagnostics and offline quality gates report counts, known formatting findings and unavailable integrations. CI has local validation only.
+
+## R12D · [Local checkpoint](R12D_RELEASE_READINESS.md)
+
+The sanitized matrix in evaluation/capabilities_r12.json preserves 89 requirement and 182 capability identifiers. Local, simulated, partial, unavailable and external outcomes are distinguished in the readiness report.

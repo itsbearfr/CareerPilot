@@ -121,3 +121,9 @@ and the client build.
 ## Connected V2 simulation
 
 The [workbench data flow](docs/v2/LOCAL_WORKBENCH.md#storage-trust-and-compatibility) extends the existing authenticated Aurora router. Workbench state lives under the versioned planning record. The public capture path accepts explicit metadata and makes no network request. Draft bindings cover selected evidence and CV versions. Account-specific storage uses independent owned rows in a separately enabled adapter. No state change in this module is a submission, delivery receipt, campaign authorization or trigger for an external service.
+
+## Local student trust boundary
+
+The [disposable student host](docs/v2/R12A_IDENTITY_AND_WORKSPACES.md) exchanges an expiring test issuer proof for a rotating server session. Each membership is checked against the workspace database. Its ready marker must agree with its document root. A change of principal invalidates the view and cached responses. The legacy operator and manual connected host remain separate.
+
+[Standalone jobs](docs/v2/R12B_WORKER_AUTHORIZATION.md) resolve their scope, revision and fixed lifetime from the local durable outbox. The worker receives no browser authority. Fencing at transaction commit and explicit recovery preserve existing holds. A report snapshot lasts one digest only. [Local diagnostics](docs/v2/R12C_EVALUATION_AND_CI.md) export nothing. [Recovery and rollback](docs/v2/R12D_RELEASE_READINESS.md) require database and file integrity to be checked together.
