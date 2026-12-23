@@ -214,3 +214,7 @@ F65 now supports authenticated, inspectable background imports, Studio exports, 
 ## R10A · [Automations](R10A_AUTOMATION_BUILDER.md)
 
 Local editor and preview available behind CAREERPILOT_AUTOMATIONS. No automatic activation.
+
+## R10B · [Automations](R10B_TRIGGER_AND_RECOVERY.md)
+
+Local trigger integration and R9 worker verified with a test clock. Only a server fixture can mark a rule eligible. Recurrence remains inactive.

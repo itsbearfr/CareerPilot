@@ -1,0 +1,82 @@
+{
+  "name": "CareerPilot reviewed automation — inactive",
+  "active": false,
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 0 8 * * 1-5"
+            }
+          ]
+        }
+      },
+      "id": "schedule",
+      "name": "Weekdays at 08 IST",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.CAREERPILOT_AUTOMATION_ENDPOINT }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Origin",
+              "value": "={{ $env.CAREERPILOT_AUTOMATION_ORIGIN }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { uid: $env.CAREERPILOT_RULE_ID, revision: 1, at: DateTime.fromISO($json.timestamp).setZone('Asia/Kolkata').set({hour:8,minute:0,second:0,millisecond:0}).toUTC().toFormat(\"yyyy-MM-dd'T'HH:mm:ss'Z'\") } }}",
+        "options": {
+          "timeout": 10000,
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          }
+        }
+      },
+      "id": "occurrence",
+      "name": "Reviewed occurrence",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        320,
+        0
+      ],
+      "retryOnFail": false
+    }
+  ],
+  "connections": {
+    "Weekdays at 08 IST": {
+      "main": [
+        [
+          {
+            "node": "Reviewed occurrence",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Kolkata"
+  },
+  "pinData": {},
+  "tags": []
+}

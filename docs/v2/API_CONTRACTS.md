@@ -571,3 +571,7 @@ An accepted request returns a job record. Only the authoritative ledger can esta
 ## R10A · Automations
 
 Authenticated GET and POST /api/v2/aurora/automations provide templates, scoped rules, compile, preview, save, pause, resume and cancel. Save requires the current version and preview stamp. Restore references a prior revision. The assistant accepts a typed automation proposal with no grant. See [verification and rollback](R10A_AUTOMATION_BUILDER.md).
+
+## R10B · Automations
+
+A dedicated isolated FastAPI app accepts only uid, revision and at on POST /api/workflows/automation-occurrence. Signed-in POST /api/v2/aurora/automations/simulate is a different identity. Both require a verified disposable workspace. Replays return run, job and replay. See [verification and rollback](R10B_TRIGGER_AND_RECOVERY.md).

@@ -79,6 +79,11 @@ def stage(app, kind, body):
 def execute(app, key, attempt, task):
     with app.state.sessions() as s:
         request = queue.load(s, key, task)
+    if task["queue"] == "discovery" and task["resource"].startswith("automation:"):
+        from app.workbench import automation_work
+
+        automation_work.execute(app, key, attempt, request["run"])
+        return
     if task["queue"] == "documents":
 
         def fence(s):

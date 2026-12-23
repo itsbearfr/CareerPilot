@@ -335,3 +335,7 @@ Checkpoint subject `feat: add fenced local workspace jobs and recover safe work 
 ## R10A · [Local checkpoint](R10A_AUTOMATION_BUILDER.md)
 
 Introduced opt-in chat and editor proposals, scoped previews and immutable inactive rules. R5 shared fixture verified at 4/7/8. Legacy simulations retained.
+
+## R10B · [Local checkpoint](R10B_TRIGGER_AND_RECOVERY.md)
+
+Added authenticated synthetic occurrence admission, durable local work, cutover and bounded retention. No scheduler or credentials in the workflow export.

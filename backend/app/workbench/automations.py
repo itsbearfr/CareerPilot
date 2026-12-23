@@ -157,6 +157,10 @@ def update(app, s, row, book, body):
 
 
 def install(router, app):
+    from app.workbench import occurrences
+
+    occurrences.install(router, app)
+
     @router.get("/automations")
     def index():
         guard()
@@ -168,6 +172,8 @@ def install(router, app):
                 rules=[display(r, now) for r in book["rules"].values()],
                 asOf=now.isoformat(),
                 scheduled=False,
+                simulation=bool(getattr(app.state, "automation_lab", None)),
+                runs=occurrences.history(app, s, book),
                 previews=len(book["previews"]),
             )
 
