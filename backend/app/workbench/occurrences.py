@@ -23,7 +23,10 @@ from app.workbench.simulation import Rehearsal
 PATH = "/api/workflows/automation-occurrence"
 PREFIX = "automation:"
 WINDOW = timedelta(minutes=15)
-SUPPORTED = {"find", "digest", "draft", "cv"}
+
+
+def supports(step):
+    return step in {"find", "digest", "draft", "cv", "interview"} and not recipe.blocked(step)
 
 
 class Event(Strict):
@@ -92,7 +95,7 @@ def eligible_fixture(app, grant, uid, version):
         require(
             datetime.fromisoformat(head["created"]) <= at < datetime.fromisoformat(head["expires"])
         )
-        require(head["rule"]["steps"][-1] in SUPPORTED, "unsupported_step")
+        require(supports(head["rule"]["steps"][-1]), "unsupported_step")
         saved.update(status="test eligible", version=version + 1, effective=at.isoformat())
         saved["audit"].append(
             dict(at=at.isoformat(), event="test eligible", revision=head["revision"])
@@ -126,7 +129,7 @@ def current(app, s, book, event, manual):
         "outside_validity",
     )
     plan = recipe.Schedule.model_validate(head["rule"])
-    require(plan.steps[-1] in SUPPORTED and not plan.pending, "unsupported_step")
+    require(supports(plan.steps[-1]) and not plan.pending, "unsupported_step")
     require(manual or on_slot(plan, at), "wrong_slot")
     return saved, plan
 

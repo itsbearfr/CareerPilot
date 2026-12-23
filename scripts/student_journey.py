@@ -116,6 +116,94 @@ def display(page, folder, width):
     check(page, ".diary", folder, "agenda-" + str(width))
 
 
+def student(a):
+    from studio_cases import inputs
+
+    c = a["c"]
+    before = c.get("/api/v2/profile").json()
+    facts, notes = inputs()
+    items = []
+    for fact in facts:
+        if fact.kind == "project":
+            items.append(
+                dict(
+                    kind="project",
+                    value=fact.value,
+                    decision="confirm",
+                    contribution=fact.project.contributions,
+                    **notes[fact.id],
+                )
+            )
+    r = c.post(
+        API + "/studio/library/review", json=dict(expected_version=before["version"], entries=items)
+    )
+    assert r.is_success, r.status_code
+
+
+def practice(m, b, key):
+    from app.opportunities.identity import legacy_key
+    from verify_occurrences import ROOT, created, done, event
+
+    c = m["c"]
+
+    def req(c, **kw):
+        return c.post(API + "/preparation", json=dict(version=get(c)["version"], **kw))
+
+    assert req(b["c"], event=key).status_code == 409
+    ctx = req(c, event=key).json()
+    assert not ctx["linked"] and len(ctx["docs"]) == 2
+    assert req(c, event=key, action="generate", stamp=ctx["stamp"]).status_code == 409
+    response = req(c, event=key, action="generate", stamp=ctx["stamp"], choice=m["doc"])
+    assert response.is_success, response.status_code
+    pack = response.json()["pack"]
+    assert pack["cv"]["version"] == 2 and "100 held-out" in pack["project"], pack["project"]
+    assert req(c, role=ctx["role"]).json()["pack"]["id"] == pack["id"]
+    second = legacy_key(m["app"].state.catalog[1])
+    ctx2 = req(c, role=second).json()
+    other = req(c, role=second, choice="limited", action="generate", stamp=ctx2["stamp"]).json()[
+        "pack"
+    ]
+    assert (
+        "PostgreSQL indexes" in other["project"]
+        and "local benchmark" in other["project"]
+        and not other["cv"]
+    )
+    templates = c.get(ROOT).json()["templates"]
+    rule = templates["Interview preparation"]["rule"]
+    saved = created(c, rule)
+    payload = event(saved, m["lab"].now)
+    response = c.post(ROOT + "/simulate", json=payload)
+    assert response.is_success, response.status_code
+    job = response.json()
+    done(c, job["job"])
+    record = next(v for v in c.get(ROOT).json()["runs"] if v["id"] == job["run"])
+    assert record["packs"] == [key], (record["info"]["counts"], record["holds"])
+    assert c.post(ROOT + "/simulate", json=payload).json()["replay"]
+    print("AI and backend, CV choice, limited mode, R9 preparation and replay passed.")
+
+
+def rehearse(page, folder, width):
+    from playwright.sync_api import expect
+
+    page.get_by_role("link", name="Prepare for interview", exact=True).first.click()
+    pack = page.locator(".pack")
+    expect(pack).to_contain_text("100 held-out")
+    with page.expect_download() as dl:
+        pack.get_by_role("button", name="Inspect CV").click()
+    assert dl.value.path().read_bytes().startswith(b"%PDF")
+    dl.value.delete()
+    pack.get_by_label("Private practice answer").fill(
+        "I tested a baseline because it was measurable."
+    )
+    pack.get_by_role("button", name="Check answer").click()
+    expect(pack).to_contain_text("Named personal action · Found")
+    pack.get_by_role("button", name="Next question").click()
+    expect(pack).to_contain_text("2 of 4")
+    check(page, ".pack", folder, "practice-" + str(width))
+    pack.get_by_role("link", name="Back to agenda").click()
+    print("CV inspected, practice and checklist saved locally.")
+
+
 def journey(private, width, args):
     from playwright.sync_api import TimeoutError as Expired
     from playwright.sync_api import expect, sync_playwright
@@ -123,7 +211,9 @@ def journey(private, width, args):
     folder = private / "v2-r11"
     folder.mkdir(exist_ok=True)
     net = []
-    rows = fixture()
+    from studio_cases import roles
+
+    rows = [*roles(), *fixture()]
     with ExitStack() as stack:
         targets = [
             stack.enter_context(isolated(private, net, 45511 + i, "agenda" + str(i)))
@@ -133,7 +223,9 @@ def journey(private, width, args):
         doc = a["doc"]
         a["app"].state.agenda_clock = lambda: DAY
         before = integrity(a)
+        student(a)
         key = dates(a, b)
+        practice(a, b, key)
         host, (a, b) = install(stack, targets, rows, net, fresh=False)
         a["doc"] = doc
         a["app"].state.agenda_clock = lambda: DAY
@@ -169,6 +261,7 @@ def journey(private, width, args):
                 page = ctx.new_page()
                 page.on("pageerror", lambda _: net.append("script"))
                 display(page, folder, width)
+                rehearse(page, folder, width)
                 if args.demo:
                     try:
                         page.wait_for_event("close", timeout=args.seconds * 1000)
@@ -217,7 +310,10 @@ def main():
     args = p.parse_args()
     private = initialize()
     os.environ.update(
-        CAREERPILOT_AGENDA="1", CAREERPILOT_AUTOMATIONS="1", CAREERPILOT_LOCAL_JOBS="local"
+        CAREERPILOT_AGENDA="1",
+        CAREERPILOT_PREPARATION="1",
+        CAREERPILOT_AUTOMATIONS="1",
+        CAREERPILOT_LOCAL_JOBS="local",
     )
     for width in [1440] if args.rollback or args.demo else [1440, 390]:
         journey(private, width, args)

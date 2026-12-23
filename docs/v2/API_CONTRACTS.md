@@ -583,3 +583,7 @@ GET /api/v2/aurora/automations includes scoped run summaries and step status. GE
 ## R11A · [Local checkpoint](R11A_CALENDAR_AND_ACTIONS.md)
 
 GET and POST /api/v2/aurora/agenda read local actions and edit by workspace and event revision. GET /agenda/{uid}/event.ics or /selection under the same prefix requires revision and current membership.
+
+## R11B · [Local checkpoint](R11B_INTERVIEW_PREPARATION.md)
+
+POST /api/v2/aurora/preparation supports inspect, generate, task and answer. GET /api/v2/aurora/skills accepts days, geo and role. The current workspace and source revisions are checked on changes.

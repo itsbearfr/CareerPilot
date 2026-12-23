@@ -156,13 +156,22 @@ def templates():
     }
 
 
+def blocked(step):
+    if step == "interview":
+        from app.workbench.preparation import enabled
+
+        if enabled():
+            return ""
+    return UNAVAILABLE.get(step, "")
+
+
 def describe(plan):
     question = ZONE if "zone" in plan.pending else CHOICE if "draft" in plan.pending else ""
     return dict(
         rule=plan.model_dump(),
         question=question,
         summary=plan.summary(),
-        blocked=UNAVAILABLE.get(plan.steps[-1], ""),
+        blocked=blocked(plan.steps[-1]),
         dependencies=[dict(step=s, after=plan.steps[:i]) for i, s in enumerate(plan.steps)],
     )
 

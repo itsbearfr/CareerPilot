@@ -226,3 +226,7 @@ Desktop and mobile support inactive rules, preview, manual simulation, Local job
 ## R11A · [Local checkpoint](R11A_CALENDAR_AND_ACTIONS.md)
 
 Local agenda, month and inbox available with CAREERPILOT_AGENDA=1. Unset to return to the previous view. Google mapping verified only by recording fake.
+
+## R11B · [Local checkpoint](R11B_INTERVIEW_PREPARATION.md)
+
+Opt in with CAREERPILOT_PREPARATION and CAREERPILOT_AGENDA. Local practice and recorded rehearsal verified. No live assessment, remote model or calendar write.

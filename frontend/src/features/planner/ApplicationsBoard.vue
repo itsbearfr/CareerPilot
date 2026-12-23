@@ -152,6 +152,11 @@ function discuss(a: Tracked) {
   <AccessibleModal v-if="selected" title="Application record" @close="selected = undefined">
     <div class="panel-body studio">
       <h3>{{ selected.title }} · {{ selected.company }}</h3>
+      <RouterLink
+        v-if="local.agenda?.preparation"
+        :to="{ path: '/calendar', query: { prepare: '1', application: selected.id } }"
+        >Prepare for interview</RouterLink
+      >
       <button v-if="local.localAssistant" class="text-action" @click="discuss(selected)">
         Ask about this application
       </button>

@@ -22,6 +22,7 @@ export const useWorkspace = defineStore('workspace', () => {
       toast.value = ''
     }, 2500)
   }
+  const preparation = ref(false)
   const versions = ref<SnapshotVersion>()
   const writing = ref('')
   const problem = ref('')
@@ -33,6 +34,7 @@ export const useWorkspace = defineStore('workspace', () => {
   function sync(local: LocalSnapshot) {
     if (versions.value && local.version < versions.value.version) return
     if (versions.value && versions.value.profileVersion !== local.profileVersion) close()
+    preparation.value = !!local.agenda?.preparation
     versions.value = { version: local.version, profileVersion: local.profileVersion }
     saved.value = [...local.saved]
   }
@@ -83,6 +85,7 @@ export const useWorkspace = defineStore('workspace', () => {
   return {
     findText,
     versions,
+    preparation,
     writing,
     problem,
     fail,

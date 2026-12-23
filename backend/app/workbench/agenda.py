@@ -315,8 +315,13 @@ def project(agenda, data, jobs, now, zone):
         if any(not t or not timedelta(0) <= now - t <= timedelta(minutes=5) for t in stamps)
         else "Checked linked threads only"
     )
+    from app.workbench import preparation
+
     agenda["agenda"] = dict(
-        entries=sorted(entries, key=lambda v: v["local"]), coverage=coverage, today=today
+        preparation=preparation.enabled(),
+        entries=sorted(entries, key=lambda v: v["local"]),
+        coverage=coverage,
+        today=today,
     )
     return agenda
 
@@ -394,7 +399,10 @@ def export(item, now):
 
 def install(router, app):
     from app.dashboard.aurora_data import catalogue
+    from app.workbench import preparation
     from app.workbench.common import history
+
+    preparation.install(router, app)
 
     def guard():
         if not enabled():

@@ -439,6 +439,22 @@ def read_answer(
         )
     from app.workbench.planner import resolve, tool_reply
 
+    if (
+        memory is not None
+        and overview.get("agenda", {}).get("preparation")
+        and re.search(r"\b(prepar\w*|practi[cs]e)\b.*\binterview\b|\binterview prep", lower)
+    ):
+        if re.search(r"live (exam|assessment)|answer for me|take my", lower):
+            return reply("I can offer private practice only.")
+        answer.update(handoff="calendar")
+        if not job and memory.selected:
+            answer["aurora_context"] = dict(
+                kind="role", key=memory.selected.key, label="Selected role"
+            )
+        return reply(
+            "Open Calendar to prepare. Check the round and associated CV first.",
+            "Review",
+        )
     if memory is not None and execution:
         runner = tools.Execution(
             q=q,

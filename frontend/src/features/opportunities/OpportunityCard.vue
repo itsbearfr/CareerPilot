@@ -71,5 +71,11 @@ const saved = computed(() => store.saved.includes(props.role.id))
         }}</span
       >
     </div>
+    <RouterLink
+      v-if="connected && store.preparation"
+      style="position: relative; z-index: 2"
+      :to="{ path: '/calendar', query: { prepare: '1', role: role.id } }"
+      >Prepare for interview</RouterLink
+    >
   </article>
 </template>

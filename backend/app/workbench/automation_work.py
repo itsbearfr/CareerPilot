@@ -48,7 +48,7 @@ def finish_run(run, plan, data):
         )
         run["steps"]["digest"] = "done"
     held = run["holds"] or run["info"]["counts"]["held"]
-    if plan.steps[-1] in {"cv", "draft"}:
+    if plan.steps[-1] in {"cv", "draft", "interview"}:
         run["steps"][plan.steps[-1]] = (
             "held" if run["holds"] or (held and not run["items"]) else "done"
         )
@@ -93,6 +93,10 @@ def advance(app, key, attempt, rid):
 
             automation_results.one(app, s, row.data, plan, run, now)
         else:
+            if plan.steps[-1] == "interview":
+                from app.workbench.preparation import background
+
+                background(app, s, row, run)
             finish_run(run, plan, row.data)
             run["completed"] = now.isoformat()
             complete = True

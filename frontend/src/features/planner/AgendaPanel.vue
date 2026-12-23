@@ -7,6 +7,8 @@ import { useLocal } from '../workbench/useLocal'
 import LocalRecords from './LocalRecords.vue'
 
 const props = defineProps<{ local: LocalSnapshot }>()
+import PracticePack from './PracticePack.vue'
+import SkillDemand from './SkillDemand.vue'
 const route = useRoute()
 const { busy, run, issue } = useLocal()
 const mode = ref('Agenda'),
@@ -115,6 +117,8 @@ function snooze(e: AgendaEntry) {
 </script>
 <template>
   <section v-if="local.agenda" class="studio diary" aria-label="Private calendar">
+    <PracticePack v-if="local.agenda.preparation && route.query.prepare" :key="route.fullPath" />
+    <SkillDemand v-if="local.agenda.preparation" />
     <div class="bar">
       <h2>Calendar &amp; actions</h2>
       <span>{{ local.timezone }} · Local only</span>
@@ -188,6 +192,11 @@ function snooze(e: AgendaEntry) {
         <span class="tag">{{ e.state }} · v{{ e.revision }}</span>
       </div>
       <strong>{{ e.local }} {{ e.at ? local.timezone : '' }}</strong>
+      <RouterLink
+        v-if="local.agenda.preparation && e.role && e.kind === 'interview'"
+        :to="{ path: '/calendar', query: { prepare: '1', event: e.id } }"
+        >Prepare for interview</RouterLink
+      >
       <p v-if="e.reminder">Local reminder · {{ e.reminder }}</p>
       <p v-if="e.open">Review requested · Check the source, time and timezone.</p>
       <p v-if="e.done">Completed locally</p>

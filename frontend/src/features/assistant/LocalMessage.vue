@@ -93,7 +93,17 @@ async function copy(text: string) {
     </details>
     <RouterLink
       v-if="turn.handoff && destinations.has(turn.handoff)"
-      :to="{ path: '/' + turn.handoff, query: turn.handoff === 'automations' ? { turn: turn.id } : {} }"
+      :to="{
+        path: '/' + turn.handoff,
+        query:
+          turn.handoff === 'automations'
+            ? { turn: turn.id }
+            : turn.handoff === 'calendar' && turn.context?.kind === 'role'
+              ? { prepare: '1', role: turn.context.key }
+              : turn.handoff === 'calendar' && turn.context?.kind === 'application'
+                ? { prepare: '1', application: turn.context.key }
+                : {},
+      }"
       @click="profile"
     >
       Open {{ destinations.get(turn.handoff) }}

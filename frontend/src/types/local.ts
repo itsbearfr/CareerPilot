@@ -68,7 +68,7 @@ export interface LocalSnapshot extends SnapshotVersion {
   track: string
   saved: string[]
   total: number
-  agenda?: { entries: AgendaEntry[]; coverage: string; today: string }
+  agenda?: { preparation?: boolean; entries: AgendaEntry[]; coverage: string; today: string }
   events: RecordedEvent[]
   actions: Review[]
   applications: Tracked[]

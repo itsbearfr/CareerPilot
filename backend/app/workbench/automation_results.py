@@ -96,6 +96,10 @@ def get_run(app, s, rid):
         raise HTTPException(404)
     occurrences.verify(app, s)
     row = occurrences.fetch(s, rid)
+    from app.workbench import recipe
+
+    if any(recipe.blocked(step) for step in row.data["steps"]):
+        raise HTTPException(404)
     if "draft" in row.data["steps"] and not review.enabled():
         raise HTTPException(404)
     return row

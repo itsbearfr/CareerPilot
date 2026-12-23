@@ -9,7 +9,7 @@ from app.workbench import review
 from app.workbench.common import confirmed
 from app.workbench.planner import fingerprint
 from app.workbench.ranking import active_track, rank
-from app.workbench.recipe import UNAVAILABLE
+from app.workbench.recipe import blocked
 
 
 def ledger(s):
@@ -106,8 +106,22 @@ def select_items(app, s, row, plan, now):
             app, s, data, view, plan, history, now, job, hint, key
         )
         proof = item["proof"]["stamp"] if item else None
-        if plan.steps[-1] in UNAVAILABLE:
-            group, reason = "held", UNAVAILABLE[plan.steps[-1]]
+        extra = {}
+        if unavailable := blocked(plan.steps[-1]):
+            group, reason = "held", unavailable
+        elif plan.steps[-1] == "interview" and not group:
+            from app.workbench import preparation
+
+            rounds = preparation.eligible(data, key)
+            pack = None
+            if len(rounds) == 1:
+                e = rounds[0]
+                uid = fingerprint([key, e["id"]])
+                pack = data.get("workbench", {}).get("packs", {}).get(uid)
+            if not pack:
+                group, reason = "held", "Review one confirmed round and CV choice first"
+            else:
+                extra = dict(roundRevision=e["revision"], packVersion=pack["version"])
         evidence.append((key, group, reason, proof))
         if group:
             record(group, hit, reason)
@@ -120,7 +134,14 @@ def select_items(app, s, row, plan, now):
             else:
                 record("selected", hit, "Ready for local review")
                 selected.append(
-                    dict(key=key, company=company, listing=fingerprint(job), hint=hint, route=proof)
+                    dict(
+                        key=key,
+                        company=company,
+                        listing=fingerprint(job),
+                        hint=hint,
+                        route=proof,
+                        **extra,
+                    )
                 )
     profile = getattr(view, "version", None)
     since = now - timedelta(days=plan.spec.lookback) if plan.spec.lookback else None

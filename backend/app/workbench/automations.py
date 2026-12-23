@@ -172,6 +172,7 @@ def install(router, app):
                 rules=[display(r, now) for r in book["rules"].values()],
                 asOf=now.isoformat(),
                 scheduled=False,
+                practice=not recipe.blocked("interview"),
                 simulation=bool(getattr(app.state, "automation_lab", None)),
                 runs=occurrences.history(app, s, book),
                 previews=len(book["previews"]),

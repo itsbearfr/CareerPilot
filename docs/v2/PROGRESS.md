@@ -347,3 +347,7 @@ Connected the disposable HTTP trigger to the R9 worker, R5 selection, separate R
 ## R11A · [Local checkpoint](R11A_CALENDAR_AND_ACTIONS.md)
 
 Added opt-in local rounds, dated and unresolved actions, scoped calendar export and recording-only adapter. No schedule, invitation or live account.
+
+## R11B · [Local checkpoint](R11B_INTERVIEW_PREPARATION.md)
+
+Added role and round preparation, historical CV selection, checklist practice, task revisions and a skill-demand view. R10 rehearsal uses reviewed evidence only.

@@ -53,6 +53,7 @@ type Saved = {
   upcoming: string[]
 }
 type Run = {
+  packs?: string[]
   name: string
   id: string
   job: string
@@ -70,6 +71,7 @@ type Run = {
   task: { error?: string; progress: number; cancellable: boolean; resumable: boolean }
 }
 type Index = {
+  practice?: boolean
   simulation: boolean
   asOf: string
   runs: Run[]
@@ -364,6 +366,9 @@ function rehearse(r: Saved) {
               </option>
             </select></label
           >
+          <p v-if="rule.steps.includes('interview') && data.practice">
+            Requires one confirmed round and a reviewed CV choice. Rehearses a private copy.
+          </p>
           <p v-if="selected?.blocked">{{ selected.blocked }}</p>
           <p v-if="rule.steps.includes('draft')">
             Requires current enquiry permission, contact clearance and complete history.
@@ -487,7 +492,8 @@ function rehearse(r: Saved) {
             data.simulation &&
             r.status === 'inactive' &&
             !r.expired &&
-            ['find', 'digest', 'draft', 'cv'].includes(current(r).rule.steps.at(-1)!)
+            (['find', 'digest', 'draft', 'cv'].includes(current(r).rule.steps.at(-1)!) ||
+              (data.practice && current(r).rule.steps.at(-1) === 'interview'))
           "
           :disabled="busy"
           @click="rehearse(r)"
@@ -557,12 +563,18 @@ function rehearse(r: Saved) {
             </details>
           </template>
           <p v-for="hold in item.holds" :key="hold.key">Held · {{ hold.reason }}</p>
+          <RouterLink
+            v-for="id in item.packs"
+            :key="id"
+            :to="{ path: '/calendar', query: { prepare: '1', event: id } }"
+            >Open reviewed interview pack</RouterLink
+          >
           <p v-if="item.digest">
             Private digest · {{ item.digest.shortlist.length }} shortlisted ·
             {{ Object.values(item.digest.events).reduce((a, b) => a + b, 0) }} local events
           </p>
           <RouterLink
-            v-if="item.outputs.length"
+            v-if="item.outputs.length && !item.steps.interview"
             :to="{ path: item.steps.cv ? '/automations' : '/outreach', query: { trial: item.id } }"
             >{{ item.steps.cv ? 'Open CV drafts' : 'Open in Outreach' }} ·
             {{ item.outputs.length }}</RouterLink

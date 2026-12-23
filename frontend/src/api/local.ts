@@ -168,7 +168,14 @@ export async function saveLocal(versions: SnapshotVersion, key: string, saved: b
 }
 
 export async function downloadDocument(path: string, sha256: string) {
-  const response = await fetch('/api/v2/aurora' + path, {
+  return verifiedDownload('/api/v2/aurora' + path, sha256)
+}
+export async function downloadOriginal(id: string, sha256: string) {
+  if (!/^[a-f0-9]{64}$/.test(id)) throw new WorkspaceError(409)
+  return verifiedDownload('/api/product/assistant/download/' + id + '/original', sha256)
+}
+async function verifiedDownload(path: string, sha256: string) {
+  const response = await fetch(path, {
     cache: 'no-store',
     mode: 'same-origin',
     credentials: 'same-origin',
