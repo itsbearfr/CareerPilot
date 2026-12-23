@@ -607,3 +607,7 @@ GET /student/live returns one boolean on the disposable host. Authenticated GET 
 ## R12D · [Local checkpoint](R12D_RELEASE_READINESS.md)
 
 The release launcher is local-only. Sign-in uses the disposable issuer. The verified student walkthrough creates no new send, scheduling or administrative API. Restore runs against its own isolated target.
+
+## Reviewed CSV import
+
+In a connected workspace, POST to the Aurora path `/sources/csv` with the planning version, source, board and UTF-8 text. Required headers are company, title and application_url. Use the column guide in Companies for optional evidence. The limit is 50 rows and 65,536 bytes. Validation returns line numbers and generic errors for an invalid batch. A valid response contains errors (empty), preview, fingerprint and the normalized batch. No URL is requested. Submit that batch and fingerprint as confirm to the existing POST /sources only after review. A changed batch or revision requires another preview. Capture never verifies an employer, enables contact or infers a closure.

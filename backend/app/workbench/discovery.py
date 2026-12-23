@@ -228,6 +228,8 @@ def confirmed_capture(body):
 
 
 def install(router, app):
+    from app.workbench.csv_import import Upload, parse
+
     @router.get("/sources")
     def read_sources():
         data = history(app).get("workbench", {})
@@ -261,6 +263,16 @@ def install(router, app):
             confirmed_capture(body)
             ingest(local, body.batch, clock())
         return {"confirmed": True}
+
+    @router.post("/sources/csv")
+    def preview_csv(body: Upload):
+        batch, errors = parse(body.text, body.source, body.board)
+        if errors:
+            return {"errors": errors}
+        result = review(Review(version=body.version, batch=batch))
+        return dict(
+            **result, batch=batch.model_dump(exclude_defaults=True, exclude_none=True), errors=[]
+        )
 
     @router.put("/watch")
     def watch_company(body: Watch):

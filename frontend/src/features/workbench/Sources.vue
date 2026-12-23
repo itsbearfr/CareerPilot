@@ -3,6 +3,7 @@ import { ref, watch } from 'vue'
 import { useQuery } from '@tanstack/vue-query'
 import { api } from '@/api/local'
 import JobPanel from './JobPanel.vue'
+import CsvImport from './CsvImport.vue'
 import { useLocal } from './useLocal'
 const { run, busy, issue, store } = useLocal()
 const company = ref(''),
@@ -24,7 +25,16 @@ const { data, isError, refetch } = useQuery({
   queryKey: ['sources'],
   queryFn: ({ signal }) =>
     api<{
-      sources: { source: string; status: string; coverage: number; lastSuccess: string | null }[]
+      sources: {
+        source: string
+        status: string
+        coverage: number
+        lastSuccess: string | null
+        checked?: string
+        nextCheck?: string
+        cooldown?: boolean
+        live?: boolean
+      }[]
       companies: {
         company: string
         watching: boolean
@@ -144,6 +154,7 @@ async function track(name: string, enabled: boolean) {
           {{ e.field }} · {{ e.value }} · {{ e.source }} · {{ e.at }}
         </p>
       </div>
+      <CsvImport @recorded="refetch()" />
       <h2>Import a listing</h2>
       <label>Internship title<input v-model="title" /></label>
       <label>Public listing URL<input type="url" v-model="url" placeholder="https://…" /></label>
@@ -199,6 +210,10 @@ async function track(name: string, enabled: boolean) {
       <p v-for="s in data?.sources" :key="s.source">
         {{ s.source }} · {{ s.status }} · {{ s.coverage }} records · Last capture
         {{ s.lastSuccess || 'unknown' }}
+        · {{ s.live ? 'Live' : 'Local capture' }}
+        <span v-if="s.checked"> · Last check {{ s.checked }}</span>
+        <span v-if="s.cooldown"> · Cooling down</span>
+        <span v-if="s.nextCheck"> · Next eligible check {{ s.nextCheck }}</span>
       </p>
       <p v-for="(n, i) in data?.notices" :key="i">
         {{ n.kind }} · {{ n.company }} · {{ n.title }} · {{ n.at }}
