@@ -23,7 +23,7 @@ from app.workbench.simulation import Rehearsal
 PATH = "/api/workflows/automation-occurrence"
 PREFIX = "automation:"
 WINDOW = timedelta(minutes=15)
-SUPPORTED = {"find", "digest"}
+SUPPORTED = {"find", "digest", "draft", "cv"}
 
 
 class Event(Strict):
@@ -140,7 +140,11 @@ def prune(s, book, index):
         if task["status"] != "done" or task["resource"] != PREFIX + rid:
             continue
         row = fetch(s, rid)
-        if row.data.get("items") or row.data.get("holds"):
+        if (
+            row.data.get("items")
+            or row.data.get("holds")
+            or row.data.get("status") not in {"done", "empty"}
+        ):
             continue
         s.delete(row)
         del book["runs"][rid]
@@ -212,8 +216,12 @@ def history(app, s, book):
     by_id = {r.data["id"]: r.data for r in rows}
     records = []
     for rid in reversed(ids):
+        if rid not in by_id:
+            continue
         record = by_id[rid]
         require(record["owner"] == book["owner"])
+        if record["job"] not in index["tasks"]:
+            continue
         task = queue.view(record["job"], queue.get(index, record["job"]), clock())
         shown = {
             k: v for k, v in record.items() if k not in {"owner", "selection", "items", "version"}
@@ -225,6 +233,10 @@ def history(app, s, book):
 
 
 def install(router, app):
+    from app.workbench import automation_results
+
+    automation_results.install(router, app)
+
     @router.post("/automations/simulate")
     def simulate(body: Event):
         return admit(app, body, True)

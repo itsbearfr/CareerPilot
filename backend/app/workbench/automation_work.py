@@ -48,6 +48,13 @@ def finish_run(run, plan, data):
         )
         run["steps"]["digest"] = "done"
     held = run["holds"] or run["info"]["counts"]["held"]
+    if plan.steps[-1] in {"cv", "draft"}:
+        run["steps"][plan.steps[-1]] = (
+            "held" if run["holds"] or (held and not run["items"]) else "done"
+        )
+        if not run["items"] and held:
+            run["status"] = "held"
+            return
     run["status"] = (
         ("partial" if held else "done") if run["selection"] else "held" if held else "empty"
     )
@@ -65,7 +72,9 @@ def advance(app, key, attempt, rid):
             run["job"] == key
             and saved["version"] == run["version"]
             and book["runs"][rid] == key
-            and now_for(app) - datetime.fromisoformat(run["accepted"]) < timedelta(hours=1)
+            and timedelta(0)
+            <= now_for(app) - datetime.fromisoformat(run["accepted"])
+            < timedelta(hours=1)
         )
         now = now_for(app)
         complete = False
@@ -79,6 +88,10 @@ def advance(app, key, attempt, rid):
                 status="working",
             )
             run["steps"]["find"] = "done"
+        elif plan.steps[-1] in {"draft", "cv"} and run.get("position", 0) < len(run["selection"]):
+            from app.workbench import automation_results
+
+            automation_results.one(app, s, row.data, plan, run, now)
         else:
             finish_run(run, plan, row.data)
             run["completed"] = now.isoformat()

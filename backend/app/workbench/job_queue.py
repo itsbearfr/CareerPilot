@@ -97,7 +97,7 @@ def view(key, task, now):
     return dict(
         id=key,
         **result,
-        **({"automation": True} if task.get("resource", "").startswith("automation:") else {}),
+        **({"automation": True} if str(task.get("resource", "")).startswith("automation:") else {}),
         cancellable=active,
         resumable=active and now >= due,
         retryAt=due.isoformat() if active else None,

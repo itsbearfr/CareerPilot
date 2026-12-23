@@ -429,6 +429,14 @@ def public(item):
     }
 
 
+def store_review(records, item, revision):
+    """Apply the same non-authorizing revision rule in either private queue."""
+    for field in ("approval", "operationId", "approvedUntil", "packageHash", "rawHash"):
+        item.pop(field, None)
+    item["revision"] = revision + 1
+    records[item["key"]] = item
+
+
 def install(router, app):
     from app.workbench import handoff, mail_review
 
@@ -517,10 +525,7 @@ def install(router, app):
                             packageHash=old.get("packageHash"),
                         ),
                     ][-20:]
-            for k in ("approval", "operationId", "approvedUntil", "packageHash", "rawHash"):
-                item.pop(k, None)
-            item["revision"] = req.revision + 1
-            records[item["key"]] = item
+            store_review(records, item, req.revision)
             logged[req.operation] = dict(payload=payload, id=item["key"])
             local["review_receipts"] = dict(list(logged.items())[-300:])
             row.data = {**data, "workbench": local}

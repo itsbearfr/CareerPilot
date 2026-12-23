@@ -4,6 +4,7 @@ import { useQuery, useQueryClient } from '@tanstack/vue-query'
 import { api, message } from '@/api/local'
 
 type Job = {
+  automation?: boolean
   id: string
   status: string
   progress: number
@@ -134,14 +135,18 @@ defineExpose({ refresh })
     </button>
     <p v-if="!data.jobs.length">No jobs yet. Local digests stay in this workspace.</p>
     <p role="status" aria-live="polite" v-else>
-      {{ labels[data.jobs[0]!.queue] }} · {{ data.jobs[0]!.status }} · {{ data.jobs[0]!.progress }}%
+      {{ data.jobs[0]!.automation ? 'Automation rehearsal' : labels[data.jobs[0]!.queue] }} ·
+      {{ data.jobs[0]!.status }} · {{ data.jobs[0]!.progress }}%
     </p>
-    <article v-for="row in data.jobs" :key="row.id">
-      <strong>{{ labels[row.queue] }} · {{ row.status }}</strong>
+    <article v-for="row in data.jobs" :key="row.id" :id="'job-' + row.id" tabindex="-1">
+      <strong
+        >{{ row.automation ? 'Automation rehearsal' : labels[row.queue] }} · {{ row.status
+        }}{{ row.automation ? ' · ' + row.id.slice(0, 8) : '' }}</strong
+      >
       <p>{{ new Date(row.created).toLocaleString() }} · Attempts {{ row.attempts }}</p>
       <progress
         v-if="active(row)"
-        :aria-label="labels[row.queue] + ' progress'"
+        :aria-label="(row.automation ? 'Automation rehearsal' : labels[row.queue]) + ' progress'"
         :value="row.progress"
         max="100"
       />

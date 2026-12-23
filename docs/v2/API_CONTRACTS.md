@@ -575,3 +575,7 @@ Authenticated GET and POST /api/v2/aurora/automations provide templates, scoped 
 ## R10B · Automations
 
 A dedicated isolated FastAPI app accepts only uid, revision and at on POST /api/workflows/automation-occurrence. Signed-in POST /api/v2/aurora/automations/simulate is a different identity. Both require a verified disposable workspace. Replays return run, job and replay. See [verification and rollback](R10B_TRIGGER_AND_RECOVERY.md).
+
+## R10C · Automations
+
+GET /api/v2/aurora/automations includes scoped run summaries and step status. GET /api/v2/aurora/automations/runs/{run}/reviews reads the private simulation queue. POST there edits an existing enquiry by key and revision with subject and body. No authority, approval or dispatch fields. See [verification and rollback](R10C_AUTOMATION_JOURNEY.md).

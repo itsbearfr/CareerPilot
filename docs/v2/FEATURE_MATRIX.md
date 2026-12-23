@@ -218,3 +218,7 @@ Local editor and preview available behind CAREERPILOT_AUTOMATIONS. No automatic 
 ## R10B · [Automations](R10B_TRIGGER_AND_RECOVERY.md)
 
 Local trigger integration and R9 worker verified with a test clock. Only a server fixture can mark a rule eligible. Recurrence remains inactive.
+
+## R10C · [Automations](R10C_AUTOMATION_JOURNEY.md)
+
+Desktop and mobile support inactive rules, preview, manual simulation, Local jobs, private digest and isolated enquiry or CV review. Synthetic trigger only. Redis transport, standalone member worker and n8n execution remain unverified. No live discovery, approval, attachment or dispatch.

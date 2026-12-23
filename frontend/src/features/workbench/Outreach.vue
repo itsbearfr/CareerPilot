@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import SimulationReviews from './SimulationReviews.vue'
 import { computed, ref, watch, onBeforeUnmount, nextTick } from 'vue'
 import { useQueryClient } from '@tanstack/vue-query'
 import { useRoute, useRouter, onBeforeRouteLeave } from 'vue-router'
@@ -293,7 +294,8 @@ function back(d: Draft) {
     </header>
     <p v-if="issue" role="alert">{{ issue }} <button @click="load">Reload reviews</button></p>
     <p role="status" aria-live="polite">{{ busy ? 'Checking local evidence…' : notice }}</p>
-    <div v-if="queue" class="columns">
+    <SimulationReviews v-if="route.query.trial" :run-id="String(route.query.trial)" />
+    <div v-else-if="queue" class="columns">
       <aside class="glass">
         <h2>Review queue · {{ queue.activeReviews }}</h2>
         <p>All pending desk drafts</p>

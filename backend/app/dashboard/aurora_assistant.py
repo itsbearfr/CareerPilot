@@ -58,6 +58,8 @@ def transcript(data, catalog):
     jobs = {j["application_url"]: j for j in catalog}
     for turn in data.get("chat", [])[-60:]:
         a = turn.get("answer", {})
+        if a.get("automation") and not recipe.enabled():
+            a = {k: v for k, v in a.items() if k not in {"handoff", "automation"}}
         key = turn.get("conversation_id", "legacy")
         ref = a.get("aurora_context")
         job = jobs.get(a.get("context_id"))
@@ -180,7 +182,10 @@ def install(router, app, overview, catalogue):
     def process(body, owner, event):
         enabled = os.getenv("CAREERPILOT_AURORA_CONVERSATION", "1") != "0"
         turn = str(uuid4())
-        digest = fingerprint(body.model_dump())
+        # Preserve the receipt hash of earlier R6 clients without the optional field.
+        digest = fingerprint(
+            body.model_dump(exclude={"automation"} if body.automation is None else set())
+        )
         snapshot = overview() if body.action == "ask" and not enabled else None
         with app.state.sessions.begin() as s:
             row = state(s)
@@ -365,7 +370,7 @@ def read_answer(
     job = None
     case = None
     turns = conversation.history(assistant, body.thread)
-    prior = turns[-1]["answer"].get("automation", {}).get("rule") if turns else None
+    prior = turns[-1].get("answer", {}).get("automation", {}).get("rule") if turns else None
     if body.automation and (not recipe.enabled() or memory is None):
         raise HTTPException(404)
     if memory is not None and recipe.enabled() and (body.automation or recipe.recognize(q, prior)):

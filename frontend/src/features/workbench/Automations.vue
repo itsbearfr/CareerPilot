@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch, nextTick } from 'vue'
+import JobPanel from './JobPanel.vue'
+import SimulationReviews from './SimulationReviews.vue'
 import { useRoute } from 'vue-router'
 import { useQueryClient } from '@tanstack/vue-query'
 import { api, message, WorkspaceError } from '@/api/local'
@@ -50,7 +52,31 @@ type Saved = {
   status: string
   upcoming: string[]
 }
-type Index = { templates: Record<string, Proposal>; rules: Saved[]; previews: number }
+type Run = {
+  name: string
+  id: string
+  job: string
+  mode: string
+  status: string
+  revision: number
+  at: string
+  started?: string
+  completed?: string
+  steps: Record<string, string>
+  info?: Preview
+  outputs: string[]
+  holds: { key: string; reason: string }[]
+  digest?: { shortlist: string[]; events: Record<string, number> }
+  task: { error?: string; progress: number; cancellable: boolean; resumable: boolean }
+}
+type Index = {
+  simulation: boolean
+  asOf: string
+  runs: Run[]
+  templates: Record<string, Proposal>
+  rules: Saved[]
+  previews: number
+}
 const route = useRoute(),
   chat = useConversation(),
   client = useQueryClient(),
@@ -225,6 +251,41 @@ function differences(r: Saved, v: Version) {
       .join(', ') || 'same criteria'
   )
 }
+const panel = ref<InstanceType<typeof JobPanel>>()
+function refresh() {
+  return run(async () => {
+    await load()
+    await panel.value?.refresh()
+  })
+}
+function locate(id: string) {
+  const card = document.getElementById('job-' + id)
+  const target = card ?? document.querySelector<HTMLElement>('.job-list')
+  target?.scrollIntoView({ block: 'center' })
+  target?.focus()
+  if (!card) notice.value = 'Use Older jobs to find ' + id.slice(0, 8)
+}
+function jobAction(id: string, action: string) {
+  void run(async () => {
+    await api('/jobs/' + id + '/' + action, 'POST')
+    await load()
+    await panel.value?.refresh()
+  })
+}
+function rehearse(r: Saved) {
+  void run(async () => {
+    const outcome = await api<{ replay: boolean }>('/automations/simulate', 'POST', {
+      uid: r.uid,
+      revision: r.versions.length,
+      at: data.value!.asOf,
+    })
+    await load()
+    await panel.value?.refresh()
+    notice.value = outcome.replay
+      ? 'Reopened existing rehearsal.'
+      : 'Simulation recorded. Follow progress in Local jobs.'
+  })
+}
 </script>
 <template>
   <section class="inner-page studio automations">
@@ -238,6 +299,11 @@ function differences(r: Saved, v: Version) {
     </p>
     <p role="status">{{ notice }}</p>
     <template v-if="data">
+      <p v-if="data.simulation">Disposable simulation · Test clock {{ data.asOf }}</p>
+      <SimulationReviews
+        v-if="data.simulation && route.query.trial"
+        :run-id="String(route.query.trial)"
+      />
       <article class="glass studio">
         <h2>Describe a rule</h2>
         <label
@@ -413,6 +479,21 @@ function differences(r: Saved, v: Version) {
         </h3>
         <p>{{ r.summary }}</p>
         <p>Valid until {{ current(r).expires }}</p>
+        <p v-if="r.status === 'test eligible' && r.upcoming.length">
+          Next eligible test slot · {{ r.upcoming[0] }}
+        </p>
+        <button
+          v-if="
+            data.simulation &&
+            r.status === 'inactive' &&
+            !r.expired &&
+            ['find', 'digest', 'draft', 'cv'].includes(current(r).rule.steps.at(-1)!)
+          "
+          :disabled="busy"
+          @click="rehearse(r)"
+        >
+          Simulate once
+        </button>
         <template v-if="r.status !== 'cancelled'">
           <div class="cluster">
             <button :disabled="busy" @click="open(current(r).rule, current(r).name, r.summary, r)">
@@ -442,6 +523,65 @@ function differences(r: Saved, v: Version) {
           </details>
         </template>
       </article>
+      <section v-if="data.simulation" aria-label="Rehearsal history" class="studio">
+        <div class="cluster">
+          <h2>Rehearsal history</h2>
+          <button :disabled="busy" @click="refresh">Refresh runs</button>
+        </div>
+        <p v-if="!data.runs.length">No runs yet. Previews do not run jobs.</p>
+        <article class="glass studio" v-for="item in data.runs" :key="item.id">
+          <h3>{{ item.name }} · v{{ item.revision }} · {{ item.status }}</h3>
+          <p>{{ item.mode === 'manual' ? 'Manual simulation' : 'Synthetic trigger' }} · {{ item.at }}</p>
+          <p>
+            Started {{ item.started || 'pending' }} ·
+            {{ item.completed ? 'Finished ' + item.completed : 'Not completed' }}
+          </p>
+          <div class="cluster">
+            <strong v-for="(status, step) in item.steps" :key="step">{{ step }} · {{ status }}</strong>
+          </div>
+          <template v-if="item.info">
+            <p>
+              {{ item.info.raw.matches }} search matches · {{ item.info.counts.selected }} selected ·
+              {{ item.info.counts.beyond }} beyond limit · {{ item.info.counts.review }} to check ·
+              {{ item.info.counts.excluded }} excluded · {{ item.info.counts.held }} held
+            </p>
+            <p>
+              {{ item.info.rows }} stored rows · {{ item.info.duplicates }} duplicates ·
+              {{ item.info.coverage }} companies with complete records
+            </p>
+            <details v-for="group in ['held', 'excluded', 'review']" :key="group">
+              <summary>{{ group }} · {{ item.info.counts[group] }}</summary>
+              <p v-for="entry in item.info.samples[group]" :key="entry.key">
+                {{ entry.company }} · {{ entry.reason }}
+              </p>
+            </details>
+          </template>
+          <p v-for="hold in item.holds" :key="hold.key">Held · {{ hold.reason }}</p>
+          <p v-if="item.digest">
+            Private digest · {{ item.digest.shortlist.length }} shortlisted ·
+            {{ Object.values(item.digest.events).reduce((a, b) => a + b, 0) }} local events
+          </p>
+          <RouterLink
+            v-if="item.outputs.length"
+            :to="{ path: item.steps.cv ? '/automations' : '/outreach', query: { trial: item.id } }"
+            >{{ item.steps.cv ? 'Open CV drafts' : 'Open in Outreach' }} ·
+            {{ item.outputs.length }}</RouterLink
+          >
+          <div class="cluster">
+            <button @click="locate(item.job)">
+              Local jobs · {{ item.job.slice(0, 8) }} · {{ item.task.progress }}%
+            </button>
+            <button v-if="item.task.resumable" :disabled="busy" @click="jobAction(item.job, 'resume')">
+              Resume safe work
+            </button>
+            <button v-if="item.task.cancellable" :disabled="busy" @click="jobAction(item.job, 'cancel')">
+              Cancel job
+            </button>
+          </div>
+          <p v-if="item.task.error">Check Local jobs · {{ item.task.error.replaceAll('_', ' ') }}</p>
+        </article>
+        <JobPanel ref="panel" @settled="refresh" />
+      </section>
     </template>
   </section>
 </template>

@@ -212,6 +212,10 @@ def parse(text, previous=None):
     if re.search(r"[^a-zé0-9₹ ,.:?!/-]|://|\b\w+\.\w|--|[/](?!mo(?:nth)?\b)", q):
         raise ValueError("Unsupported syntax. Use plain schedule and filter words only.")
     q = q.replace("/month", " per month").replace("/mo", " per month").replace("mon-fri", "weekday")
+    if re.search(r"\bemail (?!drafts?\b)|\bonly (?:ai|backend|remote|india)\b", q):
+        raise ValueError("Only unsent review drafts with explicit search criteria are supported.")
+    if re.search(r"\b(?:exclude|excluding|skip|ignore) (?!companies|employers)", q):
+        raise ValueError("Only a company contact lookback is supported for exclusions.")
     extra = set(re.findall(r"[a-zé]+", q)) - WORDS
     if extra:
         raise ValueError(

@@ -339,3 +339,7 @@ Introduced opt-in chat and editor proposals, scoped previews and immutable inact
 ## R10B · [Local checkpoint](R10B_TRIGGER_AND_RECOVERY.md)
 
 Added authenticated synthetic occurrence admission, durable local work, cutover and bounded retention. No scheduler or credentials in the workflow export.
+
+## R10C · [Local checkpoint](R10C_AUTOMATION_JOURNEY.md)
+
+Connected the disposable HTTP trigger to the R9 worker, R5 selection, separate R7 reviews and R8 CV drafts. Recovered five unique items after interrupting at two. Rehearsals use stored data. Keep workers and automations disabled outside disposable tests.

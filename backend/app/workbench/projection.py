@@ -50,6 +50,8 @@ def inspect_item(app, s, data, view, plan, history, now, job, hint, key):
     since = now - timedelta(days=plan.spec.lookback) if plan.spec.lookback else None
     company, bucket, reason = company_gate(history, normalized_company(job["company"]), now, since)
     item = None
+    if not bucket and "cv" in plan.steps and not confirmed(view):
+        return company, "held", "No confirmed CV facts", None
     if not bucket and "draft" in plan.steps:
         if not review.enabled():
             return company, "held", "Outreach unavailable", None
@@ -118,7 +120,7 @@ def select_items(app, s, row, plan, now):
             else:
                 record("selected", hit, "Ready for local review")
                 selected.append(
-                    dict(key=key, company=company, listing=fingerprint(job), route=proof)
+                    dict(key=key, company=company, listing=fingerprint(job), hint=hint, route=proof)
                 )
     profile = getattr(view, "version", None)
     since = now - timedelta(days=plan.spec.lookback) if plan.spec.lookback else None
