@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import AgendaPanel from './AgendaPanel.vue'
 import { computed, ref } from 'vue'
 import { useQueryClient } from '@tanstack/vue-query'
 import { api, stamp, message, WorkspaceError } from '@/api/local'
@@ -75,62 +76,64 @@ async function add() {
 }
 </script>
 <template>
-  <div class="bar">
-    <div class="cluster">
-      <button :aria-pressed="!monthly" @click="monthly = false">Agenda</button
-      ><button :aria-pressed="monthly" @click="monthly = true">Month</button>
-    </div>
-    <span>{{ local.timezone }} · From today</span>
-  </div>
-  <details class="glass">
-    <summary>Add local event</summary>
-    <form class="studio" @submit.prevent="add">
-      <div class="fields">
-        <label>Event title<input required maxlength="199" v-model="title" /></label
-        ><label
-          >Type<select v-model="kind">
-            <option>interview</option>
-            <option>assessment</option>
-            <option>deadline</option>
-          </select></label
-        >
-        <label>Device time<input type="datetime-local" v-model="at" required /></label>
-      </div>
-      <p v-if="preview">{{ preview }} · {{ local.timezone }}</p>
-      <p class="hint">No invitations or reminders. Earlier dates remain in the original workspace.</p>
-      <p v-if="error" role="alert">{{ error }}</p>
-      <button class="primary" :disabled="busy || !title.trim() || !preview">Save event</button>
-    </form>
-  </details>
-  <div v-if="monthly" class="glass studio">
+  <AgendaPanel v-if="local.agenda" :local="local" /><template v-else>
     <div class="bar">
-      <button :disabled="!offset" @click="move(-1)">Previous</button>
-      <h2>
-        {{ first.toLocaleDateString('en-US', { timeZone: 'UTC', month: 'long', year: 'numeric' }) }}
-      </h2>
-      <button @click="move(1)">Next</button>
+      <div class="cluster">
+        <button :aria-pressed="!monthly" @click="monthly = false">Agenda</button
+        ><button :aria-pressed="monthly" @click="monthly = true">Month</button>
+      </div>
+      <span>{{ local.timezone }} · From today</span>
     </div>
-    <div class="month-grid">
-      <span v-for="d in ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa']" :key="d">{{ d }}</span>
-      <button
-        v-for="d in days"
-        :key="d.date"
-        :style="{ gridColumnStart: d.day === 1 ? first.getUTCDay() + 1 : undefined }"
-        :aria-label="d.date + ', ' + d.events.length + ' events'"
-        :aria-pressed="d.date === selected"
-        @click="selected = selected === d.date ? '' : d.date"
-      >
-        {{ d.day }}<small v-if="d.events.length">● {{ d.events.length }}</small>
-      </button>
+    <details class="glass">
+      <summary>Add local event</summary>
+      <form class="studio" @submit.prevent="add">
+        <div class="fields">
+          <label>Event title<input required maxlength="199" v-model="title" /></label
+          ><label
+            >Type<select v-model="kind">
+              <option>interview</option>
+              <option>assessment</option>
+              <option>deadline</option>
+            </select></label
+          >
+          <label>Device time<input type="datetime-local" v-model="at" required /></label>
+        </div>
+        <p v-if="preview">{{ preview }} · {{ local.timezone }}</p>
+        <p class="hint">No invitations or reminders. Earlier dates remain in the original workspace.</p>
+        <p v-if="error" role="alert">{{ error }}</p>
+        <button class="primary" :disabled="busy || !title.trim() || !preview">Save event</button>
+      </form>
+    </details>
+    <div v-if="monthly" class="glass studio">
+      <div class="bar">
+        <button :disabled="!offset" @click="move(-1)">Previous</button>
+        <h2>
+          {{ first.toLocaleDateString('en-US', { timeZone: 'UTC', month: 'long', year: 'numeric' }) }}
+        </h2>
+        <button @click="move(1)">Next</button>
+      </div>
+      <div class="month-grid">
+        <span v-for="d in ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa']" :key="d">{{ d }}</span>
+        <button
+          v-for="d in days"
+          :key="d.date"
+          :style="{ gridColumnStart: d.day === 1 ? first.getUTCDay() + 1 : undefined }"
+          :aria-label="d.date + ', ' + d.events.length + ' events'"
+          :aria-pressed="d.date === selected"
+          @click="selected = selected === d.date ? '' : d.date"
+        >
+          {{ d.day }}<small v-if="d.events.length">● {{ d.events.length }}</small>
+        </button>
+      </div>
+      <p v-if="!selectedEvents.length">No recorded events for this selection.</p>
+      <p v-for="event in selectedEvents" :key="event.id">
+        {{ stamp(event.at, local.timezone, { dateStyle: 'medium', timeStyle: 'short' }) }} ·
+        {{ event.kind }} · {{ event.title }}
+      </p>
     </div>
-    <p v-if="!selectedEvents.length">No recorded events for this selection.</p>
-    <p v-for="event in selectedEvents" :key="event.id">
-      {{ stamp(event.at, local.timezone, { dateStyle: 'medium', timeStyle: 'short' }) }} ·
-      {{ event.kind }} · {{ event.title }}
-    </p>
-  </div>
-  <div v-else class="glass"><LocalRecords :local="local" view="calendar" /></div>
-  <div class="glass"><LocalRecords :local="local" view="actions" /></div>
+    <div v-else class="glass"><LocalRecords :local="local" view="calendar" /></div>
+    <div class="glass"><LocalRecords :local="local" view="actions" /></div>
+  </template>
 </template>
 <style>
 .month-grid {

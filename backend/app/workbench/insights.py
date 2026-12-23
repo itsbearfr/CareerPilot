@@ -44,7 +44,7 @@ def event(entry):
     return dict(id=identity, title=entry.title, kind=entry.kind, at=at, excerpt=entry.excerpt)
 
 
-def ical(events, now):
+def ical(events, now, *, selected=False):
     def stamp(dt):
         return dt.astimezone(UTC).strftime("%Y%m%dT%H%M%SZ")
 
@@ -58,19 +58,47 @@ def ical(events, now):
         yield part
 
     lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//CareerPilot//Local review//EN"]
-    for item in {e["id"]: e for e in events if instant(e.get("at"))}.values():
+    for item in {
+        e["id"]: e for e in events if instant(e.get("at")) or selected and e.get("date")
+    }.values():
         title = (
             " ".join(item["title"].splitlines())
             .replace("\\", "\\\\")
             .replace(",", "\\,")
             .replace(";", "\\;")
         )
+        if selected:
+            title = (
+                item["title"]
+                .replace("\\", "\\\\")
+                .replace(",", "\\,")
+                .replace(";", "\\;")
+                .replace("\r", "")
+                .replace("\n", "\\n")
+            )
         lines.extend(
             [
                 "BEGIN:VEVENT",
                 "UID:" + fingerprint(item["id"]) + "@careerpilot.invalid",
                 "DTSTAMP:" + stamp(now),
-                "DTSTART:" + stamp(instant(item["at"])),
+                *(
+                    [
+                        f"SEQUENCE:{item['revision']}",
+                        "STATUS:"
+                        + (
+                            "CANCELLED"
+                            if item["state"] == "cancelled"
+                            else "CONFIRMED"
+                            if item["state"] in ("confirmed", "rescheduled")
+                            else "TENTATIVE"
+                        ),
+                    ]
+                    if selected
+                    else []
+                ),
+                "DTSTART;VALUE=DATE:" + item["date"].replace("-", "")
+                if selected and item.get("date")
+                else "DTSTART:" + stamp(instant(item["at"])),
                 "SUMMARY:" + title,
                 "END:VEVENT",
             ]
@@ -134,6 +162,9 @@ def demand(jobs, facts, start, end):
 
 def install(router, app):
     from app.dashboard.aurora_data import cases, catalogue
+    from app.workbench import agenda
+
+    agenda.install(router, app)
 
     @router.post("/reminders")
     def add(body: Reminder):

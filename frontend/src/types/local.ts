@@ -4,7 +4,34 @@ export interface SnapshotVersion {
   version: number
   profileVersion: number | null
 }
+export interface AgendaEntry {
+  id: string
+  revision: number
+  kind: string
+  title: string
+  local: string
+  at?: string
+  day?: string
+  source: string
+  originalZone: string
+  precision: string
+  state: string
+  open: boolean
+  reminder?: string
+  ack?: boolean
+  done?: boolean
+  snooze?: string
+  role?: string
+  application?: string
+  review?: string
+  ref?: string
+  received?: string
+  history: { revision: number; state: string; at?: string; date?: string }[]
+}
 export interface RecordedEvent {
+  day?: string
+  local?: string
+  state?: string
   id: string
   kind: 'interview' | 'deadline' | 'assessment'
   at: string
@@ -41,6 +68,7 @@ export interface LocalSnapshot extends SnapshotVersion {
   track: string
   saved: string[]
   total: number
+  agenda?: { entries: AgendaEntry[]; coverage: string; today: string }
   events: RecordedEvent[]
   actions: Review[]
   applications: Tracked[]

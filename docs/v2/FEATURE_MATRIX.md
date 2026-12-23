@@ -222,3 +222,7 @@ Local trigger integration and R9 worker verified with a test clock. Only a serve
 ## R10C · [Automations](R10C_AUTOMATION_JOURNEY.md)
 
 Desktop and mobile support inactive rules, preview, manual simulation, Local jobs, private digest and isolated enquiry or CV review. Synthetic trigger only. Redis transport, standalone member worker and n8n execution remain unverified. No live discovery, approval, attachment or dispatch.
+
+## R11A · [Local checkpoint](R11A_CALENDAR_AND_ACTIONS.md)
+
+Local agenda, month and inbox available with CAREERPILOT_AGENDA=1. Unset to return to the previous view. Google mapping verified only by recording fake.

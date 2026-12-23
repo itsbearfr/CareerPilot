@@ -343,3 +343,7 @@ Added authenticated synthetic occurrence admission, durable local work, cutover 
 ## R10C · [Local checkpoint](R10C_AUTOMATION_JOURNEY.md)
 
 Connected the disposable HTTP trigger to the R9 worker, R5 selection, separate R7 reviews and R8 CV drafts. Recovered five unique items after interrupting at two. Rehearsals use stored data. Keep workers and automations disabled outside disposable tests.
+
+## R11A · [Local checkpoint](R11A_CALENDAR_AND_ACTIONS.md)
+
+Added opt-in local rounds, dated and unresolved actions, scoped calendar export and recording-only adapter. No schedule, invitation or live account.

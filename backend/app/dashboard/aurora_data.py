@@ -319,7 +319,9 @@ def install(app):
     def snapshot(body=None):
         with sessions() as s:
             s.connection(execution_options={"isolation_level": "REPEATABLE READ"})
-            now = datetime.now(UTC)
+            from app.workbench import agenda as diary
+
+            now = diary.now_for(app) if diary.enabled() else datetime.now(UTC)
             view = profiles.read_in(s)
             if view and view.onboarding.origin == "demo":
                 view = None
@@ -338,6 +340,8 @@ def install(app):
                 enrich(s, agenda, applications)
                 history = revisions(s, profiles) if view else []
             catalog = catalogue(app, data, s)
+            if not body and diary.enabled():
+                diary.project(agenda, data, catalog, now, zone)
         filters = body.filters if body else Filters()
         query = OpportunityQuery(
             role=filters.role,

@@ -237,7 +237,7 @@ class History:
         return None
 
 
-def effect(s, parent, event, m, now):
+def effect(s, parent, event, m, now, *, binding=None):
     msg, result = associate(parent, event)
     account = event["account"]
     created = store_message(s, account, parent.id, msg, result, now, source="disposable_recording")
@@ -249,6 +249,10 @@ def effect(s, parent, event, m, now):
         )
         require(existing.classification["operation_id"] == parent.id, "conflicting_parent")
         return
+    if binding:
+        from app.workbench.agenda import from_mail
+
+        from_mail(*binding, parent, msg, result)
     if result.get("opt_out"):
         ledger.opt_out(s, account, parent.data["package"]["recipient"], now)
     if result["delivery"] != "unknown":
@@ -329,7 +333,7 @@ def consume(sessions, demo, key, *, trigger=None):
                         "history_gap",
                     )
                     for event in events:
-                        effect(s, parent, event, m, now)
+                        effect(s, parent, event, m, now, binding=(row, item))
                 except (ApplicationError, CommunicationError, KeyError, TypeError, ValueError):
                     more = False
                     m["followup_stop"] = True

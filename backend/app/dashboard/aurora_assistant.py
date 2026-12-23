@@ -264,11 +264,21 @@ def install(router, app, overview, catalogue):
                         if (body.context and body.context.kind == "application") or re.search(
                             "application|interview|deadline|assessment|calendar", body.text, re.I
                         ):
-                            zone = view.timezone if view else "UTC"
+                            from app.workbench import agenda as diary
+
+                            zone = (view.timezone if view else None) or "UTC"
                             summary.update(
                                 activity(row.data, cases(s), datetime.now(UTC), ZoneInfo(zone)),
                                 timezone=zone,
                             )
+                            if diary.enabled():
+                                diary.project(
+                                    summary,
+                                    row.data,
+                                    catalogue(app, row.data, s),
+                                    diary.now_for(app),
+                                    ZoneInfo(zone),
+                                )
                     answer = read_answer(
                         body,
                         view,
@@ -497,7 +507,8 @@ def workspace_read(tool, job, catalog, overview, case, context, view, reply, low
                 [
                     e["title"],
                     e["kind"],
-                    datetime.fromisoformat(e["at"])
+                    e.get("local")
+                    or datetime.fromisoformat(e["at"])
                     .astimezone(ZoneInfo(overview["timezone"]))
                     .strftime("%d %b %Y %H:%M"),
                 ]

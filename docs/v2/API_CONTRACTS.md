@@ -579,3 +579,7 @@ A dedicated isolated FastAPI app accepts only uid, revision and at on POST /api/
 ## R10C · Automations
 
 GET /api/v2/aurora/automations includes scoped run summaries and step status. GET /api/v2/aurora/automations/runs/{run}/reviews reads the private simulation queue. POST there edits an existing enquiry by key and revision with subject and body. No authority, approval or dispatch fields. See [verification and rollback](R10C_AUTOMATION_JOURNEY.md).
+
+## R11A · [Local checkpoint](R11A_CALENDAR_AND_ACTIONS.md)
+
+GET and POST /api/v2/aurora/agenda read local actions and edit by workspace and event revision. GET /agenda/{uid}/event.ics or /selection under the same prefix requires revision and current membership.

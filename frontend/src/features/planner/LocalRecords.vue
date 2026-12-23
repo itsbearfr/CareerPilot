@@ -59,10 +59,11 @@ function time(at: string, day = false) {
         /></span>
         <div class="event-body">
           <time class="event-time" :datetime="event.at"
-            >{{ time(event.at, view === 'calendar')
+            >{{ event.local || time(event.at, view === 'calendar')
             }}{{ Date.parse(local.asOf) > Date.parse(event.at) ? ' · Earlier' : '' }}</time
           >
-          <strong>{{ labels[event.kind] }}</strong><span>{{ event.title }}</span>
+          <strong>{{ labels[event.kind] }} {{ event.state }}</strong
+          ><span>{{ event.title }}</span>
         </div>
       </li>
     </ol>
@@ -90,7 +91,8 @@ function time(at: string, day = false) {
     <RouterLink v-if="local.actions.some((a) => a.id.startsWith('desk-'))" to="/desk">
       Review pending drafts
     </RouterLink>
-    <a v-if="local.actions.some((a) => !a.id.startsWith('desk-'))" href="/">
+    <RouterLink v-if="local.agenda" to="/calendar">Review local actions</RouterLink>
+    <a v-else-if="local.actions.some((a) => !a.id.startsWith('desk-'))" href="/">
       Review in original workspace
     </a>
   </section>

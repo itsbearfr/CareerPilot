@@ -79,6 +79,9 @@ function discuss(a: Tracked) {
 }
 </script>
 <template>
+  <RouterLink v-if="local.agenda" to="/calendar"
+    >Calendar · {{ local.counts.outstanding }} outstanding actions</RouterLink
+  >
   <div class="bar">
     <div class="cluster">
       <button :aria-pressed="!list" @click="list = false">Board</button

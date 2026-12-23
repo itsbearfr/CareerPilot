@@ -289,6 +289,7 @@ function back(d: Draft) {
     <header>
       <RouterLink to="/desk">Review desk</RouterLink>
       <h1>Outreach</h1>
+      <RouterLink to="/calendar">Calendar and actions</RouterLink>
       <strong v-if="queue?.simulation" class="tag">Disposable simulation · No real email</strong>
       <p v-else>Draft only · Sending disabled</p>
     </header>

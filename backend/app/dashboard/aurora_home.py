@@ -100,7 +100,11 @@ def home(data, agenda, versions, now, catalog):
             0 if a["kind"] == "reconciliation" else 4,
             a["company"] + " · " + a["title"],
             reasons[a["kind"]],
-            "/desk" if a["id"].startswith("desk-") else "/applications",
+            "/calendar"
+            if a["id"].startswith("agenda-")
+            else "/desk"
+            if a["id"].startswith("desk-")
+            else "/applications",
         )
     for e in agenda["events"]:
         at = instant(e["at"])
