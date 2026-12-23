@@ -18,10 +18,10 @@ def relevant(job):
     )
 
 
-def project_catalog(catalog):
+def project_catalog(catalog, *, read_only=False):
     from app.browser.routing import for_job, route_snapshot
 
-    rows = catalog_policy(catalog)
+    rows = catalog_policy(catalog, read_only=read_only)
     if not rows:
         return []
     with route_snapshot():

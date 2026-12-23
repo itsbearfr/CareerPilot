@@ -207,7 +207,7 @@ def opportunities(catalog, data, view, now, query, filters, statuses):
     spec = discovery_spec(query.text) if query.scope == "active" and query.text else None
     state = SavedState.from_data(data)
     unique = {}
-    for job in project_catalog(catalog):
+    for job in project_catalog(catalog, read_only=True):
         unique.setdefault(job["key"], job)
     rows = list(unique.values())
     for row in rows:
@@ -346,7 +346,7 @@ def install(app):
 
                 if reporting.enabled():
                     agenda["report"] = reporting.brief(
-                        reporting.latest(app, s, data, view, catalog, now=now)
+                        reporting.latest(app, s, data, view, catalog, now=now, totals_only=True)
                     )
         filters = body.filters if body else Filters()
         query = OpportunityQuery(

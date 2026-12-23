@@ -1766,29 +1766,39 @@
       "original_status": "missing",
       "original_audit": "MISSING",
       "student_outcome": "Dedicated CSV job import in Aurora",
-      "current": "missing",
-      "implementation": "absent",
-      "verified_modes": [],
+      "current": "offline_verified",
+      "implementation": "local",
+      "verified_modes": [
+        "offline"
+      ],
       "live_enabled": false,
-      "disposition": "local_implementation",
+      "disposition": "local_verification",
       "priority": "P1",
       "package": "discovery",
       "owner": "Discovery and source registry",
       "callers": [
+        "POST sources/csv",
         "POST sources",
-        "frontend/src/features/workbench/Sources.vue"
+        "frontend/src/features/workbench/CsvImport.vue"
       ],
       "source": "backend/app/workbench/discovery.py",
-      "symbol": "ingest",
+      "symbol": "preview_csv",
       "baseline_test_context": "backend/tests/test_workbench.py",
-      "evidence": "Boundary only. scripts/board_smoke.py",
-      "reachable": "No complete R12 path · Dedicated CSV job import in Aurora",
-      "gap": "Import a bounded CSV with preview, explicit confirmation, replay and invalid-row rejection",
+      "evidence": "17 CSV cases, replay in two Chromium workspaces via scripts/verify_csv.py",
+      "reachable": "Companies → Watchlist and source review → Import listings from CSV. Text or local file, versioned confirmation and repeat capture.",
+      "gap": "Local CSV acceptance met. Live source permissions remain separate.",
       "acceptance": "Import a bounded CSV with preview, explicit confirmation, replay and invalid-row rejection",
-      "next_test": "Import a bounded CSV with preview, explicit confirmation, replay and invalid-row rejection",
+      "next_test": "Keep CSV invalid input, confirmation and replay in offline quality.",
       "blocked_by": [],
-      "release_impact": "Recorded sources only, standing discovery disabled",
-      "last_verified_revision": null
+      "release_impact": "Local review only, no network retrieval.",
+      "last_verified_revision": "791775906c62c0a870b0064366ac33e667bf3c2d",
+      "proof": {
+        "result": "passed",
+        "mode": "offline",
+        "report": "docs/v2/COMPLETION_STATUS.md",
+        "test": "backend/tests/test_completion_csv.py",
+        "assertion": "test_connected_csv_preview_and_replay"
+      }
     },
     "CP049": {
       "name": "Watch company with zero openings",
@@ -5818,9 +5828,10 @@
         "CP171"
       ],
       "summary": "Reader latency varies between R11 and R12",
-      "state": "open",
+      "state": "local_improvement_pending_pilot_acceptance",
       "evidence": [
-        "docs/v2/R12C_EVALUATION_AND_CI.md"
+        "docs/v2/READ_PERFORMANCE.md",
+        "backend/tests/test_completion_reads.py"
       ]
     }
   }

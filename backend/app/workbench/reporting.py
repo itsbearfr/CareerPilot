@@ -50,14 +50,14 @@ def window(now, zone, start="", end=""):
         raise HTTPException(422, "check_local_dates") from None
 
 
-def summarize(rows, start, end, cutoff, coverage):
+def summarize(rows, start, end, cutoff, coverage, *, catalogue_counts=None):
     records = {}
     for r in rows:
         at = instant(r.get("at"))
         if at and at <= cutoff and r["kind"] in KINDS:
-            records.setdefault((r["kind"], r["id"]), r)
-    events = sorted(records.values(), key=lambda v: instant(v["at"]))
-    selected = [r for r in events if start <= instant(r["at"]) < end and r["kind"] != "threads"]
+            records.setdefault((r["kind"], r["id"]), (at, r))
+    events = sorted(records.values(), key=lambda pair: pair[0])
+    selected = [r for at, r in events if start <= at < end and r["kind"] != "threads"]
     # A conversation can have replies in more than one reporting period.
     touched = {}
     for r in selected:
@@ -72,9 +72,8 @@ def summarize(rows, start, end, cutoff, coverage):
     period = {}
     meetings = set()
     bounced = set()
-    for r in events:
+    for at, r in events:
         t = r.get("thread")
-        at = instant(r["at"])
         if t in submitted and at >= submitted[t] and r["kind"] in outcomes:
             outcomes[r["kind"]].add(t)
         if t not in origins or at < origins[t]:
@@ -88,6 +87,10 @@ def summarize(rows, start, end, cutoff, coverage):
         if r["kind"] == "bounces":
             bounced.add(t)
     counts = Counter(r["kind"] for r in selected)
+    if catalogue_counts:
+        for (kind, at), count in catalogue_counts.items():
+            if start <= at < end and at <= cutoff:
+                counts[kind] += count
     observed = len(first)
     full = coverage == "complete"
     hours = sorted(first.values())
@@ -109,40 +112,16 @@ def summarize(rows, start, end, cutoff, coverage):
         rows=selected,
         late=[
             r
-            for r in events
+            for at, r in events
             if (r.get("thread") in origins or r.get("thread") in submitted)
-            and instant(r["at"]) >= end
+            and at >= end
             and r["kind"] in {"human", "interviews", "bounces", "offers"}
         ],
     )
 
 
-def gather(app, s, data, jobs, now, simulation):
-    from app.dashboard.aurora_data import cases
-
-    local = data.get("workbench", {})
-    index = {}
-    rows = []
-    missing = Counter()
-
-    def add(kind, identity, at, *, job=None, thread="", link="/discover", **attrs):
-        if not instant(at):
-            missing[kind] += 1
-            return
-        item = job or {}
-        meta = dict(company=item.get("company"), role=item.get("title"), source=item.get("source"))
-        meta.update(attrs)
-        rows.append(
-            dict(
-                id=fingerprint([kind, identity]),
-                kind=kind,
-                at=instant(at).isoformat(),
-                thread=thread,
-                link=link,
-                **{k: str(meta.get(k) or "unknown")[:120] for k in DIMENSIONS},
-            )
-        )
-
+def catalogue_events(jobs, simulation, index, missing):
+    """Apply identity and simulation policy once for both summaries and drill-down."""
     for j in jobs:
         if not simulation and (
             j.get("synthetic") or j.get("is_fixture") or j.get("board") == "synthetic"
@@ -152,12 +131,49 @@ def gather(app, s, data, jobs, now, simulation):
         if key in index:
             continue
         index[key] = j
-        add("discoveries", key, j.get("observed_at"), job=j)
+        yield "discoveries", key, j.get("observed_at"), j
         if j.get("eligibility") not in {"eligible", "ineligible"}:
             missing["evaluation unavailable"] += 1
         else:
             for kind in ["evaluated"] + (["eligible"] if j["eligibility"] == "eligible" else []):
-                add(kind, key, j.get("evaluated_at") or j.get("observed_at"), job=j)
+                yield kind, key, j.get("evaluated_at") or j.get("observed_at"), j
+
+
+def gather(app, s, data, jobs, now, simulation, *, catalogue_counts=None):
+    from app.dashboard.aurora_data import cases
+
+    local = data.get("workbench", {})
+    index = {}
+    rows = []
+    missing = Counter()
+
+    def add(kind, identity, at, *, job=None, thread="", link="/discover", **attrs):
+        observed = instant(at)
+        if not observed:
+            missing[kind] += 1
+            return
+        item = job or {}
+        meta = dict(company=item.get("company"), role=item.get("title"), source=item.get("source"))
+        meta.update(attrs)
+        rows.append(
+            dict(
+                id=fingerprint([kind, identity]),
+                kind=kind,
+                at=observed.isoformat(),
+                thread=thread,
+                link=link,
+                **{k: str(meta.get(k) or "unknown")[:120] for k in DIMENSIONS},
+            )
+        )
+
+    for kind, key, raw, job in catalogue_events(jobs, simulation, index, missing):
+        if catalogue_counts is None:
+            add(kind, key, raw, job=job)
+        elif (at := instant(raw)) is not None:
+            # Indexed by legacy key above. No cohort or thread can use these events.
+            catalogue_counts[kind, at] += 1
+        else:
+            missing[kind] += 1
     for e in data.get("events", []):
         if e.get("action") == "save" and e.get("key") in index:
             add("saved", e["key"], e.get("at"), job=index[e["key"]], link="/saved")
@@ -369,7 +385,20 @@ def gather(app, s, data, jobs, now, simulation):
     )
 
 
-def latest(app, s, data, view, jobs, start="", end="", zone="", now=None, *, snapshot=None):
+def latest(
+    app,
+    s,
+    data,
+    view,
+    jobs,
+    start="",
+    end="",
+    zone="",
+    now=None,
+    *,
+    snapshot=None,
+    totals_only=False,
+):
     owner = revalidate()
     now = now or agenda.now_for(app)
     zone = zone or getattr(view, "timezone", None) or "UTC"
@@ -382,12 +411,16 @@ def latest(app, s, data, view, jobs, start="", end="", zone="", now=None, *, sna
         lab.verify(s, owner)
     if snapshot is None:
         snapshot = {}
-    marker = (owner, id(s), id(data), id(jobs), now, lab is not None)
+    marker = (owner, id(s), id(data), id(jobs), now, lab is not None, totals_only)
     if marker not in snapshot:
-        snapshot[marker] = gather(app, s, data, jobs, now, lab is not None)
-    rows, coverage, observed = snapshot[marker]
+        counts = Counter() if totals_only else None
+        snapshot[marker] = (
+            gather(app, s, data, jobs, now, lab is not None, catalogue_counts=counts),
+            counts,
+        )
+    (rows, coverage, observed), counts = snapshot[marker]
     status = observed.copy()
-    result = summarize(rows, left, right, now, coverage)
+    result = summarize(rows, left, right, now, coverage, catalogue_counts=counts)
     tasks = job_queue.read(s, job_queue.owner(app))["tasks"].values()
     states = Counter(t["status"] for t in tasks)
     status.update(
@@ -456,6 +489,7 @@ def digest(app, s, row, run, plan):
         (today + timedelta(days=1)).isoformat(),
         now=now,
         snapshot=snapshot,
+        totals_only=True,
     )
     current = agenda.project(activity(row.data, cases(s), now, zone), row.data, jobs, now, zone)
     events = [
@@ -466,7 +500,9 @@ def digest(app, s, row, run, plan):
     ]
     run["review"] = dict(
         days=days,
-        month=brief(latest(app, s, row.data, view, jobs, now=now, snapshot=snapshot)),
+        month=brief(
+            latest(app, s, row.data, view, jobs, now=now, snapshot=snapshot, totals_only=True)
+        ),
         period=brief(period),
         pending=len(current["actions"]),
         upcoming=len(events),
@@ -487,7 +523,7 @@ def digest(app, s, row, run, plan):
 def install(router, app):
     from app.dashboard.aurora_data import catalogue
 
-    def read(start, end, zone):
+    def read(start, end, zone, *, totals_only=False):
         if not enabled():
             raise HTTPException(404)
         with app.state.sessions() as s:
@@ -503,11 +539,12 @@ def install(router, app):
                 start,
                 end,
                 zone,
+                totals_only=totals_only,
             )
 
     @router.get("/reports")
     def report(start: str = "", end: str = "", zone: str = ""):
-        return brief(read(start, end, zone))
+        return brief(read(start, end, zone, totals_only=True))
 
     @router.get("/reports/records")
     def records(

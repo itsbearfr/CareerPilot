@@ -49,8 +49,15 @@ def assess(categories, *, score=0, unknowns=(), form_blockers=(), confirmed_comp
     }
 
 
-def catalog_policy(catalog):
-    result = deepcopy(catalog)
+def catalog_policy(catalog, *, read_only=False):
+    """Only the Aurora read projection borrows untouched, nested input fields."""
+    if read_only:
+        result = [j.copy() for j in catalog]
+        for j in result:
+            if "matching" in j:
+                j["matching"] = [m.copy() for m in j["matching"]]
+    else:
+        result = deepcopy(catalog)
     for job in result:
         for match in job.get("matching", []):
             match["application_policy"] = assess(
