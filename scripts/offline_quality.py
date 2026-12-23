@@ -59,6 +59,7 @@ TASKS = {
     "listings_csv": "scripts/verify_csv.py",
     "workbench_lock": "scripts/workbench_lock.py",
     "private_trace": "scripts/verify_trace.py",
+    "assistant_stream": "scripts/verify_stream.py",
     "process": "scripts/verify_member_worker.py",
 }
 QUICK = ["rank-original", "rank-development", "rank-held_out", "rank-end-to-end"]

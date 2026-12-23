@@ -35,6 +35,7 @@ let pending: AbortController | undefined
 let activeOperation: string | undefined
 let opener: HTMLElement | null = null
 const shown = ref(8)
+const partial = ref('')
 const historyLimit = ref(10)
 watch(search, () => (historyLimit.value = 10))
 const turns = computed(() => data.value?.turns.filter((t) => t.thread === chat.thread) ?? [])
@@ -126,6 +127,12 @@ async function change(action: 'ask' | 'rename' | 'delete', prompt?: string) {
         context: action === 'ask' && ctx ? { kind: ctx.kind, key: ctx.key } : null,
       },
       guard.signal,
+      action === 'ask'
+        ? (value) => {
+            if (pending === guard && !guard.signal.aborted && chat.thread === thread)
+              partial.value = value
+          }
+        : undefined,
     )
     if (guard.signal.aborted || thread !== chat.thread) return
     if (action === 'ask') {
@@ -140,6 +147,7 @@ async function change(action: 'ask' | 'rename' | 'delete', prompt?: string) {
     )
     const updated = await refetch()
     if (guard.signal.aborted || thread !== chat.thread) return
+    partial.value = ''
     if (updated.isError) notice.value = 'Check history before trying again.'
     const turn = updated.data?.turns.find((t) => t.id === result.id)
     if (turn && action === 'ask') chat.context = turn.context
@@ -153,9 +161,14 @@ async function change(action: 'ask' | 'rename' | 'delete', prompt?: string) {
       chat.context = null
       notice.value = 'The workspace changed. Check the conversation and reselect any context.'
       await refreshThread()
+    } else if (action === 'ask' && !(error instanceof WorkspaceError)) {
+      partial.value = ''
+      notice.value = 'Reply interrupted. Check history before asking again.'
+      await refreshThread()
     } else store.fail(error)
   } finally {
     if (pending === guard) {
+      partial.value = ''
       chat.busy = false
       pending = undefined
       activeOperation = undefined
@@ -171,6 +184,7 @@ function cancel() {
     activeOperation = undefined
   }
   pending.abort()
+  partial.value = ''
   pending = undefined
   chat.busy = false
   notice.value = 'Stopped waiting. Check history before asking again. No message was sent.'
@@ -319,6 +333,10 @@ function rename(name: string) {
               <p>
                 Use your local records to check fit, review upcoming events or prepare an unsent enquiry.
               </p>
+            </div>
+            <div v-if="partial" class="partial-reply" aria-busy="true">
+              <strong>Receiving reply…</strong>
+              <p>{{ partial }}</p>
             </div>
             <p v-if="notice" role="alert">{{ notice }}</p>
             <div class="controls" v-if="data && !isError">

@@ -615,3 +615,7 @@ In a connected workspace, POST to the Aurora path `/sources/csv` with the planni
 ## Private health snapshot
 
 GET /api/v2/aurora/health/trace checks the current workspace and revalidates the grant before returning local database and migration state, mode, broker status, source and queue counters, reporting coverage if available, alert codes and up to 20 recent job handles in descending creation order. Attempts and elapsed seconds are numeric when known. A published message is not proof of consumption. External tracing stays disabled. Backup status is unknown. A 503 represents unavailable required dependencies. Private clients must discard buffered results on logout or workspace change. This endpoint cannot resume a task or change grants.
+
+## Negotiated assistant responses
+
+POST /api/v2/aurora/assistant retains the original response by default. An ask with an operation ID and Accept set to application/x-ndjson may receive up to 16 delta frames and one final result frame. Each line is a separate JSON value. Only the committed turn's visible text is eligible. Larger replies above 16,384 characters stay in authenticated history. The final result is the original operation receipt. A partial response has no success semantics. The original operation ID, payload validation, authorization, cancellation and replay rules still apply. Never parse deltas as markup, plans, tool inputs or action authority. Always clear temporary text on scope changes, interruption and cancellation.

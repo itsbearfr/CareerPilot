@@ -4986,28 +4986,38 @@
       "original_status": "missing",
       "original_audit": "MISSING",
       "student_outcome": "Trace export and metrics dashboards",
-      "current": "missing",
-      "implementation": "absent",
-      "verified_modes": [],
+      "current": "offline_verified",
+      "implementation": "local",
+      "verified_modes": [
+        "offline"
+      ],
       "live_enabled": false,
-      "disposition": "local_implementation",
+      "disposition": "local_verification",
       "priority": "P2",
       "package": "operations",
       "owner": "Evaluation and diagnostics",
       "callers": [
-        "GET health"
+        "GET health/trace",
+        "frontend/src/features/profile/WorkspaceHealth.vue"
       ],
       "source": "backend/app/workbench/health.py",
-      "symbol": "health",
+      "symbol": "diagnostic_trace",
       "baseline_test_context": "backend/tests/test_workbench.py",
-      "evidence": "Boundary only. scripts/offline_quality.py",
-      "reachable": "No complete R12 path · Trace export and metrics dashboards",
-      "gap": "Inspect a private diagnostics dashboard and redacted trace export",
+      "evidence": "scripts/verify_trace.py, two authenticated Chromium contexts and checked downloaded JSON.",
+      "reachable": "Settings → Workspace health. Refresh and download up to 20 traces from this workspace.",
+      "gap": "Local diagnostic acceptance met. External collection stays off and backup freshness needs a receipt.",
       "acceptance": "Inspect a private diagnostics dashboard and redacted trace export",
-      "next_test": "Inspect a private diagnostics dashboard and redacted trace export",
+      "next_test": "Retain alert privacy and two-workspace export checks on every release.",
       "blocked_by": [],
       "release_impact": "Local counters and fixtures, no hosted CI",
-      "last_verified_revision": null
+      "last_verified_revision": "a44ad4b33a931a5a5cc6dbcab2d3c147b6ffe929",
+      "proof": {
+        "result": "passed",
+        "mode": "offline",
+        "report": "docs/v2/COMPLETION_STATUS.md",
+        "test": "scripts/verify_trace.py",
+        "assertion": "assert not trace[\"recent\"]"
+      }
     },
     "CP156": {
       "name": "Manual CI definition",

@@ -1,5 +1,6 @@
 """Local projections of the shared conversation log. No provider or execution calls."""
 
+import json
 import os
 import re
 from datetime import UTC, datetime
@@ -8,7 +9,8 @@ from typing import Literal
 from uuid import uuid4
 from zoneinfo import ZoneInfo
 
-from fastapi import HTTPException
+from fastapi import HTTPException, Request
+from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.assistant import conversation, intents, retrieval
@@ -105,6 +107,20 @@ def transcript(data, catalog):
     return dict(turns=turns, titles=data.get("aurora_titles", {}))
 
 
+def frames(text, receipt, owner, verify):
+    """Bound output and grant checks. Never stream proposals or tool arguments."""
+    step = max(12, (len(text) + 15) // 16)
+    try:
+        for offset in range(0, len(text), step):
+            verify(owner)
+            yield json.dumps({"delta": text[offset : offset + step]}, ensure_ascii=False) + "\n"
+        verify(owner)
+        yield json.dumps({"result": receipt}) + "\n"
+    except PermissionError:
+        # A truncated stream has no final receipt. Clients must check durable history.
+        return
+
+
 def install(router, app, overview, catalogue):
     @router.get("/assistant")
     def read():
@@ -161,7 +177,7 @@ def install(router, app, overview, catalogue):
             return {"active": bool(event)}
 
     @router.post("/assistant")
-    def change(body: Command):
+    def change(body: Command, request: Request):
         from app.dashboard.ownership import revalidate
 
         owner = revalidate()
@@ -174,7 +190,30 @@ def install(router, app, overview, catalogue):
                 raise HTTPException(409, "operation_pending")
             pending[key] = event
         try:
-            return process(body, owner, event)
+            receipt = process(body, owner, event)
+            if request.headers.get("accept") != "application/x-ndjson":
+                return receipt
+            # process() returns only after commit or a validated operation replay.
+            revalidate(owner)
+            item = next(
+                (
+                    turn
+                    for turn in read()["turns"]
+                    if turn.get("id") == receipt.get("id") and turn["thread"] == body.thread
+                ),
+                None,
+            )
+            if not item or not item["local"]:
+                raise HTTPException(409, "turn_unavailable")
+            text = item["text"]
+            if not isinstance(text, str) or len(text) > 16384:
+                # Keep large answers in authenticated history. Never truncate a claim.
+                text = ""
+            return StreamingResponse(
+                frames(text, receipt, owner, revalidate),
+                media_type="application/x-ndjson",
+                headers={"Cache-Control": "no-store", "X-Content-Type-Options": "nosniff"},
+            )
         finally:
             with lock:
                 pending.pop(key, None)

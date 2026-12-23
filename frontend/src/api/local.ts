@@ -1,3 +1,4 @@
+import { readReply } from './stream'
 import type { WorkspaceData, Opportunity } from '@/types/demo'
 import type { LocalSnapshot, Results, RoleRecord, SnapshotVersion } from '@/types/local'
 
@@ -56,19 +57,23 @@ export async function api<T>(
   method: 'GET' | 'POST' | 'PUT',
   body?: object,
   signal?: AbortSignal,
+  onReply?: (text: string) => void,
 ): Promise<T> {
   if (lifetime.signal.aborted) throw new WorkspaceError(401)
   const headers: Record<string, string> = scope ? { 'X-Workspace-Scope': scope } : {}
+  const stream = onReply && path === '/assistant' && method === 'POST'
+  if (stream) headers.Accept = 'application/x-ndjson'
   const limits = AbortSignal.timeout(
     path === '/boards/refresh' ? 145000 : body instanceof File ? 60000 : 15000,
   )
+  const requestSignal = AbortSignal.any([limits, lifetime.signal, ...(signal ? [signal] : [])])
   const response = await fetch(path.startsWith('/api/') ? path : '/api/v2/aurora' + path, {
     method,
     mode: 'same-origin',
     credentials: 'same-origin',
     cache: 'no-store',
     redirect: 'error',
-    signal: AbortSignal.any([limits, lifetime.signal, ...(signal ? [signal] : [])]),
+    signal: requestSignal,
     ...(body instanceof File
       ? {
           headers: {
@@ -83,7 +88,10 @@ export async function api<T>(
         : { headers }),
   })
   await validate(response)
-  const value = await response.json()
+  const value =
+    stream && onReply
+      ? await readReply(response, requestSignal, onReply, checkSession)
+      : await response.json()
   // A response can have been buffered before a change of membership.
   if (scope) await checkSession()
   if (lifetime.signal.aborted) throw new WorkspaceError(401)
