@@ -89,9 +89,23 @@ def member(app, grant):
         ownership._current.reset(token)
 
 
+def authorize_operation(app):
+    # The separate machine host never enters the browser route middleware.
+    grant = ownership._current.get()
+    if grant is None:
+        if app.state.principal == ownership.OPERATOR and app.state.accounts is None:
+            return
+        raise PermissionError("workspace_unavailable")
+    grant.verify()
+    permits = getattr(grant.accounts, "permits", None)
+    if permits and not permits(grant.session, "/api/v2/aurora/automations", "POST"):
+        raise PermissionError("workspace_unavailable")
+
+
 def eligible_fixture(app, grant, uid, version):
     """A trusted fixture transition, never mounted as an HTTP action."""
     with member(app, grant), app.state.sessions.begin() as s:
+        authorize_operation(app)
         state(s)
         verify(app, s)
         book = rules.read(s)
@@ -164,6 +178,7 @@ def prune(s, book, index):
 
 
 def admit(app, event, manual=False):
+    authorize_operation(app)
     mode = "manual" if manual else "scheduled"
     at = instant(event)
     stamp = at.isoformat()

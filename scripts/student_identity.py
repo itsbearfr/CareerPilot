@@ -291,6 +291,22 @@ def verify(seconds=0):
         )
         assert b.post("/student/open/" + ownership.namespace(one[1])).status_code == 403
         assert peer.post(API + "/automations", json={}).status_code == 403
+        from verify_occurrences import listener
+
+        task_url = API + "/tasks/discovery"
+        tasks = peer.get(API + "/tasks").json()
+        version = a.get(API).json()["version"]
+        assert peer.post(task_url, json={"version": version}).status_code == 403
+        peer_grant = ownership.Grant(host.accounts, peer.cookies.get("cp_local"), one[1])
+        with listener(apps[0], peer_grant, 8053) as trigger:
+            trigger(dict(uid="b" * 32, revision=1, at="2027-01-08T02:30:00Z"), 403)
+        assert a.get(API + "/tasks").json() == tasks
+        assert a.get(API + "/automations").json()["runs"] == []
+        control = a.post(task_url, json={"version": version})
+        assert control.is_success and control.json()["status"] == "done", control.status_code
+        assert len(peer.get(API + "/tasks").json()["tasks"]) == 1
+        assert not b.get(API + "/tasks").json()["tasks"]
+        print("Shared member inventory and machine writes denied. Owner positive control passed.")
         doc = onboarding(a, "First")
         assert peer.get(doc).is_success and not b.get(doc).is_success
         second = onboarding(b, "Second")

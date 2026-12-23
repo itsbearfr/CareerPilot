@@ -238,7 +238,15 @@ class Directory(Accounts):
     def permits(self, key, path, method):
         if self.get(key).role == "owner":
             return True
-        privileged = ("/automations", "/jobs", "/outreach", "/rules", "/approvals", "/policy")
+        privileged = (
+            "/automations",
+            "/jobs",
+            "/tasks",
+            "/outreach",
+            "/rules",
+            "/approvals",
+            "/policy",
+        )
         return method == "GET" or not any(v in path for v in privileged)
 
 

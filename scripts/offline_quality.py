@@ -386,6 +386,7 @@ def run(quick):
             "scripts",
         ],
     )
+    check("capability-matrix", [*PY, "scripts/capability_status.py"])
     check("legacy", ["node", "backend/tests/workspace_language.cjs"])
     check("capture", ["node", "backend/tests/capture.mjs"])
     suite("benchmark")
