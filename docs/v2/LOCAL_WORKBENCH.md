@@ -150,3 +150,33 @@ The regular workbench has no personal search grant. For local verification on th
 The first command prints the review, URLs, fingerprint and receipt status without issuing a request. The second runs synthetic isolated Aurora journeys with in-memory HTTP responses. Neither consumes the personal operation. The existing `--recorded-boards` demonstration remains separate.
 
 A personal launch needs a separate decision for the exact operation in [R4B readiness](R4B_PILOT_READINESS.md). Do not reuse approval after any scope change. Stop on a spent receipt, uncertain outcome or missing evidence. Leave the receipt intact.
+
+## Optional worker dependency verification
+
+Use CPython 3.11.8 as tested on Windows x64 with uv 0.12.19. The manual application retains its original project lock and requires no worker overlay. requirements-workbench.in lists the entire optional set, including direct Celery, Redis client and LangGraph pins. Existing uv.lock hashes control all shared distributions. The overlay now agrees on idna 3.20, PyYAML 6.0.4 and urllib3 2.8.0. The other 51 pins are unchanged. The offline rebuild obtained 36 additional distributions from previously cached PyPI metadata. Never use installed package directories to manufacture wheel hashes.
+
+In PowerShell start in the project with a new empty private target and a trusted, isolated uv cache containing the project wheels and metadata for these exact PyPI releases. Substitute paths before running and stop after any nonzero exit. The example is local and starts no services.
+
+~~~powershell
+$cache = '<isolated uv cache>'
+$env:UV_PROJECT_ENVIRONMENT = '<fresh absolute environment path>'
+$env:UV_OFFLINE = '1'
+$env:UV_PYTHON_DOWNLOADS = 'never'
+uv sync --offline --frozen --no-install-project --no-python-downloads --python .venv/Scripts/python.exe --link-mode copy --extra assistant --cache-dir $cache
+if ($LASTEXITCODE) { throw 'Base unavailable' }
+$py = Join-Path $env:UV_PROJECT_ENVIRONMENT 'Scripts/python.exe'
+uv pip install --offline --no-config --cache-dir $cache --python $py --no-deps --require-hashes --no-build --link-mode copy -r requirements-workbench.lock
+if ($LASTEXITCODE) { throw 'Overlay unavailable' }
+uv pip check --offline --no-config --cache-dir $cache --python $py
+if ($LASTEXITCODE) { throw 'Dependency conflict' }
+& $py -I -B scripts/workbench_lock.py --installed --cache $cache
+if ($LASTEXITCODE) { throw 'Lock or import failure' }
+& $py -B scripts/verify_jobs.py --check celery
+if ($LASTEXITCODE) { throw 'Task contract failed' }
+~~~
+
+Use the complete explicit overlay with hash enforcement and verify the resulting dependency graph. The standalone lock validator also runs in offline quality without the optional environment. The --cache option compares every hash with the frozen lock or offline PyPI metadata. Add --output with a new private path for a candidate file and review the exact diff. The tool does not replace the project lock. If the cache lacks registry metadata for a base package, use frozen project sync as shown above. A direct pip sync of both files was unavailable offline in this test. Do not relax hash enforcement. Exit the isolated shell and discard only the new environment to roll back.
+
+The optional operator-only container uses Dockerfile.workbench and its specific context filter. Build only from the sanitized release root with a verified local base and separately permitted package source. The image installs both files together with hashes and wheels required. The local-workers profile requests no pulls, published ports, host data mounts or timers. Use a unique project, an independently prepared and marked disposable PostgreSQL inventory-db on that project's internal network and private file secret CAREERPILOT_WORKER_SECRET_FILE outside the build context. The secret contains only the disposable SQLAlchemy URL. It must be readable by the container worker UID. The container receives a fixed file path, never the URL in Compose. Broker readiness gates startup. The worker still verifies the database name, role, owner and marker. Missing setup must fail closed. The profile does not prepare a database, publish student tasks or prove delivery.
+
+No Linux install, image build, Compose startup or broker round trip was exercised. The pins use the direct redis client. Kombu 5.7.0 declares packaging 26.3 for its optional redis extra while the shared project has 26.4. Do not add that extra or change the shared pin without a separate resolution and transport check. The Redis transport imported on Windows. Actual queue delivery still requires an independent non-eager worker with inline fallback disabled. Keep the broker off until replay, interruption and revocation pass on that topology.

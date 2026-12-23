@@ -57,6 +57,7 @@ TASKS = {
     "r11back": "scripts/student_journey.py --rollback",
     "identity": "scripts/student_identity.py",
     "listings_csv": "scripts/verify_csv.py",
+    "workbench_lock": "scripts/workbench_lock.py",
     "process": "scripts/verify_member_worker.py",
 }
 QUICK = ["rank-original", "rank-development", "rank-held_out", "rank-end-to-end"]

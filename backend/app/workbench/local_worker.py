@@ -1,6 +1,7 @@
 """Optional disposable operator worker. No user credentials or private document mounts."""
 
 import os
+from pathlib import Path
 from types import SimpleNamespace
 
 from sqlalchemy import create_engine, text
@@ -49,9 +50,28 @@ def binding(sessions):
     )[0]
 
 
-def load():
-    url = make_url(os.environ["TEST_DATABASE_URL"])
+def database_url():
+    path = os.getenv("CAREERPILOT_WORKER_URL_FILE")
+    if path is None:
+        url = make_url(os.environ["TEST_DATABASE_URL"])
+    else:
+        if path != "/run/secrets/worker_database" or "TEST_DATABASE_URL" in os.environ:
+            raise ValueError("one_worker_secret_required")
+        source = Path(path)
+        if source.resolve() != source or not source.is_file() or source.stat().st_size > 2048:
+            raise ValueError("invalid_worker_secret")
+        try:
+            url = make_url(source.read_text("utf8").strip())
+        except Exception:
+            raise ValueError("invalid_worker_secret") from None
+        if url.host != "inventory-db":
+            raise ValueError("inventory_database_required")
     verify(url)
+    return url
+
+
+def load():
+    url = database_url()
     from sqlalchemy.pool import NullPool
 
     engine = create_engine(

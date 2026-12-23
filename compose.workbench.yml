@@ -1,22 +1,46 @@
-# Optional disposable operator jobs and inventory only. No published ports or scheduler.
+# Isolated disposable operator inventory only. Supply a verified inventory-db on
+# this internal network. Never attach operational services or expose ports.
 services:
   inventory-broker:
     image: redis:7.4-alpine
+    pull_policy: never
     profiles: [local-workers]
     networks: [inventory]
     command: [redis-server, --save, "", --appendonly, "no"]
+    healthcheck:
+      test: [CMD, redis-cli, ping]
+      interval: 5s
+      timeout: 2s
+      retries: 6
+    tmpfs: [/data]
+    mem_limit: 256m
+    security_opt: [no-new-privileges:true]
   inventory-worker:
     profiles: [local-workers]
+    image: careerpilot-workbench:local
+    pull_policy: never
     build:
       context: .
       dockerfile: Dockerfile.workbench
-    depends_on: [inventory-broker]
+    depends_on:
+      inventory-broker:
+        condition: service_healthy
     networks: [inventory]
     environment:
       CAREERPILOT_DISPOSABLE_WORKER: '1'
       CAREERPILOT_LOCAL_JOBS: broker
-      TEST_DATABASE_URL: ${TEST_DATABASE_URL:-}
+      CAREERPILOT_WORKER_URL_FILE: /run/secrets/worker_database
+    secrets: [worker_database]
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 512m
+    cpus: 1
     command: [celery, -A, app.workbench.local_worker:application, worker, --concurrency=1, --loglevel=WARNING, -Q, "discovery,documents,notifications", --without-gossip, --without-mingle]
 networks:
   inventory:
     internal: true
+secrets:
+  worker_database:
+    file: ${CAREERPILOT_WORKER_SECRET_FILE:?Set an isolated test database URL file}

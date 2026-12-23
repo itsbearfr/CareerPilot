@@ -1,0 +1,4 @@
+**
+!requirements.lock
+!requirements-workbench.lock
+!backend/app/**/*.py

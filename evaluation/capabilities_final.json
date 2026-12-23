@@ -3913,11 +3913,11 @@
       "source": "backend/app/workbench/worker.py",
       "symbol": "run",
       "baseline_test_context": "backend/tests/test_workbench.py",
-      "evidence": "Offline fallback and adapter coverage only",
+      "evidence": "scripts/workbench_lock.py and backend/tests/test_completion_lock.py. Windows overlay reproduced. Independent Redis and Linux proof pending.",
       "reachable": "Blocked on configuration · Celery and Redis transport",
       "gap": "Exercise independent broker delivery with inline fallback disabled",
       "acceptance": "Exercise independent broker delivery with inline fallback disabled",
-      "next_test": "Exercise independent broker delivery with inline fallback disabled",
+      "next_test": "Check compatible transport dependencies on Linux, then publish to a disposable broker with inline fallback disabled.",
       "blocked_by": [
         "broker, worker locks and container engine"
       ],
