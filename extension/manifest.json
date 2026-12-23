@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "CareerPilot • reviewed capture",
   "description": "Preview a public role for manual import into your local desk.",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "permissions": [
     "activeTab",
     "scripting"
@@ -12,5 +12,14 @@
   },
   "content_security_policy": {
     "extension_pages": "script-src 'self'; object-src 'none'; connect-src 'none'"
+  },
+  "background": {
+    "service_worker": "transfer.mjs",
+    "type": "module"
+  },
+  "externally_connectable": {
+    "matches": [
+      "http://127.0.0.1/*"
+    ]
   }
 }

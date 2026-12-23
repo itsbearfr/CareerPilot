@@ -3,6 +3,7 @@ import { ref, watch } from 'vue'
 import { useQuery } from '@tanstack/vue-query'
 import { api } from '@/api/local'
 import JobPanel from './JobPanel.vue'
+import ExtensionImport from './ExtensionImport.vue'
 import CsvImport from './CsvImport.vue'
 import { useLocal } from './useLocal'
 const { run, busy, issue, store } = useLocal()
@@ -155,6 +156,7 @@ async function track(name: string, enabled: boolean) {
         </p>
       </div>
       <CsvImport @recorded="refetch()" />
+      <ExtensionImport @recorded="refetch()" />
       <h2>Import a listing</h2>
       <label>Internship title<input v-model="title" /></label>
       <label>Public listing URL<input type="url" v-model="url" placeholder="https://…" /></label>

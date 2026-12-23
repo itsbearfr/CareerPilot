@@ -128,7 +128,7 @@ def account(bootstrap, folder, port):
     return path
 
 
-def run(private, folder, blocked):
+def run(private, folder, blocked, extension):
     from app.dashboard import personal
     from playwright.sync_api import expect
     from sqlalchemy import text
@@ -216,7 +216,9 @@ def run(private, folder, blocked):
                     assert c.post(API + "/assistant", json=ask).json() == receipt
                     assert len(c.get(API + "/assistant").json()["turns"]) == 1
                     assert c.post("/login", json={"token": token}).status_code in (401, 403)
-                with window(host, token, blocked, headless=True) as page:
+                with window(
+                    host, token, blocked, headless=True, extension=extension and launch == 2
+                ) as page:
                     assert page.locator("html").get_attribute("data-personal") == "yes"
                     expect(
                         page.get_by_label("Search local opportunities", exact=True)
@@ -231,11 +233,16 @@ def run(private, folder, blocked):
 
 
 def main():
+    import argparse
+
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--extension", action="store_true")
+    args = parser.parse_args()
     private = environment()
     blocked = []
     offline(blocked)
     with TemporaryDirectory(dir=private, prefix="personal-check-") as name:
-        run(private, Path(name).resolve(), blocked)
+        run(private, Path(name).resolve(), blocked, args.extension)
     assert not Path(name).exists()
     print("Removed test installation, external attempts", len(blocked))
 

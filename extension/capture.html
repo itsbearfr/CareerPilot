@@ -15,6 +15,13 @@ button {background:#125253;color:white;cursor:pointer}
 <label>Selection<textarea id="selection" rows="4" maxlength="10000"></textarea></label>
 <button id="save">Prepare reviewed import</button>
 <label>Copy to Companies → structured feed<textarea id="output" readonly></textarea></label>
+<details>
+<summary>Optional single-use handoff</summary>
+<p>Use only in the same browser as Aurora. A code lasts up to two minutes or until the extension goes idle. It allows one preview only.</p>
+<button id="issue">Create one-time code</button>
+<label>Copy to Companies → Receive from extension<input id="link" readonly autocomplete="off"></label>
+<button id="revoke">Revoke unused code</button>
+</details>
 <button id="assist">Fill local practice role only</button>
 <p role="status" id="notice"></p>
 <script type="module" src="popup.mjs"></script></html>

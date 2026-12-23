@@ -61,6 +61,7 @@ TASKS = {
     "private_trace": "scripts/verify_trace.py",
     "assistant_stream": "scripts/verify_stream.py",
     "personal_restart": "scripts/verify_personal.py",
+    "extension_contract": "scripts/verify_extension.py --contract",
     "process": "scripts/verify_member_worker.py",
 }
 QUICK = ["rank-original", "rank-development", "rank-held_out", "rank-end-to-end"]

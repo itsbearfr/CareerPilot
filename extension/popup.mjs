@@ -1,4 +1,4 @@
-import {listing,fillPractice} from './logic.mjs'
+import {listing,fillPractice,selectedListing} from './logic.mjs'
 const el = id => document.getElementById(id)
 const run = async (func,args=[]) => {
   const [tab] = await chrome.tabs.query({active:true,currentWindow:true})
@@ -9,7 +9,7 @@ document.addEventListener('input',()=>{ el('output').value='' })
 el('read').onclick=async()=>{
   el('output').value=''
   try {
-    const capture=await run(()=>location.protocol==='https:' ? [location.origin+location.pathname, window.getSelection().toString().slice(0,10000)]:null)
+    const capture=await run(selectedListing)
     if(!capture) throw new Error()
     el('address').value=capture[0]
     el('selection').value=capture[1]
@@ -27,4 +27,32 @@ el('assist').onclick=async()=>{
   let ok=false
   try { ok=await run(fillPractice,[el('role').value]) } catch { ok=false }
   el('notice').textContent=ok?'Practice field filled.':'Requires the local practice page.'
+}
+
+function clearLink(){
+  if (el('link').value) void chrome.runtime.sendMessage({type:'revoke'}).catch(()=>{})
+  el('link').value=''
+}
+document.addEventListener('input',clearLink)
+el('read').addEventListener('click',clearLink)
+el('issue').onclick=async()=>{
+  try {
+    const raw=listing(...['address','company','role','selection'].map(id=>el(id).value))
+    if (!el('output').value || raw!==el('output').value) throw new Error()
+    const {code}=await chrome.runtime.sendMessage({type:'offer',job:JSON.parse(raw)[0]})
+    if (!code || raw!==el('output').value) {
+      await chrome.runtime.sendMessage({type:'revoke'})
+      throw new Error()
+    }
+    el('link').value=code
+    el('link').select()
+    el('notice').textContent='Copy once. In Companies, choose Receive from extension. Review before saving.'
+  } catch { el('notice').textContent='Prepare a reviewed import first.' }
+}
+el('revoke').onclick=async()=>{
+  el('link').value=''
+  try {
+    await chrome.runtime.sendMessage({type:'revoke'})
+    el('notice').textContent='Unused handoff discarded. Cancel any preview already received in Companies.'
+  } catch { el('notice').textContent='Could not check the handoff. Close the browser to discard it.' }
 }

@@ -3,7 +3,7 @@
 import argparse
 import os
 import sys
-from contextlib import contextmanager
+from contextlib import ExitStack, contextmanager
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -55,36 +55,48 @@ def database(port, passfile):
 
 
 @contextmanager
-def window(host, token, blocked, *, headless):
+def window(host, token, blocked, *, headless, extension=False):
+    from benchmark_ingestion import ROOT
+    from extension_profile import isolated_extension
     from playwright.sync_api import sync_playwright
 
     def guard(route):
+        if extension and route.request.url.startswith(prefix):
+            return route.continue_()
         parts = urlsplit(route.request.url)
         if parts.scheme == "http" and parts.netloc == "127.0.0.1:8022":
             return route.continue_()
         blocked.append(1)
         return route.abort()
 
-    with serving(host), sync_playwright() as pw:
-        browser = pw.chromium.launch(
-            headless=headless,
-            args=[
-                "--disable-background-networking",
-                "--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1",
-            ],
-        )
-        try:
-            ctx = browser.new_context(service_workers="block")
-            ctx.route("**/*", guard)
-            ctx.route_web_socket("**/*", lambda ws: ws.close())
-            ctx.add_cookies(
-                [dict(name="cp_local", value=token, url=ORIGIN, httpOnly=True, sameSite="Strict")]
+    with serving(host), sync_playwright() as pw, ExitStack() as resources:
+        if extension:
+            ctx, prefix = resources.enter_context(
+                isolated_extension(pw, ROOT / "private", headless=headless)
             )
-            page = ctx.new_page()
-            page.goto(ORIGIN + "/v2/")
-            yield page
-        finally:
-            browser.close()
+        else:
+            prefix = ""
+            browser = pw.chromium.launch(
+                headless=headless,
+                args=[
+                    "--disable-background-networking",
+                    "--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1",
+                ],
+            )
+            resources.callback(browser.close)
+            ctx = browser.new_context(service_workers="block")
+        ctx.route("**/*", guard)
+        ctx.route_web_socket("**/*", lambda ws: ws.close())
+        ctx.add_cookies(
+            [dict(name="cp_local", value=token, url=ORIGIN, httpOnly=True, sameSite="Strict")]
+        )
+        page = ctx.new_page()
+        page.goto(ORIGIN + "/v2/")
+        if extension:
+            selection = ctx.new_page()
+            selection.goto(prefix + "capture.html")
+            page.bring_to_front()
+        yield page
 
 
 def main():
@@ -94,7 +106,10 @@ def main():
         group.add_argument("--" + name, action="store_true")
     parser.add_argument("--port", required=True, type=int)
     parser.add_argument("--passfile", required=True, type=Path)
+    parser.add_argument("--extension", action="store_true", help="Optional private listing handoff")
     args = parser.parse_args()
+    if args.extension and not args.run:
+        parser.error("--extension requires --run")
     blocked = []
     private = environment()
     offline(blocked)
@@ -116,7 +131,7 @@ def main():
             print("Personal binding, five schema heads and frontend present.")
             return
         with personal.open_workspace(engine, root) as (host, token):
-            with window(host, token, blocked, headless=False) as page:
+            with window(host, token, blocked, headless=False, extension=args.extension) as page:
                 print(
                     "Private local workspace. Close the tab to end the session. No providers.",
                     flush=True,
