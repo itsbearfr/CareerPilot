@@ -28,6 +28,10 @@ def install(app, *, connected=False):
         if html.count(marker) != 1:
             raise ValueError("rebuild_aurora_for_connected_mode")
         html = html.replace(marker, 'data-aurora="connected"')
+        if hasattr(getattr(app.state, "accounts", None), "issuer"):
+            html = html.replace(
+                'data-aurora="connected"', 'data-aurora="connected" data-student="yes"'
+            )
         install_data(app)
 
     @app.get("/v2")

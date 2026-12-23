@@ -591,3 +591,7 @@ POST /api/v2/aurora/preparation supports inspect, generate, task and answer. GET
 ## R11C · [Local checkpoint](R11C_ANALYTICS_AND_DIGESTS.md)
 
 With CAREERPILOT_AGENDA=1 and CAREERPILOT_REPORTS=1, GET /api/v2/aurora includes report. GET /api/v2/aurora/reports accepts start and end (exclusive) as ISO local dates and zone as an IANA name. GET /api/v2/aurora/reports/records also requires metric and supports dimension and one-based page (30 records). The summary includes counts, cohort, applications, cutoff, coverage, simulation and private status. Unknown incoming values and undefined rates are null. Original and submission rows include linked outcomes through cutoff. Groups cover the whole metric selection. Invalid windows return 422. Disabled standalone routes return 404. All use the current member's scope. R10 runs may include review snapshots. These are local read models and supply no execution authority.
+
+## R12A · [Local checkpoint](R12A_IDENTITY_AND_WORKSPACES.md)
+
+Only the isolated StudentHost mounts GET /student, POST /student/signin, POST /student/open/{scope} and POST /student/logout. The fixture issuer supplies a one-use cookie. The selected workspace must be in current membership. Each switch rotates cp_local and changes the response stamp. Origin, no-store, CSP, expiry and commit checks apply.

@@ -69,6 +69,8 @@ function resize() {
   if (store.panel === 'menu' && window.innerWidth > 900) store.close()
 }
 const client = useQueryClient()
+const student = connected && document.documentElement.dataset.student === 'yes'
+let heartbeat: number | undefined
 function expire() {
   store.fail(new WorkspaceError(401))
   store.turns = []
@@ -79,6 +81,7 @@ function expire() {
   store.toast = ''
   chat.$reset()
   client.clear()
+  if (student) window.location.replace('/student')
 }
 function leave(event: PageTransitionEvent) {
   if (connected && event.persisted) expire()
@@ -88,6 +91,7 @@ function resume(event: PageTransitionEvent) {
 }
 onMounted(() => {
   window.addEventListener('aurora-expired', expire)
+  if (student) heartbeat = window.setInterval(checkSession, 4000)
   window.addEventListener('focus', checkSession)
   document.addEventListener('visibilitychange', checkSession)
   window.addEventListener('pagehide', leave)
@@ -96,6 +100,7 @@ onMounted(() => {
   window.addEventListener('resize', resize)
 })
 onUnmounted(() => {
+  window.clearInterval(heartbeat)
   window.removeEventListener('aurora-expired', expire)
   window.removeEventListener('focus', checkSession)
   document.removeEventListener('visibilitychange', checkSession)
@@ -141,7 +146,8 @@ watch(
           <span class="divider"></span><span class="crumb">{{ label }}</span>
         </div>
         <div class="tools" v-if="data">
-          <span v-if="connected" class="demo-tag" title="Connected to the local workspace"
+          <a v-if="student" href="/student" aria-label="Workspaces and sign out">Account</a>
+          <span v-else-if="connected" class="demo-tag" title="Connected to the local workspace"
             ><Database :size="14" />Local</span
           >
           <span v-else class="demo-tag" title="Synthetic demonstration data"

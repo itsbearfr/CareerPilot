@@ -32,7 +32,7 @@ def namespace(user):
     return fingerprint([user.account, user.workspace])
 
 
-def provision_empty(engine, user):
+def provision_empty(engine, user, *, bootstrap=None):
     """Explicit host setup before migrations. Never adopt a pre-existing database on login."""
     owner = namespace(user)
     url = engine.url
@@ -68,6 +68,12 @@ def provision_empty(engine, user):
         c.execute(
             PlanningState.__table__.insert().values(id=MARKER, version=1, data={"owner": owner})
         )
+        if bootstrap is not None:
+            c.execute(
+                PlanningState.__table__.insert().values(
+                    id="student-members-v1", version=1, data=bootstrap
+                )
+            )
 
 
 def verify_database(s, expected):
@@ -127,6 +133,9 @@ def protect_transactions(sessions, owner):
     def check(session):
         if _current.get() or owner != "operator":
             revalidate(owner)
+            grant = _current.get()
+            if grant and hasattr(grant.accounts, "fence"):
+                grant.accounts.fence(session, grant.session, grant.user)
 
 
 def authorize(request, accounts, user):
@@ -152,6 +161,10 @@ def authorize(request, accounts, user):
         grant.verify()
     except PermissionError:
         raise HTTPException(401, "local_login_required") from None
+    if hasattr(accounts, "permits") and not accounts.permits(
+        session, request.url.path, request.method
+    ):
+        raise HTTPException(403, "workspace_unavailable")
     stamps = request.headers.getlist("x-workspace-scope")
     if stamps and stamps != [grant.stamp]:
         raise HTTPException(401, "local_login_required")
