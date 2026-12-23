@@ -44,7 +44,34 @@ export interface Review {
   title: string
   company: string
 }
+export type ActivityReport = {
+  applications: { submitted: number; interviews: number; offers: number }
+  counts: Record<string, number | null>
+  start: string
+  end: string
+  zone: string
+  cutoff: string
+  simulation: boolean
+  coverage: string
+  cohort: {
+    originals: number
+    responders: number | null
+    pending: number | null
+    rate: number | null
+    medianHours: number | null
+    interviews: number
+  }
+  status: {
+    unevaluated: number
+    undated: Record<string, number>
+    checked: string | null
+    last: string | null
+    pending: number
+    held: number
+  }
+}
 export interface LocalSnapshot extends SnapshotVersion {
+  report?: ActivityReport
   source: 'local'
   boardAccess?: boolean
   boardWarnings?: number

@@ -157,6 +157,11 @@ def templates():
 
 
 def blocked(step):
+    if step == "analytics":
+        from app.workbench.reporting import enabled
+
+        if enabled():
+            return ""
     if step == "interview":
         from app.workbench.preparation import enabled
 

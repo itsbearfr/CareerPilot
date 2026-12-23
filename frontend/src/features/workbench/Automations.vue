@@ -53,6 +53,17 @@ type Saved = {
   upcoming: string[]
 }
 type Run = {
+  review?: {
+    days: number
+    pending: number
+    urgent: number
+    unresolved: number
+    links: { id: string; kind: string; day: string }[]
+    upcoming: number
+    dates: string[]
+    changes: string[]
+    month: { simulation: boolean; cohort: { originals: number; responders: number | null } }
+  }
   packs?: string[]
   name: string
   id: string
@@ -71,6 +82,7 @@ type Run = {
   task: { error?: string; progress: number; cancellable: boolean; resumable: boolean }
 }
 type Index = {
+  reports?: boolean
   practice?: boolean
   simulation: boolean
   asOf: string
@@ -493,7 +505,8 @@ function rehearse(r: Saved) {
             r.status === 'inactive' &&
             !r.expired &&
             (['find', 'digest', 'draft', 'cv'].includes(current(r).rule.steps.at(-1)!) ||
-              (data.practice && current(r).rule.steps.at(-1) === 'interview'))
+              (data.practice && current(r).rule.steps.at(-1) === 'interview') ||
+              (data.reports && current(r).rule.steps.at(-1) === 'analytics'))
           "
           :disabled="busy"
           @click="rehearse(r)"
@@ -569,6 +582,30 @@ function rehearse(r: Saved) {
             :to="{ path: '/calendar', query: { prepare: '1', event: id } }"
             >Open reviewed interview pack</RouterLink
           >
+          <div v-if="item.review">
+            <strong
+              >Private {{ item.review.days === 1 ? 'daily' : 'weekly' }} review ·
+              {{ item.review.pending }} open actions · {{ item.review.upcoming }} upcoming</strong
+            >
+            <p>
+              {{ item.review.urgent }} due today · {{ item.review.unresolved }} unresolved dates ·
+              Changes
+              {{ item.review.changes.join(', ') || 'None recorded' }}
+            </p>
+            <div class="cluster">
+              <RouterLink to="/calendar">Review agenda and action inbox</RouterLink>
+              <RouterLink
+                v-for="e in item.review.links"
+                :key="e.id"
+                :to="{ path: '/calendar', query: { event: e.id } }"
+                >{{ e.kind }} · {{ e.day }}</RouterLink
+              >
+            </div>
+            <RouterLink to="/calendar?report=1"
+              >Inspect analytics · {{ item.review.month.cohort.originals }} originals this month ·
+              {{ item.review.month.cohort.responders ?? 'Unknown' }} responding threads</RouterLink
+            >
+          </div>
           <p v-if="item.digest">
             Private digest · {{ item.digest.shortlist.length }} shortlisted ·
             {{ Object.values(item.digest.events).reduce((a, b) => a + b, 0) }} local events

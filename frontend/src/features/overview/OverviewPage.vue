@@ -83,6 +83,17 @@ const fresh = computed(() => props.data.roles.filter((r) => r.newMatch).length)
     <LocalCommand v-if="local" :assistant="local.localAssistant" />
     <CommandBar v-else @ask="(q) => store.ask(q, data)" />
     <OutreachUpdates v-if="local" :local="local" />
+    <RouterLink class="glass studio" v-if="local?.report" to="/calendar?report=1">
+      <strong
+        >{{ local.report.simulation ? 'Simulation · ' : '' }}This month ·
+        {{ local.report.cohort.originals }} first enquiries ·
+        {{ local.report.cohort.responders ?? 'Unknown' }} responding threads</strong
+      >
+      <span
+        >{{ local.report.counts.submissions }} supported applications ·
+        {{ local.report.counts.interviews }} confirmed interviews · Inspect analytics</span
+      ></RouterLink
+    >
     <DailyBrief v-if="local" :local="local" />
     <div class="overview-grid">
       <section>

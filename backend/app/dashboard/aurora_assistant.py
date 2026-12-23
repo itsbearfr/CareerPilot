@@ -279,6 +279,14 @@ def install(router, app, overview, catalogue):
                                     diary.now_for(app),
                                     ZoneInfo(zone),
                                 )
+                    from app.workbench import reporting
+
+                    if reporting.enabled() and re.search(
+                        "analytics|enquiries|replies|response rate", body.text, re.I
+                    ):
+                        summary["outcomes"] = reporting.latest(
+                            app, s, row.data, view, catalogue(app, row.data, s)
+                        )
                     answer = read_answer(
                         body,
                         view,
@@ -439,6 +447,19 @@ def read_answer(
         )
     from app.workbench.planner import resolve, tool_reply
 
+    if overview.get("outcomes") and re.search("analytics|this month|response rate", lower):
+        from app.workbench import reporting
+
+        answer["handoff"] = "calendar"
+        data = overview["outcomes"]
+        rows = [
+            [v["company"], v["kind"], v["at"]]
+            for v in data["rows"]
+            if v["kind"] in ("human", "interviews", "submissions")
+        ]
+        return reply(
+            reporting.answer(data), "Information", rows=rows[:20], source="Local analytics"
+        )
     if (
         memory is not None
         and overview.get("agenda", {}).get("preparation")

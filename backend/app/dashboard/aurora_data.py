@@ -342,6 +342,12 @@ def install(app):
             catalog = catalogue(app, data, s)
             if not body and diary.enabled():
                 diary.project(agenda, data, catalog, now, zone)
+                from app.workbench import reporting
+
+                if reporting.enabled():
+                    agenda["report"] = reporting.brief(
+                        reporting.latest(app, s, data, view, catalog, now=now)
+                    )
         filters = body.filters if body else Filters()
         query = OpportunityQuery(
             role=filters.role,

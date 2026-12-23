@@ -87,7 +87,8 @@ def advance(app, key, attempt, rid):
                 started=now.isoformat(),
                 status="working",
             )
-            run["steps"]["find"] = "done"
+            if "find" in run["steps"]:
+                run["steps"]["find"] = "done"
         elif plan.steps[-1] in {"draft", "cv"} and run.get("position", 0) < len(run["selection"]):
             from app.workbench import automation_results
 
@@ -97,7 +98,14 @@ def advance(app, key, attempt, rid):
                 from app.workbench.preparation import background
 
                 background(app, s, row, run)
+            if plan.steps[-1] in {"digest", "analytics"}:
+                from app.workbench import reporting
+
+                if reporting.enabled():
+                    reporting.digest(app, s, row, run, plan)
             finish_run(run, plan, row.data)
+            if "analytics" in plan.steps:
+                run["status"] = "done"
             run["completed"] = now.isoformat()
             complete = True
         fence(app, s, run, key, attempt, complete)

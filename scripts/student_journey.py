@@ -180,6 +180,12 @@ def practice(m, b, key):
     assert record["packs"] == [key], (record["info"]["counts"], record["holds"])
     assert c.post(ROOT + "/simulate", json=payload).json()["replay"]
     print("AI and backend, CV choice, limited mode, R9 preparation and replay passed.")
+    weekly = created(c, templates["Weekly analytics"]["rule"])
+    payload = event(weekly, m["lab"].now)
+    job = c.post(ROOT + "/simulate", json=payload).json()
+    done(c, job["job"])
+    assert c.post(ROOT + "/simulate", json=payload).json()["replay"]
+    return job["run"]
 
 
 def rehearse(page, folder, width):
@@ -202,6 +208,18 @@ def rehearse(page, folder, width):
     check(page, ".pack", folder, "practice-" + str(width))
     pack.get_by_role("link", name="Back to agenda").click()
     print("CV inspected, practice and checklist saved locally.")
+    page.goto(ORIGIN + "/v2/#/calendar?report=1")
+    report = page.locator(".outcomes")
+    expect(report).to_be_visible()
+    expect(report).to_contain_text("Simulation")
+    report.get_by_role("button", name="First enquiries", exact=True).press("Enter")
+    expect(report.locator(".records")).to_contain_text("No supporting records")
+    report.get_by_role("button", name="Confirmed interviews", exact=True).click()
+    expect(report.locator(".records")).to_contain_text("1 recorded")
+    expect(report.locator(".records article a")).to_have_count(1)
+    report.get_by_text("Private status", exact=True).click()
+    expect(report).to_contain_text("Oldest monitoring check")
+    check(page, ".outcomes", folder, "report-" + str(width))
 
 
 def journey(private, width, args):
@@ -222,18 +240,28 @@ def journey(private, width, args):
         host, (a, b) = install(stack, targets, rows, net)
         doc = a["doc"]
         a["app"].state.agenda_clock = lambda: DAY
+        a["app"].state.report_lab = a["lab"]
         before = integrity(a)
         student(a)
         key = dates(a, b)
-        practice(a, b, key)
+        rid = practice(a, b, key)
         host, (a, b) = install(stack, targets, rows, net, fresh=False)
         a["doc"] = doc
         a["app"].state.agenda_clock = lambda: DAY
         assert entry(a["c"], key)["local"] == "2027-01-12 01:30"
+        a["app"].state.report_lab = a["lab"]
+        summaries = [r for r in a["c"].get(API + "/automations").json()["runs"] if "review" in r]
+        assert len(summaries) == 1 and summaries[0]["id"] == rid
+        review = summaries[0]["review"]
+        assert review["unresolved"] >= 1 and review["month"]["counts"]["interviews"] == 1
+        assert review["dates"].count("2027-01-12") == 1
+        assert b["c"].get(API + "/reports").json()["counts"]["interviews"] == 0
+        print("Weekly digest replay, restart and separate workspace passed.")
         if args.rollback:
             os.environ["CAREERPILOT_AGENDA"] = "0"
             assert (
                 a["c"].get(API + "/agenda").status_code == 404
+                and a["c"].get(API + "/reports").status_code == 404
                 and a["c"].get(API + "/insights").is_success
             )
             assert "agenda" not in a["c"].get(API).json()
@@ -311,6 +339,7 @@ def main():
     private = initialize()
     os.environ.update(
         CAREERPILOT_AGENDA="1",
+        CAREERPILOT_REPORTS="1",
         CAREERPILOT_PREPARATION="1",
         CAREERPILOT_AUTOMATIONS="1",
         CAREERPILOT_LOCAL_JOBS="local",

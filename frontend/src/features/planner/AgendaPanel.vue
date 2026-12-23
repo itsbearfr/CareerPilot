@@ -8,6 +8,7 @@ import LocalRecords from './LocalRecords.vue'
 
 const props = defineProps<{ local: LocalSnapshot }>()
 import PracticePack from './PracticePack.vue'
+import OutcomeReport from './OutcomeReport.vue'
 import SkillDemand from './SkillDemand.vue'
 const route = useRoute()
 const { busy, run, issue } = useLocal()
@@ -119,6 +120,10 @@ function snooze(e: AgendaEntry) {
   <section v-if="local.agenda" class="studio diary" aria-label="Private calendar">
     <PracticePack v-if="local.agenda.preparation && route.query.prepare" :key="route.fullPath" />
     <SkillDemand v-if="local.agenda.preparation" />
+    <details class="glass" v-if="local.report" :open="!!route.query.report">
+      <summary>Analytics and private status</summary>
+      <OutcomeReport :initial="local.report" :key="local.version" />
+    </details>
     <div class="bar">
       <h2>Calendar &amp; actions</h2>
       <span>{{ local.timezone }} · Local only</span>

@@ -230,3 +230,7 @@ Local agenda, month and inbox available with CAREERPILOT_AGENDA=1. Unset to retu
 ## R11B · [Local checkpoint](R11B_INTERVIEW_PREPARATION.md)
 
 Opt in with CAREERPILOT_PREPARATION and CAREERPILOT_AGENDA. Local practice and recorded rehearsal verified. No live assessment, remote model or calendar write.
+
+## R11C · [Local checkpoint](R11C_ANALYTICS_AND_DIGESTS.md)
+
+**Private analytics and reviews** are opt-in. The report separates supported applications, verified acceptances, observed responses, confirmed rounds and pending results. Select a metric to see records and breakdowns. Daily and weekly reviews use the member-scoped R9/R10 rehearsal path. No new scheduler, automatic contact, external telemetry or worker privilege. Disable CAREERPILOT_REPORTS to remove the reporting paths while preserving prior records. See the checkpoint for scope, SQL and coverage limits.

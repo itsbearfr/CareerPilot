@@ -351,3 +351,7 @@ Added opt-in local rounds, dated and unresolved actions, scoped calendar export 
 ## R11B · [Local checkpoint](R11B_INTERVIEW_PREPARATION.md)
 
 Added role and round preparation, historical CV selection, checklist practice, task revisions and a skill-demand view. R10 rehearsal uses reviewed evidence only.
+
+## R11C · [Local checkpoint](R11C_ANALYTICS_AND_DIGESTS.md)
+
+Added opt-in outcome reporting to Overview, Calendar, assistant and in-app reviews. Verified the January result of 2 / 5 (40%), the 12-hour median and the 99-hour follow-up control. All 2,291 Python tests passed. A separate R9 mobile expiry timeout passed unchanged in isolation. Independent worker authority and live integrations remain open. R11 ends here.

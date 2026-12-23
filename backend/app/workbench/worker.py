@@ -63,7 +63,7 @@ def finish(task, attempt, outcome, now):
     if task["status"] != "working" or task["attempts"] != attempt:
         return False
     if outcome == "ok":
-        task.update(status="done", progress=100, error=None)
+        task.update(status="done", progress=100, error=None, finished=now.isoformat())
     elif outcome == "transient" and attempt < 3:
         delay = 2**attempt + int(fingerprint([task["resource"], attempt])[:2], 16) % 4
         task.update(

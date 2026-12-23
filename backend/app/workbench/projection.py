@@ -68,6 +68,20 @@ def inspect_item(app, s, data, view, plan, history, now, job, hint, key):
 
 def select_items(app, s, row, plan, now):
     data = row.data
+    if plan.steps == ["analytics"] and not blocked("analytics"):
+        counts = dict(selected=0, beyond=0, held=0, review=0, excluded=0)
+        info = dict(
+            counts=counts,
+            raw={},
+            samples={k: [] for k in counts},
+            rows=0,
+            duplicates=0,
+            cutoff=None,
+            profile=None,
+            observed="",
+            coverage=0,
+        )
+        return info, [], fingerprint([row.version, "analytics"])
     jobs = catalogue(app, data, s)
     view = app.state.profiles.read_in(s)
     history = ledger(s)

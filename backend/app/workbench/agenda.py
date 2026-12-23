@@ -399,9 +399,10 @@ def export(item, now):
 
 def install(router, app):
     from app.dashboard.aurora_data import catalogue
-    from app.workbench import preparation
+    from app.workbench import preparation, reporting
     from app.workbench.common import history
 
+    reporting.install(router, app)
     preparation.install(router, app)
 
     def guard():

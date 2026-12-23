@@ -26,7 +26,14 @@ WINDOW = timedelta(minutes=15)
 
 
 def supports(step):
-    return step in {"find", "digest", "draft", "cv", "interview"} and not recipe.blocked(step)
+    return step in {
+        "find",
+        "digest",
+        "draft",
+        "cv",
+        "interview",
+        "analytics",
+    } and not recipe.blocked(step)
 
 
 class Event(Strict):
