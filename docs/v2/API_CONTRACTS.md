@@ -611,3 +611,7 @@ The release launcher is local-only. Sign-in uses the disposable issuer. The veri
 ## Reviewed CSV import
 
 In a connected workspace, POST to the Aurora path `/sources/csv` with the planning version, source, board and UTF-8 text. Required headers are company, title and application_url. Use the column guide in Companies for optional evidence. The limit is 50 rows and 65,536 bytes. Validation returns line numbers and generic errors for an invalid batch. A valid response contains errors (empty), preview, fingerprint and the normalized batch. No URL is requested. Submit that batch and fingerprint as confirm to the existing POST /sources only after review. A changed batch or revision requires another preview. Capture never verifies an employer, enables contact or infers a closure.
+
+## Private health snapshot
+
+GET /api/v2/aurora/health/trace checks the current workspace and revalidates the grant before returning local database and migration state, mode, broker status, source and queue counters, reporting coverage if available, alert codes and up to 20 recent job handles in descending creation order. Attempts and elapsed seconds are numeric when known. A published message is not proof of consumption. External tracing stays disabled. Backup status is unknown. A 503 represents unavailable required dependencies. Private clients must discard buffered results on logout or workspace change. This endpoint cannot resume a task or change grants.

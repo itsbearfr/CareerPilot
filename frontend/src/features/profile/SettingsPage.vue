@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import WorkspaceHealth from './WorkspaceHealth.vue'
 import { useQuery } from '@tanstack/vue-query'
 import { api } from '@/api/local'
 import type { WorkspaceData } from '@/types/demo'
@@ -62,6 +63,7 @@ watch(reduced, (v) => document.documentElement.classList.toggle('low-motion', v)
         </dd>
       </dl>
     </section>
+    <WorkspaceHealth v-if="data.local" />
     <section class="glass studio">
       <h2>Notifications and automation</h2>
       <p>Review actions appear in the workspace. No external notifications are activated here.</p>
