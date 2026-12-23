@@ -293,8 +293,10 @@ def install(router, app):
         view = app.state.profiles.read()
         base = data.get("assistant", {}).get("base_id")
         drafts = local.get("studio", [])
+        reader = getattr(app.state, "studio_repository_reader", None)
         return dict(
             profile=view,
+            repository=reader.selection if getattr(reader, "available", lambda: False)() else None,
             base=base,
             notes=local.get("studioNotes", {}),
             sources=list(sources(data).values()),

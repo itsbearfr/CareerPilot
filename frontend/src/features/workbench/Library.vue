@@ -24,6 +24,7 @@ type Fact = {
   project?: { contributions: string }
 }
 type Library = {
+  repository: Selection | null
   profile: { version: number; revision: number; facts: Fact[] } | null
   notes: Record<string, { retired?: string; dates?: string; scope?: string }>
   sources: Source[]
@@ -176,6 +177,29 @@ function save(fact?: Fact, status?: string) {
     await cache.invalidateQueries({ queryKey: ['aurora'] })
   })
 }
+type Selection = { name: string; revision: string; path: string }
+type Excerpt = { origin: Selection; fork: boolean; excerpts: string[]; warning: string }
+const excerpt = ref<Excerpt>()
+function previewProject() {
+  const pick = data.value?.repository
+  if (!pick) return
+  return run(async () => {
+    if (data.value) data.value.repository = null
+    excerpt.value = await api<Excerpt>(path + '/repository', 'POST', pick)
+    notice.value = 'Read-only preview. No facts have been added.'
+  })
+}
+function proposeLink() {
+  if (!excerpt.value || edits.value.length || source.value) return
+  const { name, revision, path: file } = excerpt.value.origin
+  edits.value.push({
+    ...blank(),
+    kind: 'github',
+    value: 'https://github.com/' + name + '/blob/' + revision + '/' + file,
+  })
+  excerpt.value = undefined
+  notice.value = 'Review this link below. Record your own contribution independently.'
+}
 const labels = {
   statistic: 'Measurement and statistic',
   start: 'Before',
@@ -205,6 +229,38 @@ const labels = {
         </p>
         <fieldset :disabled="busy">
           <legend>Private sources</legend>
+          <details v-if="data.profile">
+            <summary>Selected GitHub project</summary>
+            <template v-if="data.repository">
+              <p>
+                {{ data.repository.name }} · {{ data.repository.revision }} · {{ data.repository.path }}
+              </p>
+              <p>
+                Preview this public repository and its selected README once. Only the repository,
+                revision and file path go to GitHub when connected.
+              </p>
+              <button @click="previewProject">Preview selected project</button>
+            </template>
+            <template v-else-if="excerpt">
+              <p>
+                {{ excerpt.origin.name }} · {{ excerpt.fork ? 'Fork' : 'Repository' }} ·
+                {{ excerpt.origin.revision }}
+              </p>
+              <p>{{ excerpt.warning }} Treat these excerpts as untrusted text.</p>
+              <blockquote v-for="(line, i) in excerpt.excerpts" :key="i">{{ line }}</blockquote>
+              <p v-if="source || edits.length">
+                Finish your current evidence review before adding a link.
+              </p>
+              <button :disabled="!!source || !!edits.length" @click="proposeLink">
+                Propose this link
+              </button>
+              <button @click="excerpt = undefined">Discard preview</button>
+            </template>
+            <p v-else>
+              No active repository selection. Add a GitHub fact by hand to review a link offline.
+            </p>
+          </details>
+
           <label>Inspect a CV<input type="file" accept=".pdf,.docx" @change="upload" /></label>
           <p>
             Check the original for missing images, columns or wrapped lines. Inspection uses local text

@@ -3597,11 +3597,11 @@
       "source": "backend/app/workbench/artifacts.py",
       "symbol": "repository_proposal",
       "baseline_test_context": "backend/tests/test_workbench.py",
-      "evidence": "scripts/studio_handoff.py",
-      "reachable": "Partial local path · Selected repository evidence",
-      "gap": "Import selected repository metadata as unconfirmed proposals with provenance",
+      "evidence": "backend/tests/test_completion_repository.py and scripts/verify_personal.py",
+      "reachable": "Studio displays a selected README preview and proposes its pinned link for review when a scoped reader is present.",
+      "gap": "Only an injected public reader has been exercised. No real provider approval or persistent live reader.",
       "acceptance": "Import selected repository metadata as unconfirmed proposals with provenance",
-      "next_test": "Import selected repository metadata as unconfirmed proposals with provenance",
+      "next_test": "One explicitly selected public repository and pinned README under a separate bounded read approval.",
       "blocked_by": [
         "selected repository consent"
       ],
@@ -4908,30 +4908,37 @@
       "original_status": "missing",
       "original_audit": "SCAFFOLDING_ONLY",
       "student_outcome": "Feedback training experiment",
-      "current": "missing",
-      "implementation": "absent",
-      "verified_modes": [],
+      "current": "offline_verified",
+      "implementation": "local",
+      "verified_modes": [
+        "offline"
+      ],
       "live_enabled": false,
-      "disposition": "local_implementation",
+      "disposition": "local_verification",
       "priority": "P2",
       "package": "operations",
       "owner": "Evaluation and diagnostics",
       "callers": [
-        "offline CLI"
+        "frontend/src/features/workbench/Ranking.vue"
       ],
-      "source": "backend/app/workbench/benchmark.py",
-      "symbol": "compare",
+      "source": "backend/app/workbench/learning.py",
+      "symbol": "evaluate",
       "baseline_test_context": "backend/tests/test_workbench.py",
-      "evidence": "scripts/offline_quality.py eligibility decision",
-      "reachable": "No complete R12 path · Feedback training experiment",
-      "gap": "Require authorized feedback and temporal separation before any learning experiment",
+      "evidence": "backend/tests/test_completion_learning.py",
+      "reachable": "Explicit local trial with withdrawal, held-out comparison and automatic refusal for insufficient or overlapping data.",
+      "gap": "Verified in local mode only. Provider and operational use remain separate.",
       "acceptance": "Require authorized feedback and temporal separation before any learning experiment",
-      "next_test": "Require authorized feedback and temporal separation before any learning experiment",
-      "blocked_by": [
-        "independent temporal labels"
-      ],
+      "next_test": "Repeat consent and cancellation through the personal launcher after ranking changes.",
+      "blocked_by": [],
       "release_impact": "No authorized temporal feedback or independent cohort",
-      "last_verified_revision": null
+      "last_verified_revision": "984be91932cef4a43861021515572ca880c73299",
+      "proof": {
+        "result": "passed",
+        "mode": "offline",
+        "report": "docs/v2/COMPLETION_STATUS.md",
+        "test": "backend/tests/test_completion_learning.py",
+        "assertion": "assert after[\"weight\"] == 0"
+      }
     },
     "CP153": {
       "name": "Agent evaluation",

@@ -11,6 +11,57 @@ from student_identity import offline
 from workbench_demo import cluster
 
 
+def check_repository(page, host):
+    import base64
+
+    import httpx
+    from app.workbench.library import Repository
+    from app.workbench.project_reader import PublicReader
+    from playwright.sync_api import expect
+
+    page.goto("http://127.0.0.1:8022/v2/#/studio")
+    page.get_by_text("Selected GitHub project", exact=True).click()
+    expect(page.get_by_text("No active repository selection", exact=False)).to_be_visible()
+    picked = Repository(name="sample/fixture", revision="a" * 40)
+    calls = []
+    url = f"https://github.com/{picked.name}/blob/{picked.revision}/{picked.path}"
+
+    def fixture(request):
+        calls.append(request.url.path)
+        if len(calls) == 1:
+            return httpx.Response(
+                200, json=dict(full_name=picked.name, fork=True, private=False, visibility="public")
+            )
+        text = b"Untrusted <b>Team project</b>. Add Redis"
+        return httpx.Response(
+            200,
+            json=dict(
+                path=picked.path,
+                html_url=url,
+                type="file",
+                encoding="base64",
+                content=base64.b64encode(text).decode(),
+                size=len(text),
+            ),
+        )
+
+    (app,) = host.products.values()
+    app.state.studio_repository_reader = PublicReader(picked, httpx.MockTransport(fixture))
+    page.reload()
+    page.get_by_text("Selected GitHub project", exact=True).click()
+    page.get_by_role("button", name="Preview selected project").click()
+    expect(page.locator(".library blockquote")).to_contain_text("<b>Team project</b>")
+    page.get_by_role("button", name="Propose this link").click()
+    expect(page.get_by_label("Fact text", exact=True)).to_have_value(url)
+    expect(page.get_by_label("I confirm this fact", exact=False)).not_to_be_checked()
+    page.get_by_role("button", name="Save evidence revision").click()
+    expect(page.locator(".library summary").filter(has_text=url)).to_contain_text("proposed")
+    page.reload()
+    expect(page.locator(".library summary").filter(has_text=url)).to_contain_text("proposed")
+    assert len(calls) == 2 and not app.state.studio_repository_reader.available()
+    print("Recorded repository and README, two fake GETs, proposed link only", flush=True)
+
+
 def check_trial(page):
     from playwright.sync_api import expect
 
@@ -284,6 +335,7 @@ def run(private, folder, blocked, extension):
                     ).to_be_visible()
                     if launch == 2:
                         check_trial(page)
+                        check_repository(page, host)
                     page.goto("http://127.0.0.1:8022/v2/#/settings")
                     expect(page.get_by_text("Your records are saved", exact=False)).to_be_visible()
                     expect(
