@@ -131,12 +131,30 @@ def create_dashboard(
         raise ValueError("aurora_requires_local_simulation")
     if profiles_enabled and (production_review or campaign_factory is not None):
         raise ValueError("profiles_require_local_simulation")
+    from app.dashboard import personal
+
     url = engine.url
+    local_personal = url.database == personal.NAME
+    if local_personal:
+        personal.require(
+            type(accounts) is personal.LocalAccounts
+            and principal != OPERATOR
+            and principal in accounts.memberships
+            and not production_review
+            and not boards
+            and not catalog
+            and storage_root is not None
+        )
+        with engine.connect() as c:
+            personal.require(personal.check(c, storage_root.parent) == principal)
+            personal.require(storage_root.name == "documents")
     if (
         url.database
         not in (
             {"careerpilot_applications"}
             if production_review
+            else {personal.NAME}
+            if local_personal
             else {"careerpilot_test", "careerpilot_mvp_test"}
         )
         or url.host not in {"localhost", "127.0.0.1"}
@@ -170,7 +188,7 @@ def create_dashboard(
                     raise ValueError("production_campaign_authority_required")
             if not s.scalar(text("SELECT to_regclass('dashboard_local.planning_state')")):
                 raise ValueError("approved_planning_schema_required")
-        else:
+        elif not local_personal:
             control(s)
             if s.get(CampaignBudget, "sandbox-mvp") is None:
                 configure(s, "sandbox-mvp", Limits())
@@ -179,6 +197,7 @@ def create_dashboard(
     cookie_token = secrets.token_urlsafe(32)
     expires = time.monotonic() + 12 * 3600
     origin = f"http://127.0.0.1:{port}"
+    app.state.personal = local_personal
     app.state.principal = principal
     app.state.accounts = accounts
     app.state.sessions = sessions
@@ -221,7 +240,7 @@ def create_dashboard(
         )
     from app.dashboard.independent import install as install_independent
 
-    if not production_review:
+    if not production_review and not local_personal:
         install_independent(app, sessions)
 
     @app.middleware("http")

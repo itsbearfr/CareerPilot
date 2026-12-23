@@ -2861,28 +2861,38 @@
       "original_status": "missing",
       "original_audit": "MISSING",
       "student_outcome": "Assistant token streaming",
-      "current": "missing",
-      "implementation": "absent",
-      "verified_modes": [],
+      "current": "offline_verified",
+      "implementation": "local",
+      "verified_modes": [
+        "offline"
+      ],
       "live_enabled": false,
-      "disposition": "local_implementation",
+      "disposition": "local_verification",
       "priority": "P2",
       "package": "assistant",
       "owner": "Assistant tools and execution policy",
       "callers": [
-        "/api/product/assistant/chat"
+        "frontend/src/api/stream.ts",
+        "POST assistant"
       ],
-      "source": "backend/app/assistant/service.py",
-      "symbol": "Workspace",
+      "source": "backend/app/dashboard/aurora_assistant.py",
+      "symbol": "frames",
       "baseline_test_context": "backend/tests/test_assistant_workspace.py",
-      "evidence": "Boundary only. scripts/evaluate_assistant.py",
-      "reachable": "No complete R12 path · Assistant token streaming",
-      "gap": "Stream attributable answer text with cancellation and fresh access checks",
+      "evidence": "scripts/verify_stream.py and backend/tests/test_completion_stream.py",
+      "reachable": "Authenticated assistant returns incremental validated answer text and one durable receipt. Provider inference is separate.",
+      "gap": "Connected local path verified. No real model generation or external service tested.",
       "acceptance": "Stream attributable answer text with cancellation and fresh access checks",
-      "next_test": "Stream attributable answer text with cancellation and fresh access checks",
+      "next_test": "Repeat desktop and mobile conversation checks with scope loss, cancellation and replay.",
       "blocked_by": [],
       "release_impact": "Synthetic proposals, no hosted inference",
-      "last_verified_revision": null
+      "last_verified_revision": "9a395c5a1f4e0e71392b49b6358ea0276bf6ec44",
+      "proof": {
+        "result": "passed",
+        "mode": "offline",
+        "report": "docs/v2/COMPLETION_STATUS.md",
+        "test": "scripts/verify_stream.py",
+        "assertion": "assert len(emitted) == 1"
+      }
     },
     "CP085": {
       "name": "Legacy outreach tool",
@@ -5553,29 +5563,38 @@
       "original_status": "partial",
       "original_audit": "PARTIALLY_IMPLEMENTED",
       "student_outcome": "Assistant presentation modes",
-      "current": "partial",
-      "implementation": "partial",
-      "verified_modes": [],
+      "current": "offline_verified",
+      "implementation": "local",
+      "verified_modes": [
+        "offline"
+      ],
       "live_enabled": false,
-      "disposition": "local_implementation",
+      "disposition": "local_verification",
       "priority": "P1",
       "package": "assistant",
       "owner": "Aurora and dashboard API",
       "callers": [
-        "POST assistant",
-        "frontend/src/features/assistant/ConversationPanel.vue"
+        "frontend/src/stores/conversation.ts",
+        "POST assistant"
       ],
-      "source": "backend/app/dashboard/aurora_assistant.py",
-      "symbol": "install",
+      "source": "frontend/src/features/assistant/ConversationPanel.vue",
+      "symbol": "display",
       "baseline_test_context": "backend/tests/test_aurora_phase3.py",
-      "evidence": "scripts/student_journey.py",
-      "reachable": "Partial local path · Assistant presentation modes",
-      "gap": "Preserve context across quick command, docked and full-screen assistant",
+      "evidence": "scripts/conversation_smoke.py and backend/tests/test_completion_stream.py",
+      "reachable": "Quick search, expand, dock, title, context and reopening on desktop and mobile.",
+      "gap": "Connected local path verified. No real model generation or external service tested.",
       "acceptance": "Preserve context across quick command, docked and full-screen assistant",
-      "next_test": "Preserve context across quick command, docked and full-screen assistant",
+      "next_test": "Repeat desktop and mobile conversation checks with scope loss, cancellation and replay.",
       "blocked_by": [],
       "release_impact": "Sampled routes, widths and keyboard controls",
-      "last_verified_revision": null
+      "last_verified_revision": "9a395c5a1f4e0e71392b49b6358ea0276bf6ec44",
+      "proof": {
+        "result": "passed",
+        "mode": "offline",
+        "report": "docs/v2/COMPLETION_STATUS.md",
+        "test": "scripts/conversation_smoke.py",
+        "assertion": "click(\"Dock assistant\")"
+      }
     },
     "CP175": {
       "name": "Incremental board refresh",

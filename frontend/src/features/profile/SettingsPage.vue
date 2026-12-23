@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import WorkspaceHealth from './WorkspaceHealth.vue'
 import { useQuery } from '@tanstack/vue-query'
-import { api } from '@/api/local'
+import { api, personal, scope } from '@/api/local'
 import type { WorkspaceData } from '@/types/demo'
 import ThemeSwitcher from '@/components/ThemeSwitcher.vue'
 import { ref, watch } from 'vue'
@@ -30,7 +30,16 @@ watch(reduced, (v) => document.documentElement.classList.toggle('low-motion', v)
     <h1>Settings</h1>
     <section class="glass studio">
       <h2>Account and workspace</h2>
-      <p>{{ data.name || 'Local operator' }} · {{ data.local?.timezone }}</p>
+      <p>
+        {{
+          data.name || (personal ? 'Personal workspace' : scope ? 'Local workspace' : 'Local operator')
+        }}
+        · {{ data.local?.timezone }}
+      </p>
+      <p v-if="personal">
+        Your records are saved on this computer. Close the original tab to end the session. Reopen with
+        the personal launcher.
+      </p>
       <RouterLink to="/profile">Profile, preferences and availability →</RouterLink>
     </section>
     <section class="glass studio">
@@ -71,7 +80,10 @@ watch(reduced, (v) => document.documentElement.classList.toggle('low-motion', v)
         Local planning · {{ data.local?.planningStopped ? 'Stopped' : 'Check original controls' }}.
         External execution is disabled in Aurora.
       </p>
-      <a href="/">Original workspace and controls →</a>
+      <p v-if="personal">
+        Provider connections and scheduled runs are off. Check individual drafts in the review desk.
+      </p>
+      <a v-else-if="!scope" href="/">Original workspace and controls →</a>
     </section>
   </section>
 </template>

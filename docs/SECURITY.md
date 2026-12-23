@@ -35,3 +35,7 @@ Use only prebound isolated disposable databases and independent storage roots fo
 ## R2B dispatch and recovery
 
 Keep each sender and its suppression, STOP and budget records on the same authoritative ledger. A scheduler occurrence, model response or second request ID supplies no authority. Verify the current chat command and exact package again at dispatch. Keep separate STOP controls for applications and outreach. Expiry alone never permits another attempt. Only explicit recovery with durable proof that effects were impossible can renew a browser claim. Preserve every uncertain hold through restart and rollback. See [recovery boundaries](v2/R2B_EXECUTION_RECOVERY.md).
+
+## Personal mode
+
+[Local persistence](v2/PERSONAL_WORKSPACE.md) trusts the current OS user with access to the protected installation and a dedicated database passfile. It is not remote authentication. Do not share the computer account or expose the loopback listener. Use separate approval before permanent setup, never reuse a test or operator database, and retain the matching document tree and ownership marker. The launcher clears inherited provider configuration, starts a fresh restricted browser and ends its local grant on exit. No provider consent, scheduler execution or sending capability follows from launching it.

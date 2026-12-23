@@ -4,7 +4,7 @@ import { useRoute } from 'vue-router'
 import { PanelLeft, Menu, Search, Bell, Sparkles, FlaskConical, Database } from '@lucide/vue'
 import { useDashboard } from '@/composables/dashboard'
 import { useQueryClient } from '@tanstack/vue-query'
-import { checkSession, connected, WorkspaceError } from '@/api/local'
+import { checkSession, connected, personal, WorkspaceError } from '@/api/local'
 import { useWorkspace } from '@/stores/workspace'
 import { useDisplay } from '@/composables/display'
 import QueryState from '@/components/ui/QueryState.vue'
@@ -91,7 +91,7 @@ function resume(event: PageTransitionEvent) {
 }
 onMounted(() => {
   window.addEventListener('aurora-expired', expire)
-  if (student) heartbeat = window.setInterval(checkSession, 4000)
+  if (student || personal) heartbeat = window.setInterval(checkSession, 4000)
   window.addEventListener('focus', checkSession)
   document.addEventListener('visibilitychange', checkSession)
   window.addEventListener('pagehide', leave)
@@ -147,6 +147,9 @@ watch(
         </div>
         <div class="tools" v-if="data">
           <a v-if="student" href="/student" aria-label="Workspaces and sign out">Account</a>
+          <span v-else-if="personal" class="demo-tag" title="Personal workspace saved on this computer"
+            ><Database :size="14" />Personal</span
+          >
           <span v-else-if="connected" class="demo-tag" title="Connected to the local workspace"
             ><Database :size="14" />Local</span
           >

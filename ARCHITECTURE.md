@@ -127,3 +127,7 @@ The [workbench data flow](docs/v2/LOCAL_WORKBENCH.md#storage-trust-and-compatibi
 The [disposable student host](docs/v2/R12A_IDENTITY_AND_WORKSPACES.md) exchanges an expiring test issuer proof for a rotating server session. Each membership is checked against the workspace database. Its ready marker must agree with its document root. A change of principal invalidates the view and cached responses. The legacy operator and manual connected host remain separate.
 
 [Standalone jobs](docs/v2/R12B_WORKER_AUTHORIZATION.md) resolve their scope, revision and fixed lifetime from the local durable outbox. The worker receives no browser authority. Fencing at transaction commit and explicit recovery preserve existing holds. A report snapshot lasts one digest only. [Local diagnostics](docs/v2/R12C_EVALUATION_AND_CI.md) export nothing. [Recovery and rollback](docs/v2/R12D_RELEASE_READINESS.md) require database and file integrity to be checked together.
+
+## Personal installation boundary
+
+The single-user [personal launcher](docs/v2/PERSONAL_WORKSPACE.md) supplies an explicit member to WorkspaceHost. The purpose-marked local database and separate private documents share a namespace. A fresh-only Alembic environment reuses the five current revision directories in one transaction. No duplicate version chain or schema head was introduced. Startup verifies all heads and the ownership marker. It never adopts operator data. Local session termination revokes the host membership. The standalone and distributed worker paths remain off in this mode.

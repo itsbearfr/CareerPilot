@@ -274,7 +274,7 @@ def install(app, sessions, engine, *, profile=None, history=None):
     from fastapi import HTTPException
     from pydantic import BaseModel, ConfigDict, Field
 
-    if not app.state.production_review:
+    if not app.state.production_review and not getattr(app.state, "personal", False):
         initialize(engine)
     profile, history = profile or {}, history or {}
     from app.dashboard.workflows import install as install_workflows

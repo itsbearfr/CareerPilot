@@ -6,6 +6,7 @@ import type { LocalSnapshot, Results, RoleRecord, SnapshotVersion } from '@/type
 // browser storage are a source of mode, identity, access tokens or profile facts.
 export const connected = document.documentElement.dataset.aurora === 'connected'
 
+export const personal = connected && document.documentElement.dataset.personal === 'yes'
 export const scope = connected ? document.documentElement.dataset.scope : undefined
 const lifetime = new AbortController()
 

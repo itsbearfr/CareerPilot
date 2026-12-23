@@ -32,6 +32,10 @@ def install(app, *, connected=False):
             html = html.replace(
                 'data-aurora="connected"', 'data-aurora="connected" data-student="yes"'
             )
+        if getattr(app.state, "personal", False):
+            html = html.replace(
+                'data-aurora="connected"', 'data-aurora="connected" data-personal="yes"'
+            )
         install_data(app)
 
     @app.get("/v2")

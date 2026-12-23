@@ -1,0 +1,244 @@
+"""Reopen one private installation twice, then discard only the owned test cluster."""
+
+import secrets
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest.mock import patch
+
+from board_smoke import API, client
+from personal_workspace import database, environment, window
+from student_identity import offline
+from workbench_demo import cluster
+
+
+def populate(c):
+    from hashlib import sha256
+    from io import BytesIO
+
+    from app.opportunities.identity import legacy_key
+    from app.workbench.samples import seed
+    from docx import Document
+
+    assert c.get("/api/v2/profile").json() is None
+    assert c.get(API).json()["saved"] == []
+    seed(c)
+    profile = c.get("/api/v2/profile").json()
+    assert profile["facts"] and all(f["status"] == "confirmed" for f in profile["facts"])
+    doc = Document()
+    doc.add_paragraph("Fictional student. Python SQL FastAPI")
+    stream = BytesIO()
+    doc.save(stream)
+    raw = stream.getvalue()
+    response = c.post(
+        "/api/v2/resumes?expected_version=" + str(profile["version"]),
+        headers={"X-Document-Name": "test.docx"},
+        content=raw,
+    )
+    assert response.is_success, response.status_code
+    path = "/api/product/assistant/download/" + sha256(raw).hexdigest() + "/original"
+    assert c.get(path).content == raw
+
+    def versions():
+        view = c.get(API).json()
+        return dict(version=view["version"], profileVersion=view["profileVersion"])
+
+    job = dict(
+        company="Sample",
+        title="Backend intern",
+        application_url="https://sample.invalid/intern",
+        work_mode="remote",
+    )
+    payload = dict(
+        version=versions()["version"], batch=dict(source="manual", board="campus", jobs=[job])
+    )
+    payload["confirm"] = c.post(API + "/sources", json=payload).json()["fingerprint"]
+    completed = c.post(API + "/jobs/discovery", json=payload)
+    assert completed.is_success and completed.json()["status"] == "done"
+    key = legacy_key(job)
+    saved = c.put(API + "/bookmark", json=dict(**versions(), key=key, saved=True))
+    assert saved.is_success and saved.json()["saved"]
+    draft = dict(version=versions()["version"], key=key, kind="cover")
+    preview = c.post(API + "/desk", json=draft)
+    assert preview.is_success, preview.status_code
+    kept = c.post(API + "/desk", json=dict(draft, action="keep", binding=preview.json()["binding"]))
+    assert kept.is_success, kept.status_code
+    return path, key, completed.json()["id"]
+
+
+def durable(c, engine, key, job):
+    from app.repositories.planning import PlanningState
+    from sqlalchemy import select
+
+    assert key in c.get(API).json()["saved"]
+    assert c.get(API + "/desk").json()["items"][0]["company"] == "Sample"
+    assert c.get(API + "/jobs/" + job).json()["status"] == "done"
+    assert "Jaipur" in c.get("/api/v2/preferences").text
+    with engine.connect() as connection:
+        rows = dict(connection.execute(select(PlanningState.id, PlanningState.data)).all())
+    local = rows["operator"]["workbench"]
+    assert len(local["calendar"]) == 1 and len(local["drafts"]) == 1
+    assert rows["operator"]["planning_stopped"] is True
+    return rows
+
+
+def account(bootstrap, folder, port):
+    import psycopg
+    from app.dashboard.personal import NAME, PURPOSE, ROLE
+    from psycopg import sql
+    from sqlalchemy.engine import make_url
+
+    url = make_url(bootstrap)
+    assert url.username == "phase0_test" and url.host == "127.0.0.1" and url.port == port
+    with psycopg.connect(
+        user=url.username,
+        password=url.password,
+        host=url.host,
+        port=port,
+        dbname="careerpilot_test",
+        connect_timeout=4,
+        autocommit=True,
+    ) as db:
+        assert Path(db.execute("SHOW data_directory").fetchone()[0]).resolve() == folder / "data"
+        assert (
+            db.execute(
+                "select shobj_description(oid,'pg_database') from pg_database "
+                "where datname=current_database()"
+            ).fetchone()[0]
+            == "careerpilot-phase0-disposable"
+        )
+        pwd = secrets.token_hex(24)
+        db.execute(
+            sql.SQL("CREATE ROLE {} LOGIN PASSWORD {}").format(
+                sql.Identifier(ROLE), sql.Literal(pwd)
+            )
+        )
+        db.execute(
+            sql.SQL("CREATE DATABASE {} OWNER {}").format(
+                sql.Identifier(NAME), sql.Identifier(ROLE)
+            )
+        )
+        db.execute(
+            sql.SQL("COMMENT ON DATABASE {} IS {}").format(
+                sql.Identifier(NAME), sql.Literal(PURPOSE)
+            )
+        )
+    path = folder / "disposable.pass"
+    with path.open("x", encoding="ascii") as f:
+        f.write(f"127.0.0.1:{port}:{NAME}:{ROLE}:{pwd}\n")
+    return path
+
+
+def run(private, folder, blocked):
+    from app.dashboard import personal
+    from playwright.sync_api import expect
+    from sqlalchemy import text
+
+    port = 45544
+    root = folder / "personal-v1"
+    assert (
+        not root.exists() and folder.parent == private and folder.name.startswith("personal-check-")
+    )
+    with cluster(folder, port) as admin:
+        secret = account(admin, folder, port)
+        with database(port, secret) as engine:
+            expand = personal.expand
+
+            def interrupt(c):
+                expand(c)
+                raise InterruptedError
+
+            with patch.object(personal, "expand", interrupt):
+                try:
+                    personal.prepare(engine, root)
+                    raise AssertionError("missed interruption")
+                except InterruptedError:
+                    pass
+            with engine.connect() as c:
+                assert not c.scalar(text("SELECT to_regclass('dashboard_local.planning_state')"))
+            user = personal.prepare(engine, root)
+            assert personal.prepare(engine, root) == user
+            print("All five migration chains atomically replayed", flush=True)
+            try:
+                personal.prepare(engine, folder / "other")
+                raise AssertionError("wrong tree opened")
+            except PermissionError:
+                pass
+        previous = None
+        for launch in range(3):
+            with (
+                database(port, secret) as engine,
+                personal.open_workspace(engine, root) as (host, token),
+            ):
+                if previous:
+                    with client(host, previous) as stale:
+                        assert stale.get(API).status_code == 401
+                previous = token
+                with client(host, token) as c:
+                    if not launch:
+                        path, key, job = populate(c)
+                        raw = c.get(path).content
+                        assert raw.startswith(b"PK")
+                        status = c.get(API).json()
+                        ask = dict(
+                            thread="local-personal-scope",
+                            operation=secrets.token_hex(16),
+                            text="My profile",
+                            version=status["version"],
+                            profileVersion=status["profileVersion"],
+                        )
+                        r = c.post(API + "/assistant", json=ask)
+                        assert r.is_success, r.status_code
+                        receipt = r.json()
+                        assert not receipt["external_action"]
+                        reminder = dict(
+                            version=c.get(API).json()["version"],
+                            title="Revisit",
+                            kind="review",
+                            excerpt="Review private shortlist",
+                        )
+                        assert c.post(API + "/reminders", json=reminder).is_success
+                        print("Empty workspace, profile, private DOCX, chat, reminder", flush=True)
+                    current = durable(c, engine, key, job)
+                    if not launch:
+                        original = current
+                    assert original == current
+                    assert c.get(API + "/health").json()["ready"]
+                    assert c.get(path).content == raw
+                    view = c.get("/api/v2/profile").json()
+                    assert view["timezone"] == "Asia/Kolkata"
+                    assert any(
+                        f["kind"] == "skill" and f["status"] == "confirmed" for f in view["facts"]
+                    )
+                    if not launch:
+                        initial_view = view
+                    assert view == initial_view
+                    assert c.get(API + "/assistant").json()["turns"][0]["id"] == receipt["id"]
+                    assert c.post(API + "/assistant", json=ask).json() == receipt
+                    assert len(c.get(API + "/assistant").json()["turns"]) == 1
+                    assert c.post("/login", json={"token": token}).status_code in (401, 403)
+                with window(host, token, blocked, headless=True) as page:
+                    assert page.locator("html").get_attribute("data-personal") == "yes"
+                    expect(
+                        page.get_by_label("Search local opportunities", exact=True)
+                    ).to_be_visible()
+                    page.goto("http://127.0.0.1:8022/v2/#/settings")
+                    expect(page.get_by_text("Your records are saved", exact=False)).to_be_visible()
+                    expect(
+                        page.get_by_role("button", name="Download private diagnostics")
+                    ).to_be_visible()
+                print("Application instance", launch + 1, "passed", flush=True)
+        assert not blocked
+
+
+def main():
+    private = environment()
+    blocked = []
+    offline(blocked)
+    with TemporaryDirectory(dir=private, prefix="personal-check-") as name:
+        run(private, Path(name).resolve(), blocked)
+    assert not Path(name).exists()
+    print("Removed test installation, external attempts", len(blocked))
+
+
+if __name__ == "__main__":
+    main()

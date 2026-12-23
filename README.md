@@ -138,3 +138,7 @@ The [local guide](docs/v2/LOCAL_WORKBENCH.md) covers the disposable launcher, sy
 ## Disposable student demo
 
 See the [R12 local runbook](docs/v2/R12D_RELEASE_READINESS.md) for prerequisites and limitations. After setup, run `.\.venv\Scripts\python.exe -B scripts\rehearse_student.py --demo --seconds 300` from PowerShell. Sign in through the local fixture and choose Study 1. Close its tab to discard this session. Use `scripts/offline_quality.py --quick` or `--full` with the same interpreter for synthetic checks. No personal account or provider configuration is needed.
+
+## Personal Aurora
+
+For an opt-in local workspace that retains its records, see [personal setup and recovery](docs/v2/PERSONAL_WORKSPACE.md). The disposable student walkthrough remains separate. No original account, hosted service or schedule is enabled by this path.

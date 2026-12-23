@@ -43,7 +43,12 @@ def upgrade(engine):
 
 def ready(engine):
     with engine.connect() as c:
-        guard(c)
+        from app.dashboard import personal
+
+        if engine.url.database == personal.NAME:
+            personal.target(c)
+        else:
+            guard(c)
         if not c.scalar(text("SELECT to_regclass('candidate_local.alembic_version')")) or (
             c.scalars(text("SELECT version_num FROM candidate_local.alembic_version")).all()
             != ["candidate_0001"]
