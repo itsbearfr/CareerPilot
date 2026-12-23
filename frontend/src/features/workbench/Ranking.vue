@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { useQuery } from '@tanstack/vue-query'
-import { api, scope } from '@/api/local'
+import { api, personal, scope } from '@/api/local'
 import { useLocal } from './useLocal'
 
 const props = defineProps<{ text: string }>()
@@ -98,6 +98,71 @@ const more = computed(
     current.value && Math.max(...Object.values(current.value.totals)) > page.value * current.value.limit,
 )
 const readable = (text: string) => text.replaceAll('_', ' ')
+const opted = ref(false)
+const erase = ref(false)
+const trialStatus = ref('')
+const held: Record<string, string> = {
+  minimum: 'At least 100 distinct labels are needed.',
+  time: 'The oldest 80% must end before the newest 20% begins.',
+  company: 'An employer appears on both sides of the split. Withdraw overlapping labels.',
+  train: 'The earlier labels need both answers.',
+  test: 'The later labels need both answers.',
+}
+async function experiment(
+  action: 'label' | 'evaluate' | 'forget' | 'clear',
+  key?: string,
+  value?: number,
+) {
+  const snapshot = results.value
+  trialStatus.value = ''
+  const result = await run<{
+    count: number
+    held?: string
+    weight: number
+    train: number
+    test: number
+    held_out_error: number
+    baseline: number
+  }>(
+    '/ranking/experiment',
+    {
+      action,
+      key,
+      value,
+      consent: opted.value,
+      ...(action === 'label' ? { spec: snapshot?.spec, profileVersion: snapshot?.profileVersion } : {}),
+    },
+    'POST',
+    action !== 'evaluate',
+  )
+  if (!result) {
+    if (issue.value.startsWith('Check the entered'))
+      trialStatus.value =
+        'Use a role or skill term, at most 500 matching manual records and at most 500 labels.'
+    return
+  }
+  erase.value = false
+  const total = result.count + (result.count === 1 ? ' label stored. ' : ' labels stored. ')
+  if (action !== 'evaluate') {
+    trialStatus.value = total
+    return
+  }
+  trialStatus.value =
+    total +
+    (result.held
+      ? held[result.held]
+      : 'Fit on ' +
+        result.train +
+        ', checked on ' +
+        result.test +
+        '. Keyword weight ' +
+        Math.round(100 * result.weight) +
+        '%. Held-out mean squared error ' +
+        result.held_out_error.toFixed(3) +
+        ' versus ' +
+        result.baseline.toFixed(3) +
+        ' for keyword alone. Lower is better.')
+}
 function clear() {
   results.value = undefined
   preview.value = undefined
@@ -231,6 +296,34 @@ function compare(item: Item) {
           <button :disabled="busy" @click="forget()">Clear recent searches</button>
         </details>
       </div>
+      <details v-if="personal">
+        <summary>Local relevance experiment</summary>
+        <p>
+          Choose a role or skill term and check matches. Label current manual matches below. Each choice
+          saves a listing key, employer hash, time, two scores and your answer privately until you
+          withdraw it. A new answer replaces the old one.
+        </p>
+        <p>
+          Use at least 100 listings, with both answers in each time period and different employers across
+          the split. The trial fits a keyword and BM25 blend on the earliest 80% and checks the rest.
+          Search stays unchanged.
+        </p>
+        <label
+          ><input v-model="opted" type="checkbox" :disabled="busy" /> Allow local experiment labels and
+          evaluation this session</label
+        >
+        <div class="cluster">
+          <button :disabled="!opted || busy" @click="experiment('evaluate')">Evaluate labels</button>
+          <button v-if="!erase" :disabled="busy" @click="erase = true">Clear experiment labels</button>
+          <template v-else>
+            <button :disabled="busy" @click="experiment('clear')">
+              Confirm removal of all experiment labels
+            </button>
+            <button :disabled="busy" @click="erase = false">Cancel removal</button>
+          </template>
+        </div>
+        <p role="status">{{ trialStatus }}</p>
+      </details>
       <form @submit.prevent="find()">
         <fieldset :disabled="busy">
           <legend>Search criteria</legend>
@@ -397,6 +490,20 @@ function compare(item: Item) {
             >
               {{ a }}
             </button>
+            <div
+              v-if="personal && opted && bucket === 'matches' && job.assessment.sourceLabel === 'manual'"
+              class="cluster"
+            >
+              <button :disabled="busy" @click="experiment('label', job.key, 1)">
+                Relevant for experiment
+              </button>
+              <button :disabled="busy" @click="experiment('label', job.key, 0)">
+                Not relevant for experiment
+              </button>
+              <button :disabled="busy" @click="experiment('forget', job.key)">
+                Withdraw trial label
+              </button>
+            </div>
             <button v-if="data?.feedback[job.key]" :disabled="busy" @click="note(job.key, 'clear')">
               Undo feedback
             </button>

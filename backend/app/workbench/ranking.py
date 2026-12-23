@@ -316,6 +316,9 @@ def search_scope(app, body):
 def install(router, app):
     from app.dashboard.aurora_data import catalogue
     from app.workbench.common import history
+    from app.workbench.learning import install as install_trial
+
+    install_trial(router, app)
 
     @router.post("/ranking/interpret")
     def interpret(body: Interpret):

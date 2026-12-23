@@ -11,6 +11,52 @@ from student_identity import offline
 from workbench_demo import cluster
 
 
+def check_trial(page):
+    from playwright.sync_api import expect
+
+    page.set_default_timeout(8000)
+    page.goto("http://127.0.0.1:8022/v2/#/discover")
+    page.get_by_text("Personalised search & match evidence", exact=True).click()
+    page.get_by_text("Local relevance experiment", exact=True).click()
+
+    def button(name):
+        return page.get_by_role("button", name=name, exact=True)
+
+    expect(button("Evaluate labels")).to_be_disabled()
+    page.get_by_label("Preferred terms", exact=True).fill("Backend")
+    page.get_by_role("combobox", name="Other unknowns").select_option("include")
+    page.get_by_role("combobox", name="unknown pay").select_option("include")
+    button("Check matches").click()
+    match = page.locator(".refine summary").filter(has_text="Backend intern")
+    match.click()
+    priority = match.inner_text()
+    expect(button("Relevant for experiment")).to_have_count(0)
+    page.get_by_label("Allow local experiment labels", exact=False).check()
+    for action, count in [
+        ("Relevant for experiment", 1),
+        ("Not relevant for experiment", 1),
+        ("Withdraw trial label", 0),
+        ("Relevant for experiment", 1),
+    ]:
+        with page.expect_response("**/ranking/experiment") as received:
+            button(action).click()
+        assert received.value.ok
+        assert received.value.json() == dict(count=count)
+    button("Evaluate labels").click()
+    expect(page.get_by_text("1 label stored. At least", exact=False)).to_be_visible()
+    button("Clear experiment labels").click()
+    button("Cancel removal").click()
+    button("Clear experiment labels").click()
+    button("Confirm removal of all experiment labels").click()
+    expect(page.get_by_text("0 labels stored.", exact=True)).to_be_visible()
+    button("Check matches").click()
+    expect(match).to_have_text(priority)
+    print(
+        "Explicit trial consent, relabel, withdraw, hold, cancel, clear, priority passed",
+        flush=True,
+    )
+
+
 def populate(c):
     from hashlib import sha256
     from io import BytesIO
@@ -202,6 +248,19 @@ def run(private, folder, blocked, extension):
                     if not launch:
                         original = current
                     assert original == current
+                    if launch == 2:
+                        here = c.get(API).json()
+                        params = dict(
+                            action="label",
+                            spec=dict(preferred=["Backend"]),
+                            key=key,
+                            value=1,
+                            profileVersion=here["profileVersion"] + 1,
+                            version=here["version"],
+                        )
+                        route = API + "/ranking/experiment"
+                        assert c.post(route, json=params).status_code == 422
+                        assert c.post(route, json=dict(params, consent=True)).status_code == 409
                     assert c.get(API + "/health").json()["ready"]
                     assert c.get(path).content == raw
                     view = c.get("/api/v2/profile").json()
@@ -223,6 +282,8 @@ def run(private, folder, blocked, extension):
                     expect(
                         page.get_by_label("Search local opportunities", exact=True)
                     ).to_be_visible()
+                    if launch == 2:
+                        check_trial(page)
                     page.goto("http://127.0.0.1:8022/v2/#/settings")
                     expect(page.get_by_text("Your records are saved", exact=False)).to_be_visible()
                     expect(
