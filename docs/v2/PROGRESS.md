@@ -359,3 +359,7 @@ Added opt-in outcome reporting to Overview, Calendar, assistant and in-app revie
 ## R12A · [Local checkpoint](R12A_IDENTITY_AND_WORKSPACES.md)
 
 Added an isolated sign-in issuer, rotating local sessions, database membership checks, role restrictions and resumable disposable setup. Verified two independent users and a third shared member. Legacy operator launchers stay separate.
+
+## R12B · [Local checkpoint](R12B_WORKER_AUTHORIZATION.md)
+
+Standalone disposable consumers recovered five reviews without reranking and stopped at two on removal. Local worker, retention and affected regression checks passed. Real infrastructure remains off.

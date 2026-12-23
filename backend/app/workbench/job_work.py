@@ -78,6 +78,11 @@ def stage(app, kind, body):
 
 def execute(app, key, attempt, task):
     with app.state.sessions() as s:
+        if "authority" in task:
+            from app.workbench import member_jobs
+
+            if not member_jobs.accepts(task, key) or task["scope"] != queue.owner(app):
+                raise PermissionError("revoked")
         request = queue.load(s, key, task)
     if task["queue"] == "discovery" and task["resource"].startswith("automation:"):
         from app.workbench import automation_work

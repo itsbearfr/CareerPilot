@@ -595,3 +595,7 @@ With CAREERPILOT_AGENDA=1 and CAREERPILOT_REPORTS=1, GET /api/v2/aurora includes
 ## R12A · [Local checkpoint](R12A_IDENTITY_AND_WORKSPACES.md)
 
 Only the isolated StudentHost mounts GET /student, POST /student/signin, POST /student/open/{scope} and POST /student/logout. The fixture issuer supplies a one-use cookie. The selected workspace must be in current membership. Each switch rotates cp_local and changes the response stamp. Origin, no-store, CSP, expiry and commit checks apply.
+
+## R12B · [Local checkpoint](R12B_WORKER_AUTHORIZATION.md)
+
+Process-mode delivery accepts only scope, ID, revision and queue. The database resolves a ten-minute, job-specific membership reference. A browser session cannot substitute for a worker grant.

@@ -19,6 +19,10 @@ _SLOTS = BoundedSemaphore(6)
 
 def mode():
     value = os.getenv("CAREERPILOT_LOCAL_JOBS", "disabled")
+    if value == "process":
+        from app.workbench.member_jobs import enabled
+
+        return value if enabled() else "disabled"
     return value if value in {"inline", "local", "broker"} else "disabled"
 
 
@@ -31,7 +35,13 @@ def consume(app, key, revision, *, standalone=False):
     ):
         return "invalid"
     try:
-        if standalone and (
+        if standalone and mode() == "process":
+            from app.dashboard.ownership import _current
+            from app.workbench.member_jobs import JobGrant
+
+            if not isinstance(_current.get(), JobGrant):
+                return "denied"
+        elif standalone and (
             mode() != "broker" or status(app, key)["queue"] not in {"discovery", "notifications"}
         ):
             return "obsolete"
@@ -88,7 +98,7 @@ def relay(app, key, *, local=False):
         kind = task["queue"]
 
     transport = mode()
-    if transport == "disabled":
+    if transport in {"disabled", "process"}:
         return status(app, key)
     if local:
         transport = "inline"

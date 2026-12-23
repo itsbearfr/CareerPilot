@@ -58,7 +58,7 @@ def space(private, index, *, interrupt=False):
 
     principal = Principal("demo-academy", "Study " + str(index + 1))
     receipt = secrets.token_urlsafe(32)
-    with tempfile.TemporaryDirectory(dir=private, prefix="s12-") as name:
+    with tempfile.TemporaryDirectory(dir=private, prefix="ingestion-s12-") as name:
         folder = Path(name).resolve()
         assert folder.parent == private.resolve()
         with cluster(folder, 45530 + index) as url:

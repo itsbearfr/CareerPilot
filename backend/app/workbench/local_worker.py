@@ -60,5 +60,12 @@ def load():
     return binding(sessionmaker(engine))
 
 
-if os.getenv("CAREERPILOT_DISPOSABLE_WORKER") == "1":
+if __name__ == "__main__" and os.getenv("CAREERPILOT_STUDENT_LAB") == "1":
+    from app.workbench.process_entry import main
+
+    try:
+        main()
+    except Exception:
+        raise SystemExit("member worker unavailable") from None
+elif os.getenv("CAREERPILOT_DISPOSABLE_WORKER") == "1":
     application = load()

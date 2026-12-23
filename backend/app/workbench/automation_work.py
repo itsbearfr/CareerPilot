@@ -104,6 +104,14 @@ def advance(app, key, attempt, rid):
                 if reporting.enabled():
                     reporting.digest(app, s, row, run, plan)
             finish_run(run, plan, row.data)
+            from app.workbench.member_jobs import enabled
+
+            if enabled() and plan.steps[-1] == "draft":
+                run["digest"] = dict(
+                    id=fingerprint([run["id"], "digest"]),
+                    events={"unsent": len(run["items"])},
+                    shortlist=[v["key"] for v in run["selection"]],
+                )
             if "analytics" in plan.steps:
                 run["status"] = "done"
             run["completed"] = now.isoformat()

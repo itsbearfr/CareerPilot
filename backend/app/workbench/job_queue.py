@@ -133,6 +133,10 @@ def reserve(s, book, queue, resource, revision, request):
     task.update(
         delivery="pending", retry=now.isoformat(), publications=0, checksum=fingerprint(request)
     )
+    from app.workbench import member_jobs
+
+    if member_jobs.enabled():
+        member_jobs.bind(task, key)
     return key, True
 
 
@@ -153,6 +157,12 @@ def ticket(app, key, revision):
     with app.state.sessions.begin() as s, locked(s, app) as book:
         task = get(book, key)
         now = clock()
+        from app.workbench import member_jobs
+
+        if not member_jobs.accepts(task, key):
+            return None, "denied"
+        if "authority" in task and task["status"] == "working" and expired(task, now):
+            return None, "resume_required"
         settle(task, now)
         if task["revision"] != revision or task["queue"] == "executor":
             return None, "obsolete"

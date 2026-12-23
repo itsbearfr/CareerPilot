@@ -238,3 +238,7 @@ Opt in with CAREERPILOT_PREPARATION and CAREERPILOT_AGENDA. Local practice and r
 ## R12A · [Local checkpoint](R12A_IDENTITY_AND_WORKSPACES.md)
 
 Local student identity uses CAREERPILOT_STUDENT_LAB=1 plus explicit disposable host wiring. Authentication by real providers remains unverified. Disable the host to retain legacy launchers.
+
+## R12B · [Local checkpoint](R12B_WORKER_AUTHORIZATION.md)
+
+Independent Python consumer, private notices and résumé export verified locally. Redis, container delivery and scheduler activation remain outside this proof.
