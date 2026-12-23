@@ -331,3 +331,7 @@ Parent c6c70ec81603d98e31e390d504b5df60f7c00349 on careerpilot-v2. Connected job
 2,230 Python tests, 15 Vitest cases, all 15 Playwright scenarios, both connected job journeys, original workspace smoke in both modes, recording-only recovery, eager Celery and the offline publication audit passed. The live broker profile remains unverified and off. For rollback omit --jobs and disable CAREERPILOT_LOCAL_JOBS. Existing history and holds survive. No R10 work started.
 
 Checkpoint subject `feat: add fenced local workspace jobs and recover safe work without replaying dispatch`.
+
+## R10A · [Local checkpoint](R10A_AUTOMATION_BUILDER.md)
+
+Introduced opt-in chat and editor proposals, scoped previews and immutable inactive rules. R5 shared fixture verified at 4/7/8. Legacy simulations retained.

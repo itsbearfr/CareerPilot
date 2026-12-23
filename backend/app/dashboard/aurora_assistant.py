@@ -18,7 +18,7 @@ from app.opportunities.projections import project_catalog
 from app.opportunities.search import matching_for
 from app.profiles.store import active
 from app.repositories.planning import state
-from app.workbench import dialogue, planner, tools
+from app.workbench import dialogue, planner, recipe, tools
 from app.workbench.planner import fingerprint
 
 
@@ -38,6 +38,7 @@ class Command(BaseModel):
     context: Context | None = None
     operation: str | None = Field(None, pattern=r"^[a-zA-Z0-9_-]{16,80}$")
     clear: bool = False
+    automation: recipe.Schedule | None = None
 
 
 def history_kind(answer):
@@ -83,6 +84,7 @@ def transcript(data, catalog):
                         "steps",
                         "outcome",
                         "handoff",
+                        "automation",
                     )
                     if field in a
                 },
@@ -282,7 +284,8 @@ def install(router, app, overview, catalogue):
                     if event.is_set():
                         raise HTTPException(409, "turn_cancelled")
                     if enabled:
-                        dialogue.finish(memory, answer)
+                        if "automation" not in answer:
+                            dialogue.finish(memory, answer)
                         data.setdefault("dialogues", {})[body.thread] = memory.model_dump(
                             mode="json"
                         )
@@ -361,6 +364,19 @@ def read_answer(
     context = body.context
     job = None
     case = None
+    turns = conversation.history(assistant, body.thread)
+    prior = turns[-1]["answer"].get("automation", {}).get("rule") if turns else None
+    if body.automation and (not recipe.enabled() or memory is None):
+        raise HTTPException(404)
+    if memory is not None and recipe.enabled() and (body.automation or recipe.recognize(q, prior)):
+        proposal = recipe.propose(q, prior, body.automation)
+        if proposal["rule"]:
+            answer.update(automation=proposal, handoff="automations")
+        return reply(
+            ("Inactive proposal · " + proposal["summary"] + ". " if proposal["rule"] else "")
+            + proposal["question"],
+            "Review" if proposal["rule"] else "Clarification",
+        )
     if context:
         if context.kind == "role":
             if memory is not None:

@@ -210,3 +210,7 @@ Local, verified on fictional data. Saved versions export as PDF, DOCX, plain tex
 ## R9 · [Local queue and recovery](R9_WORKERS_AND_RECOVERY.md)
 
 F65 now supports authenticated, inspectable background imports, Studio exports, private digest creation, safe recovery and a synchronous rehearsal-only executor boundary. The default is off. Inline, bounded local and eager memory transport tests passed. Actual Redis transport, independent service redelivery, production throughput and live execution are unverified. F37–F39 and application and outreach ledgers keep their existing controls.
+
+## R10A · [Automations](R10A_AUTOMATION_BUILDER.md)
+
+Local editor and preview available behind CAREERPILOT_AUTOMATIONS. No automatic activation.

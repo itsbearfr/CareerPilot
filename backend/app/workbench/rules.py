@@ -189,11 +189,15 @@ class Proposal(Revision):
 
 def install(router, app):
     from app.dashboard.aurora_data import catalogue
+    from app.workbench import automations, recipe
+
+    automations.install(router, app)
 
     @router.get("/rules")
     def rules():
         local = history(app).get("workbench", {})
         return dict(
+            **({"automations": True} if recipe.enabled() else {}),
             templates=TEMPLATES,
             rules=local.get("rules", {}),
             runs=list(local.get("runs", {}).values())[-20:],

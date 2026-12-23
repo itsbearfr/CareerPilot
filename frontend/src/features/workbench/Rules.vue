@@ -28,6 +28,7 @@ const { data } = useQuery({
   queryKey: ['aurora', 'rules'],
   queryFn: ({ signal }) =>
     api<{
+      automations?: boolean
       templates: Record<string, string[]>
       rules: Record<string, { revision: number; rule: Rule; status: string; audit: unknown[] }>
       runs: { id: string; at: string; items: number }[]
@@ -99,6 +100,7 @@ async function act(action: string, id = uid.value) {
 <template>
   <article class="glass studio">
     <h2>Automation builder</h2>
+    <RouterLink v-if="data?.automations" to="/automations">Open Automations</RouterLink>
     <p>Simulations only. No background timer, sending, or application access.</p>
     <label>Describe a weekday draft review<textarea v-model="prompt" rows="5"></textarea></label>
     <button :disabled="busy" @click="interpret">Interpret request</button>

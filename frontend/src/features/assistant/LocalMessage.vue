@@ -45,6 +45,7 @@ function profile() {
   chat.opened = false
 }
 const destinations = new Map([
+  ['automations', 'Automations'],
   ['desk', 'Review desk'],
   ['discover', 'Discover'],
   ['applications', 'Applications'],
@@ -92,7 +93,7 @@ async function copy(text: string) {
     </details>
     <RouterLink
       v-if="turn.handoff && destinations.has(turn.handoff)"
-      :to="'/' + turn.handoff"
+      :to="{ path: '/' + turn.handoff, query: turn.handoff === 'automations' ? { turn: turn.id } : {} }"
       @click="profile"
     >
       Open {{ destinations.get(turn.handoff) }}

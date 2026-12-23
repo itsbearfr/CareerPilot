@@ -195,12 +195,12 @@ def documents(data, view):
     )
 
 
-def render(app, s, data, view, req, old=None):
+def render(app, s, data, view, req, old=None, *, selected=None, instant=None):
     from app.dashboard.aurora_data import catalogue
     from app.dashboard.ownership import revalidate
 
     demo = runtime(app, s)
-    now = demo.now if demo else clock()
+    now = instant or (demo.now if demo else clock())
     local = data.get("workbench", {})
     key = old["roleKey"] if old else req.key
     turn = old["turn"] if old else req.turn
@@ -210,6 +210,11 @@ def render(app, s, data, view, req, old=None):
         company = drafts.watched(local).get(key)
         require(company, "watch_changed")
         job = dict(company=company["company"], title="Internship enquiry", route="company")
+    elif selected is not None:
+        from app.opportunities.identity import legacy_key
+
+        job, hint = selected
+        require(legacy_key(job) == key, "listing_changed")
     else:
         records = dialogue.Records(app, lambda: catalogue(app, data, s))
         job, hint = records.locate(key, hint)

@@ -567,3 +567,7 @@ Connected hosts expose the following routes under `/api/v2/aurora`. They inherit
 | POST /jobs/{id}/resume or /local | Relay eligible safe work or use the same claim inline. A non-eligible job returns its existing state. Neither command retries an executor request. |
 
 An accepted request returns a job record. Only the authoritative ledger can establish an external outcome. A duplicate returns the same logical identity. Status may be queued, working, dispatched, done, failed, held or cancelled. Disabled endpoints and unknown references return 404. Other responses include 403 for unavailable rehearsal, 409 for invalidated input or capacity and 422 for malformed requests. The pre-existing inventory contract under /tasks remains unchanged. With jobs enabled, /health adds the durable active, failed and held counts to the inventory summary, with the oldest active age and broker publication state. It exposes no job payloads.
+
+## R10A · Automations
+
+Authenticated GET and POST /api/v2/aurora/automations provide templates, scoped rules, compile, preview, save, pause, resume and cancel. Save requires the current version and preview stamp. Restore references a prior revision. The assistant accepts a typed automation proposal with no grant. See [verification and rollback](R10A_AUTOMATION_BUILDER.md).

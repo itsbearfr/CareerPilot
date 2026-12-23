@@ -24,6 +24,11 @@ export const router = createRouter({
     ...(connected
       ? [
           {
+            path: '/automations',
+            name: 'Automations',
+            component: () => import('@/features/workbench/Automations.vue'),
+          },
+          {
             path: '/studio',
             name: 'Résumé Studio',
             component: () => import('@/features/workbench/Library.vue'),
