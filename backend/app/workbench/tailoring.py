@@ -438,7 +438,10 @@ def validated(app, s, data, item, view):
 
 
 def install(router, app):
+    from app.workbench.studio_advice import install as install_advice
+
     path = "/studio/draft"
+    install_advice(router, app, path)
 
     @router.get(path)
     def versions():

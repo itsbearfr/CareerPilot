@@ -5731,25 +5731,26 @@
       "original_audit": "MISSING",
       "student_outcome": "AI improvement in Studio",
       "current": "missing",
-      "implementation": "absent",
-      "verified_modes": [],
+      "implementation": "local",
+      "verified_modes": [
+        "offline"
+      ],
       "live_enabled": false,
       "disposition": "local_implementation",
       "priority": "P2",
       "package": "studio",
       "owner": "Studio and approved documents",
       "callers": [
-        "POST studio",
-        "frontend/src/features/workbench/Studio.vue"
+        "frontend/src/features/workbench/Tailor.vue"
       ],
-      "source": "backend/app/workbench/studio.py",
-      "symbol": "build",
+      "source": "backend/app/workbench/studio_advice.py",
+      "symbol": "advise",
       "baseline_test_context": "backend/tests/test_workbench.py",
-      "evidence": "Boundary only. scripts/studio_handoff.py",
-      "reachable": "No complete R12 path · AI improvement in Studio",
-      "gap": "Propose fact-bound Studio changes with review, refusal and undo",
+      "evidence": "backend/tests/test_completion_advice.py and scripts/verify_personal.py",
+      "reachable": "Local AI ordering in Studio permits only evidence IDs. Model unavailable is explicit. Reorder and undo use the existing choices.",
+      "gap": "Verified with recorded local model responses. Real inference quality and bullet-level model suggestions are open.",
       "acceptance": "Propose fact-bound Studio changes with review, refusal and undo",
-      "next_test": "Propose fact-bound Studio changes with review, refusal and undo",
+      "next_test": "Run the pinned local model on independently reviewed examples and check evidence, order, cancellation and memory.",
       "blocked_by": [
         "approved local inference"
       ],

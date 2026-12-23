@@ -77,6 +77,48 @@ const entries = computed(() =>
 )
 const plain = computed(() => page.value?.blocks.map((b) => b.text).join('\n') ?? '')
 const total = computed(() => page.value?.coverage.filter((c) => c.level === 'required') ?? [])
+type Suggestion = {
+  binding: string
+  order: string[]
+  cached: boolean
+  reasons: { id: string; fact: string; section: string }[]
+}
+const advice = ref<Suggestion>()
+const available = ref(false)
+const proposal = computed(
+  () => advice.value?.order.map((id) => entries.value.find((e) => e.row.id === id)!) ?? [],
+)
+async function suggestOrder() {
+  const p = page.value!
+  advice.value = undefined
+  await run(async () => {
+    try {
+      const next = await api<Suggestion>(path + '/advice', 'POST', {
+        key: p.key,
+        pasted: p.pasted,
+        turn: p.turn,
+        preset: p.preset,
+        hint: p.hint,
+        binding: p.binding,
+        choices: choices.value,
+        action: 'check',
+      })
+      if (
+        page.value !== p ||
+        next.binding !== p.binding ||
+        new Set(next.order).size !== choices.value.length ||
+        next.order.length !== choices.value.length ||
+        next.order.some((id) => !choices.value.some((c) => c.id === id))
+      )
+        return
+      advice.value = next
+      notice.value = 'Review the proposed order. The wording and current draft are unchanged.'
+    } catch {
+      issue.value =
+        'No verified local suggestion. Check the evidence or continue manually. No change was made.'
+    }
+  })
+}
 function remember() {
   if (page.value)
     buffer.set(memory, copy({ page: page.value, choices: choices.value, saved: saved.value }))
@@ -86,6 +128,7 @@ function change(next: Decision[]) {
   update(next)
 }
 function update(next: Decision[]) {
+  advice.value = undefined
   choices.value = next
   dirty.value = true
   notice.value = 'Unsaved changes. Check the preview before saving.'
@@ -135,6 +178,7 @@ async function list() {
   versions.value = await api(path, 'GET')
 }
 function display(p: Page, prior?: Saved) {
+  advice.value = undefined
   page.value = p
   choices.value = copy(p.choices)
   undo.value = []
@@ -197,6 +241,7 @@ function review(save = false) {
       await cache.invalidateQueries({ queryKey: ['aurora'] })
       notice.value = 'Saved version ' + s.number
     } else {
+      advice.value = undefined
       page.value = await api<Page>(path, 'POST', { ...args, action: 'check' })
       dirty.value = false
       remember()
@@ -218,6 +263,11 @@ function reopen(id: string, restore = false) {
 async function init() {
   const last = buffer.get(memory)
   await run(list)
+  try {
+    available.value = (await api<{ available: boolean }>(path + '/advice', 'GET')).available
+  } catch {
+    available.value = false
+  }
   if (issue.value) return
   if (last) {
     display(last.page, last.saved)
@@ -291,6 +341,38 @@ onMounted(init)
       </p>
       <fieldset v-if="entries.length" :disabled="busy || saved?.stale">
         <legend>Review wording and placement</legend>
+        <details>
+          <summary>Local AI ordering</summary>
+          <p v-if="!available">No pinned local model is configured. Use the ordering controls below.</p>
+          <template v-else>
+            <p>
+              Send the role and up to 24 selected evidence lines to the configured local model. It can
+              suggest placement only. Check each source before saving.
+            </p>
+            <button @click="suggestOrder">Suggest evidence order</button>
+            <section v-if="advice">
+              <h4>Proposed placement {{ advice.cached ? '· cached' : '' }}</h4>
+              <ol>
+                <li v-for="{ row, choice } in proposal" :key="row.id">
+                  {{ row.section }} · {{ row.original }} · {{ row.source }}
+                  <strong v-if="choice.action === 'omit'">Still omitted</strong>
+                  <strong v-else-if="advice.reasons.some((r) => r.id === row.id)"
+                    >Selected for emphasis</strong
+                  >
+                </li>
+              </ol>
+              <button
+                v-if="advice.order.some((id, i) => choices[i]?.id !== id)"
+                @click="change(proposal.map((item) => item.choice))"
+              >
+                Apply proposed order
+              </button>
+              <span v-else>Your order already matches this suggestion.</span>
+              <button @click="advice = undefined">Dismiss suggestion</button>
+            </section>
+          </template>
+        </details>
+
         <p>
           Reject keeps the original. Omit leaves the fact in your library. Use the arrows to pin the
           order for this draft.

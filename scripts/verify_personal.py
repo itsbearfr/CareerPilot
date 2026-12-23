@@ -11,6 +11,71 @@ from student_identity import offline
 from workbench_demo import cluster
 
 
+def check_advice(page, host):
+    import json
+
+    import httpx
+    from app.intelligence.local import LocalStructuredProvider
+    from app.intelligence.runtime import Intelligence, ModelConfig
+    from playwright.sync_api import expect
+
+    (app,) = host.products.values()
+    previous = app.state.assistant.intelligence
+    model = "fixture:latest"
+    digest = "a" * 64
+    calls = []
+
+    def fixture(req):
+        calls.append(req.url.path)
+        if req.url.path == "/api/tags":
+            return httpx.Response(200, json=dict(models=[dict(name=model, digest=digest)]))
+        answer = dict(template="summary", fact_ids=["r1"], company_fact_ids=[])
+        return httpx.Response(
+            200,
+            json=dict(
+                done=True,
+                done_reason="stop",
+                prompt_eval_count=31,
+                eval_count=6,
+                message=dict(content=json.dumps(answer)),
+            ),
+        )
+
+    with httpx.Client(transport=httpx.MockTransport(fixture)) as client:
+        app.state.assistant.intelligence = Intelligence(
+            app.state.sessions,
+            ModelConfig(provider="local", model=model, local_model_digest=digest),
+            LocalStructuredProvider(model, client, digest),
+        )
+        try:
+            page.reload()
+            page.get_by_text("Use a private description", exact=True).click()
+            page.get_by_label("Pasted description").fill("Required: FastAPI, Python, SQL")
+
+            def click(name):
+                page.locator(".tailor").get_by_role("button", name=name, exact=True).click()
+
+            click("Prepare local draft")
+            page.get_by_text("Local AI ordering", exact=True).click()
+            rows = page.locator(".decision .compare p:first-child")
+            before = rows.all_inner_texts()
+            click("Suggest evidence order")
+            expect(page.get_by_text("Selected for emphasis", exact=True)).to_be_visible()
+            assert rows.all_inner_texts() == before
+            click("Apply proposed order")
+            assert rows.all_inner_texts() != before
+            click("Undo")
+            assert rows.all_inner_texts() == before
+            click("Check preview")
+            expect(
+                page.get_by_text("Preview checked against confirmed evidence.", exact=True)
+            ).to_be_visible()
+            assert calls == ["/api/tags", "/api/chat"]
+            print("Mocked local model, manual review, apply and undo passed", flush=True)
+        finally:
+            app.state.assistant.intelligence = previous
+
+
 def check_repository(page, host):
     import base64
 
@@ -336,6 +401,7 @@ def run(private, folder, blocked, extension):
                     if launch == 2:
                         check_trial(page)
                         check_repository(page, host)
+                        check_advice(page, host)
                     page.goto("http://127.0.0.1:8022/v2/#/settings")
                     expect(page.get_by_text("Your records are saved", exact=False)).to_be_visible()
                     expect(

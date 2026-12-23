@@ -30,6 +30,8 @@ def test_unsupported_claim(change):
             verified_modes=["offline"],
             blocked_by=[],
         )
+        # A previously missing row can now have real proof. Exercise a promotion without it.
+        row.pop("proof", None)
         if change == "fake":
             row.update(
                 last_verified_revision="a" * 40,
