@@ -39,6 +39,8 @@ TASKS = {
     "r7connected": "scripts/outreach_smoke.py",
     "r7bounds": "scripts/outreach_smoke.py --boundaries",
     "r7eval": "scripts/evaluate_outreach.py",
+    "review_policy": "scripts/verify_policy_review.py",
+    "review_fences": "scripts/verify_review_fences.py",
     "r8eval": "scripts/evaluate_studio.py",
     "r8verify": "scripts/verify_studio.py",
     "r8handoff": "scripts/studio_handoff.py",

@@ -209,6 +209,15 @@ def enquiry(req, company, view, state):
     return item
 
 
+def company_busy(drafts, company, key):
+    return any(
+        k != key
+        and v.get("status") not in {"paused", "withdrawn"}
+        and normalized_company(v["company"]) == normalized_company(company)
+        for k, v in drafts.items()
+    )
+
+
 def pending_reviews(local):
     """All pending desk reviews, including general enquiries, keyed by draft identity."""
     return {
@@ -274,12 +283,7 @@ def install(router, app):
                     raise HTTPException(409, "preview_changed")
                 if len(drafts) >= 100 and body.key not in drafts:
                     raise HTTPException(422, "queue_full")
-                if any(
-                    k != body.key
-                    and normalized_company(v["company"]) == normalized_company(job["company"])
-                    and v["status"] != "paused"
-                    for k, v in drafts.items()
-                ):
+                if company_busy(drafts, job["company"], body.key):
                     raise HTTPException(409, "company_already_queued")
                 preview["at"] = clock().isoformat()
                 local.setdefault("drafts", {})[body.key] = preview

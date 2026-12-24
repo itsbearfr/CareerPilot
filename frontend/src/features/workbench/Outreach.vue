@@ -71,7 +71,28 @@ type Draft = {
   claims: { text: string; source: string; id: string }[]
   attachment?: { version: number; sha256: string; size_bytes: number }
   verifiedSubject: string
-  scope: { calendar?: string; proposal: boolean; role: string; location: string; version: number }
+  history?: {
+    action?: string
+    at?: string
+    revision: number
+    binding: string
+    attachment?: { sha256: string }
+  }[]
+  scope: {
+    followup?: {
+      days: number[]
+      maximum: number
+      zone: string
+      window: string[]
+      monitorSeconds: number
+      perCycle: number
+    }
+    calendar?: string
+    proposal: boolean
+    role: string
+    location: string
+    version: number
+  }
 }
 type Queue = {
   version: number
@@ -342,6 +363,26 @@ function back(d: Draft) {
           Check the original source manually in <RouterLink to="/discover">Discover</RouterLink>.
         </p>
         <template v-else>
+          <details v-if="saved?.history?.length">
+            <summary>Review history</summary>
+            <p v-for="entry in saved.history" :key="entry.revision">
+              v{{ entry.revision }} · {{ entry.action || 'revision' }} {{ entry.at }}
+              <span v-if="entry.attachment"> · PDF SHA-256 {{ entry.attachment.sha256 }}</span>
+            </p>
+          </details>
+          <div v-if="preview.scope.followup && !changed" role="status">
+            <strong
+              >{{ preview.scope.calendar === 'all_days' ? 'All days' : 'Weekdays' }} ·
+              {{ saved?.status === 'withdrawn' ? 'Withdrawn' : 'Proposal only' }}</strong
+            >
+            <p>
+              Day {{ preview.scope.followup.days.join(' and Day ') }} · Maximum
+              {{ preview.scope.followup.maximum }} · {{ preview.scope.followup.window.join('–') }}
+              {{ preview.scope.followup.zone }}. Up to {{ preview.scope.followup.perCycle }} per cycle
+              within shared capacity. Requires a clear thread monitored within
+              {{ preview.scope.followup.monitorSeconds }} seconds. No schedule or send permission.
+            </p>
+          </div>
           <h3>Why this contact</h3>
           <p>{{ preview.proof.reason || 'No verified contact evidence' }}</p>
           <p>

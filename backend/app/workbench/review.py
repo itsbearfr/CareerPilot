@@ -297,12 +297,7 @@ def render(app, s, data, view, req, old=None, *, selected=None, instant=None):
         recipient = req.recipient
     if old and old.get("recipient") != recipient and req.recipient is None:
         holds.append("Recipient changed. Review the new evidence explicitly.")
-    if any(
-        v.get("status") in {"review", "reserved", "accepted", "uncertain", "dispatching"}
-        and normalized_company(v["company"]) == normalized_company(company)
-        and v.get("key") != req.key
-        for v in local.get("drafts", {}).values()
-    ):
+    if drafts.company_busy(local.get("drafts", {}), company, req.key):
         holds.append("Company already queued or contacted.")
     attachment = None
     if req.document:
@@ -337,6 +332,18 @@ def render(app, s, data, view, req, old=None, *, selected=None, instant=None):
         mode="draft_only",
         version=(old or {}).get("revision", 0) + 1,
     )
+    if req.calendar:
+        from app.campaigns.followups import DAILY_POLICY, POLICY
+
+        policy = DAILY_POLICY if req.calendar == "all_days" else POLICY
+        scope["followup"] = dict(
+            days=policy["days_from_original"],
+            maximum=policy["max_followups"],
+            zone="Asia/Kolkata",
+            window=[f"{policy[k]:02d}:00" for k in ("hour_start_ist", "hour_end_ist")],
+            monitorSeconds=policy["monitor_max_age_seconds"],
+            perCycle=policy["max_per_cycle"],
+        )
     if scope["proposal"]:
         holds.append("Scope proposal only. No campaign was changed.")
     expiry = None
@@ -482,7 +489,7 @@ def install(router, app):
                 require(req.revision == old["revision"] and old["status"] in {"paused", "review"})
             if req.action in {"pause", "withdraw"}:
                 require(old)
-                item = old
+                item = deepcopy(old)
                 item.update(status="paused" if req.action == "pause" else "withdrawn")
             else:
                 view = app.state.profiles.read_in(s)
@@ -493,6 +500,15 @@ def install(router, app):
                     return public(item)
                 require(item["body"], "manual_route_only")
                 require(req.binding == item["binding"], "evidence_changed")
+                if not old and req.turn:
+                    require(
+                        not any(record.get("turn") == req.turn for record in records.values()),
+                        "proposal_already_reviewed",
+                    )
+                require(
+                    not drafts.company_busy(records, item["company"], req.key),
+                    "company_already_queued",
+                )
                 require(old or len(records) < 100, "queue_full")
                 key = req.key if old else "review-" + req.operation
                 require(old or key not in records)
@@ -515,16 +531,25 @@ def install(router, app):
                                 packageHash=old.get("packageHash"),
                             )
                         )
-                    item["history"] = [
-                        *old.get("history", []),
-                        dict(
-                            revision=old["revision"],
-                            binding=old["binding"],
-                            scope=old["scope"],
-                            attachment=old.get("attachment"),
-                            packageHash=old.get("packageHash"),
-                        ),
-                    ][-20:]
+            if old:
+                item["history"] = [
+                    *old.get("history", []),
+                    dict(
+                        action=req.action,
+                        priorStatus=old["status"],
+                        status=item["status"],
+                        at=(
+                            runtime(app, s).now
+                            if item["simulation"] and runtime(app, s)
+                            else clock()
+                        ).isoformat(),
+                        revision=old["revision"],
+                        binding=old["binding"],
+                        scope=old["scope"],
+                        attachment=old.get("attachment"),
+                        packageHash=old.get("packageHash"),
+                    ),
+                ][-20:]
             store_review(records, item, req.revision)
             logged[req.operation] = dict(payload=payload, id=item["key"])
             local["review_receipts"] = dict(list(logged.items())[-300:])
