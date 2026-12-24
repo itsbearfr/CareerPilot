@@ -60,7 +60,21 @@ def main():
             assert info.value.headers["content-type"].startswith("application/x-ndjson")
             return p, box, info.value
 
-        page, box, reply = ask(owner)
+        with patch.object(api, "frames", delayed):
+            try:
+                page, box, reply = ask(owner)
+                assert seen.wait(8)
+                expect(box.locator(".partial-reply")).to_be_visible()
+                next_question = box.get_by_label("Ask local assistant", exact=True)
+                next_question.fill("Compare the first two")
+            finally:
+                gate.set()
+        expect(box.locator(".partial-reply")).to_have_count(0)
+        expect(next_question).to_have_value("Compare the first two")
+        expect(box.get_by_role("button", name="Ask question", exact=True)).to_be_enabled()
+        seen.clear()
+        gate.clear()
+        emitted.clear()
         expect(box.locator(".question").last).to_have_text("My profile")
         assert b'"result"' in reply.body() and b'"delta"' in reply.body()
         assert len(owner.get(API + "/assistant").json()["turns"]) == 1

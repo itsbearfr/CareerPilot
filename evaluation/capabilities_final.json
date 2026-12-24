@@ -2042,28 +2042,37 @@
       "original_status": "partial",
       "original_audit": "MISSING",
       "student_outcome": "Bulk ingestion",
-      "current": "partial",
-      "implementation": "partial",
-      "verified_modes": [],
+      "current": "offline_verified",
+      "implementation": "local",
+      "verified_modes": [
+        "offline"
+      ],
       "live_enabled": false,
       "disposition": "local_verification",
       "priority": "P1",
       "package": "discovery",
       "owner": "Discovery and source registry",
       "callers": [
-        "services.discovery.discover"
+        "scripts/benchmark_ingestion.py"
       ],
       "source": "backend/app/repositories/jobs.py",
-      "symbol": "JobRepository",
+      "symbol": "upsert",
       "baseline_test_context": "backend/tests/test_discovery_expansion_postgres.py",
       "evidence": "scripts/benchmark_ingestion.py",
-      "reachable": "Partial local path · Bulk ingestion",
-      "gap": "Replay 500, 5000 and 10000 rows with bounded statements and equal evidence",
+      "reachable": "500, 5000 and 10000 listing replays with equal evidence across initial, repeat and mixed cases.",
+      "gap": "Verified in local mode only. Provider and operational use remain separate.",
       "acceptance": "Replay 500, 5000 and 10000 rows with bounded statements and equal evidence",
-      "next_test": "Replay 500, 5000 and 10000 rows with bounded statements and equal evidence",
+      "next_test": "Repeat the same cases and compare the historical evidence fields and bound statement sizes.",
       "blocked_by": [],
       "release_impact": "Synthetic imports do not establish sustained live throughput",
-      "last_verified_revision": null
+      "last_verified_revision": "7c4a50473870d4425f61fb1f63c638caaa0e5bfe",
+      "proof": {
+        "result": "passed",
+        "mode": "offline",
+        "report": "docs/v2/COMPLETION_STATUS.md",
+        "test": "scripts/benchmark_ingestion.py",
+        "assertion": "assert (result.inserted, result.updated) == (new, changed)"
+      }
     },
     "CP058": {
       "name": "Shared specification",
@@ -3763,29 +3772,37 @@
       "original_status": "partial",
       "original_audit": "IMPLEMENTED_PARTIALLY_VERIFIED",
       "student_outcome": "PDF output",
-      "current": "partial",
-      "implementation": "partial",
-      "verified_modes": [],
+      "current": "offline_verified",
+      "implementation": "local",
+      "verified_modes": [
+        "offline"
+      ],
       "live_enabled": false,
       "disposition": "local_verification",
       "priority": "P1",
       "package": "studio",
       "owner": "Studio and approved documents",
       "callers": [
-        "POST studio",
-        "frontend/src/features/workbench/Studio.vue"
+        "backend/app/workbench/exports.py"
       ],
-      "source": "backend/app/workbench/studio.py",
-      "symbol": "build",
+      "source": "backend/app/workbench/formats.py",
+      "symbol": "pdf",
       "baseline_test_context": "backend/tests/test_workbench.py",
-      "evidence": "scripts/studio_handoff.py",
-      "reachable": "Partial local path · PDF output",
-      "gap": "Verify visual PDF pagination, Unicode, link targets and clipping",
+      "evidence": "scripts/verify_studio.py",
+      "reachable": "Rendered synthetic one-page and two-page Studio PDFs. Inspected all pages, links, metadata and Unicode.",
+      "gap": "Verified in local mode only. Provider and operational use remain separate.",
       "acceptance": "Verify visual PDF pagination, Unicode, link targets and clipping",
-      "next_test": "Verify visual PDF pagination, Unicode, link targets and clipping",
+      "next_test": "Repeat with each changed font or renderer platform.",
       "blocked_by": [],
       "release_impact": "Synthetic documents and local storage only",
-      "last_verified_revision": null
+      "last_verified_revision": "7c4a50473870d4425f61fb1f63c638caaa0e5bfe",
+      "proof": {
+        "result": "passed",
+        "mode": "offline",
+        "report": "docs/v2/COMPLETION_STATUS.md",
+        "test": "scripts/verify_studio.py",
+        "assertion": "assert 40 <= x < x + length <= 552 and 40 <= y < 800 and size >= 11"
+      }
     },
     "CP115": {
       "name": "DOCX output",
@@ -3821,29 +3838,37 @@
       "original_status": "partial",
       "original_audit": "IMPLEMENTED_PARTIALLY_VERIFIED",
       "student_outcome": "Escaped LaTeX",
-      "current": "partial",
-      "implementation": "partial",
-      "verified_modes": [],
+      "current": "offline_verified",
+      "implementation": "local",
+      "verified_modes": [
+        "offline"
+      ],
       "live_enabled": false,
       "disposition": "local_verification",
       "priority": "P2",
       "package": "studio",
       "owner": "Studio and approved documents",
       "callers": [
-        "POST studio",
-        "frontend/src/features/workbench/Studio.vue"
+        "backend/app/workbench/exports.py"
       ],
-      "source": "backend/app/workbench/studio.py",
-      "symbol": "build",
+      "source": "backend/app/workbench/formats.py",
+      "symbol": "latex",
       "baseline_test_context": "backend/tests/test_workbench.py",
-      "evidence": "scripts/studio_handoff.py",
-      "reachable": "Partial local path · Escaped LaTeX",
-      "gap": "Compile escaped LaTeX privately and compare text order",
+      "evidence": "scripts/verify_studio.py",
+      "reachable": "Generated source compiled in an isolated output folder with shell escape and installation disabled. Verified reading order and URIs.",
+      "gap": "Verified in local mode only. Provider and operational use remain separate.",
       "acceptance": "Compile escaped LaTeX privately and compare text order",
-      "next_test": "Compile escaped LaTeX privately and compare text order",
+      "next_test": "Repeat offline XeLaTeX compilation and compare links and normalized text after any renderer change.",
       "blocked_by": [],
       "release_impact": "Synthetic documents and local storage only",
-      "last_verified_revision": null
+      "last_verified_revision": "7c4a50473870d4425f61fb1f63c638caaa0e5bfe",
+      "proof": {
+        "result": "passed",
+        "mode": "offline",
+        "report": "docs/v2/COMPLETION_STATUS.md",
+        "test": "scripts/verify_studio.py",
+        "assertion": "assert pages == 1 + int(length)"
+      }
     },
     "CP117": {
       "name": "CV-specific acceptance",
@@ -5730,7 +5755,7 @@
       "original_status": "missing",
       "original_audit": "MISSING",
       "student_outcome": "AI improvement in Studio",
-      "current": "missing",
+      "current": "partial",
       "implementation": "local",
       "verified_modes": [
         "offline"
@@ -5755,7 +5780,14 @@
         "approved local inference"
       ],
       "release_impact": "Synthetic documents and local storage only",
-      "last_verified_revision": null
+      "last_verified_revision": "7c4a50473870d4425f61fb1f63c638caaa0e5bfe",
+      "proof": {
+        "result": "passed",
+        "mode": "offline",
+        "report": "docs/v2/COMPLETION_STATUS.md",
+        "test": "backend/tests/test_completion_advice.py",
+        "assertion": "assert calls == [\"/api/tags\", \"/api/chat\"]"
+      }
     },
     "CP180": {
       "name": "Separate worker launch",
@@ -5877,6 +5909,21 @@
       "evidence": [
         "docs/v2/READ_PERFORMANCE.md",
         "backend/tests/test_completion_reads.py"
+      ]
+    },
+    "F003": {
+      "priority": "P1",
+      "ids": [
+        "CP075",
+        "CP084",
+        "CP167"
+      ],
+      "summary": "Receiving a streamed reply could erase the next user question",
+      "state": "verified_local",
+      "evidence": [
+        "scripts/verify_stream.py",
+        "scripts/matching_smoke.py",
+        "scripts/verify_connected_journey.py"
       ]
     }
   }

@@ -100,11 +100,14 @@ async function refreshThread() {
     ['aurora', 'conversations'].map((key) => client.invalidateQueries({ queryKey: [key] })),
   )
 }
+let composerVersion = 0
 async function change(action: 'ask' | 'rename' | 'delete', prompt?: string) {
   const text = (
     prompt ?? (action === 'ask' ? chat.input : action === 'rename' ? title.value : 'Delete')
   ).trim()
   if (!text || chat.busy || !store.versions || isError.value) return
+  const submitted = chat.input,
+    submittedVersion = composerVersion
   chat.busy = true
   notice.value = ''
   const ctx = chat.context
@@ -136,7 +139,9 @@ async function change(action: 'ask' | 'rename' | 'delete', prompt?: string) {
     )
     if (guard.signal.aborted || thread !== chat.thread) return
     if (action === 'ask') {
-      chat.input = ''
+      // A streamed answer may finish after the student starts writing the next question.
+      if (prompt === undefined && submittedVersion === composerVersion && chat.input === submitted)
+        chat.input = ''
       chat.cleared = false
     }
     editing.value = ''
@@ -363,6 +368,7 @@ function rename(name: string) {
                 rows="2"
                 aria-label="Ask local assistant"
                 v-model="chat.input"
+                @input="composerVersion++"
                 maxlength="3000"
                 placeholder="Ask about your workspace…"
                 @keydown.enter.exact="
