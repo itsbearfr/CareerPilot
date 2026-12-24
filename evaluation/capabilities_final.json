@@ -2352,9 +2352,11 @@
       "original_status": "missing",
       "original_audit": "MISSING",
       "student_outcome": "Cross-encoder reranker",
-      "current": "missing",
+      "current": "partial",
       "implementation": "partial",
-      "verified_modes": [],
+      "verified_modes": [
+        "offline"
+      ],
       "live_enabled": false,
       "disposition": "local_implementation",
       "priority": "P2",
@@ -2376,7 +2378,14 @@
         "approved reranker weights"
       ],
       "release_impact": "Small synthetic judgments without temporal validation",
-      "last_verified_revision": null
+      "last_verified_revision": "af33126ce158cdb558b928c4e935821d8631884b",
+      "proof": {
+        "result": "passed",
+        "mode": "offline",
+        "report": "docs/v2/COMPLETION_STATUS.md",
+        "test": "backend/tests/test_completion_rerank.py",
+        "assertion": "assert off[\"groups\"] == base[\"groups\"]"
+      }
     },
     "CP068": {
       "name": "pgvector adoption",
@@ -4277,16 +4286,17 @@
       "package": "automations",
       "owner": "Automation compiler and occurrences",
       "callers": [
-        "workflows/n8n/automation.json"
+        "workflows/n8n/automation.json",
+        "scripts/automation_rehearsal.py"
       ],
       "source": "backend/app/workbench/occurrences.py",
       "symbol": "machine",
       "baseline_test_context": "backend/tests/test_workbench.py",
-      "evidence": "Boundary only. scripts/verify_occurrences.py",
-      "reachable": "Dedicated key and loopback occurrence handler, controlled synthetic eligibility",
+      "evidence": "scripts/verify_occurrences.py",
+      "reachable": "Compile a single manual-only inactive workflow from a reviewed synthetic rule. Verify its body through the real authenticated loopback receiver.",
       "gap": "Independent inactive n8n delivery, transport isolation and cutover evidence",
       "acceptance": "Test an authenticated n8n occurrence against an approved revision and intended instant",
-      "next_test": "Test an authenticated n8n occurrence against an approved revision and intended instant",
+      "next_test": "Import into a disposable network-isolated n8n runtime with one scoped header credential. Run once manually and compare its HTTP receipt to the durable worker result.",
       "blocked_by": [
         "isolated n8n"
       ],

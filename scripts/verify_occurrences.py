@@ -110,6 +110,44 @@ def event(saved, at=DUE):
     return dict(uid=saved["uid"], revision=len(saved["versions"]), at=at.isoformat())
 
 
+def manual_payload(saved):
+    from automation_rehearsal import compile_manual
+
+    for at, now in (
+        (DUE, NOW),
+        (DUE, DUE + timedelta(minutes=16)),
+        (DUE + timedelta(minutes=1), DUE + timedelta(minutes=1)),
+        (DUE + timedelta(days=1), DUE + timedelta(days=1)),
+        (DUE.replace(tzinfo=None), DUE),
+    ):
+        try:
+            compile_manual(saved, at, now)
+        except ValueError:
+            continue
+        raise AssertionError("invalid occurrence accepted")
+    for bad in ({**saved, "uid": "={{ $env.TEST }}"}, {**saved, "status": "paused"}):
+        try:
+            compile_manual(bad, DUE, DUE)
+        except ValueError:
+            continue
+        raise AssertionError("unsafe snapshot accepted")
+    flow = compile_manual(saved, DUE, DUE)
+    start, request = flow["nodes"]
+    assert flow["active"] is False and flow["settings"]["saveManualExecutions"] is False
+    assert start["type"] == "n8n-nodes-base.manualTrigger"
+    assert not any(
+        t in json.dumps(flow) for t in ("credentials", "$env", "scheduleTrigger", "pinData")
+    )
+    assert request["retryOnFail"] is False
+    params = request["parameters"]
+    assert params["url"] == "http://127.0.0.1:8039/api/workflows/automation-occurrence"
+    assert params["options"]["redirect"]["redirect"]["followRedirects"] is False
+    assert params["genericAuthType"] == "httpHeaderAuth"
+    body = json.loads(params["jsonBody"])
+    assert body == event(saved)
+    return body
+
+
 def history(c):
     return c.get(ROOT).json()["runs"]
 
@@ -294,6 +332,8 @@ def verify(stack, private, net):
         )
         assert len({v["run"] for v in results}) == 1 and sum(not v["replay"] for v in results) == 1
         first = results[0]
+        replay = post(manual_payload(saved))
+        assert replay == {**first, "replay": True}
         done(c, first["job"])
         runs = history(c)
         assert len(runs) == len(c.get(API + "/jobs").json()["jobs"]) == 1

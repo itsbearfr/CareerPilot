@@ -670,6 +670,7 @@
   "scripts/authorize_phase4_5.py",
   "scripts/authorize_sheets_sandbox.py",
   "scripts/automation_demo.py",
+  "scripts/automation_rehearsal.py",
   "scripts/benchmark_ingestion.py",
   "scripts/benchmark_ingestion_readers.py",
   "scripts/benchmark_matching.py",
