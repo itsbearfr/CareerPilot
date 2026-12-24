@@ -330,6 +330,7 @@
   "backend/tests/test_completion_learning.py",
   "backend/tests/test_completion_lock.py",
   "backend/tests/test_completion_matrix.py",
+  "backend/tests/test_completion_objects.py",
   "backend/tests/test_completion_permissions.py",
   "backend/tests/test_completion_personal.py",
   "backend/tests/test_completion_reads.py",

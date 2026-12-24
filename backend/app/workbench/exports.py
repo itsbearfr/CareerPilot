@@ -4,9 +4,10 @@ import os
 import tempfile
 from copy import deepcopy
 from pathlib import Path
+from threading import Lock
 from typing import Literal
 
-from fastapi import Response
+from fastapi import HTTPException, Response
 from pydantic import Field
 from sqlalchemy import select
 
@@ -91,20 +92,32 @@ class PrivateObjects:
         self.expires = expires
         self.authorize = authorize
         self.now = now
+        self._copies = {}
+        self._guard = Lock()
 
     def key(self, entry):
         require(
             os.getenv("CAREERPILOT_STUDIO_PRIVATE_OBJECTS") == "1"
+            and self.owner
+            and self.bucket
             and self.now() < self.expires
             and self.authorize() == self.owner,
             "object_access_denied",
+        )
+        require(
+            type(entry.get("size")) is int
+            and 0 < entry["size"] <= 5000000
+            and isinstance(entry.get("sha256"), str)
+            and len(entry["sha256"]) == 64
+            and all(ch in "0123456789abcdef" for ch in entry["sha256"]),
+            "invalid_object_manifest",
         )
         return "private/" + fingerprint([self.owner, entry["sha256"]])
 
     def put(self, entry, raw):
         key = self.key(entry)
         require(sha(raw) == entry["sha256"] and len(raw) == entry["size"])
-        self.client.put_object(
+        result = self.client.put_object(
             Bucket=self.bucket,
             Key=key,
             Body=raw,
@@ -114,16 +127,68 @@ class PrivateObjects:
             Expires=self.expires,
         )
         self.key(entry)
+        return result
 
-    def get(self, entry):
-        obj = self.client.get_object(Bucket=self.bucket, Key=self.key(entry))
+    def get(self, entry, *, version=None):
+        args = dict(Bucket=self.bucket, Key=self.key(entry))
+        if version is not None:
+            require(
+                isinstance(version, str) and 0 < len(version) <= 1024 and version != "null",
+                "unversioned_object",
+            )
+            args["VersionId"] = version
+        obj = self.client.get_object(**args)
         try:
+            require(version is None or obj.get("VersionId") == version, "private_object_changed")
             raw = obj["Body"].read(entry["size"] + 1)
         finally:
             obj["Body"].close()
         self.key(entry)
         require(len(raw) == entry["size"] and sha(raw) == entry["sha256"], "private_object_changed")
         return raw
+
+    def backup(self, root, entry, fmt):
+        """Trusted caller supplies a published entry. Only an exact read-back issues a receipt."""
+        key = self.key(entry)
+        require(fmt in MIME)
+        raw = read(root, entry, fmt)
+        with self._guard:
+            require(key not in self._copies, "private_object_held")
+            self._copies[key] = None
+        try:
+            response = self.put(entry, raw)
+            version = response["VersionId"]
+            require(version is not None and self.get(entry, version=version) == raw)
+        except Exception:
+            raise HTTPException(409, "private_object_outcome_unknown") from None
+        receipt = dict(bucket=self.bucket, key=key, version=version, format=fmt)
+        self._copies[key] = receipt.copy()
+        return receipt
+
+    def remove_copy(self, root, entry, fmt, receipt):
+        """One attempt for the verified remote version only. Never delete a local export."""
+        key = self.key(entry)
+        require(
+            type(receipt) is dict
+            and self._copies.get(key) == receipt
+            and receipt["bucket"] == self.bucket
+            and receipt["format"] == fmt,
+            "private_copy_not_verified",
+        )
+        version = receipt["version"]
+        require(
+            read(root, entry, fmt) == self.get(entry, version=version), "private_object_changed"
+        )
+        self.key(entry)
+        with self._guard:
+            require(self._copies.get(key) == receipt, "private_copy_not_verified")
+            self._copies[key] = None
+        try:
+            result = self.client.delete_object(Bucket=self.bucket, Key=key, VersionId=version)
+            require(result.get("VersionId") == version and not result.get("DeleteMarker"))
+            self.key(entry)
+        except Exception:
+            raise HTTPException(409, "private_object_outcome_unknown") from None
 
 
 def manifest(data, uid):

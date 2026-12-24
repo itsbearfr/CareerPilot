@@ -3639,23 +3639,26 @@
       "student_outcome": "S3-compatible storage",
       "current": "partial",
       "implementation": "partial",
-      "verified_modes": [],
+      "verified_modes": [
+        "synthetic"
+      ],
       "live_enabled": false,
       "disposition": "local_implementation",
       "priority": "P0",
       "package": "studio",
       "owner": "Studio and approved documents",
       "callers": [
-        "injected reader"
+        "trusted Studio storage client",
+        "backend/tests/test_completion_objects.py"
       ],
-      "source": "backend/app/workbench/artifacts.py",
-      "symbol": "repository_proposal",
+      "source": "backend/app/workbench/exports.py",
+      "symbol": "PrivateObjects",
       "baseline_test_context": "backend/tests/test_workbench.py",
-      "evidence": "scripts/studio_handoff.py",
-      "reachable": "Partial local path · S3-compatible storage",
-      "gap": "Verify scoped private object storage with corrupt, deleted and revoked objects",
+      "evidence": "backend/tests/test_completion_objects.py",
+      "reachable": "Version-specific transfer and verified cleanup with an injected private recording client. Local documents stay authoritative.",
+      "gap": "No live versioned store or persistent transfer receipts. Restricted to adapter tests.",
       "acceptance": "Verify scoped private object storage with corrupt, deleted and revoked objects",
-      "next_test": "Verify scoped private object storage with corrupt, deleted and revoked objects",
+      "next_test": "Test a private disposable versioned bucket with one synthetic artifact, read-back hash, revoked scope, remote version deletion and confirmed cleanup.",
       "blocked_by": [
         "isolated object store"
       ],
@@ -4277,9 +4280,11 @@
       "original_status": "missing",
       "original_audit": "MISSING",
       "student_outcome": "Authenticated n8n V2 rule trigger",
-      "current": "missing",
+      "current": "partial",
       "implementation": "partial",
-      "verified_modes": [],
+      "verified_modes": [
+        "offline"
+      ],
       "live_enabled": false,
       "disposition": "local_implementation",
       "priority": "P0",
@@ -4301,7 +4306,14 @@
         "isolated n8n"
       ],
       "release_impact": "Constrained templates and manual occurrences only",
-      "last_verified_revision": null
+      "last_verified_revision": "272da3777e358cd2bb0b7743938844b4d8fdd1ab",
+      "proof": {
+        "result": "passed",
+        "mode": "offline",
+        "report": "docs/v2/COMPLETION_STATUS.md",
+        "test": "scripts/verify_occurrences.py",
+        "assertion": "assert replay == {**first, \"replay\": True}"
+      }
     },
     "CP131": {
       "name": "Existing n8n exports",
