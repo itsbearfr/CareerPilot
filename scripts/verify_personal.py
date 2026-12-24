@@ -214,6 +214,8 @@ def check_trial(page):
         return page.get_by_role("button", name=name, exact=True)
 
     expect(button("Evaluate labels")).to_be_disabled()
+    expect(page.get_by_text("No verified local reranker.", exact=False)).to_be_visible()
+    expect(page.get_by_role("spinbutton", name="Local reranker")).to_be_disabled()
     page.get_by_label("Preferred terms", exact=True).fill("Backend")
     page.get_by_role("combobox", name="Other unknowns").select_option("include")
     page.get_by_role("combobox", name="unknown pay").select_option("include")

@@ -2353,7 +2353,7 @@
       "original_audit": "MISSING",
       "student_outcome": "Cross-encoder reranker",
       "current": "missing",
-      "implementation": "absent",
+      "implementation": "partial",
       "verified_modes": [],
       "live_enabled": false,
       "disposition": "local_implementation",
@@ -2364,14 +2364,14 @@
         "POST ranking",
         "frontend/src/features/workbench/Ranking.vue"
       ],
-      "source": "backend/app/workbench/ranking.py",
-      "symbol": "rank",
+      "source": "backend/app/intelligence/cross_encoder.py",
+      "symbol": "predict",
       "baseline_test_context": "backend/tests/test_workbench.py",
-      "evidence": "Boundary only. scripts/evaluate_ranking.py",
-      "reachable": "No complete R12 path · Cross-encoder reranker",
-      "gap": "Rerank a bounded eligible pool with verified cross-encoder assets",
+      "evidence": "backend/tests/test_completion_rerank.py and scripts/verify_personal.py",
+      "reachable": "Server-approved pair inference in R5 ranking before pagination. Unavailable in the absence of approved asset pins.",
+      "gap": "The scoring runtime has been exercised with a recorded session and real tokenizer only. No independently reviewed weights for real inference.",
       "acceptance": "Rerank a bounded eligible pool with verified cross-encoder assets",
-      "next_test": "Rerank a bounded eligible pool with verified cross-encoder assets",
+      "next_test": "Approve an exact model revision, tokenizer, ONNX digest and licence, then compare on frozen eligible cases without changing the default.",
       "blocked_by": [
         "approved reranker weights"
       ],
@@ -3503,31 +3503,37 @@
       "original_status": "missing",
       "original_audit": "MISSING",
       "student_outcome": "OCR for image-only documents",
-      "current": "missing",
-      "implementation": "absent",
-      "verified_modes": [],
+      "current": "offline_verified",
+      "implementation": "local",
+      "verified_modes": [
+        "offline"
+      ],
       "live_enabled": false,
-      "disposition": "local_implementation",
+      "disposition": "local_verification",
       "priority": "P2",
       "package": "studio",
       "owner": "Studio and approved documents",
       "callers": [
-        "/api/v2/resumes",
-        "frontend/src/features/profile/ResumeReview.vue"
+        "frontend/src/features/workbench/Library.vue"
       ],
-      "source": "backend/app/assistant/documents.py",
-      "symbol": "extract_bounded",
+      "source": "backend/app/workbench/scan.py",
+      "symbol": "recognize",
       "baseline_test_context": "backend/tests/test_assistant_workspace.py",
-      "evidence": "Boundary only. scripts/studio_handoff.py",
-      "reachable": "No complete R12 path · OCR for image-only documents",
-      "gap": "Recognize a bounded image-only document using an approved local OCR engine",
+      "evidence": "scripts/verify_personal.py",
+      "reachable": "One JPEG scan in a PDF processed with installed Windows English OCR. Manual corrections and confirmation are required.",
+      "gap": "Verified in local mode only. Provider and operational use remain separate.",
       "acceptance": "Recognize a bounded image-only document using an approved local OCR engine",
-      "next_test": "Recognize a bounded image-only document using an approved local OCR engine",
-      "blocked_by": [
-        "OCR engine and language assets"
-      ],
+      "next_test": "Repeat the optional OCR run after Windows changes. Multi-page, mixed and non-English scans require manual input.",
+      "blocked_by": [],
       "release_impact": "Synthetic documents and local storage only",
-      "last_verified_revision": null
+      "last_verified_revision": "93c58d482c862d1591e7e11c3c2b065e60eac16b",
+      "proof": {
+        "result": "passed",
+        "mode": "offline",
+        "report": "docs/v2/COMPLETION_STATUS.md",
+        "test": "scripts/verify_personal.py",
+        "assertion": "record[\"ocr\"] == \"windows-en-US\""
+      }
     },
     "CP106": {
       "name": "Hash, base selection and historical version safety",

@@ -110,6 +110,9 @@ def main():
     parser.add_argument(
         "--ocr", action="store_true", help="Offer English OCR for single scanned PDF pages"
     )
+    parser.add_argument(
+        "--reranker-manifest-sha256", help="Separately reviewed local model manifest digest"
+    )
     args = parser.parse_args()
     if args.ocr and not args.run:
         parser.error("--ocr requires --run")
@@ -122,6 +125,14 @@ def main():
     from playwright.sync_api import TimeoutError as BrowserTimeout
 
     root = private / "personal-v1"
+    if args.reranker_manifest_sha256 is not None:
+        from app.intelligence import cross_encoder
+
+        if not args.run:
+            parser.error("The reranker option requires --run")
+        os.environ[cross_encoder.FLAG] = args.reranker_manifest_sha256
+        if cross_encoder.approved() is None:
+            parser.error("No matching approved local reranker. Omit the option for normal search.")
     with database(args.port, args.passfile) as engine:
         if args.prepare:
             personal.prepare(engine, root)

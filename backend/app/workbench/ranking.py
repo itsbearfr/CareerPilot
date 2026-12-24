@@ -14,6 +14,7 @@ from fastapi import HTTPException
 from pydantic import Field, field_validator, model_validator
 
 from app.campaigns.prospects import normalized_company
+from app.intelligence.cross_encoder import approved
 from app.opportunities.identity import identify, legacy_key
 from app.opportunities.search import (
     fresh,
@@ -267,7 +268,11 @@ def rank(
         items.sort(key=lambda i: (-i["priority"], i["canonicalId"], i["key"]))
         if name == "matches" and spec.rerank_k:
             texts = {i.legacy_key: doc for _, doc, d, i in candidates if d.bucket == "matches"}
-            rerank(items, q, texts, spec.rerank_k, encoder, details if details is not None else {})
+            scorer = encoder if encoder is not None else approved()
+            report = details if details is not None else {}
+            rerank(items, q, texts, spec.rerank_k, scorer, report)
+            if report.get("reranked") and getattr(scorer, "revision", None):
+                report["rerankRevision"] = scorer.revision
         buckets[name] = items[offset : offset + spec.limit]
     return buckets
 
@@ -334,6 +339,7 @@ def install(router, app):
         data = history(app).get("workbench", {})
         return dict(
             methods=available(),
+            reranker=approved() is not None,
             saved=data.get("queries", {}),
             recent=data.get("recent", []),
             feedback={e["key"]: e["answer"] for e in data.get("feedback", [])},

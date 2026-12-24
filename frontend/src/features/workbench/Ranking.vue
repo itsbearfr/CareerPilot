@@ -24,6 +24,7 @@ type Item = {
   weights: Record<string, number | null>
   scoreVersion: string
   assessment: {
+    rerankScore?: number
     version: string
     eligibility: string
     applicationReadiness: string
@@ -47,6 +48,8 @@ type Results = {
     method: string
     fallback?: string
     rerankFallback?: string
+    reranked?: number
+    rerankRevision?: string
   }
   profileVersion: number | null
   spec: Spec
@@ -84,6 +87,7 @@ const { data, isError, refetch } = useQuery({
   queryFn: ({ signal }) =>
     api<{
       methods: string[]
+      reranker: boolean
       saved: Record<string, Spec>
       recent: Spec[]
       feedback: Record<string, string>
@@ -381,11 +385,29 @@ function compare(item: Item) {
                 <option v-for="v in opts" :key="v" :value="v">{{ v || 'Any' }}</option>
               </select></label
             >
+            <label
+              >Local reranker · top matches (0–20)
+              <input
+                type="number"
+                min="0"
+                max="20"
+                :disabled="!data?.reranker"
+                :value="values.rerank_k || '0'"
+                @input="values.rerank_k = ($event.target as HTMLInputElement).value"
+              />
+            </label>
             <label>Save as<input v-model="name" maxlength="60" placeholder="Optional name" /></label>
           </div>
           <p>
             Including unknowns keeps uncertain values visible. No currency or pay-period conversions are
             made.
+          </p>
+          <p v-if="data && !data.reranker" class="hint">
+            No verified local reranker. Search keeps its usual ordering.
+          </p>
+          <p v-else-if="data?.reranker" class="hint">
+            Optional reranking compares eligible matches with your search terms on this computer. Zero
+            keeps the usual ordering.
           </p>
           <button type="submit" class="primary">Check matches</button>
           <button type="button" @click="restore({})">Reset criteria</button>
@@ -399,6 +421,10 @@ function compare(item: Item) {
           <button :disabled="busy || !more" @click="find(page + 1)">Next group page</button>
           <button :disabled="busy" @click="simulate">Preview inactive rule</button>
         </div>
+        <p v-if="current.reranked" class="hint">
+          Local model reordered the top {{ current.reranked }} eligible matches. Model revision
+          {{ current.rerankRevision?.slice(0, 10) }}. Priority is unchanged.
+        </p>
         <p v-if="current.rerankFallback" class="hint">
           Reranking unavailable · {{ readable(current.rerankFallback) }}
         </p>
@@ -471,6 +497,9 @@ function compare(item: Item) {
               {{ job.days === null ? 'Deadline unknown' : job.days + ' days to deadline' }}
             </p>
             <p class="hint">
+              <span v-if="job.assessment.rerankScore != null"
+                >Local ordering score {{ job.assessment.rerankScore.toFixed(3) }} ·
+              </span>
               {{ job.scoreVersion }} · {{ job.assessment.version }} ·
               <span v-for="(v, k) in job.weights" :key="k">{{ k }} {{ v ?? 'unknown' }} · </span>
             </p>
