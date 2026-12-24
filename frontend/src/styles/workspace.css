@@ -28,6 +28,20 @@
   min-width: 0;
   overflow-wrap: anywhere;
 }
+.record-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+}
+.record-actions > :is(a, button) {
+  min-height: 44px;
+  max-width: 100%;
+}
+.record-group .record-actions > a {
+  display: inline-flex;
+  align-items: center;
+}
 .record-group a,
 .panel-body a,
 .empty a {

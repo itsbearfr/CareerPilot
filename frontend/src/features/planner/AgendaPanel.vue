@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, nextTick, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import type { AgendaEntry, LocalSnapshot } from '@/types/local'
 import { api, message } from '@/api/local'
@@ -60,6 +60,15 @@ const days = computed(() => {
   }
   return rows
 })
+const calendarTabs = ref<HTMLElement>()
+async function showInbox() {
+  kind.value = ''
+  select('Inbox')
+  await nextTick()
+  const selectedTab = calendarTabs.value?.querySelector<HTMLElement>('button[aria-pressed="true"]')
+  selectedTab?.focus()
+  selectedTab?.scrollIntoView({ block: 'center', behavior: 'instant' })
+}
 function select(tab: string) {
   mode.value = tab
   selected.value = ''
@@ -129,7 +138,7 @@ function snooze(e: AgendaEntry) {
       <span>{{ local.timezone }} · Local only</span>
     </div>
     <p>Mailbox coverage · {{ local.agenda.coverage }}. No RSVP, booking or application changes.</p>
-    <div class="cluster">
+    <div class="cluster" ref="calendarTabs">
       <button
         v-for="tab in ['Agenda', 'Month', 'Inbox', 'History']"
         :key="tab"
@@ -259,7 +268,11 @@ function snooze(e: AgendaEntry) {
       </form>
     </article>
     <button v-if="matching.length > limit" @click="limit += 25">Show more records</button>
-    <LocalRecords :local="local" view="actions" />
+    <LocalRecords :local="local" view="actions">
+      <template #calendar-action>
+        <button type="button" @click="showInbox">Review local actions</button>
+      </template>
+    </LocalRecords>
   </section>
 </template>
 <style scoped>
@@ -271,7 +284,7 @@ function snooze(e: AgendaEntry) {
   outline: 2px solid var(--accent);
 }
 .diary button {
-  min-height: 42px;
+  min-height: 44px;
 }
 .diary .cluster {
   flex-wrap: wrap;

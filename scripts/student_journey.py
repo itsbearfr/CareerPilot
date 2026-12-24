@@ -114,6 +114,27 @@ def display(page, folder, width):
     assert b"DTSTART:20270111T200000Z" in dl.value.path().read_bytes()
     dl.value.delete()
     check(page, ".diary", folder, "agenda-" + str(width))
+    actions = area.locator(".record-group")
+    # Calendar already owns this destination. Returning to Inbox must move focus
+    # and expose all outstanding actions even after filtering another view.
+    buttons = actions.locator("a, button").evaluate_all(
+        "links => links.map(el=>{const {x,y,width,height}=el.getBoundingClientRect();"
+        "return {x,y,width,height}})"
+    )
+    assert buttons and all(item["height"] >= 44 for item in buttons), buttons
+    for first, second in zip(buttons, buttons[1:], strict=False):
+        assert (
+            second["x"] >= first["x"] + first["width"] + 8
+            or second["y"] >= first["y"] + first["height"] + 8
+        ), buttons
+    area.get_by_label("Filter by type").select_option("interview")
+    actions.get_by_role("button", name="Review local actions").press("Enter")
+    inbox = area.get_by_role("button", name="Inbox", exact=True)
+    expect(inbox).to_be_focused()
+    expect(inbox).to_have_attribute("aria-pressed", "true")
+    expect(area.get_by_label("Filter by type")).to_have_value("")
+    expect(area).to_contain_text("Time unresolved")
+    area.get_by_role("button", name="Agenda", exact=True).click()
 
 
 def student(a):

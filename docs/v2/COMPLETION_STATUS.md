@@ -111,3 +111,44 @@ The missing compiler test failed first. The generated body then replayed the sam
 CP109 stays partial. The optional trusted adapter requires an injected private client and authorization, a scope, expiry and `CAREERPILOT_STUDIO_PRIVATE_OBJECTS=1`. No browser route, SDK, bucket or startup connection was added. Local exports stay authoritative. The versioned backup path validates digest and size (1 through 5,000,000 bytes), requests private encrypted non-replacing writes and verifies the exact version before returning a receipt. Only a matching receipt in that session, intact local original, current access and remote read-back permit removal of that exact remote version. Ambiguous results stay held in the adapter. Do not automate or reconnect to repeat an uncertain operation. Reconcile independently against the version inventory. HTTP expiry alone does not delete a remote object.
 
 Ten new failures reproduced missing or unsafe behavior. All 41 targeted checks passed with recording clients, including unexpected scope changes, corrupt content, missing originals and a lost deletion acknowledgement. No real object moved. Durable remote reconciliation, client retry configuration, provider access policy and actual deletion remain unverified. Leave the flag unset. CP130 is partial at 272da37 with no n8n runtime evidence.
+
+## F17 · Calendar actions and retained evidence
+
+[Student and operator guide](LOCAL_STUDENT_GUIDE.md) · [Read timings](READ_PERFORMANCE.md) · [Personal setup](PERSONAL_WORKSPACE.md)
+
+F004 surfaced in desktop and mobile screenshots. Outstanding action links touched and the calendar destination pointed back to the open page. An assertion reproduced a 40.3 px target and caught a 42.3 px scoped override on the first fix. The agenda now separates actions by at least 8 px and provides 44 px targets. Review local actions opens Inbox, clears the filter and moves keyboard focus. The draft route and original workspace fallback are separate. Revert the calendar, record and style changes together to restore the previous links. There is no data change.
+
+### Evidence at af3a737
+
+The full offline run completed in 1,442.86 seconds with 2,400 Python tests passed, 18 frontend tests passed and 15 Playwright scenarios passed. All 2,302 previous Python IDs and markers matched. The 98 additions are in 14 completion test files. No Python failures, errors or skips. Eight historical format findings and the Starlette warning persisted. The first full run had a matching failure. The later run passed it after F003. No provider attempts were observed. Targeted reruns are overlapping controls.
+
+The additional local verifications below depend on the recorded tests, fixtures and scope described here.
+
+- CP021 and CP027 preserved the original grant and approved document hashes after a staged import interruption, recovery, preference and evidence edits. Disabling V2 exposed the untouched legacy product and hid the V2 API. Re-enabling exposed version four. A separate approved application test retained the complete snapshot and original file after a new base and Studio rollback.
+- CP052 kept a saved vacancy through an empty response, explicit closure and reopening with one alert. Failures preserved last success. This establishes recorded board behavior only.
+- CP099 produced two accepted synthetic follow-ups and no third on each policy. Injecting a reply before dispatch on each calendar left one original, one event, one notice and zero follow-ups through day ten. No delivery is inferred.
+- CP129 exercised the two-width chat to editor round trip, changed days, time and cap, saved inactive and rejected a stale preview. CP136 checked the receiver's revision fence, 15-minute window, weekend exclusion, manual separation and first fold only. Timed delivery remains unverified.
+- CP139 used a recording adapter with serialized mappings. It retained one identity across two times, replay and cancellation. Unresolved time, revoked scope and wrong workspace were rejected. External synchronization remains open.
+- CP169 rejected duplicate keys, missing and orphan IDs, missing and fabricated proof and unauthorized live status. No validator can establish that a real provider executed from a fixture result.
+
+### Ranking and assistant
+
+| Held-out method | NDCG at 10 | Precision at 10 | Recall at 10 |
+| --- | ---: | ---: | ---: |
+| Keyword only | 0.67544 | 0.53333 | 0.83929 |
+| Keyword with ranking | 0.72868 | 0.53333 | 0.83929 |
+| BM25 only | 0.76272 | 0.53333 | 0.83929 |
+| BM25 with ranking | 0.77221 | 0.53333 | 0.83929 |
+
+Across six synthetic queries the ranked BM25 NDCG at 10 differences from ranked keyword were +0.0119 platform, +0.0196 language, +0.2451 language-data, −0.0058 backend, −0.0009 vision and −0.0086 mobile. Three gains and three losses do not justify changing defaults. Fifteen end-to-end checks recorded zero hard promotions and false exclusions. The broad unknowns check includes both eligibility and compensation. In an independent API replay with only unknown compensation included, the original India 2028 fixture moved from 4/7/8 to 9/2/8. Raising the floor to INR 55,000 with review enabled gave 0/4/15. The assistant passed 50/50, LangGraph 1.3.5 and zero real model inferences. No production judgments or live access.
+
+### Register
+
+| R12 group | Local proof now | Still partial | Other unchanged |
+| --- | ---: | ---: | ---: |
+| Offline verified 57 | 57 | 0 | 0 |
+| Partial 83 | 12 | 71 | 0 |
+| Missing 9 | 6 | 3 | 0 |
+| Other 33 | 0 | 0 | 33 |
+
+The 18 newly verified rows span nine package groups. The original nine now have six limited offline proofs (CP048, CP084, CP105, CP152, CP155, CP162) and three partial implementations (CP067, CP130, CP179). The remaining groups are 19 simulated, eight externally unverified, four disabled and two needing configuration. Seventy-five offline verifications leave 107 other statuses. This is an open release, with separate authorization and integration checks still required.

@@ -88,13 +88,17 @@ function time(at: string, day = false) {
         </div>
       </li>
     </ol>
-    <RouterLink v-if="local.actions.some((a) => a.id.startsWith('desk-'))" to="/desk">
-      Review pending drafts
-    </RouterLink>
-    <RouterLink v-if="local.agenda" to="/calendar">Review local actions</RouterLink>
-    <a v-else-if="local.actions.some((a) => !a.id.startsWith('desk-'))" href="/">
-      Review in original workspace
-    </a>
+    <div class="record-actions">
+      <RouterLink v-if="local.actions.some((a) => a.id.startsWith('desk-'))" to="/desk">
+        Review pending drafts
+      </RouterLink>
+      <slot v-if="local.agenda" name="calendar-action">
+        <RouterLink to="/calendar">Review local actions</RouterLink>
+      </slot>
+      <a v-else-if="local.actions.some((a) => !a.id.startsWith('desk-'))" href="/">
+        Review in original workspace
+      </a>
+    </div>
   </section>
   <section v-if="view === 'applications'" class="record-group">
     <div class="day-heading">

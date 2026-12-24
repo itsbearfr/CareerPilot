@@ -963,29 +963,37 @@
       "original_status": "partial",
       "original_audit": "IMPLEMENTED_PARTIALLY_VERIFIED",
       "student_outcome": "Existing campaign snapshots",
-      "current": "partial",
-      "implementation": "partial",
-      "verified_modes": [],
+      "current": "offline_verified",
+      "implementation": "local",
+      "verified_modes": [
+        "offline"
+      ],
       "live_enabled": false,
       "disposition": "local_verification",
       "priority": "P0",
       "package": "onboarding",
       "owner": "Profile and workspace repositories",
       "callers": [
-        "/api/v2/profile/review",
-        "frontend/src/features/profile/FactEditor.vue"
+        "backend/app/profiles/migration.py"
       ],
       "source": "backend/app/profiles/store.py",
       "symbol": "Profiles",
       "baseline_test_context": "backend/tests/test_candidate_profiles.py",
-      "evidence": "scripts/workspace_smoke.py",
-      "reachable": "Partial local path · Existing campaign snapshots",
-      "gap": "Preserve existing approved attachments when profile revisions change",
+      "evidence": "backend/tests/test_candidate_profiles.py",
+      "reachable": "Synthetic profile and preference edits preserved the original grant and attachment snapshot. R8 independently compared the entire approved application history after changing the base.",
+      "gap": "Verified in local mode only. Provider and operational use remain separate.",
       "acceptance": "Preserve existing approved attachments when profile revisions change",
-      "next_test": "Preserve existing approved attachments when profile revisions change",
+      "next_test": "Repeat the grant and attachment comparison on every new migration fixture.",
       "blocked_by": [],
       "release_impact": "Disposable per-workspace storage only",
-      "last_verified_revision": null
+      "last_verified_revision": "af3a73724430dcb2fdd2a071ea7043bf94a6c0a0",
+      "proof": {
+        "result": "passed",
+        "mode": "offline",
+        "report": "docs/v2/COMPLETION_STATUS.md",
+        "test": "backend/tests/test_candidate_profiles.py",
+        "assertion": "assert product[\"profile\"] == LEGACY and product[\"packages\"] == [GRANT]"
+      }
     },
     "CP022": {
       "name": "Custom tracks",
@@ -1098,11 +1106,11 @@
       "source": "backend/app/profiles/migration.py",
       "symbol": "Backfill",
       "baseline_test_context": "backend/tests/test_candidate_profiles.py",
-      "evidence": "scripts/workspace_smoke.py",
-      "reachable": "Partial local path · Relational ownership",
+      "evidence": "backend/tests/test_candidate_profiles.py",
+      "reachable": "Interrupted profile import recovered with one version and preserved ownership and legacy data.",
       "gap": "Recover interrupted ownership backfill without changing legacy readers",
       "acceptance": "Recover interrupted ownership backfill without changing legacy readers",
-      "next_test": "Recover interrupted ownership backfill without changing legacy readers",
+      "next_test": "Repeat the procedure for remaining shared planning records. Verify unknown fields, writer ownership and approved artifacts.",
       "blocked_by": [],
       "release_impact": "Disposable per-workspace storage only",
       "last_verified_revision": null
@@ -1143,29 +1151,37 @@
       "original_status": "partial",
       "original_audit": "IMPLEMENTED_PARTIALLY_VERIFIED",
       "student_outcome": "Re-enable after migration",
-      "current": "partial",
-      "implementation": "partial",
-      "verified_modes": [],
+      "current": "offline_verified",
+      "implementation": "local",
+      "verified_modes": [
+        "offline"
+      ],
       "live_enabled": false,
       "disposition": "local_verification",
       "priority": "P0",
       "package": "onboarding",
       "owner": "Profile and workspace repositories",
       "callers": [
-        "/api/v2/migration",
-        "frontend/src/features/profile/ProfileHistory.vue"
+        "scripts/offline_quality.py"
       ],
       "source": "backend/app/profiles/migration.py",
       "symbol": "Backfill",
       "baseline_test_context": "backend/tests/test_candidate_profiles.py",
-      "evidence": "scripts/workspace_smoke.py",
-      "reachable": "Partial local path · Re-enable after migration",
-      "gap": "Edit after upgrade then compare through the original client after rollback",
+      "evidence": "backend/tests/test_candidate_profiles.py",
+      "reachable": "Interrupted backfill resumed once, followed by edit to v4, original client rollback, unchanged package and re-enabled v4.",
+      "gap": "Verified in local mode only. Provider and operational use remain separate.",
       "acceptance": "Edit after upgrade then compare through the original client after rollback",
-      "next_test": "Edit after upgrade then compare through the original client after rollback",
+      "next_test": "Repeat through the original client on the next upgrade path. Permanent operator data remains outside this check.",
       "blocked_by": [],
       "release_impact": "Disposable per-workspace storage only",
-      "last_verified_revision": null
+      "last_verified_revision": "af3a73724430dcb2fdd2a071ea7043bf94a6c0a0",
+      "proof": {
+        "result": "passed",
+        "mode": "offline",
+        "report": "docs/v2/COMPLETION_STATUS.md",
+        "test": "backend/tests/test_candidate_profiles.py",
+        "assertion": "assert fresh.get(\"/api/v2/profile\").json()[\"version\"] == 4"
+      }
     },
     "CP028": {
       "name": "Opt-in Vue shell and legacy access",
@@ -1393,14 +1409,14 @@
         "GET root",
         "frontend/src/features/overview/OverviewPage.vue"
       ],
-      "source": "backend/app/dashboard/aurora_data.py",
-      "symbol": "activity",
+      "source": "scripts/verify_connected_journey.py",
+      "symbol": "run",
       "baseline_test_context": "backend/tests/test_aurora_phase3.py",
-      "evidence": "scripts/student_journey.py",
-      "reachable": "Partial local path · Regression journey breadth",
+      "evidence": "scripts/verify_connected_journey.py and scripts/student_identity.py",
+      "reachable": "Blank account, two widths, another isolated owner, restart and restore exercised via combined API and browser checks.",
       "gap": "Rehearse blank to returning student with two independent contexts",
       "acceptance": "Rehearse blank to returning student with two independent contexts",
-      "next_test": "Rehearse blank to returning student with two independent contexts",
+      "next_test": "Repeat all destinations by keyboard and with an independent screen reader across both themes.",
       "blocked_by": [],
       "release_impact": "Sampled routes, widths and keyboard controls",
       "last_verified_revision": null
@@ -1896,29 +1912,37 @@
       "original_status": "partial",
       "original_audit": "PARTIALLY_IMPLEMENTED",
       "student_outcome": "Vacancy state and notifications",
-      "current": "partial",
-      "implementation": "partial",
-      "verified_modes": [],
+      "current": "offline_verified",
+      "implementation": "local",
+      "verified_modes": [
+        "offline"
+      ],
       "live_enabled": false,
-      "disposition": "local_connection",
+      "disposition": "local_verification",
       "priority": "P0",
       "package": "discovery",
       "owner": "Discovery and source registry",
       "callers": [
-        "POST sources",
-        "frontend/src/features/workbench/Sources.vue"
+        "backend/app/workbench/boards.py"
       ],
-      "source": "backend/app/workbench/discovery.py",
-      "symbol": "ingest",
+      "source": "backend/app/workbench/board_data.py",
+      "symbol": "observe",
       "baseline_test_context": "backend/tests/test_workbench.py",
-      "evidence": "scripts/board_smoke.py",
-      "reachable": "Partial local path · Vacancy state and notifications",
-      "gap": "Close and reopen a vacancy without treating a partial sample as absence",
+      "evidence": "backend/tests/test_r4a_boards.py",
+      "reachable": "Recorded omission retained the vacancy. Explicit closure hid it and reopening preserved the bookmark and single alert.",
+      "gap": "Verified in local mode only. Provider and operational use remain separate.",
       "acceptance": "Close and reopen a vacancy without treating a partial sample as absence",
-      "next_test": "Close and reopen a vacancy without treating a partial sample as absence",
+      "next_test": "Replay closure, archive, reopen and failed fetch against each additional recorded source.",
       "blocked_by": [],
       "release_impact": "Recorded sources only, standing discovery disabled",
-      "last_verified_revision": null
+      "last_verified_revision": "af3a73724430dcb2fdd2a071ea7043bf94a6c0a0",
+      "proof": {
+        "result": "passed",
+        "mode": "offline",
+        "report": "docs/v2/COMPLETION_STATUS.md",
+        "test": "backend/tests/test_r4a_boards.py",
+        "assertion": "assert wire.run([lever()])[\"reopened\"] == 1"
+      }
     },
     "CP053": {
       "name": "Fuzzy duplicates",
@@ -1966,14 +1990,14 @@
         "POST sources",
         "frontend/src/features/workbench/Sources.vue"
       ],
-      "source": "backend/app/workbench/discovery.py",
-      "symbol": "ingest",
+      "source": "backend/app/workbench/board_data.py",
+      "symbol": "project",
       "baseline_test_context": "backend/tests/test_workbench.py",
-      "evidence": "scripts/board_smoke.py",
-      "reachable": "Partial local path · Common projection and cache invalidation",
+      "evidence": "backend/tests/test_r4a_boards.py",
+      "reachable": "Recorded board edits preserve saved identity and replace the changed date. Explicit closure overrides a stale listing.",
       "gap": "Invalidate a changed source across search and saved records",
       "acceptance": "Invalidate a changed source across search and saved records",
-      "next_test": "Invalidate a changed source across search and saved records",
+      "next_test": "Propagate a changed listing to open search, saved and conversation views across tabs, denied reads and an interrupted refresh.",
       "blocked_by": [],
       "release_impact": "Recorded sources only, standing discovery disabled",
       "last_verified_revision": null
@@ -2467,13 +2491,13 @@
         "frontend/src/features/workbench/Ranking.vue"
       ],
       "source": "backend/app/workbench/ranking.py",
-      "symbol": "rank",
+      "symbol": "Feedback",
       "baseline_test_context": "backend/tests/test_workbench.py",
-      "evidence": "scripts/evaluate_ranking.py",
-      "reachable": "Partial local path · Feedback and comparison",
+      "evidence": "scripts/matching_smoke.py",
+      "reachable": "Two connected views compared two candidates, undid relevance feedback and restored a saved search after reload.",
       "gap": "Undo feedback and compare stable candidates after reordering",
       "acceptance": "Undo feedback and compare stable candidates after reordering",
-      "next_test": "Undo feedback and compare stable candidates after reordering",
+      "next_test": "Compare the same selection through a changed catalogue order, editing feedback and account switch.",
       "blocked_by": [],
       "release_impact": "Small synthetic judgments without temporal validation",
       "last_verified_revision": null
@@ -2710,14 +2734,14 @@
         "POST assistant",
         "frontend/src/features/assistant/ConversationPanel.vue"
       ],
-      "source": "backend/app/workbench/planner.py",
-      "symbol": "resolve",
+      "source": "backend/tests/test_r6_tools.py",
+      "symbol": "test_plan_validation_and_trace",
       "baseline_test_context": "backend/tests/test_workbench.py",
-      "evidence": "scripts/evaluate_assistant.py",
-      "reachable": "Partial local path · Redacted tool metadata",
+      "evidence": "backend/tests/test_r6_tools.py",
+      "reachable": "A failed proposal with a private canary fell back without retaining it in local tool metadata.",
       "gap": "Inspect failed tool logs for private text and private references",
       "acceptance": "Inspect failed tool logs for private text and private references",
-      "next_test": "Inspect failed tool logs for private text and private references",
+      "next_test": "Inspect every error classification and streamed cancellation for private text, identifiers and URLs.",
       "blocked_by": [],
       "release_impact": "Synthetic proposals, no hosted inference",
       "last_verified_revision": null
@@ -3333,28 +3357,37 @@
       "original_status": "partial",
       "original_audit": "IMPLEMENTED_PARTIALLY_VERIFIED",
       "student_outcome": "Weekday and authorised all-days follow-ups",
-      "current": "partial",
-      "implementation": "partial",
-      "verified_modes": [],
+      "current": "offline_verified",
+      "implementation": "local",
+      "verified_modes": [
+        "offline"
+      ],
       "live_enabled": false,
       "disposition": "local_verification",
       "priority": "P0",
       "package": "outreach",
       "owner": "Outreach and approval ledger",
       "callers": [
-        "legacy campaign cycle"
+        "scripts/evaluate_outreach.py"
       ],
       "source": "backend/app/campaigns/followups.py",
-      "symbol": "process_due",
+      "symbol": "schedule",
       "baseline_test_context": "backend/tests/test_campaign_followups.py",
-      "evidence": "scripts/evaluate_outreach.py",
-      "reachable": "Partial local path · Weekday and authorised all-days follow-ups",
-      "gap": "Rehearse both day-four and day-nine policy calendars with a prior reply",
+      "evidence": "scripts/outreach_cases.py",
+      "reachable": "Both reviewed calendars produced exactly two recorded follow-ups without a reply. Injection of a reply before dispatch held each at zero follow-ups through day ten.",
+      "gap": "Verified in local mode only. Provider and operational use remain separate.",
       "acceptance": "Rehearse both day-four and day-nine policy calendars with a prior reply",
-      "next_test": "Rehearse both day-four and day-nine policy calendars with a prior reply",
+      "next_test": "Repeat both synthetic calendars with any new dispatch policy. Real mailbox activity remains separately unverified.",
       "blocked_by": [],
       "release_impact": "Recorded effects only, no provider delivery evidence",
-      "last_verified_revision": null
+      "last_verified_revision": "af3a73724430dcb2fdd2a071ea7043bf94a6c0a0",
+      "proof": {
+        "result": "passed",
+        "mode": "offline",
+        "report": "docs/v2/COMPLETION_STATUS.md",
+        "test": "scripts/outreach_cases.py",
+        "assertion": "assert report[\"followups\"] == 2 and report[\"held\"] == 0"
+      }
     },
     "CP100": {
       "name": "Reviewed policy changes in Aurora",
@@ -3561,14 +3594,14 @@
         "/api/v2/resumes",
         "frontend/src/features/profile/ResumeReview.vue"
       ],
-      "source": "backend/app/assistant/documents.py",
-      "symbol": "extract_bounded",
+      "source": "backend/app/workbench/exports.py",
+      "symbol": "read",
       "baseline_test_context": "backend/tests/test_assistant_workspace.py",
-      "evidence": "scripts/studio_handoff.py",
-      "reachable": "Partial local path · Hash, base selection and historical version safety",
+      "evidence": "backend/tests/test_r8_exports.py and scripts/verify_connected_journey.py",
+      "reachable": "Preserved v2 approved PDF after newer CV and base changes. Tested COPY compares all file bytes and database rows.",
       "gap": "Confirm old and new approved attachments after restoring a workspace",
       "acceptance": "Confirm old and new approved attachments after restoring a workspace",
-      "next_test": "Confirm old and new approved attachments after restoring a workspace",
+      "next_test": "Open the old and new versions through the restored application and verify exact immutable bindings after revocation and regrant.",
       "blocked_by": [],
       "release_impact": "Synthetic documents and local storage only",
       "last_verified_revision": null
@@ -3970,7 +4003,7 @@
       "reachable": "Blocked on configuration · Celery and Redis transport",
       "gap": "Exercise independent broker delivery with inline fallback disabled",
       "acceptance": "Exercise independent broker delivery with inline fallback disabled",
-      "next_test": "Check compatible transport dependencies on Linux, then publish to a disposable broker with inline fallback disabled.",
+      "next_test": "Verify a separate non-eager Redis consumer and replay with no inline path. Review Linux lock compatibility and isolation before a container run.",
       "blocked_by": [
         "broker, worker locks and container engine"
       ],
@@ -4251,29 +4284,37 @@
       "original_status": "partial",
       "original_audit": "PARTIALLY_IMPLEMENTED",
       "student_outcome": "Visual rule and conversation builders",
-      "current": "partial",
-      "implementation": "partial",
-      "verified_modes": [],
+      "current": "offline_verified",
+      "implementation": "local",
+      "verified_modes": [
+        "offline"
+      ],
       "live_enabled": false,
-      "disposition": "local_implementation",
+      "disposition": "local_verification",
       "priority": "P1",
       "package": "automations",
       "owner": "Automation compiler and occurrences",
       "callers": [
-        "POST rules",
-        "frontend/src/features/workbench/Rules.vue"
+        "backend/app/workbench/recipe.py"
       ],
-      "source": "backend/app/workbench/rules.py",
-      "symbol": "Rule",
+      "source": "backend/app/workbench/automations.py",
+      "symbol": "update",
       "baseline_test_context": "backend/tests/test_workbench.py",
       "evidence": "scripts/verify_builder.py",
-      "reachable": "Partial local path · Visual rule and conversation builders",
-      "gap": "Round-trip an inactive visual change through conversation editing",
+      "reachable": "Connected editor to chat to editor preserved INR floor and applied the requested days, time and cap. An inactive save survived reload and a stale preview lost save authority.",
+      "gap": "Verified in local mode only. Provider and operational use remain separate.",
       "acceptance": "Round-trip an inactive visual change through conversation editing",
-      "next_test": "Round-trip an inactive visual change through conversation editing",
+      "next_test": "Verify the round trip whenever new editable actions are introduced.",
       "blocked_by": [],
       "release_impact": "Restricted grammar and reviewed steps",
-      "last_verified_revision": null
+      "last_verified_revision": "af3a73724430dcb2fdd2a071ea7043bf94a6c0a0",
+      "proof": {
+        "result": "passed",
+        "mode": "offline",
+        "report": "docs/v2/COMPLETION_STATUS.md",
+        "test": "scripts/verify_builder.py",
+        "assertion": "expect(region).to_contain_text(\"v1 · inactive\")"
+      }
     },
     "CP130": {
       "name": "Authenticated n8n V2 rule trigger",
@@ -4475,29 +4516,37 @@
       "original_status": "partial",
       "original_audit": "IMPLEMENTED_PARTIALLY_VERIFIED",
       "student_outcome": "Delayed trigger and revision safety",
-      "current": "partial",
-      "implementation": "partial",
-      "verified_modes": [],
+      "current": "offline_verified",
+      "implementation": "local",
+      "verified_modes": [
+        "offline"
+      ],
       "live_enabled": false,
       "disposition": "local_verification",
       "priority": "P0",
       "package": "automations",
       "owner": "Automation compiler and occurrences",
       "callers": [
-        "POST rules",
-        "frontend/src/features/workbench/Rules.vue"
+        "scripts/automation_rehearsal.py"
       ],
-      "source": "backend/app/workbench/rules.py",
-      "symbol": "Rule",
+      "source": "backend/app/workbench/occurrences.py",
+      "symbol": "admit",
       "baseline_test_context": "backend/tests/test_workbench.py",
       "evidence": "scripts/verify_occurrences.py",
-      "reachable": "Partial local path · Delayed trigger and revision safety",
-      "gap": "Reject ambiguous, delayed and obsolete trigger times around revision changes",
+      "reachable": "The authenticated fixture rejects late, wrong-revision and wrong-slot events. It separates manual simulation and retains the high water mark after pruning. Fold and gap tested independently.",
+      "gap": "Verified in local mode only. Provider and operational use remain separate.",
       "acceptance": "Reject ambiguous, delayed and obsolete trigger times around revision changes",
-      "next_test": "Reject ambiguous, delayed and obsolete trigger times around revision changes",
+      "next_test": "Replay against a real isolated trigger only under CP130. No scheduler authority.",
       "blocked_by": [],
       "release_impact": "Constrained templates and manual occurrences only",
-      "last_verified_revision": null
+      "last_verified_revision": "af3a73724430dcb2fdd2a071ea7043bf94a6c0a0",
+      "proof": {
+        "result": "passed",
+        "mode": "offline",
+        "report": "docs/v2/COMPLETION_STATUS.md",
+        "test": "scripts/verify_occurrences.py",
+        "assertion": "assert m[\"run\"] != live[\"run\"]"
+      }
     },
     "CP137": {
       "name": "Offset calendar and ICS",
@@ -4578,14 +4627,14 @@
         "POST reminders + GET events.ics",
         "frontend/src/features/workbench/Insights.vue"
       ],
-      "source": "backend/app/workbench/insights.py",
-      "symbol": "event",
+      "source": "backend/app/workbench/calendar_adapter.py",
+      "symbol": "GoogleCalendar",
       "baseline_test_context": "backend/tests/test_workbench.py",
-      "evidence": "Local guards and recorded contract only",
-      "reachable": "No provider proof · External calendar synchronization",
+      "evidence": "backend/tests/test_r11_calendar.py and the F17 recording check",
+      "reachable": "Recorded calendar projection reused one mapping after serialization, moved a slot, rejected wrong scope and unresolved times and cancelled without invitations.",
       "gap": "Sync reschedules and cancellations idempotently to a separate test calendar",
       "acceptance": "Sync reschedules and cancellations idempotently to a separate test calendar",
-      "next_test": "Sync reschedules and cancellations idempotently to a separate test calendar",
+      "next_test": "Prove independent account binding, persisted event mapping, lost acknowledgement hold, revocation and an explicitly permitted private event.",
       "blocked_by": [
         "test calendar"
       ],
@@ -5258,10 +5307,10 @@
       "symbol": "listing + fillPractice",
       "baseline_test_context": "backend/tests/test_workbench.py",
       "evidence": "backend/tests/capture.mjs",
-      "reachable": "Partial local path · Explicit selection and practice field",
+      "reachable": "Isolated Edge package and service worker plus a programmatic renderer test of selection and the permitted practice field.",
       "gap": "Exercise extension selection and permitted field assistance in an isolated profile",
       "acceptance": "Exercise extension selection and permitted field assistance in an isolated profile",
-      "next_test": "Exercise extension selection and permitted field assistance in an isolated profile",
+      "next_test": "Invoke the actual toolbar gesture in a temporary profile on a controlled local page and verify permissions, one capture, a cancelled fill and no submission.",
       "blocked_by": [],
       "release_impact": "Fixture compatibility only",
       "last_verified_revision": null
@@ -5492,29 +5541,37 @@
       "original_status": "partial",
       "original_audit": "PARTIALLY_IMPLEMENTED",
       "student_outcome": "Capability status and hygiene",
-      "current": "partial",
-      "implementation": "partial",
-      "verified_modes": [],
+      "current": "offline_verified",
+      "implementation": "local",
+      "verified_modes": [
+        "offline"
+      ],
       "live_enabled": false,
       "disposition": "local_verification",
       "priority": "P0",
       "package": "release",
       "owner": "Release and recovery",
       "callers": [
-        "local demo",
-        "frontend/src/layouts/AppShell.vue"
+        "scripts/offline_quality.py"
       ],
-      "source": "scripts/workbench_demo.py",
-      "symbol": "main",
+      "source": "scripts/capability_status.py",
+      "symbol": "validate",
       "baseline_test_context": "backend/tests/test_aurora_host.py",
-      "evidence": "scripts/rehearse_student.py and scripts/release_rehearsal.py",
-      "reachable": "Partial local path · Capability status and hygiene",
-      "gap": "Reject inconsistent classifications, missing evidence and duplicate identifiers",
+      "evidence": "backend/tests/test_completion_matrix.py",
+      "reachable": "Original identities, public references and totals checked. Duplicate, missing, orphan, unsupported, fabricated and live promotion controls fail as expected.",
+      "gap": "Verified in local mode only. Provider and operational use remain separate.",
       "acceptance": "Reject inconsistent classifications, missing evidence and duplicate identifiers",
-      "next_test": "Reject inconsistent classifications, missing evidence and duplicate identifiers",
+      "next_test": "Repeat on each release and inspect the referenced test outcome independently. The validator does not authenticate the history of another checkout.",
       "blocked_by": [],
       "release_impact": "Synthetic local demo only",
-      "last_verified_revision": null
+      "last_verified_revision": "af3a73724430dcb2fdd2a071ea7043bf94a6c0a0",
+      "proof": {
+        "result": "passed",
+        "mode": "offline",
+        "report": "docs/v2/COMPLETION_STATUS.md",
+        "test": "backend/tests/test_completion_matrix.py",
+        "assertion": "with pytest.raises(ValueError):"
+      }
     },
     "CP170": {
       "name": "Incremental rollout and rollback",
@@ -5566,10 +5623,10 @@
       "symbol": "main",
       "baseline_test_context": "backend/tests/test_aurora_host.py",
       "evidence": "scripts/rehearse_student.py and scripts/release_rehearsal.py",
-      "reachable": "Partial local path · Local evidence comparison",
+      "reachable": "Alternating R11C, R12D and candidate control comparisons and full retained Python identities.",
       "gap": "Reconcile paired performance, retained coverage and clean release hashes",
       "acceptance": "Reconcile paired performance, retained coverage and clean release hashes",
-      "next_test": "Reconcile paired performance, retained coverage and clean release hashes",
+      "next_test": "Repeat the slower search and rehearsal cases in alternating order with pool, policy and projection timings and review a performance target.",
       "blocked_by": [],
       "release_impact": "Synthetic local demo only",
       "last_verified_revision": null
@@ -5692,10 +5749,10 @@
       "symbol": "discover",
       "baseline_test_context": "backend/tests/test_discovery_expansion_postgres.py",
       "evidence": "scripts/board_smoke.py",
-      "reachable": "Partial local path · Incremental board refresh",
+      "reachable": "Recorded board replay produced one notification after repeat, omission and change. Legacy source callers retain their own scope.",
       "gap": "Refresh incrementally without duplicate notices or closing unknown vacancies",
       "acceptance": "Refresh incrementally without duplicate notices or closing unknown vacancies",
-      "next_test": "Refresh incrementally without duplicate notices or closing unknown vacancies",
+      "next_test": "Compare the same partial then complete page through the original incremental discovery path and the connected board path.",
       "blocked_by": [],
       "release_impact": "Recorded board responses only",
       "last_verified_revision": null
@@ -5959,6 +6016,20 @@
       "evidence": [
         "scripts/verify_stream.py",
         "scripts/matching_smoke.py",
+        "scripts/verify_connected_journey.py"
+      ]
+    },
+    "F004": {
+      "priority": "P1",
+      "ids": [
+        "CP029",
+        "CP031",
+        "CP138"
+      ],
+      "summary": "Outstanding calendar links touched and returning to Calendar left the current view unchanged",
+      "state": "verified_local",
+      "evidence": [
+        "scripts/student_journey.py",
         "scripts/verify_connected_journey.py"
       ]
     }
