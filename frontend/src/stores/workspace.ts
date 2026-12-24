@@ -25,6 +25,7 @@ export const useWorkspace = defineStore('workspace', () => {
   const preparation = ref(false)
   const versions = ref<SnapshotVersion>()
   const writing = ref('')
+  const searchPauses = ref(0)
   const problem = ref('')
   function fail(error: unknown) {
     close()
@@ -88,6 +89,7 @@ export const useWorkspace = defineStore('workspace', () => {
     preparation,
     writing,
     problem,
+    searchPauses,
     fail,
     sync,
     saved,

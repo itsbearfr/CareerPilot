@@ -653,6 +653,7 @@
   "frontend/tests/unit/jobs.test.ts",
   "frontend/tests/unit/outreach.test.ts",
   "frontend/tests/unit/ribbon.test.ts",
+  "frontend/tests/unit/searchWrites.test.ts",
   "frontend/tests/unit/stream.test.ts",
   "frontend/tests/unit/studio.test.ts",
   "frontend/tsconfig.json",

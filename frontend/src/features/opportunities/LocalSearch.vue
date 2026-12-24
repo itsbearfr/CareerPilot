@@ -100,7 +100,7 @@ const { data, isError, error, refetch } = useQuery({
   queryKey: key,
   queryFn: ({ queryKey: [, version, query, work, saved, index, extra], signal }) =>
     searchLocal(version!, query, work, saved, index, signal, extra),
-  enabled: computed(() => Boolean(store.versions)),
+  enabled: computed(() => Boolean(store.versions) && !store.searchPauses),
   retry: false,
   gcTime: 0,
 })

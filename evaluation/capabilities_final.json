@@ -1380,14 +1380,14 @@
         "GET root",
         "frontend/src/features/overview/OverviewPage.vue"
       ],
-      "source": "backend/app/dashboard/aurora_data.py",
-      "symbol": "activity",
+      "source": "frontend/src/features/opportunities/LocalSearch.vue",
+      "symbol": "searchPauses",
       "baseline_test_context": "backend/tests/test_aurora_phase3.py",
-      "evidence": "scripts/student_journey.py",
-      "reachable": "Partial local path · Paging and refresh",
+      "evidence": "scripts/verify_personal.py and frontend/tests/unit/searchWrites.test.ts",
+      "reachable": "Filters remain available during experiment edits. Discover pauses obsolete background searches across workbench writes and resumes on completion or failure.",
       "gap": "Preserve filters and pending edits across paging, cancellation and reload",
       "acceptance": "Preserve filters and pending edits across paging, cancellation and reload",
-      "next_test": "Preserve filters and pending edits across paging, cancellation and reload",
+      "next_test": "Repeat pending edits, cancellation and reload for each paged view, including workspace switches during refresh.",
       "blocked_by": [],
       "release_impact": "Sampled routes, widths and keyboard controls",
       "last_verified_revision": null
@@ -6031,6 +6031,20 @@
       "evidence": [
         "scripts/student_journey.py",
         "scripts/verify_connected_journey.py"
+      ]
+    },
+    "F005": {
+      "priority": "P1",
+      "ids": [
+        "CP034",
+        "CP070",
+        "CP152"
+      ],
+      "summary": "A background search using an obsolete revision could close Discover during successive experiment label writes",
+      "state": "verified_local",
+      "evidence": [
+        "scripts/verify_personal.py",
+        "frontend/tests/unit/searchWrites.test.ts"
       ]
     }
   }

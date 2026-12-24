@@ -225,6 +225,37 @@ def check_trial(page):
     priority = match.inner_text()
     expect(button("Relevant for experiment")).to_have_count(0)
     page.get_by_label("Allow local experiment labels", exact=False).check()
+    # Hold one background read until another label is committed. The real fetch,
+    # workspace cookie, abort signal and version checks all remain in force.
+    page.evaluate(
+        """() => {
+          const original = window.fetch.bind(window)
+          const state = window.searchProbe = {writes:0, held:false, cancelled:false, resumed:false}
+          let release
+          const ready = new Promise(resolve => {release=resolve})
+          window.fetch = async (input, options) => {
+            const path = new URL(input, location.href).pathname
+            if (path === '/api/v2/aurora/ranking/experiment') {
+              const n = ++state.writes
+              const response = await original(input,options)
+              if (n === 2) release()
+              return response
+            }
+            if (path === '/api/v2/aurora/search') {
+              if (state.writes === 1 && !state.held) {
+                state.held = true
+                await ready
+                state.cancelled = options.signal.aborted
+              } else if (state.writes >= 2) {
+                const response = await original(input,options)
+                if (response.ok) state.resumed = true
+                return response
+              }
+            }
+            return original(input,options)
+          }
+        }"""
+    )
     for action, count in [
         ("Relevant for experiment", 1),
         ("Not relevant for experiment", 1),
@@ -235,6 +266,11 @@ def check_trial(page):
             button(action).click()
         assert received.value.ok
         assert received.value.json() == dict(count=count)
+        if action == "Not relevant for experiment":
+            assert page.evaluate("window.searchProbe.cancelled")
+        if action == "Relevant for experiment":
+            page.wait_for_function("() => window.searchProbe.held")
+    page.wait_for_function("() => window.searchProbe.resumed")
     button("Evaluate labels").click()
     expect(page.get_by_text("1 label stored. At least", exact=False)).to_be_visible()
     button("Clear experiment labels").click()
