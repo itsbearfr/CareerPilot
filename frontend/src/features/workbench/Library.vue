@@ -7,6 +7,8 @@ import { api, message, WorkspaceError } from '@/api/local'
 type Page = { text: string; reference: string }
 type Proposal = { kind: string; value: string; span: number }
 type Source = {
+  ocr?: string
+  suffix: string
   source: string
   number: number
   pages: Page[]
@@ -24,6 +26,7 @@ type Fact = {
   project?: { contributions: string }
 }
 type Library = {
+  scanEnabled: boolean
   repository: Selection | null
   profile: { version: number; revision: number; facts: Fact[] } | null
   notes: Record<string, { retired?: string; dates?: string; scope?: string }>
@@ -115,6 +118,24 @@ async function upload(event: Event) {
       notice.value = 'Inspection ready. Your profile is unchanged.'
       await cache.invalidateQueries({ queryKey: ['aurora'] })
     })
+}
+function scanPage() {
+  const key = source.value?.source
+  if (!key || edits.value.length) return
+  return run(async () => {
+    try {
+      const scanned = await api<Source>(path + '/scan', 'POST', { source: key })
+      await load()
+      select(scanned)
+      notice.value = 'Recognized locally. Check every proposal against the original scan.'
+      await cache.invalidateQueries({ queryKey: ['aurora'] })
+    } catch (e) {
+      if (e instanceof WorkspaceError && [404, 422].includes(e.status)) {
+        issue.value =
+          'English recognition unavailable or unsupported scan. Check the page limits or add a fact manually.'
+      } else throw e
+    }
+  })
 }
 function resetSection(entry: ReturnType<typeof blank>) {
   entry.confirmed = false
@@ -263,8 +284,8 @@ const labels = {
 
           <label>Inspect a CV<input type="file" accept=".pdf,.docx" @change="upload" /></label>
           <p>
-            Check the original for missing images, columns or wrapped lines. Inspection uses local text
-            only. No OCR or automatic approval.
+            Check the original for missing images, columns or wrapped lines. Inspection uses local text.
+            Facts need your review.
           </p>
           <div class="cluster">
             <button
@@ -280,9 +301,22 @@ const labels = {
           </div>
         </fieldset>
         <template v-if="source">
-          <p v-if="source.status !== 'readable'" role="alert">
-            Unreadable or scanned. Enter facts manually.
+          <p v-if="source.ocr">
+            English OCR preview. Review each proposal before saving. This scan cannot replace your
+            approved base.
           </p>
+          <template v-else-if="source.status !== 'readable'">
+            <p role="alert">Unreadable or scanned. Enter facts manually.</p>
+            <template v-if="data.scanEnabled && source.suffix === '.pdf'">
+              <p>
+                Optional Windows OCR reads one full-page JPEG inside a PDF, up to 2,400 pixels per side
+                and 4 megapixels. The English text stays in this private source. Review it for errors.
+              </p>
+              <button :disabled="busy || edits.length > 0" @click="scanPage">
+                Recognize this scan locally
+              </button>
+            </template>
+          </template>
           <p v-for="warning in source.warnings" :key="warning" role="alert">
             {{ warning }} · Partial extraction
           </p>

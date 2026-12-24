@@ -40,3 +40,11 @@ To verify the implementation without touching permanent data, run the following 
 ~~~
 
 It creates a synthetic temporary role and database in its own disposable server, proves atomic migration recovery and reopens the application twice with a new session and SQLAlchemy engine. The database server remains running between application launches. It removes its test installation at exit. The test does not initialize the operator's personal directory or contact a provider.
+
+## Recognize a scanned page on Windows
+
+Optional English OCR uses Windows PowerShell 5.1 and the already installed Windows en-US OCR engine. Add `--ocr` to the personal `--run` command to offer it for this session. Under Résumé Studio, inspect a PDF, then choose **Recognize this scan locally**. This step reads one English scan only. It requires one full-page JPEG without text, annotations or overlays, up to 2,400 pixels per side and four million pixels. Unsupported, encrypted or multi-page scans need manual entry. Do not change execution policy or install language packs to enable the button.
+
+Check each proposed fact against the original. The engine can confuse I and l. The original and the resulting private source text stay in the workspace. Use the existing review form to correct individual facts. OCR cannot make a scan the approved base. Relaunch without the flag to stop new recognition. Stored excerpts remain available in the library. There is no provider connection, automatic profile update or schema change.
+
+On a Windows machine meeting those prerequisites, run `& .\.venv\Scripts\python.exe -B .\scripts\verify_personal.py --ocr` to verify the real OCR path with a disposable synthetic PDF. The normal offline suite checks scanner boundaries without requiring a Windows language pack.

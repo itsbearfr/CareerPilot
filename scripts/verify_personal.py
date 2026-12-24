@@ -11,6 +11,81 @@ from student_identity import offline
 from workbench_demo import cluster
 
 
+def check_scan(page, host):
+    from io import BytesIO
+
+    from app.workbench import scan
+    from PIL import Image, ImageDraw, ImageFont
+    from playwright.sync_api import expect
+
+    (product,) = host.products.values()
+    assert not scan.allowed(product)
+    page.reload()
+    image = Image.new("RGB", (960, 300), "white")
+    content = "Student Example\nSkills\nPython, FastAPI, SQL\nData engineering internship"
+    ImageDraw.Draw(image).multiline_text(
+        (24, 18), content, font=ImageFont.truetype("arial.ttf", 44), fill="black", spacing=14
+    )
+    raw = BytesIO()
+    image.save(raw, format="PDF", resolution=120, quality=96)
+    with page.expect_response("**/library/inspect") as captured:
+        page.get_by_label("Inspect a CV").set_input_files(
+            dict(name="scan.pdf", mimeType="application/pdf", buffer=raw.getvalue())
+        )
+    assert captured.value.ok
+    key = captured.value.json()["source"]
+    button = page.get_by_role("button", name="Recognize this scan locally")
+    expect(button).to_have_count(0)
+
+    def call(path, payload=None):
+        return page.evaluate(
+            """async ([path,payload])=>{
+           const scope=document.documentElement.dataset.scope
+           const headers=scope?{'X-Workspace-Scope':scope}:{}
+           const r=await fetch(path,payload?{method:'POST',
+                 headers:{...headers,'Content-Type':'application/json'},
+                 body:JSON.stringify(payload)}:{headers})
+           return {status:r.status,body:r.ok ? await r.json():null}
+        }""",
+            [path, payload],
+        )
+
+    api = API + "/studio/library"
+    assert call(api + "/scan", dict(source=key))["status"] == 404
+    prior = call(api)["body"]
+    product.state.scan_enabled = True
+    try:
+        page.reload()
+        page.get_by_role("button", name="Source 1", exact=False).click()
+        with page.expect_response("**/library/scan", timeout=35000) as response:
+            button.click()
+        assert response.value.ok, response.value.status
+        record = response.value.json()
+        assert record["status"] == "unreadable_or_scanned" and record["ocr"] == "windows-en-US"
+        assert any(p["value"] == "Python" for p in record["proposals"])
+        expect(page.get_by_text("English OCR preview", exact=False)).to_be_visible()
+        inputs = page.locator(".library form").get_by_label("Fact text", exact=True)
+        assert inputs.count() == len(record["proposals"])
+        assert not page.locator(".library form input[type=checkbox]:checked").count()
+        assert call(api + "/scan", dict(source=key))["body"] == record
+        assert (
+            call(
+                api + "/review",
+                dict(expected_version=prior["profile"]["version"], source=key, approveBase=True),
+            )["status"]
+            == 409
+        )
+        after = call(api)["body"]
+        assert prior["profile"] == after["profile"] and prior["base"] == after["base"]
+    finally:
+        product.state.scan_enabled = False
+    assert call(api + "/scan", dict(source=key))["status"] == 404
+    print(
+        "Real Windows English OCR, explicit review and replay, no profile or base changes",
+        flush=True,
+    )
+
+
 def check_advice(page, host):
     import json
 
@@ -290,7 +365,7 @@ def account(bootstrap, folder, port):
     return path
 
 
-def run(private, folder, blocked, extension):
+def run(private, folder, blocked, extension, ocr):
     from app.dashboard import personal
     from playwright.sync_api import expect
     from sqlalchemy import text
@@ -402,6 +477,8 @@ def run(private, folder, blocked, extension):
                         check_trial(page)
                         check_repository(page, host)
                         check_advice(page, host)
+                        if ocr:
+                            check_scan(page, host)
                     page.goto("http://127.0.0.1:8022/v2/#/settings")
                     expect(page.get_by_text("Your records are saved", exact=False)).to_be_visible()
                     expect(
@@ -416,12 +493,13 @@ def main():
 
     parser = argparse.ArgumentParser()
     parser.add_argument("--extension", action="store_true")
+    parser.add_argument("--ocr", action="store_true")
     args = parser.parse_args()
     private = environment()
     blocked = []
     offline(blocked)
     with TemporaryDirectory(dir=private, prefix="personal-check-") as name:
-        run(private, Path(name).resolve(), blocked, args.extension)
+        run(private, Path(name).resolve(), blocked, args.extension, args.ocr)
     assert not Path(name).exists()
     print("Removed test installation, external attempts", len(blocked))
 

@@ -65,7 +65,13 @@ export async function api<T>(
   const stream = onReply && path === '/assistant' && method === 'POST'
   if (stream) headers.Accept = 'application/x-ndjson'
   const limits = AbortSignal.timeout(
-    path === '/boards/refresh' ? 145000 : body instanceof File ? 60000 : 15000,
+    path === '/boards/refresh'
+      ? 145000
+      : path === '/studio/library/scan'
+        ? 35000
+        : body instanceof File
+          ? 60000
+          : 15000,
   )
   const requestSignal = AbortSignal.any([limits, lifetime.signal, ...(signal ? [signal] : [])])
   const response = await fetch(path.startsWith('/api/') ? path : '/api/v2/aurora' + path, {

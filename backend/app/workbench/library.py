@@ -283,7 +283,14 @@ def commit(app, req):
 
 
 def install(router, app):
+    from app.workbench import scan
+
     path = "/studio/library"
+
+    @router.post(path + "/scan")
+    def read_scan(req: scan.Request):
+        enabled()
+        return scan.preview(app, req.source)
 
     @router.get(path)
     def library():
@@ -296,6 +303,7 @@ def install(router, app):
         reader = getattr(app.state, "studio_repository_reader", None)
         return dict(
             profile=view,
+            scanEnabled=scan.allowed(app),
             repository=reader.selection if getattr(reader, "available", lambda: False)() else None,
             base=base,
             notes=local.get("studioNotes", {}),

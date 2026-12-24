@@ -107,7 +107,12 @@ def main():
     parser.add_argument("--port", required=True, type=int)
     parser.add_argument("--passfile", required=True, type=Path)
     parser.add_argument("--extension", action="store_true", help="Optional private listing handoff")
+    parser.add_argument(
+        "--ocr", action="store_true", help="Offer English OCR for single scanned PDF pages"
+    )
     args = parser.parse_args()
+    if args.ocr and not args.run:
+        parser.error("--ocr requires --run")
     if args.extension and not args.run:
         parser.error("--extension requires --run")
     blocked = []
@@ -131,6 +136,9 @@ def main():
             print("Personal binding, five schema heads and frontend present.")
             return
         with personal.open_workspace(engine, root) as (host, token):
+            if args.ocr:
+                (product,) = host.products.values()
+                product.state.scan_enabled = True
             with window(host, token, blocked, headless=False, extension=args.extension) as page:
                 print(
                     "Private local workspace. Close the tab to end the session. No providers.",

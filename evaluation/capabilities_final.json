@@ -5398,29 +5398,37 @@
       "original_status": "partial",
       "original_audit": "PARTIALLY_IMPLEMENTED",
       "student_outcome": "Journey verification",
-      "current": "partial",
-      "implementation": "partial",
-      "verified_modes": [],
+      "current": "offline_verified",
+      "implementation": "local",
+      "verified_modes": [
+        "offline"
+      ],
       "live_enabled": false,
       "disposition": "local_verification",
       "priority": "P1",
       "package": "release",
       "owner": "Release and recovery",
       "callers": [
-        "local demo",
-        "frontend/src/layouts/AppShell.vue"
+        "scripts/offline_quality.py"
       ],
-      "source": "scripts/workbench_demo.py",
-      "symbol": "main",
+      "source": "scripts/verify_connected_journey.py",
+      "symbol": "verify_receipts",
       "baseline_test_context": "backend/tests/test_aurora_host.py",
-      "evidence": "scripts/rehearse_student.py and scripts/release_rehearsal.py",
-      "reachable": "Partial local path · Journey verification",
-      "gap": "Combine discovery, reviewed outreach, suppression and analytics across restart",
+      "evidence": "scripts/verify_connected_journey.py",
+      "reachable": "Combined discovery, review, simulated reply, suppression, reporting and restart in one workspace on desktop and mobile.",
+      "gap": "Verified in local mode only. Provider and operational use remain separate.",
       "acceptance": "Combine discovery, reviewed outreach, suppression and analytics across restart",
-      "next_test": "Combine discovery, reviewed outreach, suppression and analytics across restart",
+      "next_test": "Recheck private workspaces and selected versions after integration changes.",
       "blocked_by": [],
       "release_impact": "Synthetic local demo only",
-      "last_verified_revision": null
+      "last_verified_revision": "e56df0130743b3400a4ce1551c0bda5320d0c622",
+      "proof": {
+        "result": "passed",
+        "mode": "offline",
+        "report": "docs/v2/COMPLETION_STATUS.md",
+        "test": "scripts/verify_connected_journey.py",
+        "assertion": "assert counts[\"submissions\"] == counts[\"followups\"] == 0"
+      }
     },
     "CP168": {
       "name": "Setup, rollback and architecture guide",
