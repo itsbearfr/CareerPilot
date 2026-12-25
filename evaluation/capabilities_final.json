@@ -427,9 +427,11 @@
       "original_status": "partial",
       "original_audit": "PARTIALLY_IMPLEMENTED",
       "student_outcome": "Launch and authority compatibility",
-      "current": "partial",
-      "implementation": "partial",
-      "verified_modes": [],
+      "current": "offline_verified",
+      "implementation": "local",
+      "verified_modes": [
+        "offline"
+      ],
       "live_enabled": false,
       "disposition": "local_verification",
       "priority": "P0",
@@ -443,12 +445,19 @@
       "baseline_test_context": "backend/tests/test_v2_baseline.py",
       "evidence": "scripts/offline_quality.py",
       "reachable": "Partial local path · Launch and authority compatibility",
-      "gap": "Compare operator and member launchers with all integrations disabled",
+      "gap": "Verified offline with disposable operator and student launchers; live integrations remain disabled.",
       "acceptance": "Compare operator and member launchers with all integrations disabled",
       "next_test": "Compare operator and member launchers with all integrations disabled",
       "blocked_by": [],
       "release_impact": "Local machine and available locked packages only",
-      "last_verified_revision": null
+      "last_verified_revision": "7f605e88bcac8682a5b6da7676aade00270ef686",
+      "proof": {
+        "mode": "offline",
+        "result": "passed",
+        "report": "docs/v2/COMPLETION_STATUS.md",
+        "test": "scripts/verify_rollback_commands.py",
+        "assertion": "assert c.get(\"/api/product\").status_code == 403"
+      }
     },
     "CP004": {
       "name": "Golden contracts and migrations",
@@ -632,9 +641,11 @@
       "original_status": "partial",
       "original_audit": "PARTIALLY_IMPLEMENTED",
       "student_outcome": "Common decisions across callers",
-      "current": "partial",
-      "implementation": "partial",
-      "verified_modes": [],
+      "current": "offline_verified",
+      "implementation": "local",
+      "verified_modes": [
+        "offline"
+      ],
       "live_enabled": false,
       "disposition": "investigation_needed",
       "priority": "P1",
@@ -649,12 +660,19 @@
       "baseline_test_context": "backend/tests/test_opportunity_service.py",
       "evidence": "backend/tests/test_r1_correctness.py",
       "reachable": "Partial local path · Common decisions across callers",
-      "gap": "Compare search, dialogue and automation eligibility for one saved spec",
+      "gap": "None in the local offline scope; live provider history remains external.",
       "acceptance": "Compare search, dialogue and automation eligibility for one saved spec",
       "next_test": "Compare search, dialogue and automation eligibility for one saved spec",
       "blocked_by": [],
       "release_impact": "Legacy callers still have separate presentation paths",
-      "last_verified_revision": null
+      "last_verified_revision": "7f605e88bcac8682a5b6da7676aade00270ef686",
+      "proof": {
+        "mode": "offline",
+        "result": "passed",
+        "report": "docs/v2/COMPLETION_STATUS.md",
+        "test": "backend/tests/test_b1_shared_decisions.py",
+        "assertion": "def test_shared_history_across_discover_ranking_assistant_and_rules"
+      }
     },
     "CP011": {
       "name": "Equivalent query consistency",
@@ -722,9 +740,11 @@
       "original_status": "partial",
       "original_audit": "PARTIALLY_IMPLEMENTED",
       "student_outcome": "Common eligibility and route veto",
-      "current": "partial",
-      "implementation": "partial",
-      "verified_modes": [],
+      "current": "offline_verified",
+      "implementation": "local",
+      "verified_modes": [
+        "offline"
+      ],
       "live_enabled": false,
       "disposition": "local_connection",
       "priority": "P1",
@@ -738,12 +758,19 @@
       "baseline_test_context": "backend/tests/test_opportunity_contracts.py",
       "evidence": "backend/tests/test_r1_correctness.py",
       "reachable": "Partial local path · Common eligibility and route veto",
-      "gap": "Veto each incompatible route before selection and before action",
+      "gap": "None in the local offline scope; live portal submission remains parked.",
       "acceptance": "Veto each incompatible route before selection and before action",
       "next_test": "Veto each incompatible route before selection and before action",
       "blocked_by": [],
       "release_impact": "Legacy callers still have separate presentation paths",
-      "last_verified_revision": null
+      "last_verified_revision": "7f605e88bcac8682a5b6da7676aade00270ef686",
+      "proof": {
+        "mode": "offline",
+        "result": "passed",
+        "report": "docs/v2/COMPLETION_STATUS.md",
+        "test": "backend/tests/test_b1_shared_decisions.py",
+        "assertion": "def test_route_veto_blocks_incompatible_routes_uniformly"
+      }
     },
     "CP014": {
       "name": "Blank local onboarding",
@@ -2147,9 +2174,11 @@
       "original_status": "partial",
       "original_audit": "PARTIALLY_IMPLEMENTED",
       "student_outcome": "Shared specification",
-      "current": "partial",
-      "implementation": "partial",
-      "verified_modes": [],
+      "current": "offline_verified",
+      "implementation": "local",
+      "verified_modes": [
+        "offline"
+      ],
       "live_enabled": false,
       "disposition": "local_connection",
       "priority": "P1",
@@ -2164,12 +2193,19 @@
       "baseline_test_context": "backend/tests/test_workbench.py",
       "evidence": "scripts/evaluate_ranking.py",
       "reachable": "Partial local path · Shared specification",
-      "gap": "Apply the same typed constraints to natural language, filters and workflows",
+      "gap": "None in the local offline scope across Discover, /ranking, Assistant and Automation.",
       "acceptance": "Apply the same typed constraints to natural language, filters and workflows",
       "next_test": "Apply the same typed constraints to natural language, filters and workflows",
       "blocked_by": [],
       "release_impact": "Small synthetic judgments without temporal validation",
-      "last_verified_revision": null
+      "last_verified_revision": "7f605e88bcac8682a5b6da7676aade00270ef686",
+      "proof": {
+        "mode": "offline",
+        "result": "passed",
+        "report": "docs/v2/COMPLETION_STATUS.md",
+        "test": "backend/tests/test_b1_shared_decisions.py",
+        "assertion": "assert [x[\"key\"] for x in preview[\"matches\"]] == [legacy_key(clean)]"
+      }
     },
     "CP059": {
       "name": "Pay period and missing treatment",
@@ -4057,9 +4093,11 @@
       "original_status": "partial",
       "original_audit": "PARTIALLY_IMPLEMENTED",
       "student_outcome": "Missing evidence and ATS-related checks",
-      "current": "partial",
-      "implementation": "partial",
-      "verified_modes": [],
+      "current": "offline_verified",
+      "implementation": "local",
+      "verified_modes": [
+        "offline"
+      ],
       "live_enabled": false,
       "disposition": "local_connection",
       "priority": "P2",
@@ -4074,12 +4112,19 @@
       "baseline_test_context": "backend/tests/test_workbench.py",
       "evidence": "scripts/evaluate_studio.py",
       "reachable": "Partial local path · Missing evidence and ATS-related checks",
-      "gap": "Explain missing evidence without adding terms as verified skills",
+      "gap": "None in the local offline scope; missing skills are never added as confirmed.",
       "acceptance": "Explain missing evidence without adding terms as verified skills",
       "next_test": "Explain missing evidence without adding terms as verified skills",
       "blocked_by": [],
       "release_impact": "Reviewed evidence and export cases only",
-      "last_verified_revision": null
+      "last_verified_revision": "7f605e88bcac8682a5b6da7676aade00270ef686",
+      "proof": {
+        "mode": "offline",
+        "result": "passed",
+        "report": "docs/v2/COMPLETION_STATUS.md",
+        "test": "backend/tests/test_b3_b4_completion.py",
+        "assertion": "def test_studio_missing_evidence_excludes_unconfirmed_and_deduplicates"
+      }
     },
     "CP114": {
       "name": "PDF output",
@@ -4450,9 +4495,11 @@
       "original_status": "partial",
       "original_audit": "IMPLEMENTED_PARTIALLY_VERIFIED",
       "student_outcome": "Original transactional commands",
-      "current": "partial",
-      "implementation": "partial",
-      "verified_modes": [],
+      "current": "offline_verified",
+      "implementation": "local",
+      "verified_modes": [
+        "offline"
+      ],
       "live_enabled": false,
       "disposition": "local_connection",
       "priority": "P0",
@@ -4466,12 +4513,19 @@
       "baseline_test_context": "backend/tests/test_application_postgres.py",
       "evidence": "scripts/verify_member_worker.py",
       "reachable": "Partial local path · Original transactional commands",
-      "gap": "Preserve legacy command replay and accounting after V2 edits",
+      "gap": "None in the local offline scope; command replay, accounting and uncertainty preserved.",
       "acceptance": "Preserve legacy command replay and accounting after V2 edits",
       "next_test": "Preserve legacy command replay and accounting after V2 edits",
       "blocked_by": [],
       "release_impact": "Independent Python on one machine, no broker",
-      "last_verified_revision": null
+      "last_verified_revision": "7f605e88bcac8682a5b6da7676aade00270ef686",
+      "proof": {
+        "mode": "offline",
+        "result": "passed",
+        "report": "docs/v2/COMPLETION_STATUS.md",
+        "test": "scripts/verify_rollback_commands.py",
+        "assertion": "assert accounting(source[0]) == before"
+      }
     },
     "CP126": {
       "name": "Constrained review schema",
@@ -4509,9 +4563,11 @@
       "original_status": "partial",
       "original_audit": "PARTIALLY_IMPLEMENTED",
       "student_outcome": "General language compilation",
-      "current": "partial",
-      "implementation": "partial",
-      "verified_modes": [],
+      "current": "offline_verified",
+      "implementation": "local",
+      "verified_modes": [
+        "offline"
+      ],
       "live_enabled": false,
       "disposition": "local_implementation",
       "priority": "P1",
@@ -4526,12 +4582,19 @@
       "baseline_test_context": "backend/tests/test_workbench.py",
       "evidence": "scripts/verify_builder.py",
       "reachable": "Partial local path · General language compilation",
-      "gap": "Clarify contradictory schedule or action instead of broadening intent",
+      "gap": "None in the local offline scope; contradictory schedules, times, modes and limits are rejected.",
       "acceptance": "Clarify contradictory schedule or action instead of broadening intent",
       "next_test": "Clarify contradictory schedule or action instead of broadening intent",
       "blocked_by": [],
       "release_impact": "Restricted grammar and reviewed steps",
-      "last_verified_revision": null
+      "last_verified_revision": "7f605e88bcac8682a5b6da7676aade00270ef686",
+      "proof": {
+        "mode": "offline",
+        "result": "passed",
+        "report": "docs/v2/COMPLETION_STATUS.md",
+        "test": "backend/tests/test_b3_b4_completion.py",
+        "assertion": "def test_compile_request_rejects_contradictions_and_invalid_bounds"
+      }
     },
     "CP128": {
       "name": "Inactive rule review and occurrence replay",
@@ -4701,7 +4764,14 @@
       "next_test": "Produce a verified local result for every company-change and CV template",
       "blocked_by": [],
       "release_impact": "Only recorded input or synthetic outcomes are covered",
-      "last_verified_revision": "f43e87ce01f8eef45fcba695da2fcb2649953b0d"
+      "last_verified_revision": "7f605e88bcac8682a5b6da7676aade00270ef686",
+      "proof": {
+        "mode": "synthetic",
+        "result": "passed",
+        "report": "docs/v2/COMPLETION_STATUS.md",
+        "test": "backend/tests/test_b3_b4_completion.py",
+        "assertion": "def test_rule_templates_report_explicit_empty_and_prerequisite_states"
+      }
     },
     "CP133": {
       "name": "Reply, follow-up, interview and analytics templates",
@@ -4732,7 +4802,14 @@
       "next_test": "Check monitoring, follow-up, interview and reporting template prerequisites",
       "blocked_by": [],
       "release_impact": "Only recorded input or synthetic outcomes are covered",
-      "last_verified_revision": "f43e87ce01f8eef45fcba695da2fcb2649953b0d"
+      "last_verified_revision": "7f605e88bcac8682a5b6da7676aade00270ef686",
+      "proof": {
+        "mode": "synthetic",
+        "result": "passed",
+        "report": "docs/v2/COMPLETION_STATUS.md",
+        "test": "backend/tests/test_b3_b4_completion.py",
+        "assertion": "assert sim[\"content\"] == [\"Monitoring disconnected. Follow-ups held.\"]"
+      }
     },
     "CP134": {
       "name": "Acceptance example parsing",
@@ -4794,7 +4871,14 @@
       "next_test": "Verify company suppression from fresh history without duplicate review creation",
       "blocked_by": [],
       "release_impact": "Only recorded input or synthetic outcomes are covered",
-      "last_verified_revision": "f43e87ce01f8eef45fcba695da2fcb2649953b0d"
+      "last_verified_revision": "7f605e88bcac8682a5b6da7676aade00270ef686",
+      "proof": {
+        "mode": "synthetic",
+        "result": "passed",
+        "report": "docs/v2/COMPLETION_STATUS.md",
+        "test": "backend/tests/test_b1_shared_decisions.py",
+        "assertion": "def test_company_gate_and_rank_match_without_mutating_inputs"
+      }
     },
     "CP136": {
       "name": "Delayed trigger and revision safety",
@@ -5885,9 +5969,11 @@
       "original_status": "partial",
       "original_audit": "IMPLEMENTED_PARTIALLY_VERIFIED",
       "student_outcome": "Incremental rollout and rollback",
-      "current": "partial",
-      "implementation": "partial",
-      "verified_modes": [],
+      "current": "offline_verified",
+      "implementation": "local",
+      "verified_modes": [
+        "offline"
+      ],
       "live_enabled": false,
       "disposition": "local_verification",
       "priority": "P0",
@@ -5902,12 +5988,19 @@
       "baseline_test_context": "backend/tests/test_aurora_host.py",
       "evidence": "scripts/rehearse_student.py and scripts/release_rehearsal.py",
       "reachable": "Partial local path · Incremental rollout and rollback",
-      "gap": "Restore held work without replay and verify scoped rollback",
+      "gap": "None in the local offline scope; held work and rollback verified across COPY restore.",
       "acceptance": "Restore held work without replay and verify scoped rollback",
       "next_test": "Restore held work without replay and verify scoped rollback",
       "blocked_by": [],
       "release_impact": "Synthetic local demo only",
-      "last_verified_revision": null
+      "last_verified_revision": "7f605e88bcac8682a5b6da7676aade00270ef686",
+      "proof": {
+        "mode": "offline",
+        "result": "passed",
+        "report": "docs/v2/COMPLETION_STATUS.md",
+        "test": "scripts/verify_rollback_commands.py",
+        "assertion": "assert c.get(API + \"/health\").json()[\"held\"] >= 1"
+      }
     },
     "CP171": {
       "name": "Local evidence comparison",

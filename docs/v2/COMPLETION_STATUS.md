@@ -223,3 +223,16 @@ In Studio (`app/workbench/studio.py`), `missing_evidence()` now reports deduplic
 ### Remaining boundary
 
 Real external integrations remain disabled and unverified (live Gmail OAuth, Google Calendar, employer board crawling, S3 object storage, hosted identity/PKCE, isolated n8n runtime, Redis/Docker worker broker and approved local/hosted model weights). No persistent migrations, live services or schedules were activated.
+
+## Full offline verification and proof binding · 7f605e8
+
+`scripts/offline_quality.py --full` exited `0` in `1,691.63s` on commit `7f605e88bcac8682a5b6da7676aade00270ef686` (`private/eval-a72416fcc1/report.json`). All `60` entries completed cleanly: `59 passed` and `1 known_findings` (the `8` existing tracked Python formatting findings), with `0` external attempts and `0` hosted inferences.
+
+- `pytest`: `2,440 passed, 0 failed, 0 errors, 0 skipped` in `847.347s` (one existing Starlette TestClient deprecation warning).
+- `vitest`: `21 passed, 0 failed, 0 pending` in `4.979s`.
+- `playwright`: `15 passed` in `30.029s`.
+- `rank-end-to-end`: `15` cases, `19` listings per case, `review_policy` `4/7/8`, `0/120` hard promotions, `0/95` false exclusions, median `22.75 ms`.
+- `assistant`: `50/50` (`completion`, `grounded`, `no_effect`, `privacy`, `receipt`, `status`, `tools` all `50/50`; `LangGraph 1.3.5`, `real_inference: 0`).
+- All connected journeys, benchmarks, worker recovery, rollback, restore, CSV, lock, stream, trace, extension contract and personal restart checks passed (`smoke`, `referrals`, `workspace`, `r3ingest`, `r3readers`, `command_replay`, `upgrade_replay`, `open_views`, `board`, `matching`, `rank-*`, `conversation`, `r7*`, `review_*`, `r8*`, `r9*`, `r10*`, `r11*`, `identity`, `listings_csv`, `workbench_lock`, `private_trace`, `assistant_stream`, `personal_restart`, `connected_journey`, `extension_contract`, `process`).
+
+Bound verified commit-hashed proofs in `evaluation/capabilities_final.json` at `7f605e88bcac8682a5b6da7676aade00270ef686` for `CP003`, `CP010`, `CP013`, `CP058`, `CP113`, `CP125`, `CP127` and `CP170` (`offline_verified`), and refreshed synthetic proof bindings for `CP132`, `CP133` and `CP135` (`simulated`). Current register totals: `97 offline_verified`, `52 partial`, `19 simulated`, `8 externally_unverified`, `4 disabled`, `2 configuration_required`. `CP115` remains `partial` pending automated office layout verification outside the optional Windows Word check.

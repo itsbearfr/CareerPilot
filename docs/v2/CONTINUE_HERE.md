@@ -4,11 +4,11 @@
 
 Work on the careerpilot-v2 branch. Read README.md, ARCHITECTURE.md, docs/SECURITY.md and docs/PRE_V2_CHECKPOINT.md first. Read docs/v2/PROGRESS.md and docs/v2/COMPLETION_STATUS.md for the latest checkpoints and limitations. The authoritative per-capability record is evaluation/capabilities_final.json. It retains all 182 IDs and their evidence history.
 
-The comprehensive completion run started at 2faac78. A1, A2, A3, A4, the rollback and Word verification checkpoint, and the B1/B3/B4 shared-decisions, Studio-gaps and rule-compilation fixes are complete locally. The matrix (`evaluation/capabilities_final.json`) still records the verified baseline counts until each newly implemented capability ID is bound to its commit hash in a follow-up metadata update.
+The comprehensive completion run started at 2faac78. A1, A2, A3, A4, the rollback and Word verification checkpoint, and the B1/B3/B4 shared-decisions, Studio-gaps and rule-compilation fixes (`7f605e88bcac8682a5b6da7676aade00270ef686`) are complete and verified by a full `scripts/offline_quality.py --full` run (`2,440` Python, `21` Vitest, `15` Playwright, `50/50` assistant, `59 passed` / `1 known_findings`, `0` external attempts). The matrix (`evaluation/capabilities_final.json`) records `97 offline_verified`, `52 partial`, `19 simulated`, `8 externally_unverified`, `4 disabled` and `2 configuration_required`.
 
 ## Next work
 
-All remaining unblocked local gaps in B1 (shared search decisions, contact history, route veto), B3 (Studio missing evidence) and B4 (contradictory rule compilation and explicit template prerequisites) are implemented and verified locally. Remaining work is either: (1) binding commit-hashed proof entries in `evaluation/capabilities_final.json` after this commit, (2) running a full `scripts/offline_quality.py --full` suite before any release candidate, or (3) D1–D5 external integrations requiring separate credentials, assets and authorization (real identity provider, Redis/Docker broker, isolated n8n runtime, approved model weights, Gmail/Calendar sandboxes, S3 store and live board grants).
+All unblocked local B1/B3/B4 implementation gaps, full offline verification and proof bindings are complete locally. Remaining items are external integrations and optional/disabled capabilities requiring separate credentials, assets, hardware or authorization (D1–D5: real identity provider/PKCE, Redis/Docker worker broker, isolated n8n runtime, approved local/hosted model weights, Gmail/Calendar sandboxes, S3 object store, live employer board grants and optional automated office layout verification for `CP115`).
 
 ## Verification and checkpoints
 
