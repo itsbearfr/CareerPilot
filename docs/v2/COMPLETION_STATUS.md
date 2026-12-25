@@ -201,3 +201,7 @@ CP003, CP125 and CP170. The operator launch in scripts/verify_upgrade_replay.py 
 CP115. In Word for Windows 16.0.20625.20254 both synthetic DOCX files from scripts/verify_studio_restore.py opened read-only with macros disabled. Each repaginated to a single page with one reviewed link. The document hashes stayed unchanged. Following the instructions in scripts/verify_word_layout.py, run it on the reviewed folder after exporting both Word PDFs. It checked the Microsoft Word producer, page count, text sequence and URI. The result is specific to these two files and this installation. Earlier COM invocation failures were resolved using explicit by-reference arguments. Word is an optional, separately operated check.
 
 The matrix binds the earlier restoration and open-tab evidence to 7928b94. Rollback of this verification package affects checks and documentation only.
+
+## handoff · Document continuation and remaining work
+
+Portable handoff for the next developer or model. See CONTINUE_HERE.md for the next batch, verification commands and boundaries.
