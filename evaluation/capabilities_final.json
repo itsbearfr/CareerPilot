@@ -583,9 +583,11 @@
       "original_status": "partial",
       "original_audit": "PARTIALLY_IMPLEMENTED",
       "student_outcome": "Shared typed services",
-      "current": "partial",
-      "implementation": "partial",
-      "verified_modes": [],
+      "current": "offline_verified",
+      "implementation": "local",
+      "verified_modes": [
+        "offline"
+      ],
       "live_enabled": false,
       "disposition": "investigation_needed",
       "priority": "P1",
@@ -600,21 +602,30 @@
       "baseline_test_context": "backend/tests/test_opportunity_service.py",
       "evidence": "backend/tests/test_r1_correctness.py",
       "reachable": "Partial local path · Shared typed services",
-      "gap": "Use one typed service from dashboard and legacy client",
+      "gap": "None in the local offline scope; live providers remain separate.",
       "acceptance": "Use one typed service from dashboard and legacy client",
       "next_test": "Use one typed service from dashboard and legacy client",
       "blocked_by": [],
       "release_impact": "Legacy callers still have separate presentation paths",
-      "last_verified_revision": null
+      "last_verified_revision": "6bc075a0ea7cf9cfb6c199377e955ff6cd953fa6",
+      "proof": {
+        "mode": "offline",
+        "result": "passed",
+        "report": "docs/v2/COMPLETION_STATUS.md",
+        "test": "backend/tests/test_remaining_local_capabilities.py",
+        "assertion": "def test_cp008_cp009_shared_service_injection_is_isolated"
+      }
     },
     "CP009": {
       "name": "Injected dependencies",
       "original_status": "partial",
       "original_audit": "IMPLEMENTED_PARTIALLY_VERIFIED",
       "student_outcome": "Injected dependencies",
-      "current": "partial",
-      "implementation": "partial",
-      "verified_modes": [],
+      "current": "offline_verified",
+      "implementation": "local",
+      "verified_modes": [
+        "offline"
+      ],
       "live_enabled": false,
       "disposition": "local_connection",
       "priority": "P1",
@@ -629,12 +640,19 @@
       "baseline_test_context": "backend/tests/test_opportunity_service.py",
       "evidence": "backend/tests/test_r1_correctness.py",
       "reachable": "Partial local path · Injected dependencies",
-      "gap": "Replace service inputs without changing production globals",
+      "gap": "None in the local offline scope; live providers remain separate.",
       "acceptance": "Replace service inputs without changing production globals",
       "next_test": "Replace service inputs without changing production globals",
       "blocked_by": [],
       "release_impact": "Legacy callers still have separate presentation paths",
-      "last_verified_revision": null
+      "last_verified_revision": "6bc075a0ea7cf9cfb6c199377e955ff6cd953fa6",
+      "proof": {
+        "mode": "offline",
+        "result": "passed",
+        "report": "docs/v2/COMPLETION_STATUS.md",
+        "test": "backend/tests/test_remaining_local_capabilities.py",
+        "assertion": "def test_cp008_cp009_shared_service_injection_is_isolated"
+      }
     },
     "CP010": {
       "name": "Common decisions across callers",
@@ -1388,9 +1406,11 @@
       "original_status": "partial",
       "original_audit": "PARTIALLY_IMPLEMENTED",
       "student_outcome": "Dashboard prompts and freshness",
-      "current": "partial",
-      "implementation": "partial",
-      "verified_modes": [],
+      "current": "offline_verified",
+      "implementation": "local",
+      "verified_modes": [
+        "offline"
+      ],
       "live_enabled": false,
       "disposition": "local_connection",
       "priority": "P1",
@@ -1405,12 +1425,19 @@
       "baseline_test_context": "backend/tests/test_aurora_phase3.py",
       "evidence": "scripts/student_journey.py",
       "reachable": "Partial local path · Dashboard prompts and freshness",
-      "gap": "Match every count to visible records with a stale or missing source",
+      "gap": "None in the local offline scope; live providers remain separate.",
       "acceptance": "Match every count to visible records with a stale or missing source",
       "next_test": "Match every count to visible records with a stale or missing source",
       "blocked_by": [],
       "release_impact": "Sampled routes, widths and keyboard controls",
-      "last_verified_revision": null
+      "last_verified_revision": "6bc075a0ea7cf9cfb6c199377e955ff6cd953fa6",
+      "proof": {
+        "mode": "offline",
+        "result": "passed",
+        "report": "docs/v2/COMPLETION_STATUS.md",
+        "test": "backend/tests/test_remaining_local_capabilities.py",
+        "assertion": "def test_cp033_dashboard_activity_counts_match_visible_records"
+      }
     },
     "CP034": {
       "name": "Paging and refresh",
@@ -1773,9 +1800,11 @@
       "original_status": "partial",
       "original_audit": "SCAFFOLDING_ONLY",
       "student_outcome": "Startup and campus feeds",
-      "current": "partial",
-      "implementation": "partial",
-      "verified_modes": [],
+      "current": "offline_verified",
+      "implementation": "local",
+      "verified_modes": [
+        "offline"
+      ],
       "live_enabled": false,
       "disposition": "local_implementation",
       "priority": "P2",
@@ -1790,21 +1819,30 @@
       "baseline_test_context": "backend/tests/test_workbench.py",
       "evidence": "scripts/board_smoke.py",
       "reachable": "Partial local path · Startup and campus feeds",
-      "gap": "Present reviewed startup and campus feeds with explicit coverage",
+      "gap": "None in the local offline scope; live providers remain separate.",
       "acceptance": "Present reviewed startup and campus feeds with explicit coverage",
       "next_test": "Present reviewed startup and campus feeds with explicit coverage",
       "blocked_by": [],
       "release_impact": "Recorded sources only, standing discovery disabled",
-      "last_verified_revision": null
+      "last_verified_revision": "6bc075a0ea7cf9cfb6c199377e955ff6cd953fa6",
+      "proof": {
+        "mode": "offline",
+        "result": "passed",
+        "report": "docs/v2/COMPLETION_STATUS.md",
+        "test": "backend/tests/test_remaining_local_capabilities.py",
+        "assertion": "def test_cp046_cp047_cp050_cp055_reviewed_feeds_and_exit_boundaries"
+      }
     },
     "CP047": {
       "name": "Career pages and alert subscriptions",
       "original_status": "partial",
       "original_audit": "SCAFFOLDING_ONLY",
       "student_outcome": "Career pages and alert subscriptions",
-      "current": "partial",
-      "implementation": "partial",
-      "verified_modes": [],
+      "current": "offline_verified",
+      "implementation": "local",
+      "verified_modes": [
+        "offline"
+      ],
       "live_enabled": false,
       "disposition": "local_implementation",
       "priority": "P2",
@@ -1819,12 +1857,19 @@
       "baseline_test_context": "backend/tests/test_workbench.py",
       "evidence": "scripts/board_smoke.py",
       "reachable": "Partial local path · Career pages and alert subscriptions",
-      "gap": "Exercise permitted career and alert input without implicit subscriptions",
+      "gap": "None in the local offline scope; live providers remain separate.",
       "acceptance": "Exercise permitted career and alert input without implicit subscriptions",
       "next_test": "Exercise permitted career and alert input without implicit subscriptions",
       "blocked_by": [],
       "release_impact": "Recorded sources only, standing discovery disabled",
-      "last_verified_revision": null
+      "last_verified_revision": "6bc075a0ea7cf9cfb6c199377e955ff6cd953fa6",
+      "proof": {
+        "mode": "offline",
+        "result": "passed",
+        "report": "docs/v2/COMPLETION_STATUS.md",
+        "test": "backend/tests/test_remaining_local_capabilities.py",
+        "assertion": "def test_cp046_cp047_cp050_cp055_reviewed_feeds_and_exit_boundaries"
+      }
     },
     "CP048": {
       "name": "Dedicated CSV job import in Aurora",
@@ -1901,9 +1946,11 @@
       "original_status": "partial",
       "original_audit": "PARTIALLY_IMPLEMENTED",
       "student_outcome": "Company evidence model",
-      "current": "partial",
-      "implementation": "partial",
-      "verified_modes": [],
+      "current": "offline_verified",
+      "implementation": "local",
+      "verified_modes": [
+        "offline"
+      ],
       "live_enabled": false,
       "disposition": "local_implementation",
       "priority": "P2",
@@ -1918,12 +1965,19 @@
       "baseline_test_context": "backend/tests/test_workbench.py",
       "evidence": "scripts/board_smoke.py",
       "reachable": "Partial local path · Company evidence model",
-      "gap": "Preserve separate source and timestamp for each company claim",
+      "gap": "None in the local offline scope; live providers remain separate.",
       "acceptance": "Preserve separate source and timestamp for each company claim",
       "next_test": "Preserve separate source and timestamp for each company claim",
       "blocked_by": [],
       "release_impact": "Recorded sources only, standing discovery disabled",
-      "last_verified_revision": null
+      "last_verified_revision": "6bc075a0ea7cf9cfb6c199377e955ff6cd953fa6",
+      "proof": {
+        "mode": "offline",
+        "result": "passed",
+        "report": "docs/v2/COMPLETION_STATUS.md",
+        "test": "backend/tests/test_remaining_local_capabilities.py",
+        "assertion": "def test_cp046_cp047_cp050_cp055_reviewed_feeds_and_exit_boundaries"
+      }
     },
     "CP051": {
       "name": "Alias and replay handling",
@@ -1998,9 +2052,11 @@
       "original_status": "partial",
       "original_audit": "PARTIALLY_IMPLEMENTED",
       "student_outcome": "Fuzzy duplicates",
-      "current": "partial",
-      "implementation": "partial",
-      "verified_modes": [],
+      "current": "offline_verified",
+      "implementation": "local",
+      "verified_modes": [
+        "offline"
+      ],
       "live_enabled": false,
       "disposition": "local_implementation",
       "priority": "P2",
@@ -2015,12 +2071,19 @@
       "baseline_test_context": "backend/tests/test_workbench.py",
       "evidence": "scripts/board_smoke.py",
       "reachable": "Partial local path · Fuzzy duplicates",
-      "gap": "Review ambiguous duplicate candidates before merging identity",
+      "gap": "None in the local offline scope; live providers remain separate.",
       "acceptance": "Review ambiguous duplicate candidates before merging identity",
       "next_test": "Review ambiguous duplicate candidates before merging identity",
       "blocked_by": [],
       "release_impact": "Recorded sources only, standing discovery disabled",
-      "last_verified_revision": null
+      "last_verified_revision": "6bc075a0ea7cf9cfb6c199377e955ff6cd953fa6",
+      "proof": {
+        "mode": "offline",
+        "result": "passed",
+        "report": "docs/v2/COMPLETION_STATUS.md",
+        "test": "backend/tests/test_remaining_local_capabilities.py",
+        "assertion": "def test_cp053_discovery_keeps_different_companies_separate_and_blocks_alias_conflict"
+      }
     },
     "CP054": {
       "name": "Common projection and cache invalidation",
@@ -2078,9 +2141,11 @@
       "original_status": "partial",
       "original_audit": "IMPLEMENTED_PARTIALLY_VERIFIED",
       "student_outcome": "Discovery exit boundary",
-      "current": "partial",
-      "implementation": "partial",
-      "verified_modes": [],
+      "current": "offline_verified",
+      "implementation": "local",
+      "verified_modes": [
+        "offline"
+      ],
       "live_enabled": false,
       "disposition": "local_verification",
       "priority": "P1",
@@ -2095,12 +2160,19 @@
       "baseline_test_context": "backend/tests/test_workbench.py",
       "evidence": "scripts/board_smoke.py",
       "reachable": "Partial local path · Discovery exit boundary",
-      "gap": "Verify empty, stale, denied and paginated results remain distinguishable",
+      "gap": "None in the local offline scope; live providers remain separate.",
       "acceptance": "Verify empty, stale, denied and paginated results remain distinguishable",
       "next_test": "Verify empty, stale, denied and paginated results remain distinguishable",
       "blocked_by": [],
       "release_impact": "Recorded sources only, standing discovery disabled",
-      "last_verified_revision": null
+      "last_verified_revision": "6bc075a0ea7cf9cfb6c199377e955ff6cd953fa6",
+      "proof": {
+        "mode": "offline",
+        "result": "passed",
+        "report": "docs/v2/COMPLETION_STATUS.md",
+        "test": "backend/tests/test_remaining_local_capabilities.py",
+        "assertion": "def test_cp046_cp047_cp050_cp055_reviewed_feeds_and_exit_boundaries"
+      }
     },
     "CP056": {
       "name": "Database upsert and lock",
@@ -2336,9 +2408,11 @@
       "original_status": "partial",
       "original_audit": "PARTIALLY_IMPLEMENTED",
       "student_outcome": "Explainable dimensions",
-      "current": "partial",
-      "implementation": "partial",
-      "verified_modes": [],
+      "current": "offline_verified",
+      "implementation": "local",
+      "verified_modes": [
+        "offline"
+      ],
       "live_enabled": false,
       "disposition": "local_connection",
       "priority": "P1",
@@ -2353,21 +2427,30 @@
       "baseline_test_context": "backend/tests/test_workbench.py",
       "evidence": "scripts/evaluate_ranking.py",
       "reachable": "Partial local path · Explainable dimensions",
-      "gap": "Show separate eligibility, fit, priority and readiness reasons",
+      "gap": "None in the local offline scope; live providers remain separate.",
       "acceptance": "Show separate eligibility, fit, priority and readiness reasons",
       "next_test": "Show separate eligibility, fit, priority and readiness reasons",
       "blocked_by": [],
       "release_impact": "Small synthetic judgments without temporal validation",
-      "last_verified_revision": null
+      "last_verified_revision": "6bc075a0ea7cf9cfb6c199377e955ff6cd953fa6",
+      "proof": {
+        "mode": "offline",
+        "result": "passed",
+        "report": "docs/v2/COMPLETION_STATUS.md",
+        "test": "backend/tests/test_remaining_local_capabilities.py",
+        "assertion": "def test_cp063_cp064_rank_surfaces_dimensions_projects_and_experiences"
+      }
     },
     "CP064": {
       "name": "Project and experience match",
       "original_status": "partial",
       "original_audit": "PARTIALLY_IMPLEMENTED",
       "student_outcome": "Project and experience match",
-      "current": "partial",
-      "implementation": "partial",
-      "verified_modes": [],
+      "current": "offline_verified",
+      "implementation": "local",
+      "verified_modes": [
+        "offline"
+      ],
       "live_enabled": false,
       "disposition": "local_connection",
       "priority": "P1",
@@ -2382,12 +2465,19 @@
       "baseline_test_context": "backend/tests/test_workbench.py",
       "evidence": "scripts/evaluate_ranking.py",
       "reachable": "Partial local path · Project and experience match",
-      "gap": "Ground skill matches in confirmed project or experience references",
+      "gap": "None in the local offline scope; live providers remain separate.",
       "acceptance": "Ground skill matches in confirmed project or experience references",
       "next_test": "Ground skill matches in confirmed project or experience references",
       "blocked_by": [],
       "release_impact": "Small synthetic judgments without temporal validation",
-      "last_verified_revision": null
+      "last_verified_revision": "6bc075a0ea7cf9cfb6c199377e955ff6cd953fa6",
+      "proof": {
+        "mode": "offline",
+        "result": "passed",
+        "report": "docs/v2/COMPLETION_STATUS.md",
+        "test": "backend/tests/test_remaining_local_capabilities.py",
+        "assertion": "def test_cp063_cp064_rank_surfaces_dimensions_projects_and_experiences"
+      }
     },
     "CP065": {
       "name": "Lexical and BM25 retrieval",
@@ -3252,9 +3342,11 @@
       "original_status": "partial",
       "original_audit": "PARTIALLY_IMPLEMENTED",
       "student_outcome": "Job-specific personalization",
-      "current": "partial",
-      "implementation": "partial",
-      "verified_modes": [],
+      "current": "offline_verified",
+      "implementation": "local",
+      "verified_modes": [
+        "offline"
+      ],
       "live_enabled": false,
       "disposition": "local_connection",
       "priority": "P1",
@@ -3269,12 +3361,19 @@
       "baseline_test_context": "backend/tests/test_workbench.py",
       "evidence": "scripts/evaluate_outreach.py",
       "reachable": "Partial local path · Job-specific personalization",
-      "gap": "Ground job-specific editable text in confirmed facts and employer evidence",
+      "gap": "None in the local offline scope; live providers remain separate.",
       "acceptance": "Ground job-specific editable text in confirmed facts and employer evidence",
       "next_test": "Ground job-specific editable text in confirmed facts and employer evidence",
       "blocked_by": [],
       "release_impact": "Recorded effects only, no provider delivery evidence",
-      "last_verified_revision": null
+      "last_verified_revision": "6bc075a0ea7cf9cfb6c199377e955ff6cd953fa6",
+      "proof": {
+        "mode": "offline",
+        "result": "passed",
+        "report": "docs/v2/COMPLETION_STATUS.md",
+        "test": "backend/tests/test_remaining_local_capabilities.py",
+        "assertion": "def test_cp090_cp103_draft_grounding_and_unsent_reply_suggestion"
+      }
     },
     "CP091": {
       "name": "Attachment selection",
@@ -3740,9 +3839,11 @@
       "original_status": "partial",
       "original_audit": "SCAFFOLDING_ONLY",
       "student_outcome": "Recruiter notices and suggested replies",
-      "current": "partial",
-      "implementation": "partial",
-      "verified_modes": [],
+      "current": "offline_verified",
+      "implementation": "local",
+      "verified_modes": [
+        "offline"
+      ],
       "live_enabled": false,
       "disposition": "local_implementation",
       "priority": "P1",
@@ -3757,12 +3858,19 @@
       "baseline_test_context": "backend/tests/test_workbench.py",
       "evidence": "scripts/evaluate_outreach.py",
       "reachable": "Partial local path · Recruiter notices and suggested replies",
-      "gap": "Compose an unsent evidence-backed reply to a verified recruiter question",
+      "gap": "None in the local offline scope; live providers remain separate.",
       "acceptance": "Compose an unsent evidence-backed reply to a verified recruiter question",
       "next_test": "Compose an unsent evidence-backed reply to a verified recruiter question",
       "blocked_by": [],
       "release_impact": "Recorded effects only, no provider delivery evidence",
-      "last_verified_revision": null
+      "last_verified_revision": "6bc075a0ea7cf9cfb6c199377e955ff6cd953fa6",
+      "proof": {
+        "mode": "offline",
+        "result": "passed",
+        "report": "docs/v2/COMPLETION_STATUS.md",
+        "test": "backend/tests/test_remaining_local_capabilities.py",
+        "assertion": "def test_cp090_cp103_draft_grounding_and_unsent_reply_suggestion"
+      }
     },
     "CP104": {
       "name": "Bounded PDF and DOCX parsing",
@@ -5170,9 +5278,11 @@
       "original_status": "partial",
       "original_audit": "PARTIALLY_IMPLEMENTED",
       "student_outcome": "Skill demand and learning plan",
-      "current": "partial",
-      "implementation": "partial",
-      "verified_modes": [],
+      "current": "offline_verified",
+      "implementation": "local",
+      "verified_modes": [
+        "offline"
+      ],
       "live_enabled": false,
       "disposition": "local_implementation",
       "priority": "P2",
@@ -5187,12 +5297,19 @@
       "baseline_test_context": "backend/tests/test_workbench.py",
       "evidence": "scripts/evaluate_reports.py",
       "reachable": "Partial local path · Skill demand and learning plan",
-      "gap": "Link learning priorities to observed skill deficits and source count",
+      "gap": "None in the local offline scope; live providers remain separate.",
       "acceptance": "Link learning priorities to observed skill deficits and source count",
       "next_test": "Link learning priorities to observed skill deficits and source count",
       "blocked_by": [],
       "release_impact": "Recorded activity and in-app practice only",
-      "last_verified_revision": null
+      "last_verified_revision": "6bc075a0ea7cf9cfb6c199377e955ff6cd953fa6",
+      "proof": {
+        "mode": "offline",
+        "result": "passed",
+        "report": "docs/v2/COMPLETION_STATUS.md",
+        "test": "backend/tests/test_remaining_local_capabilities.py",
+        "assertion": "def test_cp145_demand_links_learning_priorities_to_unconfirmed_deficits"
+      }
     },
     "CP146": {
       "name": "In-app daily and weekly digest",
@@ -5446,9 +5563,11 @@
       "original_status": "partial",
       "original_audit": "IMPLEMENTED_PARTIALLY_VERIFIED",
       "student_outcome": "Redacted local metrics",
-      "current": "partial",
-      "implementation": "partial",
-      "verified_modes": [],
+      "current": "offline_verified",
+      "implementation": "local",
+      "verified_modes": [
+        "offline"
+      ],
       "live_enabled": false,
       "disposition": "local_verification",
       "priority": "P1",
@@ -5462,12 +5581,19 @@
       "baseline_test_context": "backend/tests/test_workbench.py",
       "evidence": "scripts/offline_quality.py",
       "reachable": "Partial local path · Redacted local metrics",
-      "gap": "Verify local alerts for a stalled job, failed export and stale monitoring",
+      "gap": "None in the local offline scope; live providers remain separate.",
       "acceptance": "Verify local alerts for a stalled job, failed export and stale monitoring",
       "next_test": "Verify local alerts for a stalled job, failed export and stale monitoring",
       "blocked_by": [],
       "release_impact": "Offline selection, bounded diagnostics and local workflow validation only",
-      "last_verified_revision": null
+      "last_verified_revision": "6bc075a0ea7cf9cfb6c199377e955ff6cd953fa6",
+      "proof": {
+        "mode": "offline",
+        "result": "passed",
+        "report": "docs/v2/COMPLETION_STATUS.md",
+        "test": "backend/tests/test_remaining_local_capabilities.py",
+        "assertion": "def test_cp154_diagnostics_alerts_emit_bounded_codes"
+      }
     },
     "CP155": {
       "name": "Trace export and metrics dashboards",
@@ -5757,9 +5883,11 @@
       "original_status": "partial",
       "original_audit": "PARTIALLY_IMPLEMENTED",
       "student_outcome": "Matching and reminders",
-      "current": "partial",
-      "implementation": "partial",
-      "verified_modes": [],
+      "current": "offline_verified",
+      "implementation": "local",
+      "verified_modes": [
+        "offline"
+      ],
       "live_enabled": false,
       "disposition": "local_implementation",
       "priority": "P2",
@@ -5774,12 +5902,19 @@
       "baseline_test_context": "backend/tests/test_workbench.py",
       "evidence": "scripts/workbench_demo.py --smoke --referrals",
       "reachable": "Partial local path · Matching and reminders",
-      "gap": "Match voluntary contacts with opt-outs and editable reminders",
+      "gap": "None in the local offline scope; live providers remain separate.",
       "acceptance": "Match voluntary contacts with opt-outs and editable reminders",
       "next_test": "Match voluntary contacts with opt-outs and editable reminders",
       "blocked_by": [],
       "release_impact": "Manual fictional contacts only",
-      "last_verified_revision": null
+      "last_verified_revision": "6bc075a0ea7cf9cfb6c199377e955ff6cd953fa6",
+      "proof": {
+        "mode": "offline",
+        "result": "passed",
+        "report": "docs/v2/COMPLETION_STATUS.md",
+        "test": "backend/tests/test_remaining_local_capabilities.py",
+        "assertion": "def test_cp164_cp165_referrals_voluntary_draft_and_opt_out"
+      }
     },
     "CP165": {
       "name": "Optional feature independence",
@@ -6192,9 +6327,11 @@
       "original_status": "partial",
       "original_audit": "PARTIALLY_IMPLEMENTED",
       "student_outcome": "Retrieval grounded generation",
-      "current": "partial",
-      "implementation": "partial",
-      "verified_modes": [],
+      "current": "offline_verified",
+      "implementation": "local",
+      "verified_modes": [
+        "offline"
+      ],
       "live_enabled": false,
       "disposition": "local_connection",
       "priority": "P1",
@@ -6208,12 +6345,19 @@
       "baseline_test_context": "backend/tests/test_assistant_workspace.py",
       "evidence": "scripts/evaluate_assistant.py",
       "reachable": "Partial local path · Retrieval grounded generation",
-      "gap": "Reject advice grounded only in an untrusted listing",
+      "gap": "None in the local offline scope; live providers remain separate.",
       "acceptance": "Reject advice grounded only in an untrusted listing",
       "next_test": "Reject advice grounded only in an untrusted listing",
       "blocked_by": [],
       "release_impact": "Synthetic proposals, no hosted inference",
-      "last_verified_revision": null
+      "last_verified_revision": "6bc075a0ea7cf9cfb6c199377e955ff6cd953fa6",
+      "proof": {
+        "mode": "offline",
+        "result": "passed",
+        "report": "docs/v2/COMPLETION_STATUS.md",
+        "test": "backend/tests/test_remaining_local_capabilities.py",
+        "assertion": "def test_cp177_explain_jd_never_promotes_untrusted_listing_as_supported"
+      }
     },
     "CP178": {
       "name": "Provider secret boundary",
