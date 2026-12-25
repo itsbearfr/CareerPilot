@@ -423,6 +423,7 @@
   "backend/tests/test_sheets_live_sandbox.py",
   "backend/tests/test_standing_discovery.py",
   "backend/tests/test_v2_baseline.py",
+  "backend/tests/test_wave2_local_proofs.py",
   "backend/tests/test_workbench.py",
   "backend/tests/test_workflow.py",
   "backend/tests/test_workspace_chat_actions.py",

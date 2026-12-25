@@ -8,7 +8,7 @@ The comprehensive completion run started at 2faac78. A1, A2, A3, A4, the rollbac
 
 ## Next work
 
-All directly testable local backend and workbench contracts through Wave 1 (`CP003`, `CP008`, `CP009`, `CP010`, `CP013`, `CP033`, `CP046`, `CP047`, `CP050`, `CP053`, `CP055`, `CP058`, `CP063`, `CP064`, `CP090`, `CP103`, `CP113`, `CP125`, `CP127`, `CP145`, `CP154`, `CP164`, `CP170`, `CP177`) are implemented and verified locally (`113 offline_verified` after proof binding). Remaining items are: (1) human/manual accessibility, theme, zoom, screen-reader, toolbar-gesture and clean-machine checks (`CP002`, `CP006`, `CP029`, `CP031`, `CP034`, `CP035`, `CP115`, `CP157`, `CP161`, `CP168`, `CP171`, `CP172`), (2) broader multi-step UI/lifecycle rehearsals, and (3) D1–D5 external integrations requiring separate credentials, assets, hardware or authorization.
+All locally automatable capabilities through Wave 2 are implemented, verified and committed (`132 offline_verified` after proof binding at this checkpoint, including clean-room `release_rehearsal.py --stage` and Playwright axe/theme/motion checks). Remaining items are: (1) human/manual or device-specific audits (`CP018`, `CP034`, `CP035`, `CP115`, `CP149`, `CP161`, `CP168`, `CP171`), and (2) externally gated capabilities requiring separate credentials, assets, hardware or authorization (`9` blocked `partial`, `19` `simulated`, `8` `externally_unverified`, `4` `disabled`, `2` `configuration_required`).
 
 ## Verification and checkpoints
 
