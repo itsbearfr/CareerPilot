@@ -79,6 +79,44 @@ def build(job, facts, template):
     return sorted(rows, key=lambda r: (order.index(r["kind"]), -r["score"], r["id"]))
 
 
+def missing_evidence(job, facts):
+    """Return required listing skills not established by confirmed facts (never inferred)."""
+    from app.profiles.search import contains
+
+    supported = " ".join(
+        " ".join(
+            filter(
+                None,
+                [
+                    f.value,
+                    *(
+                        [
+                            f.project.description,
+                            f.project.contributions,
+                            ", ".join(f.project.technologies),
+                        ]
+                        if f.kind == "project" and f.project
+                        else []
+                    ),
+                ],
+            )
+        )
+        for f in facts
+        if f.kind in {"skill", "project", "experience", "certification"}
+    )
+    seen = set()
+    missing = []
+    for raw in job.get("required_skills") or []:
+        term = str(raw).strip()
+        key = term.casefold()
+        if not term or key in seen:
+            continue
+        seen.add(key)
+        if not contains(supported, [term]):
+            missing.append(term)
+    return missing
+
+
 def render(lines, fmt):
     buf = io.BytesIO()
     if fmt == "docx":
@@ -153,6 +191,7 @@ def install(router, app):
                     binding=stamp,
                     versions=records,
                     requirements=job.get("required_skills") or [],
+                    missing=missing_evidence(job, facts),
                 )
             selected = [r for r in rows if r["id"] in body.selection]
             if stamp != body.binding or not selected or len(selected) != len(body.selection):

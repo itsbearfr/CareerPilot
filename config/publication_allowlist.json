@@ -305,6 +305,8 @@
   "backend/tests/test_aurora_connected.py",
   "backend/tests/test_aurora_host.py",
   "backend/tests/test_aurora_phase3.py",
+  "backend/tests/test_b1_shared_decisions.py",
+  "backend/tests/test_b3_b4_completion.py",
   "backend/tests/test_browser_inspection.py",
   "backend/tests/test_browser_local.py",
   "backend/tests/test_browser_submission.py",

@@ -157,7 +157,7 @@ def fingerprint(item):
     ).hexdigest()
 
 
-def resolve(prompt, jobs, view, now, turns, answer, reply, job):
+def resolve(prompt, jobs, view, now, turns, answer, reply, job, *, contacts=None):
     start = time.monotonic()
     engine = "local"
     try:
@@ -287,7 +287,9 @@ def resolve(prompt, jobs, view, now, turns, answer, reply, job):
                     for j in jobs[:2]
                 ],
             )
-    result = rank(jobs, plan.spec, confirmed(view), now, track=active_track(view), view=view)
+    result = rank(
+        jobs, plan.spec, confirmed(view), now, contacts, track=active_track(view), view=view
+    )
     matches = result["matches"]
     answer["local_selection"] = [(i["key"], fingerprint(selected[i["key"]])) for i in matches]
     answer["selection_ids"] = [i["canonicalId"] for i in matches]

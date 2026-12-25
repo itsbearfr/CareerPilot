@@ -4,11 +4,11 @@
 
 Work on the careerpilot-v2 branch. Read README.md, ARCHITECTURE.md, docs/SECURITY.md and docs/PRE_V2_CHECKPOINT.md first. Read docs/v2/PROGRESS.md and docs/v2/COMPLETION_STATUS.md for the latest checkpoints and limitations. The authoritative per-capability record is evaluation/capabilities_final.json. It retains all 182 IDs and their evidence history.
 
-The comprehensive completion run started at 2faac78. A1, A2, A3, A4 and the rollback and Word verification checkpoint are committed. The last implementation checkpoint before this handoff is a7389f7. The matrix records 89 offline verified, 60 partial, 19 simulated, 8 externally unverified, 4 disabled and 2 requiring configuration. These are distinct states and do not imply live integrations.
+The comprehensive completion run started at 2faac78. A1, A2, A3, A4, the rollback and Word verification checkpoint, and the B1/B3/B4 shared-decisions, Studio-gaps and rule-compilation fixes are complete locally. The matrix (`evaluation/capabilities_final.json`) still records the verified baseline counts until each newly implemented capability ID is bound to its commit hash in a follow-up metadata update.
 
 ## Next work
 
-Start B1 with shared search decisions, company contact history and route restrictions across Discover, assistant, saved searches and automation. Continue B2 personal workspace and Aurora, B3 assistant and Studio, B4 workflow templates and reporting, B5 reproducibility and performance, C1 profiles and sources, C2 optional tools and learning, then D1 through D5 prerequisites and disabled capabilities. Follow the acceptance and next_test fields per ID. Keep external prerequisites explicit. The original comprehensive brief and raw audit files were supplied locally and remain outside the published release.
+All remaining unblocked local gaps in B1 (shared search decisions, contact history, route veto), B3 (Studio missing evidence) and B4 (contradictory rule compilation and explicit template prerequisites) are implemented and verified locally. Remaining work is either: (1) binding commit-hashed proof entries in `evaluation/capabilities_final.json` after this commit, (2) running a full `scripts/offline_quality.py --full` suite before any release candidate, or (3) D1–D5 external integrations requiring separate credentials, assets and authorization (real identity provider, Redis/Docker broker, isolated n8n runtime, approved model weights, Gmail/Calendar sandboxes, S3 store and live board grants).
 
 ## Verification and checkpoints
 

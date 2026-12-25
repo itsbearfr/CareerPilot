@@ -7,6 +7,7 @@ from pydantic import Field
 
 from app.campaigns.prospects import normalized_company
 from app.opportunities.identity import legacy_key
+from app.opportunities.search import draft_route_blocked
 from app.workbench.common import Revision, Strict, clock, confirmed, edit, history
 from app.workbench.planner import fingerprint
 from app.workbench.ranking import tokens
@@ -57,7 +58,9 @@ def prepare(request, job, view, state):
     )
     if blocked or (
         request.kind != "cover"
-        and (route == "portal_only" or (request.kind == "application" and route != "invited_email"))
+        and (
+            draft_route_blocked(job) or (request.kind == "application" and route != "invited_email")
+        )
     ):
         raise HTTPException(422, "check_official_application_route")
     facts = confirmed(view)

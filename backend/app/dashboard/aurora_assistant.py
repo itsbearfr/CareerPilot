@@ -343,6 +343,10 @@ def install(router, app, overview, catalogue):
                         summary["outcomes"] = reporting.latest(
                             app, s, row.data, view, catalogue(app, row.data, s)
                         )
+                    from app.repositories.planning import PlanningState
+
+                    contact_row = s.get(PlanningState, "automation-history")
+                    contacts = contact_row.data if contact_row else None
                     answer = read_answer(
                         body,
                         view,
@@ -353,11 +357,13 @@ def install(router, app, overview, catalogue):
                         pilot_status=pilot_status,
                         memory=memory if enabled else None,
                         turn=turn,
+                        contacts=contacts,
                         execution=dict(
                             owner=owner,
                             cancelled=event,
                             options=getattr(app.state, "assistant_options", tools.Options()),
                             mail=lambda reply: tools.replies(s, row.data, reply),
+                            contacts=contacts,
                         ),
                     )
                     if event.is_set():
@@ -405,6 +411,7 @@ def read_answer(
     memory=None,
     turn=None,
     execution=None,
+    contacts=None,
 ):
     q = body.text.strip()
     if not q:
@@ -562,13 +569,31 @@ def read_answer(
     if memory is not None and not case:
         request = dialogue.parse(q, memory)
         response = dialogue.respond(
-            request, memory, catalog, job, view, now, turn, answer, reply, overview
+            request,
+            memory,
+            catalog,
+            job,
+            view,
+            now,
+            turn,
+            answer,
+            reply,
+            overview,
+            contacts=contacts,
         )
         if response:
             return response
     if not case and memory is None:
         response, job = resolve(
-            q, catalog, view, now, conversation.history(assistant, body.thread), answer, reply, job
+            q,
+            catalog,
+            view,
+            now,
+            conversation.history(assistant, body.thread),
+            answer,
+            reply,
+            job,
+            contacts=contacts,
         )
         if response:
             return response
@@ -690,13 +715,11 @@ def legacy_read(route, job, view, catalog, now, overview, assistant, lower, q, r
 
 
 def enquiry_preview(job, overview, reply, *, start_date=False):
+    from app.opportunities.search import draft_route_blocked
+
     if job and job.get("aggregator"):
         return reply("Verify the original employer and application route first.", "Blocked")
-    if job and (
-        job.get("route") in ("portal_only", "unverified")
-        or (job.get("portal_route") or {}).get("route") == "portal_only"
-        or job.get("stale")
-    ):
+    if job and (draft_route_blocked(job) or job.get("stale")):
         return reply("Verify this opportunity through its official portal.", "Blocked")
     if not job:
         return reply("Select an opportunity to preview an enquiry.")

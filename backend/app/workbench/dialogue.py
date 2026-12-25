@@ -292,7 +292,7 @@ def describe(row, job):
     )
 
 
-def search(request, memory, records, view, now, turn, answer, reply):
+def search(request, memory, records, view, now, turn, answer, reply, *, contacts=None):
     q = request.spec
     info = {}
     records.index = {}
@@ -301,6 +301,7 @@ def search(request, memory, records, view, now, turn, answer, reply):
         q,
         confirmed(view),
         now,
+        contacts,
         view=view,
         track=active_track(view),
         details=info,
@@ -446,14 +447,26 @@ def preview(job, ref, view, now, req, overview, answer, reply):
 
 
 def respond(
-    req, memory, records, job, view, now, turn, answer, reply, overview, *, resolve_only=False
+    req,
+    memory,
+    records,
+    job,
+    view,
+    now,
+    turn,
+    answer,
+    reply,
+    overview,
+    *,
+    resolve_only=False,
+    contacts=None,
 ):
     last = memory.search
     revision = getattr(view, "version", None)
     if req.action == "search":
         if len(records) > 10000:
             return reply("Refine this search in Discover.")
-        return search(req, memory, records, view, now, turn, answer, reply)
+        return search(req, memory, records, view, now, turn, answer, reply, contacts=contacts)
     if req.action == "clarify":
         return reply(req.message, "Clarification")
     if req.action == "other":

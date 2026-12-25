@@ -223,6 +223,7 @@ class Execution:
         options,
         cancelled,
         owner,
+        contacts=None,
     ):
         self.q = q
         self.job = job
@@ -238,6 +239,7 @@ class Execution:
         self.history = history
         self.workspace = workspace
         self.mail = mail
+        self.contacts = contacts
         self.options = options
         self.cancelled = cancelled
         self.owner = owner
@@ -368,6 +370,7 @@ class Execution:
                 self.reply,
                 self.overview,
                 resolve_only=tool == "resolve",
+                contacts=self.contacts,
             )
         if tool == "reviews":
             from app.workbench.drafts import pending_reviews

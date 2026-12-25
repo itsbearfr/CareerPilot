@@ -13,7 +13,7 @@ from app.applications.domain import digest
 from app.campaigns.contact_verification import effective, official
 from app.campaigns.prospects import normalized_company, select_contact
 from app.models import Outreach, RecruiterContact
-from app.opportunities.search import listing_text
+from app.opportunities.search import draft_route_blocked, listing_text
 from app.outreach.execution_domain import Asset, sha
 from app.repositories.planning import PlanningState, state
 from app.workbench import dialogue, drafts
@@ -235,7 +235,7 @@ def render(app, s, data, view, req, old=None, *, selected=None, instant=None):
             or job.get("stale")
             or job.get("closed")
             or job.get("link_status") in {"removed", "closed"}
-            or (job.get("portal_route") or {}).get("route") == "portal_only"
+            or draft_route_blocked(job)
             or not (invited or route == "email" and job.get("accepts_enquiries") is True)
             or decision.held
             or decision.blocked

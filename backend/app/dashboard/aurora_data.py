@@ -197,7 +197,7 @@ def profile_facts(view, kind):
     )
 
 
-def opportunities(catalog, data, view, now, query, filters, statuses):
+def opportunities(catalog, data, view, now, query, filters, statuses, *, contacts=None):
     """Share the established workspace ranking and personal preference admission rules."""
     from app.opportunities.identity import legacy_key
     from app.workbench.common import confirmed
@@ -246,6 +246,7 @@ def opportunities(catalog, data, view, now, query, filters, statuses):
             spec,
             confirmed(view),
             now,
+            contacts,
             view=view,
             track=query.track,
         )
@@ -325,7 +326,20 @@ def install(app):
             view = profiles.read_in(s)
             if view and view.onboarding.origin == "demo":
                 view = None
-            row = s.get(PlanningState, "operator")
+            state_rows = {
+                r.id: r
+                for r in s.scalars(
+                    select(PlanningState).where(
+                        PlanningState.id.in_(("operator", "automation-history"))
+                    )
+                )
+            }
+            row = state_rows.get("operator")
+            contacts = (
+                state_rows["automation-history"].data
+                if "automation-history" in state_rows
+                else None
+            )
             version, data = (row.version, row.data) if row else (1, {})
             profile_version = view.version if view else None
             if body and (version, profile_version) != (body.version, body.profileVersion):
@@ -363,7 +377,9 @@ def install(app):
             page=body.page if body else 1,
             page_size=8 if body else 3,
         )
-        page, saved, titles = opportunities(catalog, data, view, now, query, filters, statuses)
+        page, saved, titles = opportunities(
+            catalog, data, view, now, query, filters, statuses, contacts=contacts
+        )
         if body:
             return page
 

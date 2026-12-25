@@ -15,6 +15,19 @@ SKILL = re.compile(
     r"django|flask|node\.js|c\+\+|c#|rust|golang|ruby|kotlin|scala|swift|r)(?!\w)",
     re.I,
 )
+BLOCKED_PORTAL_ROUTES = frozenset({"hold_uncertain", "restricted_skip"})
+INCOMPATIBLE_DRAFT_PORTAL_ROUTES = BLOCKED_PORTAL_ROUTES | {"portal_only"}
+
+
+def portal_route_name(job: dict) -> str:
+    return str((job.get("portal_route") or {}).get("route") or "")
+
+
+def draft_route_blocked(job: dict) -> bool:
+    return (
+        job.get("route") in {"portal_only", "unverified"}
+        or portal_route_name(job) in INCOMPATIBLE_DRAFT_PORTAL_ROUTES
+    )
 
 
 def explicit_terms(text):
@@ -194,7 +207,7 @@ def query_projected(
                 continue
         if query.view == "planning" and (
             not policy.get("preparation_permitted")
-            or job["portal_route"]["route"] in {"hold_uncertain", "restricted_skip"}
+            or portal_route_name(job) in BLOCKED_PORTAL_ROUTES
         ):
             continue
         selected.append(job)

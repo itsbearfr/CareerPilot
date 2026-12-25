@@ -2,7 +2,7 @@
 
 import re
 from dataclasses import dataclass, field
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 from decimal import Decimal, InvalidOperation
 
 from app.campaigns.prospects import normalized_company
@@ -130,6 +130,35 @@ class Decision:
 
 def wanted(title, terms):
     return role(title, [ROLE.get(s.casefold(), s) for s in terms])
+
+
+def company_gate(history, company, now, since):
+    # Only scoped trusted imports can supply a complete interval or an alias.
+    aliases = history.get("aliases", {})
+    key = aliases.get(company, company)
+    entry = history.get("companies", {}).get(key, {})
+    for hold in ("opt_out", "suppressed", "uncertain", "duplicate"):
+        if entry.get(hold):
+            return key, "held", hold.replace("_", " ")
+    if not since:
+        return key, None, None
+    try:
+        if any(
+            e["kind"] in {"verified_sent", "delivered", "reply"}
+            and since <= datetime.fromisoformat(e["at"]) <= now
+            and aliases.get(e["company"], e["company"]) == key
+            for e in entry.get("events", [])
+        ):
+            return key, "excluded", "Recently contacted (company or verified alias)"
+        if (
+            entry.get("complete") is True
+            and datetime.fromisoformat(entry["from"]) <= since
+            and datetime.fromisoformat(entry["until"]) >= now
+        ):
+            return key, None, None
+    except (ValueError, TypeError, KeyError):
+        pass
+    return key, "held", "Missing or partial company contact history"
 
 
 class Policy:
@@ -401,7 +430,24 @@ class Policy:
                 continue
             stamp = date_value(value)
             check(key, key, value, stamp >= cutoff if stamp else None)
-        if s.lookback:
+        if isinstance(self.contacts, dict) and (
+            "companies" in self.contacts or "aliases" in self.contacts
+        ):
+            since = self.now - timedelta(days=s.lookback) if s.lookback else None
+            _, bucket, reason = company_gate(self.contacts, employer, self.now, since)
+            if bucket == "excluded":
+                veto("contact.recent", reason, "workspace")
+            elif bucket == "held":
+                d.record(
+                    "contact.missing" if s.lookback else "contact.hold",
+                    reason,
+                    None,
+                    None,
+                    "workspace",
+                    "review",
+                    positive=reason,
+                )
+        elif s.lookback:
             if self.contacts is None:
                 d.record(
                     "contact.missing",

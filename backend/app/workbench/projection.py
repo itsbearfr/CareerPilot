@@ -1,12 +1,14 @@
 """One R5 pass, then company gates before truncation. No preview writes."""
 
-from datetime import datetime, timedelta
+from datetime import timedelta
 
 from app.campaigns.prospects import normalized_company
 from app.dashboard.aurora_data import catalogue
+from app.opportunities.search import draft_route_blocked
 from app.repositories.planning import PlanningState
 from app.workbench import review
 from app.workbench.common import confirmed
+from app.workbench.constraints import company_gate
 from app.workbench.planner import fingerprint
 from app.workbench.ranking import active_track, rank
 from app.workbench.recipe import blocked
@@ -15,35 +17,6 @@ from app.workbench.recipe import blocked
 def ledger(s):
     row = s.get(PlanningState, "automation-history")
     return row.data if row else {}
-
-
-def company_gate(history, company, now, since):
-    # Only scoped trusted imports can supply a complete interval or an alias.
-    aliases = history.get("aliases", {})
-    key = aliases.get(company, company)
-    entry = history.get("companies", {}).get(key, {})
-    for hold in ("opt_out", "suppressed", "uncertain", "duplicate"):
-        if entry.get(hold):
-            return key, "held", hold.replace("_", " ")
-    if not since:
-        return key, None, None
-    try:
-        if any(
-            e["kind"] in {"verified_sent", "delivered", "reply"}
-            and since <= datetime.fromisoformat(e["at"]) <= now
-            and aliases.get(e["company"], e["company"]) == key
-            for e in entry.get("events", [])
-        ):
-            return key, "excluded", "Recently contacted (company or verified alias)"
-        if (
-            entry.get("complete") is True
-            and datetime.fromisoformat(entry["from"]) <= since
-            and datetime.fromisoformat(entry["until"]) >= now
-        ):
-            return key, None, None
-    except (ValueError, TypeError, KeyError):
-        pass
-    return key, "held", "Missing or partial company contact history"
 
 
 def inspect_item(app, s, data, view, plan, history, now, job, hint, key):
@@ -55,7 +28,11 @@ def inspect_item(app, s, data, view, plan, history, now, job, hint, key):
     if not bucket and "draft" in plan.steps:
         if not review.enabled():
             return company, "held", "Outreach unavailable", None
-        if job.get("route") != "email" or job.get("accepts_enquiries") is not True:
+        if (
+            draft_route_blocked(job)
+            or job.get("route") != "email"
+            or job.get("accepts_enquiries") is not True
+        ):
             return company, "held", "No verified company enquiry route", None
         item = review.render(
             app, s, data, view, review.Review(key=key, version=1), selected=(job, hint), instant=now

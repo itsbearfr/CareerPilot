@@ -368,12 +368,17 @@ def install(router, app):
                 if not stored:
                     raise HTTPException(409, "missing_search")
                 spec = Spec.model_validate(stored)
+            from app.repositories.planning import PlanningState
+
+            contact_row = s.get(PlanningState, "automation-history")
+            contacts = contact_row.data if contact_row else None
             info = {}
             result = rank(
                 source,
                 spec,
                 confirmed(view),
                 clock(),
+                contacts,
                 track=active_track(view),
                 view=view,
                 offset=(body.page - 1) * spec.limit,

@@ -10,6 +10,7 @@ from pydantic import Field, model_validator
 
 from app.campaigns.prospects import normalized_company
 from app.opportunities.identity import legacy_key
+from app.opportunities.search import draft_route_blocked
 from app.workbench.common import Revision, Strict, clock, confirmed, edit, history
 from app.workbench.drafts import Request, job_for, prepare
 from app.workbench.planner import fingerprint, interpret
@@ -59,12 +60,15 @@ class Rule(Strict):
 
 def compile_request(prompt):
     q = prompt.lower()
-    match = re.search(r"\bat (\d{1,2})(?::(\d{2}))?\s*(am|pm)\b", q)
+    times = re.findall(r"\b(\d{1,2})(?::(\d{2}))?\s*(am|pm)\b", q)
+    has_weekday = bool(re.search(r"\bweekdays?\b", q))
+    has_daily = bool(re.search(r"\bdaily\b", q))
     plan = interpret(prompt)
     if (
-        not match
-        or not 0 < int(match[1]) <= 12
-        or not re.search(r"\b(weekday|daily)\b", q)
+        len(times) != 1
+        or not 0 < int(times[0][0]) <= 12
+        or int(times[0][1] or 0) >= 60
+        or has_weekday == has_daily
         or "india time" not in q
         or plan.tool != "search"
         or "draft" not in q
@@ -75,14 +79,17 @@ def compile_request(prompt):
         )
     ):
         raise ValueError("clarify_schedule_and_filters")
-    count = re.search(r"(?:best|top) (five|[0-9]{1,2})\b", q)
-    if not count:
+    counts = re.findall(r"(?:best|top) (five|[0-9]{1,2})\b", q)
+    if len(counts) != 1:
         raise ValueError("capacity_required")
-    n = 5 if count[1] == "five" else int(count[1])
+    n = 5 if counts[0] == "five" else int(counts[0])
+    if not 1 <= n <= 20:
+        raise ValueError("capacity_out_of_range")
+    hour, minute, meridiem = times[0]
     return Rule(
-        hour=int(match[1]) % 12 + (12 if match[3] == "pm" else 0),
-        minute=int(match[2] or 0),
-        cadence="weekday" if "weekday" in q else "daily",
+        hour=int(hour) % 12 + (12 if meridiem == "pm" else 0),
+        minute=int(minute or 0),
+        cadence="weekday" if has_weekday else "daily",
         spec=Spec(**{**plan.spec.model_dump(), "limit": n}),
         steps=["find", "draft"],
         capacity=n,
@@ -119,19 +126,34 @@ def simulate(rule, jobs, view, state, now, contacts=None):
             continue
         seen.add(company)
         if "draft" in rule.steps:
-            if job.get("route") == "portal_only":
-                result["review"].append({**item, "reasons": ["Portal only"]})
+            if (
+                draft_route_blocked(job)
+                or job.get("stale")
+                or job.get("closed")
+                or job.get("link_status") in {"removed", "closed"}
+            ):
+                reason = (
+                    "Portal only"
+                    if job.get("route") == "portal_only"
+                    else "Unavailable or restricted route"
+                )
+                result["review"].append({**item, "reasons": [reason]})
                 continue
             draft = prepare(Request(version=1, key=legacy_key(job)), job, view, state)
             content.append(draft["subject"] + " · " + draft["body"])
         elif "cv" in rule.steps:
             from app.workbench.studio import build
 
-            content.extend(r["text"] for r in build(job, confirmed(view), "backend")[:2])
+            built = [r["text"] for r in build(job, confirmed(view), "backend")[:2]]
+            content.extend(built or ["No confirmed CV facts. Confirm profile evidence in Studio."])
+        elif rule.steps[-1] == "interview":
+            content.append("Select a confirmed interview round and CV in Calendar.")
         else:
             content.append(job["company"] + " · " + job["title"])
     if rule.steps == ["watchlist"]:
-        content = [n["kind"] for n in local.get("notices", [])[-rule.capacity :]]
+        content = [n["kind"] for n in local.get("notices", [])[-rule.capacity :]] or [
+            "No watched company changes recorded."
+        ]
     if rule.steps == ["replies"] or rule.steps == ["followups"]:
         content = ["Monitoring disconnected. Follow-ups held."]
     if rule.steps == ["analytics"]:
@@ -235,7 +257,11 @@ def install(router, app):
             ):
                 raise HTTPException(409, "stale_profile")
             spec = rule.model_dump()
-            response = simulate(rule, jobs, view, row.data, now)
+            from app.repositories.planning import PlanningState
+
+            contact_row = s.get(PlanningState, "automation-history")
+            contacts = contact_row.data if contact_row else None
+            response = simulate(rule, jobs, view, row.data, now, contacts)
             stamp = fingerprint(
                 [body.uid, body.version, spec, response, view.revision if view else None]
             )
@@ -249,7 +275,7 @@ def install(router, app):
                     saved["revision"],
                     due,
                     due,
-                    lambda: simulate(rule, jobs, view, row.data, due),
+                    lambda: simulate(rule, jobs, view, row.data, due, contacts),
                 )
             if body.action != "save" or body.stamp != stamp:
                 raise HTTPException(409, "preview_required")

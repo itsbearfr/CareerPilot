@@ -205,3 +205,21 @@ The matrix binds the earlier restoration and open-tab evidence to 7928b94. Rollb
 ## handoff · Document continuation and remaining work
 
 Portable handoff for the next developer or model. See CONTINUE_HERE.md for the next batch, verification commands and boundaries.
+
+## B1/B3/B4 · Shared contact history, route veto, Studio gaps and rule compilation
+
+Shared `BLOCKED_PORTAL_ROUTES`, `INCOMPATIBLE_DRAFT_PORTAL_ROUTES`, `portal_route_name` and `draft_route_blocked` now live in `app/opportunities/search.py` and are enforced consistently across `query_projected(view="planning")`, `workbench/drafts.py`, `workbench/review.py`, `workbench/projection.py`, `dashboard/aurora_assistant.py` and `workbench/rules.py`. `company_gate` moved to `app/workbench/constraints.py` (re-exported by `app/workbench/projection.py`) and is wired through `PlanningState("automation-history")` into Discover (`aurora_data.py`, batched into the existing `PlanningState` read with no extra SQL statement), `/ranking` (`workbench/ranking.py`), Assistant (`aurora_assistant.py`, `workbench/dialogue.py`, `workbench/planner.py`, `workbench/tools.py`) and Automation (`workbench/rules.py`). Suppressed/opted-out/uncertain/duplicate companies stay held even when `lookback=0`, while alias-resolved recent verified contacts exclude matching roles across callers. Legacy `dict[str, datetime]` callers remain compatible.
+
+In Studio (`app/workbench/studio.py`), `missing_evidence()` now reports deduplicated missing required skills in `/studio` previews without altering the binding hash or adding missing terms as confirmed facts. In Automation rules (`app/workbench/rules.py`), `compile_request()` now rejects contradictory schedules (`weekday` + `daily`), multiple clock times, invalid minutes and multiple or out-of-range draft limits, and `simulate()` now returns explicit empty/prerequisite messages for `cv`, `interview` and `watchlist` templates.
+
+### Verification
+
+- Added `backend/tests/test_b1_shared_decisions.py` and `backend/tests/test_b3_b4_completion.py` (registered in `config/publication_allowlist.json`).
+- Targeted unit checks: B1 `105 passed` (7 deselected); B3/B4 `88 passed` (25 deselected); Ruff check and format clean on all modified and added files.
+- Disposable PostgreSQL 17 integration suites: B1 batch `183 passed` in 30.95s; B2–B4 batch `71 passed` in 17.48s (one existing Starlette TestClient deprecation warning). These are overlapping targeted selections, not a full-suite count.
+- Frontend verification: `eslint . --max-warnings=0`, `prettier --check .`, `vue-tsc --noEmit`, `vitest run` (`8` files, `21 passed`) and `vite build` all passed.
+- `scripts/offline_quality.py --quick` exited `0` in 32.36s (`private/eval-d198348dd4/report.json`): `ruff`, `capability-matrix`, `legacy`, `capture`, `benchmark`, `rank-*` (`0/120` hard promotions, `0/95` false exclusions, median `27.23 ms`) and `smoke-tests` (`45 passed`), with `0` external attempts and `0` hosted inferences. `format` reported only the 8 existing tracked findings.
+
+### Remaining boundary
+
+Real external integrations remain disabled and unverified (live Gmail OAuth, Google Calendar, employer board crawling, S3 object storage, hosted identity/PKCE, isolated n8n runtime, Redis/Docker worker broker and approved local/hosted model weights). No persistent migrations, live services or schedules were activated.
