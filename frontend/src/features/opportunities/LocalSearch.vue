@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch, onBeforeUnmount } from 'vue'
-import { useQuery } from '@tanstack/vue-query'
+import { useQuery, useQueryClient } from '@tanstack/vue-query'
 import { Search } from '@lucide/vue'
 import { WorkspaceError, searchLocal } from '@/api/local'
 import { useWorkspace } from '@/stores/workspace'
@@ -104,8 +104,13 @@ const { data, isError, error, refetch } = useQuery({
   retry: false,
   gcTime: 0,
 })
+const client = useQueryClient()
 watch(error, (e) => {
-  if (e instanceof WorkspaceError && [401, 409].includes(e.status)) store.fail(e)
+  if (!(e instanceof WorkspaceError)) return
+  if (e.status === 401) store.fail(e)
+  // Refresh the version instead of discarding a student’s form. A new query
+  // key resumes this read. Writes still require a fresh explicit decision.
+  if (e.status === 409) void client.invalidateQueries({ queryKey: ['aurora'] })
 })
 const waiting = computed(() => text.value !== term.value.trim())
 function choose() {

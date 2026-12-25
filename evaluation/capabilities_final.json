@@ -2602,9 +2602,11 @@
       "original_status": "partial",
       "original_audit": "PARTIALLY_IMPLEMENTED",
       "student_outcome": "Budget and typed output",
-      "current": "partial",
-      "implementation": "partial",
-      "verified_modes": [],
+      "current": "offline_verified",
+      "implementation": "local",
+      "verified_modes": [
+        "offline"
+      ],
       "live_enabled": false,
       "disposition": "local_connection",
       "priority": "P0",
@@ -2617,14 +2619,34 @@
       "source": "backend/app/workbench/planner.py",
       "symbol": "resolve",
       "baseline_test_context": "backend/tests/test_workbench.py",
-      "evidence": "scripts/evaluate_assistant.py",
-      "reachable": "Partial local path · Budget and typed output",
-      "gap": "Verify one atomic usage charge under concurrent proposals",
+      "evidence": "backend/tests/test_inference_admission.py",
+      "reachable": "One actual synthetic debit under duplicate provider requests. Independent owners received one proposal each under the same operation ID.",
+      "gap": "Verified for the recorded local scope only. Synthetic proposals, no hosted inference",
       "acceptance": "Verify one atomic usage charge under concurrent proposals",
-      "next_test": "Verify one atomic usage charge under concurrent proposals",
+      "next_test": "Repeat after any change to budget and typed output.",
       "blocked_by": [],
       "release_impact": "Synthetic proposals, no hosted inference",
-      "last_verified_revision": null
+      "last_verified_revision": "753ebe6e168688238b99b41395a040d0836a2195",
+      "evidence_history": [
+        {
+          "current": "partial",
+          "evidence": "scripts/evaluate_assistant.py",
+          "reachable": "Partial local path · Budget and typed output",
+          "gap": "Verify one atomic usage charge under concurrent proposals",
+          "next_test": "Verify one atomic usage charge under concurrent proposals",
+          "last_verified_revision": null
+        }
+      ],
+      "proof": {
+        "result": "passed",
+        "mode": "offline",
+        "report": "docs/v2/COMPLETION_STATUS.md",
+        "test": "backend/tests/test_inference_admission.py",
+        "assertion": "assert record.status == \"complete\" and record.actual_microusd == 4",
+        "command": "python -B scripts/offline_quality.py --full",
+        "expected": "Verify one atomic usage charge under concurrent proposals",
+        "observed": "One actual synthetic debit under duplicate provider requests. Independent owners received one proposal each under the same operation ID."
+      }
     },
     "CP075": {
       "name": "Local assistant tools",
@@ -2722,9 +2744,11 @@
       "original_status": "partial",
       "original_audit": "PARTIALLY_IMPLEMENTED",
       "student_outcome": "Redacted tool metadata",
-      "current": "partial",
-      "implementation": "partial",
-      "verified_modes": [],
+      "current": "offline_verified",
+      "implementation": "local",
+      "verified_modes": [
+        "offline"
+      ],
       "live_enabled": false,
       "disposition": "local_connection",
       "priority": "P0",
@@ -2737,14 +2761,34 @@
       "source": "backend/tests/test_r6_tools.py",
       "symbol": "test_plan_validation_and_trace",
       "baseline_test_context": "backend/tests/test_workbench.py",
-      "evidence": "backend/tests/test_r6_tools.py",
-      "reachable": "A failed proposal with a private canary fell back without retaining it in local tool metadata.",
-      "gap": "Inspect failed tool logs for private text and private references",
+      "evidence": "backend/tests/test_inference_admission.py",
+      "reachable": "Six controlled error classes exposed no private marker, URL, operation or thread in proposal input, trace or tool log. Revoked stream stopped after one frame.",
+      "gap": "Verified for the recorded local scope only. Synthetic proposals, no hosted inference",
       "acceptance": "Inspect failed tool logs for private text and private references",
-      "next_test": "Inspect every error classification and streamed cancellation for private text, identifiers and URLs.",
+      "next_test": "Repeat after any change to redacted tool metadata.",
       "blocked_by": [],
       "release_impact": "Synthetic proposals, no hosted inference",
-      "last_verified_revision": null
+      "last_verified_revision": "753ebe6e168688238b99b41395a040d0836a2195",
+      "evidence_history": [
+        {
+          "current": "partial",
+          "evidence": "backend/tests/test_r6_tools.py",
+          "reachable": "A failed proposal with a private canary fell back without retaining it in local tool metadata.",
+          "gap": "Inspect failed tool logs for private text and private references",
+          "next_test": "Inspect every error classification and streamed cancellation for private text, identifiers and URLs.",
+          "last_verified_revision": null
+        }
+      ],
+      "proof": {
+        "result": "passed",
+        "mode": "offline",
+        "report": "docs/v2/COMPLETION_STATUS.md",
+        "test": "backend/tests/test_inference_admission.py",
+        "assertion": "assert forbidden not in observed",
+        "command": "python -B scripts/offline_quality.py --full",
+        "expected": "Inspect failed tool logs for private text and private references",
+        "observed": "Six controlled error classes exposed no private marker, URL, operation or thread in proposal input, trace or tool log. Revoked stream stopped after one frame."
+      }
     },
     "CP079": {
       "name": "Local model and public research",
@@ -5951,9 +5995,11 @@
       "original_status": "partial",
       "original_audit": "IMPLEMENTED_PARTIALLY_VERIFIED",
       "student_outcome": "Provider secret boundary",
-      "current": "partial",
-      "implementation": "partial",
-      "verified_modes": [],
+      "current": "offline_verified",
+      "implementation": "local",
+      "verified_modes": [
+        "offline"
+      ],
       "live_enabled": false,
       "disposition": "local_verification",
       "priority": "P0",
@@ -5965,14 +6011,34 @@
       "source": "backend/app/integrations/server_vault.py",
       "symbol": "ServerVault",
       "baseline_test_context": "backend/tests/test_server_vault_boundary.py",
-      "evidence": "scripts/evaluate_outreach.py",
-      "reachable": "Partial local path · Provider secret boundary",
-      "gap": "Keep tokens out of browser state and prevent private prompts reaching public tools",
+      "evidence": "scripts/verify_stream.py",
+      "reachable": "Controlled public payloads excluded raw private context. Browser-readable storage excluded session credentials and unsent text.",
+      "gap": "Verified for the recorded local scope only. Recorded effects only, no provider delivery evidence",
       "acceptance": "Keep tokens out of browser state and prevent private prompts reaching public tools",
-      "next_test": "Keep tokens out of browser state and prevent private prompts reaching public tools",
+      "next_test": "Repeat after any change to provider secret boundary.",
       "blocked_by": [],
       "release_impact": "Recorded effects only, no provider delivery evidence",
-      "last_verified_revision": null
+      "last_verified_revision": "753ebe6e168688238b99b41395a040d0836a2195",
+      "evidence_history": [
+        {
+          "current": "partial",
+          "evidence": "scripts/evaluate_outreach.py",
+          "reachable": "Partial local path · Provider secret boundary",
+          "gap": "Keep tokens out of browser state and prevent private prompts reaching public tools",
+          "next_test": "Keep tokens out of browser state and prevent private prompts reaching public tools",
+          "last_verified_revision": null
+        }
+      ],
+      "proof": {
+        "result": "passed",
+        "mode": "offline",
+        "report": "docs/v2/COMPLETION_STATUS.md",
+        "test": "scripts/verify_stream.py",
+        "assertion": "assert owner.cookies.get(\"cp_local\") not in storage",
+        "command": "python -B scripts/offline_quality.py --full",
+        "expected": "Keep tokens out of browser state and prevent private prompts reaching public tools",
+        "observed": "Controlled public payloads excluded raw private context. Browser-readable storage excluded session credentials and unsent text."
+      }
     },
     "CP179": {
       "name": "AI improvement in Studio",

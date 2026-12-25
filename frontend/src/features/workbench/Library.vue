@@ -23,7 +23,7 @@ type Fact = {
   reference: string | null
   status: string
   quote: string | null
-  project?: { contributions: string }
+  project?: { contributions: string; links?: string[] }
 }
 type Library = {
   scanEnabled: boolean
@@ -66,6 +66,7 @@ const blank = () => ({
   dates: '',
   scope: '',
   contribution: '',
+  links: '',
   technologies: '',
   teamTools: '',
   responsibilities: '',
@@ -176,6 +177,10 @@ function save(fact?: Fact, status?: string) {
         ...(e.kind === 'project'
           ? {
               contribution: e.contribution || null,
+              links: e.links
+                .split(/\r?\n/)
+                .map((link) => link.trim())
+                .filter(Boolean),
               responsibilities: e.responsibilities || null,
               technologies: list(e.technologies),
               teamTools: list(e.teamTools),
@@ -385,6 +390,19 @@ const labels = {
               <label>My responsibilities<input v-model="e.responsibilities" /></label
               ><label>Achievements<input v-model="e.achievements" /></label>
             </div>
+            <label
+              >Project links
+              <textarea
+                v-model="e.links"
+                maxlength="12000"
+                placeholder="One public HTTPS link per line"
+                @input="e.confirmed = false"
+              />
+            </label>
+            <p>
+              Up to eight links. Review each public address before including it in a résumé. No pages are
+              opened.
+            </p>
             <p>Separate lists with commas. Include a scope and contribution for project details.</p>
             <label><input v-model="e.measure" type="checkbox" />Record a measurement</label>
             <template v-if="e.measure">
@@ -430,6 +448,7 @@ const labels = {
             {{ f.kind }} · {{ f.reference }} {{ data.notes[f.id]?.dates }} {{ data.notes[f.id]?.scope }}
           </p>
           <p>{{ f.project?.contributions }}</p>
+          <p v-for="(link, i) in f.project?.links" :key="i">{{ link }}</p>
           <p>{{ f.quote }}</p>
           <div v-if="['confirmed', 'verified', 'proposed'].includes(f.status)" class="cluster">
             <button :disabled="busy" @click="save(f, 'disputed')">Dispute</button

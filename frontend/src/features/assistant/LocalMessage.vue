@@ -72,6 +72,10 @@ async function copy(text: string) {
         stamp(turn.at, zone, { dateStyle: 'medium', timeStyle: 'short' })
       }}</time>
     </div>
+    <p v-for="update in turn.updates" :key="update.key" class="reference">
+      Listing updated · {{ update.title }}. This answer uses an earlier version. Review the current
+      listing in Discover.
+    </p>
     <p class="reference" v-if="turn.context">{{ turn.context.kind }} · {{ turn.context.label }}</p>
     <strong v-if="turn.steps?.some((s) => s.tool === 'fit' && s.status === 'complete')"
       >Eligibility and evidence gaps</strong

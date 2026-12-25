@@ -183,3 +183,13 @@ Two recording controls failed before the fix. A 2,500-token adapter could be adm
 - The matrix records A1 evidence against 2b550d3. CP097 retains its simulation status. New proof fields describe the full runner entry point. The targeted checks above are separate from a full release run.
 
 Rollback retains all reservations. No persistent migrations or provider permissions changed.
+
+## A34 · Refresh open views safely and restore bound Studio history
+
+CP025 and CP166. scripts/verify_upgrade_replay.py stopped twice, reopened both times, refused an unrelated owner and committed one initial snapshot under contention. The old view retained unknown fields, saved data and the approved package while the edited V2 profile retained its second revision. A separate recovery exercise rejected interrupted and corrupt COPY data and corrupted bytes. CP125 and CP170 still require the combined legacy command and held-work control.
+
+CP054. Before the fix, a search started during a write from another tab could replace Discover with a workspace error. scripts/verify_open_views.py now saw the same stable ID under the new title in Discover, Saved and an annotated discussion. Both stale API reads returned 409. The typed query and new question survived. Membership removal cleared the open view. The channel transmits only a refresh signal within the current session. Writes still require an explicit new decision. Browsers without BroadcastChannel retain interval and stale-read recovery.
+
+CP106, CP107 and CP117. Studio accepts up to eight reviewed HTTPS project links, without fetching them. scripts/verify_studio_restore.py compared two different, approved AI and backend versions on a new host. All 42 tables and 11 files matched. Each PDF, DOCX, TeX and text download retained its bytes, content, version and link. All eight reads were denied during revocation and an old session remained denied after regrant. Original evidence and base PDF stayed fixed. This checks DOCX structure separately from CP115 renderer verification.
+
+The two targeted selections passed 114 and 44 cases with overlap. Frontend checks passed including 21 tests. scripts/studio_smoke.py passed on desktop and mobile. Commands run in disposable local mode only. The matrix adds A2 proof against 753ebe6. Restore the prior client and API together for rollback. New annotations are derived and project links reuse the existing profile schema.

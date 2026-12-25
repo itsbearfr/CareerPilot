@@ -37,6 +37,7 @@ export interface Message {
   profileVersion?: number | null
   profileEvidence?: { id: string; label: string; source: string; status: string }[]
   sources?: Citation[]
+  updates?: { key: string; title: string }[]
   binding?: string
   steps?: { tool: string; status: string }[]
   outcome?: string

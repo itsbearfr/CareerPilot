@@ -4,7 +4,7 @@ import { useRoute } from 'vue-router'
 import { PanelLeft, Menu, Search, Bell, Sparkles, FlaskConical, Database } from '@lucide/vue'
 import { useDashboard } from '@/composables/dashboard'
 import { useQueryClient } from '@tanstack/vue-query'
-import { checkSession, connected, personal, WorkspaceError } from '@/api/local'
+import { checkSession, workspaceUpdates, connected, personal, WorkspaceError } from '@/api/local'
 import { useWorkspace } from '@/stores/workspace'
 import { useDisplay } from '@/composables/display'
 import QueryState from '@/components/ui/QueryState.vue'
@@ -71,6 +71,20 @@ function resize() {
 const client = useQueryClient()
 const student = connected && document.documentElement.dataset.student === 'yes'
 let heartbeat: number | undefined
+async function syncTabs(event: { data: unknown }) {
+  if (event.data !== 'refresh' || !store.versions || store.problem) return
+  store.searchPauses++
+  try {
+    await client.cancelQueries({ queryKey: ['local-search'] })
+    await client.invalidateQueries({ queryKey: ['aurora'] })
+    if (!store.versions || store.problem) return
+    await Promise.all(
+      ['conversations', 'boards', 'sources'].map((key) => client.invalidateQueries({ queryKey: [key] })),
+    )
+  } finally {
+    store.searchPauses--
+  }
+}
 function expire() {
   store.fail(new WorkspaceError(401))
   store.turns = []
@@ -90,6 +104,7 @@ function resume(event: PageTransitionEvent) {
   if (connected && event.persisted) reloadDashboard()
 }
 onMounted(() => {
+  workspaceUpdates?.addEventListener('message', syncTabs)
   window.addEventListener('aurora-expired', expire)
   if (student || personal) heartbeat = window.setInterval(checkSession, 4000)
   window.addEventListener('focus', checkSession)
@@ -100,6 +115,7 @@ onMounted(() => {
   window.addEventListener('resize', resize)
 })
 onUnmounted(() => {
+  workspaceUpdates?.removeEventListener('message', syncTabs)
   window.clearInterval(heartbeat)
   window.removeEventListener('aurora-expired', expire)
   window.removeEventListener('focus', checkSession)

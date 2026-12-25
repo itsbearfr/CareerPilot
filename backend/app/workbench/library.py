@@ -52,6 +52,7 @@ class Entry(Strict):
     technologies: m.Names = []
     teamTools: m.Names = []
     achievements: m.Names = []
+    links: list[m.Link] = Field(default_factory=list, max_length=8)
     metric: Measurement | None = None
 
 
@@ -180,6 +181,7 @@ def record(entry, src):
         entry.technologies,
         entry.teamTools,
         entry.achievements,
+        entry.links,
         entry.metric,
     )
     if entry.kind == "project":
@@ -191,6 +193,7 @@ def record(entry, src):
             responsibilities=entry.responsibilities,
             technologies=entry.technologies,
             achievements=entry.achievements,
+            links=entry.links,
             metrics=[measurement] if measurement else [],
             supporting_evidence=measurement or entry.contribution or quote,
             domain=entry.scope,

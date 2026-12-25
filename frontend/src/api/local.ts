@@ -10,9 +10,21 @@ export const personal = connected && document.documentElement.dataset.personal =
 export const scope = connected ? document.documentElement.dataset.scope : undefined
 const lifetime = new AbortController()
 
+function openChannel() {
+  if (!connected || !scope || typeof BroadcastChannel === 'undefined') return
+  try {
+    return new BroadcastChannel('aurora-refresh-' + scope)
+  } catch {
+    // The dashboard also revalidates on its normal interval.
+    return
+  }
+}
+export const workspaceUpdates = openChannel()
+
 function expire() {
   if (!connected || lifetime.signal.aborted) return
   lifetime.abort()
+  workspaceUpdates?.close()
   window.dispatchEvent(new Event('aurora-expired'))
 }
 
@@ -102,6 +114,10 @@ export async function api<T>(
   // A response can have been buffered before a change of membership.
   if (scope) await checkSession()
   if (lifetime.signal.aborted) throw new WorkspaceError(401)
+  // Other tabs receive only an invalidation signal. Never share records or grant authority.
+  if (['/boards/refresh', '/bookmark', '/assistant', '/watch'].includes(path) && method !== 'GET') {
+    workspaceUpdates?.postMessage('refresh')
+  }
   return value
 }
 

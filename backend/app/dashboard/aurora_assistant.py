@@ -58,10 +58,22 @@ def history_kind(answer):
 def transcript(data, catalog):
     turns = []
     jobs = {j["application_url"]: j for j in catalog}
+    current = {legacy_key(j): j for j in catalog}
     for turn in data.get("chat", [])[-60:]:
         a = turn.get("answer", {})
         if a.get("automation") and not recipe.enabled():
             a = {k: v for k, v in a.items() if k not in {"handoff", "automation"}}
+        updates = []
+        # Preserve the answer as seen. Only annotate references from the same workspace.
+        if current:
+            refs = dict(a.get("local_selection", []))
+            for source in a.get("sources", []):
+                if source.get("stamp"):
+                    refs[source["key"]] = source["stamp"]
+            for identity, stamp in refs.items():
+                latest = current.get(identity)
+                if latest and fingerprint(latest) != stamp:
+                    updates.append(dict(key=identity, title=latest["title"]))
         key = turn.get("conversation_id", "legacy")
         ref = a.get("aurora_context")
         job = jobs.get(a.get("context_id"))
@@ -100,6 +112,7 @@ def transcript(data, catalog):
                 local=a.get("mode") == "aurora_local",
                 draft=a.get("aurora_draft"),
                 rows=a.get("aurora_rows", []),
+                **({"updates": updates} if updates else {}),
                 roleKeys=[k for k, _ in a.get("local_selection", []) if isinstance(k, str)],
                 source=a.get("aurora_source"),
             )
@@ -129,7 +142,11 @@ def install(router, app, overview, catalogue):
             t.get("answer", {}).get("context_id") and not t["answer"].get("aurora_context")
             for t in data.get("chat", [])[-60:]
         )
-        return transcript(data, catalogue(app) if legacy else [])
+        tracked = getattr(app.state, "boards", None) and any(
+            t.get("answer", {}).get("local_selection") or t.get("answer", {}).get("sources")
+            for t in data.get("chat", [])[-60:]
+        )
+        return transcript(data, catalogue(app) if legacy or tracked else [])
 
     @router.get("/assistant/evidence")
     def evidence(turn: str, key: str):
