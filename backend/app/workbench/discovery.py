@@ -148,7 +148,7 @@ def ingest(data, batch, now):
         source=station,
         status=batch.status,
         coverage=len(batch.jobs),
-        lastSuccess=old.get("lastSuccess") if failure else now.isoformat(),
+        lastSuccess=old.get("lastSuccess") if batch.status != "captured" else now.isoformat(),
         checked=now.isoformat(),
         nextCheck=(now + timedelta(hours=1)).isoformat(),
         cooldown=batch.status == "throttled",

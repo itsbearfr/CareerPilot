@@ -148,12 +148,21 @@ def demand(jobs, facts, start, end):
         for j in listings.values()
         for s in set(v.casefold() for v in j.get("required_skills") or [])
     )
+    skills_list = [
+        dict(label=k, count=v, unconfirmed=not contains(" ".join(skills), [k]))
+        for k, v in counts.most_common(20)
+    ]
+    learning_priorities = [
+        dict(label=item["label"], count=item["count"], source_count=item["count"])
+        for item in sorted(
+            (x for x in skills_list if x["unconfirmed"]),
+            key=lambda x: (-x["count"], x["label"]),
+        )
+    ]
     return dict(
         sample=len(listings),
-        skills=[
-            dict(label=k, count=v, unconfirmed=not contains(" ".join(skills), [k]))
-            for k, v in counts.most_common(20)
-        ],
+        skills=skills_list,
+        learning_priorities=learning_priorities,
         eligible=sum(j.get("eligibility") == "eligible" for j in listings.values()),
         locations=dict(Counter(j.get("location") or "unknown" for j in listings.values())),
         roles=dict(Counter(j["title"] for j in listings.values())),

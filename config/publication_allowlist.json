@@ -417,6 +417,7 @@
   "backend/tests/test_r8_tailoring.py",
   "backend/tests/test_r9_workers.py",
   "backend/tests/test_readiness_dashboard.py",
+  "backend/tests/test_remaining_local_capabilities.py",
   "backend/tests/test_review_admission.py",
   "backend/tests/test_server_vault_boundary.py",
   "backend/tests/test_sheets_live_sandbox.py",

@@ -155,10 +155,13 @@ def rank(
     policy = Policy(spec, facts, view, track, now, contacts)
     buckets = {"matches": [], "review": [], "excluded": []}
     project_terms = {}
+    experience_terms = {}
     for f in facts:
         if f.kind == "project":
             tech = getattr(getattr(f, "project", None), "technologies", [])
             project_terms[f.id] = set(tokens(" ".join([f.value, *tech])))
+        elif f.kind == "experience":
+            experience_terms[f.id] = set(tokens(f.value))
     skills = " ".join(f.value for f in facts if f.kind == "skill")
     candidates = []
     if references is None:
@@ -180,8 +183,9 @@ def rank(
         score = next(scores) if d.bucket == "matches" else 0
         required = j.get("required_skills") or []
         matched = [s for s in required if contains(skills, [s])]
-        terms = set(tokens(doc)) if project_terms else set()
+        terms = set(tokens(doc)) if (project_terms or experience_terms) else set()
         projects = [uid for uid, values in project_terms.items() if terms & values]
+        experiences = [uid for uid, values in experience_terms.items() if terms & values]
         signals = [x for x in spec.preferred if contains(doc, [x])]
         fit = round(len(matched) / len(required), 3) if required else None
         try:
@@ -230,6 +234,7 @@ def rank(
                     fresh=0.25 * int(recent),
                 ),
                 projects=projects,
+                experiences=experiences,
                 preference=signals,
                 priority=priority,
                 scoreVersion="v2.1-" + info["method"],

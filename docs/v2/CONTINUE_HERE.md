@@ -8,7 +8,7 @@ The comprehensive completion run started at 2faac78. A1, A2, A3, A4, the rollbac
 
 ## Next work
 
-All unblocked local B1/B3/B4 implementation gaps, full offline verification and proof bindings are complete locally. Remaining items are external integrations and optional/disabled capabilities requiring separate credentials, assets, hardware or authorization (D1–D5: real identity provider/PKCE, Redis/Docker worker broker, isolated n8n runtime, approved local/hosted model weights, Gmail/Calendar sandboxes, S3 object store, live employer board grants and optional automated office layout verification for `CP115`).
+All directly testable local backend and workbench contracts through Wave 1 (`CP003`, `CP008`, `CP009`, `CP010`, `CP013`, `CP033`, `CP046`, `CP047`, `CP050`, `CP053`, `CP055`, `CP058`, `CP063`, `CP064`, `CP090`, `CP103`, `CP113`, `CP125`, `CP127`, `CP145`, `CP154`, `CP164`, `CP170`, `CP177`) are implemented and verified locally (`113 offline_verified` after proof binding). Remaining items are: (1) human/manual accessibility, theme, zoom, screen-reader, toolbar-gesture and clean-machine checks (`CP002`, `CP006`, `CP029`, `CP031`, `CP034`, `CP035`, `CP115`, `CP157`, `CP161`, `CP168`, `CP171`, `CP172`), (2) broader multi-step UI/lifecycle rehearsals, and (3) D1–D5 external integrations requiring separate credentials, assets, hardware or authorization.
 
 ## Verification and checkpoints
 
