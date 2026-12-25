@@ -1091,9 +1091,11 @@
       "original_status": "partial",
       "original_audit": "PARTIALLY_IMPLEMENTED",
       "student_outcome": "Relational ownership",
-      "current": "partial",
-      "implementation": "partial",
-      "verified_modes": [],
+      "current": "offline_verified",
+      "implementation": "local",
+      "verified_modes": [
+        "offline"
+      ],
       "live_enabled": false,
       "disposition": "investigation_needed",
       "priority": "P0",
@@ -1106,14 +1108,34 @@
       "source": "backend/app/profiles/migration.py",
       "symbol": "Backfill",
       "baseline_test_context": "backend/tests/test_candidate_profiles.py",
-      "evidence": "backend/tests/test_candidate_profiles.py",
-      "reachable": "Interrupted profile import recovered with one version and preserved ownership and legacy data.",
-      "gap": "Recover interrupted ownership backfill without changing legacy readers",
+      "evidence": "scripts/verify_upgrade_replay.py",
+      "reachable": "Two interrupted imports retained original ownership, unrecognized fields and approved package. Two concurrent resumes created one revision.",
+      "gap": "Verified for the recorded local scope only. Disposable per-workspace storage only",
       "acceptance": "Recover interrupted ownership backfill without changing legacy readers",
-      "next_test": "Repeat the procedure for remaining shared planning records. Verify unknown fields, writer ownership and approved artifacts.",
+      "next_test": "Repeat after any change to relational ownership.",
       "blocked_by": [],
       "release_impact": "Disposable per-workspace storage only",
-      "last_verified_revision": null
+      "last_verified_revision": "7928b94103ba81bba0fd1555fb6d307cde504200",
+      "evidence_history": [
+        {
+          "current": "partial",
+          "evidence": "backend/tests/test_candidate_profiles.py",
+          "reachable": "Interrupted profile import recovered with one version and preserved ownership and legacy data.",
+          "gap": "Recover interrupted ownership backfill without changing legacy readers",
+          "next_test": "Repeat the procedure for remaining shared planning records. Verify unknown fields, writer ownership and approved artifacts.",
+          "last_verified_revision": null
+        }
+      ],
+      "proof": {
+        "result": "passed",
+        "mode": "offline",
+        "report": "docs/v2/COMPLETION_STATUS.md",
+        "test": "scripts/verify_upgrade_replay.py",
+        "assertion": "assert reports[0] == reports[1] and len(store.history()) == 1",
+        "command": "python -B scripts/offline_quality.py --full",
+        "expected": "Recover interrupted ownership backfill without changing legacy readers",
+        "observed": "Two interrupted imports retained original ownership, unrecognized fields and approved package. Two concurrent resumes created one revision."
+      }
     },
     "CP026": {
       "name": "Preview, replay and interrupted recovery",
@@ -1978,9 +2000,11 @@
       "original_status": "partial",
       "original_audit": "PARTIALLY_IMPLEMENTED",
       "student_outcome": "Common projection and cache invalidation",
-      "current": "partial",
-      "implementation": "partial",
-      "verified_modes": [],
+      "current": "offline_verified",
+      "implementation": "local",
+      "verified_modes": [
+        "offline"
+      ],
       "live_enabled": false,
       "disposition": "investigation_needed",
       "priority": "P0",
@@ -1993,14 +2017,34 @@
       "source": "backend/app/workbench/board_data.py",
       "symbol": "project",
       "baseline_test_context": "backend/tests/test_workbench.py",
-      "evidence": "backend/tests/test_r4a_boards.py",
-      "reachable": "Recorded board edits preserve saved identity and replace the changed date. Explicit closure overrides a stale listing.",
-      "gap": "Invalidate a changed source across search and saved records",
+      "evidence": "scripts/verify_open_views.py",
+      "reachable": "The changed title propagated to open Discover, Saved and chat. Stale requests were rejected, the filters survived and revoked access cleared.",
+      "gap": "Verified for the recorded local scope only. Recorded sources only, standing discovery disabled",
       "acceptance": "Invalidate a changed source across search and saved records",
-      "next_test": "Propagate a changed listing to open search, saved and conversation views across tabs, denied reads and an interrupted refresh.",
+      "next_test": "Repeat after any change to common projection and cache invalidation.",
       "blocked_by": [],
       "release_impact": "Recorded sources only, standing discovery disabled",
-      "last_verified_revision": null
+      "last_verified_revision": "7928b94103ba81bba0fd1555fb6d307cde504200",
+      "evidence_history": [
+        {
+          "current": "partial",
+          "evidence": "backend/tests/test_r4a_boards.py",
+          "reachable": "Recorded board edits preserve saved identity and replace the changed date. Explicit closure overrides a stale listing.",
+          "gap": "Invalidate a changed source across search and saved records",
+          "next_test": "Propagate a changed listing to open search, saved and conversation views across tabs, denied reads and an interrupted refresh.",
+          "last_verified_revision": null
+        }
+      ],
+      "proof": {
+        "result": "passed",
+        "mode": "offline",
+        "report": "docs/v2/COMPLETION_STATUS.md",
+        "test": "scripts/verify_open_views.py",
+        "assertion": "turn[\"updates\"] == [dict(key=key, title=changed)]",
+        "command": "python -B scripts/offline_quality.py --full",
+        "expected": "Invalidate a changed source across search and saved records",
+        "observed": "The changed title propagated to open Discover, Saved and chat. Stale requests were rejected, the filters survived and revoked access cleared."
+      }
     },
     "CP055": {
       "name": "Discovery exit boundary",
@@ -3757,9 +3801,11 @@
       "original_status": "partial",
       "original_audit": "IMPLEMENTED_PARTIALLY_VERIFIED",
       "student_outcome": "Hash, base selection and historical version safety",
-      "current": "partial",
-      "implementation": "partial",
-      "verified_modes": [],
+      "current": "offline_verified",
+      "implementation": "local",
+      "verified_modes": [
+        "offline"
+      ],
       "live_enabled": false,
       "disposition": "local_verification",
       "priority": "P0",
@@ -3772,23 +3818,45 @@
       "source": "backend/app/workbench/exports.py",
       "symbol": "read",
       "baseline_test_context": "backend/tests/test_assistant_workspace.py",
-      "evidence": "backend/tests/test_r8_exports.py and scripts/verify_connected_journey.py",
-      "reachable": "Preserved v2 approved PDF after newer CV and base changes. Tested COPY compares all file bytes and database rows.",
-      "gap": "Confirm old and new approved attachments after restoring a workspace",
+      "evidence": "scripts/verify_studio_restore.py",
+      "reachable": "Regrant required a new session. Two versions retained distinct verified bytes and a shared unchanged base.",
+      "gap": "Verified for the recorded local scope only. Synthetic documents and local storage only",
       "acceptance": "Confirm old and new approved attachments after restoring a workspace",
-      "next_test": "Open the old and new versions through the restored application and verify exact immutable bindings after revocation and regrant.",
+      "next_test": "Repeat after any change to hash, base selection and historical version safety.",
       "blocked_by": [],
       "release_impact": "Synthetic documents and local storage only",
-      "last_verified_revision": null
+      "last_verified_revision": "7928b94103ba81bba0fd1555fb6d307cde504200",
+      "evidence_history": [
+        {
+          "current": "partial",
+          "evidence": "backend/tests/test_r8_exports.py and scripts/verify_connected_journey.py",
+          "reachable": "Preserved v2 approved PDF after newer CV and base changes. Tested COPY compares all file bytes and database rows.",
+          "gap": "Confirm old and new approved attachments after restoring a workspace",
+          "next_test": "Open the old and new versions through the restored application and verify exact immutable bindings after revocation and regrant.",
+          "last_verified_revision": null
+        }
+      ],
+      "proof": {
+        "result": "passed",
+        "mode": "offline",
+        "report": "docs/v2/COMPLETION_STATUS.md",
+        "test": "scripts/verify_studio_restore.py",
+        "assertion": "assert inspect(fresh, ai, base) == before and inspect(fresh, backend, base) == after",
+        "command": "python -B scripts/offline_quality.py --full",
+        "expected": "Confirm old and new approved attachments after restoring a workspace",
+        "observed": "Regrant required a new session. Two versions retained distinct verified bytes and a shared unchanged base."
+      }
     },
     "CP107": {
       "name": "Evidence library",
       "original_status": "partial",
       "original_audit": "PARTIALLY_IMPLEMENTED",
       "student_outcome": "Evidence library",
-      "current": "partial",
-      "implementation": "partial",
-      "verified_modes": [],
+      "current": "offline_verified",
+      "implementation": "local",
+      "verified_modes": [
+        "offline"
+      ],
       "live_enabled": false,
       "disposition": "local_connection",
       "priority": "P1",
@@ -3801,14 +3869,34 @@
       "source": "backend/app/profiles/documents.py",
       "symbol": "proposals",
       "baseline_test_context": "backend/tests/test_candidate_profiles.py",
-      "evidence": "scripts/evaluate_studio.py",
-      "reachable": "Partial local path · Evidence library",
-      "gap": "Correct one project evidence entry without losing historical versions",
+      "evidence": "scripts/verify_studio_restore.py",
+      "reachable": "Updated one project with a reviewed link and a corrected contribution while retaining the original CV and project evidence.",
+      "gap": "Verified for the recorded local scope only. Reviewed evidence and export cases only",
       "acceptance": "Correct one project evidence entry without losing historical versions",
-      "next_test": "Correct one project evidence entry without losing historical versions",
+      "next_test": "Repeat after any change to evidence library.",
       "blocked_by": [],
       "release_impact": "Reviewed evidence and export cases only",
-      "last_verified_revision": null
+      "last_verified_revision": "7928b94103ba81bba0fd1555fb6d307cde504200",
+      "evidence_history": [
+        {
+          "current": "partial",
+          "evidence": "scripts/evaluate_studio.py",
+          "reachable": "Partial local path · Evidence library",
+          "gap": "Correct one project evidence entry without losing historical versions",
+          "next_test": "Correct one project evidence entry without losing historical versions",
+          "last_verified_revision": null
+        }
+      ],
+      "proof": {
+        "result": "passed",
+        "mode": "offline",
+        "report": "docs/v2/COMPLETION_STATUS.md",
+        "test": "scripts/verify_studio_restore.py",
+        "assertion": "assert b\"SQL indexing\" in after[\"txt\"] and before == inspect(c, ai, base)",
+        "command": "python -B scripts/offline_quality.py --full",
+        "expected": "Correct one project evidence entry without losing historical versions",
+        "observed": "Updated one project with a reviewed link and a corrected contribution while retaining the original CV and project evidence."
+      }
     },
     "CP108": {
       "name": "Selected repository evidence",
@@ -4101,9 +4189,11 @@
       "original_status": "partial",
       "original_audit": "IMPLEMENTED_PARTIALLY_VERIFIED",
       "student_outcome": "CV-specific acceptance",
-      "current": "partial",
-      "implementation": "partial",
-      "verified_modes": [],
+      "current": "offline_verified",
+      "implementation": "local",
+      "verified_modes": [
+        "offline"
+      ],
       "live_enabled": false,
       "disposition": "local_verification",
       "priority": "P0",
@@ -4116,14 +4206,34 @@
       "source": "backend/app/workbench/studio.py",
       "symbol": "build",
       "baseline_test_context": "backend/tests/test_workbench.py",
-      "evidence": "scripts/evaluate_studio.py",
-      "reachable": "Partial local path · CV-specific acceptance",
-      "gap": "Compare all formats for the same approved AI and backend revisions",
+      "evidence": "scripts/verify_studio_restore.py",
+      "reachable": "Text, PDF, TeX and DOCX were compared for both restored CV revisions with links and unchanged hashes.",
+      "gap": "Verified for the recorded local scope only. Reviewed evidence and export cases only",
       "acceptance": "Compare all formats for the same approved AI and backend revisions",
-      "next_test": "Compare all formats for the same approved AI and backend revisions",
+      "next_test": "Repeat after any change to cv-specific acceptance.",
       "blocked_by": [],
       "release_impact": "Reviewed evidence and export cases only",
-      "last_verified_revision": null
+      "last_verified_revision": "7928b94103ba81bba0fd1555fb6d307cde504200",
+      "evidence_history": [
+        {
+          "current": "partial",
+          "evidence": "scripts/evaluate_studio.py",
+          "reachable": "Partial local path · CV-specific acceptance",
+          "gap": "Compare all formats for the same approved AI and backend revisions",
+          "next_test": "Compare all formats for the same approved AI and backend revisions",
+          "last_verified_revision": null
+        }
+      ],
+      "proof": {
+        "result": "passed",
+        "mode": "offline",
+        "report": "docs/v2/COMPLETION_STATUS.md",
+        "test": "scripts/verify_studio_restore.py",
+        "assertion": "assert [bytes.fromhex(v).decode() for v in links] == [LINK]",
+        "command": "python -B scripts/offline_quality.py --full",
+        "expected": "Compare all formats for the same approved AI and backend revisions",
+        "observed": "Text, PDF, TeX and DOCX were compared for both restored CV revisions with links and unchanged hashes."
+      }
     },
     "CP118": {
       "name": "Inline inventory execution",
@@ -5621,9 +5731,11 @@
       "original_status": "partial",
       "original_audit": "IMPLEMENTED_PARTIALLY_VERIFIED",
       "student_outcome": "Regression and upgrade coverage",
-      "current": "partial",
-      "implementation": "partial",
-      "verified_modes": [],
+      "current": "offline_verified",
+      "implementation": "local",
+      "verified_modes": [
+        "offline"
+      ],
       "live_enabled": false,
       "disposition": "local_verification",
       "priority": "P0",
@@ -5636,14 +5748,34 @@
       "source": "scripts/workbench_demo.py",
       "symbol": "main",
       "baseline_test_context": "backend/tests/test_aurora_host.py",
-      "evidence": "scripts/rehearse_student.py and scripts/release_rehearsal.py",
-      "reachable": "Partial local path · Regression and upgrade coverage",
-      "gap": "Rehearse interrupted migration twice and compare data after rollback",
+      "evidence": "scripts/verify_upgrade_replay.py",
+      "reachable": "Two cold reopens and replay after rollback retained the second version and grant.",
+      "gap": "Verified for the recorded local scope only. Synthetic local demo only",
       "acceptance": "Rehearse interrupted migration twice and compare data after rollback",
-      "next_test": "Rehearse interrupted migration twice and compare data after rollback",
+      "next_test": "Repeat after any change to regression and upgrade coverage.",
       "blocked_by": [],
       "release_impact": "Synthetic local demo only",
-      "last_verified_revision": null
+      "last_verified_revision": "7928b94103ba81bba0fd1555fb6d307cde504200",
+      "evidence_history": [
+        {
+          "current": "partial",
+          "evidence": "scripts/rehearse_student.py and scripts/release_rehearsal.py",
+          "reachable": "Partial local path · Regression and upgrade coverage",
+          "gap": "Rehearse interrupted migration twice and compare data after rollback",
+          "next_test": "Rehearse interrupted migration twice and compare data after rollback",
+          "last_verified_revision": null
+        }
+      ],
+      "proof": {
+        "result": "passed",
+        "mode": "offline",
+        "report": "docs/v2/COMPLETION_STATUS.md",
+        "test": "scripts/verify_upgrade_replay.py",
+        "assertion": "assert current[\"version\"] == 2 and current[\"resumes\"] == viewed[\"resumes\"]",
+        "command": "python -B scripts/offline_quality.py --full",
+        "expected": "Rehearse interrupted migration twice and compare data after rollback",
+        "observed": "Two cold reopens and replay after rollback retained the second version and grant."
+      }
     },
     "CP167": {
       "name": "Journey verification",

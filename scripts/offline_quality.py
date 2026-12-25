@@ -28,6 +28,7 @@ TASKS = {
     "workspace": "scripts/workspace_smoke.py",
     "r3ingest": "scripts/benchmark_ingestion.py {stamp} --runs 1 --sizes 500",
     "r3readers": "scripts/benchmark_ingestion_readers.py {stamp} --sizes 10000",
+    "command_replay": "scripts/verify_rollback_commands.py",
     "upgrade_replay": "scripts/verify_upgrade_replay.py",
     "open_views": "scripts/verify_open_views.py",
     "board": "scripts/board_smoke.py",

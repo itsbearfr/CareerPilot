@@ -371,3 +371,10 @@ Quick and full offline checks passed. All 2,291 baseline identities and markers 
 ## R12D · [Local checkpoint](R12D_RELEASE_READINESS.md)
 
 The local release candidate includes a two-user student walkthrough, isolated table and document restore and a standalone rehearsal command. See the local decision and prerequisites in this checkpoint. Private pilot, distributed infrastructure, live providers and public access remain blocked.
+
+## Completion run · [Local checks and limitations](COMPLETION_STATUS.md)
+
+- A1 at 2b550d3 exercised one review, pause, cancellation and reconciliation. Next came assistant accounting.
+- A2 at 753ebe6 bounded output and fixed fractional charges. Next came ownership recovery.
+- A3 and A4 at 7928b94 verified upgrades, open views and historical Studio exports. The subsequent original-command replay and Word checks are recorded in the linked log.
+- B1 starts with one shared source of company history and route decisions. All external services remain off.
