@@ -29,6 +29,7 @@ def minimized_payload(request: MatchRequest) -> dict:
 
 
 class OpenAIProvider:
+    max_completion_tokens = 1500
     endpoint = "https://api.openai.com/v1/chat/completions"
 
     def __init__(self, api_key: str, model: str, client: httpx.Client, *, system_prompt=None):
@@ -42,7 +43,7 @@ class OpenAIProvider:
         body = {
             "model": self.model,
             "store": False,
-            "max_completion_tokens": 1500,
+            "max_completion_tokens": self.max_completion_tokens,
             "messages": [
                 {
                     "role": "system",

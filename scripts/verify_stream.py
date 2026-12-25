@@ -10,6 +10,69 @@ from outreach_smoke import context
 from student_identity import flags, grant, host_for, login, offline, space
 
 
+def parallel_turns(stack, host, apps, targets):
+    from concurrent.futures import ThreadPoolExecutor
+    from threading import Barrier
+    from uuid import uuid4
+
+    from app.workbench.tools import Options
+
+    endpoint = API + "/assistant"
+    operation = str(uuid4())
+    payloads = []
+    evidence = [[], []]
+    gate = Barrier(3)
+    release = Event()
+
+    def bind(index):
+        def propose(value):
+            evidence[index].append(value)
+            gate.wait(20)
+            assert release.wait(20)
+            return value
+
+        return Options(propose=propose)
+
+    users = []
+    for i, (target, actor) in enumerate(zip(targets, ("Owner", "Reader"), strict=True)):
+        c = login(stack, host, actor, target[1])
+        users.append(c)
+        snapshot = c.get(API).json()
+        payloads.append(
+            dict(
+                text=f"My profile SECRET-MARKER-{i} https://test.invalid/{i}",
+                profileVersion=snapshot["profileVersion"],
+                version=snapshot["version"],
+                thread="synthetic-parallel-thread",
+                operation=operation,
+            )
+        )
+        apps[i].state.assistant_options = bind(i)
+
+    duplicate = login(stack, host, "Owner", targets[0][1])
+    with ThreadPoolExecutor(2) as pool:
+        futures = [
+            pool.submit(c.post, endpoint, json=v) for c, v in zip(users, payloads, strict=True)
+        ]
+        try:
+            gate.wait(20)
+            assert duplicate.post(endpoint, json=payloads[0]).status_code == 409
+        finally:
+            release.set()
+        for i, future in enumerate(futures):
+            answer = future.result(timeout=20)
+            answer.raise_for_status()
+            assert users[i].post(endpoint, json=payloads[i]).json() == answer.json()
+            assert len(evidence[i]) == 1
+            assert all(
+                key not in evidence[i][0] for key in ("SECRET-MARKER", "test.invalid", operation)
+            )
+            assert f"SECRET-MARKER-{1 - i}" not in users[i].get(endpoint).text
+            assert f"SECRET-MARKER-{i}" in users[i].get(endpoint).text
+            del apps[i].state.assistant_options
+    print("Two accounts, one proposal per account, concurrent duplicate denied and replay served")
+
+
 def main():
     private = initialize()
     flags()
@@ -24,7 +87,7 @@ def main():
         for target, name in [(a, "Owner"), (b, "Reader")]:
             grant(target, name)
         grant(a, "Reader", "member")
-        host, _ = host_for([a, b], [], FixtureIssuer())
+        host, apps = host_for([a, b], [], FixtureIssuer())
         owner = login(stack, host, "Owner", a[1])
         member = login(stack, host, "Reader", a[1])
         own = login(stack, host, "Reader", b[1])
@@ -78,6 +141,9 @@ def main():
         expect(box.locator(".question").last).to_have_text("My profile")
         assert b'"result"' in reply.body() and b'"delta"' in reply.body()
         assert len(owner.get(API + "/assistant").json()["turns"]) == 1
+        storage = page.evaluate("JSON.stringify([localStorage,sessionStorage,document.cookie])")
+        assert owner.cookies.get("cp_local") not in storage
+        assert "My profile" not in storage and "Compare the first two" not in storage
         print("Owner stream completed", flush=True)
         with patch.object(api, "frames", delayed):
             try:
@@ -93,6 +159,7 @@ def main():
         assert len(owner.get(API + "/assistant").json()["turns"]) == 2
         assert own.get(API + "/assistant").json()["turns"] == []
         print("Revoked after first frame. No receipt delivered. Owner retained committed turn.")
+        parallel_turns(stack, host, apps, [a, b])
     assert not net
     print("External attempts", len(net))
 

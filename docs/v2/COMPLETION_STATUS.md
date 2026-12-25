@@ -173,3 +173,13 @@ At the 2.0.45 baseline all 775 hashes matched. The original 2,400 Python IDs and
 - CP135. Active reviews suppress a second company review. The separate 30-day contact lookback and workflow replay remain subject to the shared-search checks.
 
 Recovery uses the prior bundle with dispatch off. No schema migration. New history and proposal bounds are optional read fields. No active campaign, credentials or remote service was involved.
+
+## A2 · Reserve model output bounds and verify cross-account turn isolation
+
+Two recording controls failed before the fix. A 2,500-token adapter could be admitted with only 2,000 microdollars available and fractional use was truncated. Reservation and settlement now use the same decimal rounding rule and the transport declares its ceiling. Invalid bounds fail before an adapter call. A lost response retains the reservation. Costs in the checks are synthetic.
+
+- CP074 and CP078. The targeted database run included test_inference_admission, test_workspace_chat_actions, test_r6_tools, test_r6_conversation, test_server_vault_boundary, test_product_completion, test_local_chat_recovery and test_completion_advice. All 90 passed. Duplicate in-flight and cached requests recorded a single debit. Cancellation, invalid results, provider failure, quota, malformed proposals and slow proposals exposed no test marker, URL, operation or thread in tool metadata.
+- CP003 and CP178. scripts/verify_stream.py exercised two accounts with the same operation ID and a duplicate while both were active. Each account made one local proposal and saw only its own turn. The session cookie and draft questions were absent from accessible storage. Removal during streaming delivered no final receipt. scripts/verify_trace.py verified redacted export at both viewport widths. External attempts were zero. No real account, paid model or public research was used.
+- The matrix records A1 evidence against 2b550d3. CP097 retains its simulation status. New proof fields describe the full runner entry point. The targeted checks above are separate from a full release run.
+
+Rollback retains all reservations. No persistent migrations or provider permissions changed.

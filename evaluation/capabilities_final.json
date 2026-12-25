@@ -2941,9 +2941,11 @@
       "original_status": "partial",
       "original_audit": "IMPLEMENTED_PARTIALLY_VERIFIED",
       "student_outcome": "Legacy outreach tool",
-      "current": "partial",
-      "implementation": "partial",
-      "verified_modes": [],
+      "current": "offline_verified",
+      "implementation": "local",
+      "verified_modes": [
+        "offline"
+      ],
       "live_enabled": false,
       "disposition": "local_connection",
       "priority": "P0",
@@ -2955,14 +2957,34 @@
       "source": "backend/app/assistant/service.py",
       "symbol": "Workspace",
       "baseline_test_context": "backend/tests/test_assistant_workspace.py",
-      "evidence": "scripts/evaluate_assistant.py",
-      "reachable": "Partial local path · Legacy outreach tool",
-      "gap": "Reject any legacy assistant command without current approval and execution scope",
+      "evidence": "backend/tests/test_r2_recovery.py",
+      "reachable": "Legacy chat authority withdrawn after monitoring prevented a recorded attempt. The granted control executed once.",
+      "gap": "Verified for the recorded local scope only. Synthetic proposals, no hosted inference",
       "acceptance": "Reject any legacy assistant command without current approval and execution scope",
-      "next_test": "Reject any legacy assistant command without current approval and execution scope",
+      "next_test": "Repeat after any change to legacy outreach tool.",
       "blocked_by": [],
       "release_impact": "Synthetic proposals, no hosted inference",
-      "last_verified_revision": null
+      "last_verified_revision": "2b550d35b37ba64934f5f004951724db3a2405c8",
+      "evidence_history": [
+        {
+          "current": "partial",
+          "evidence": "scripts/evaluate_assistant.py",
+          "reachable": "Partial local path · Legacy outreach tool",
+          "gap": "Reject any legacy assistant command without current approval and execution scope",
+          "next_test": "Reject any legacy assistant command without current approval and execution scope",
+          "last_verified_revision": null
+        }
+      ],
+      "proof": {
+        "result": "passed",
+        "mode": "offline",
+        "report": "docs/v2/COMPLETION_STATUS.md",
+        "test": "backend/tests/test_r2_recovery.py",
+        "assertion": "assert provider.post_count() == 0",
+        "command": "python -B scripts/offline_quality.py --full",
+        "expected": "Reject any legacy assistant command without current approval and execution scope",
+        "observed": "Legacy chat authority withdrawn after monitoring prevented a recorded attempt. The granted control executed once."
+      }
     },
     "CP086": {
       "name": "Employer and contact research",
@@ -3025,9 +3047,11 @@
       "original_status": "partial",
       "original_audit": "IMPLEMENTED_PARTIALLY_VERIFIED",
       "student_outcome": "Official contact freshness and suppression",
-      "current": "partial",
-      "implementation": "partial",
-      "verified_modes": [],
+      "current": "offline_verified",
+      "implementation": "local",
+      "verified_modes": [
+        "offline"
+      ],
       "live_enabled": false,
       "disposition": "local_verification",
       "priority": "P0",
@@ -3039,14 +3063,34 @@
       "source": "backend/app/campaigns/contact_verification.py",
       "symbol": "verify_window",
       "baseline_test_context": "backend/tests/test_incremental_contacts.py",
-      "evidence": "scripts/evaluate_outreach.py",
-      "reachable": "Partial local path · Official contact freshness and suppression",
-      "gap": "Expire contact evidence immediately before a permitted fake handoff",
+      "evidence": "scripts/verify_review_fences.py",
+      "reachable": "Contact evidence exactly one day old at the final check prevented recording dispatch.",
+      "gap": "Verified for the recorded local scope only. Recorded effects only, no provider delivery evidence",
       "acceptance": "Expire contact evidence immediately before a permitted fake handoff",
-      "next_test": "Expire contact evidence immediately before a permitted fake handoff",
+      "next_test": "Repeat after any change to official contact freshness and suppression.",
       "blocked_by": [],
       "release_impact": "Recorded effects only, no provider delivery evidence",
-      "last_verified_revision": null
+      "last_verified_revision": "2b550d35b37ba64934f5f004951724db3a2405c8",
+      "evidence_history": [
+        {
+          "current": "partial",
+          "evidence": "scripts/evaluate_outreach.py",
+          "reachable": "Partial local path · Official contact freshness and suppression",
+          "gap": "Expire contact evidence immediately before a permitted fake handoff",
+          "next_test": "Expire contact evidence immediately before a permitted fake handoff",
+          "last_verified_revision": null
+        }
+      ],
+      "proof": {
+        "result": "passed",
+        "mode": "offline",
+        "report": "docs/v2/COMPLETION_STATUS.md",
+        "test": "scripts/verify_review_fences.py",
+        "assertion": "assert len(recorder.calls) == int(late)",
+        "command": "python -B scripts/offline_quality.py --full",
+        "expected": "Expire contact evidence immediately before a permitted fake handoff",
+        "observed": "Contact evidence exactly one day old at the final check prevented recording dispatch."
+      }
     },
     "CP089": {
       "name": "Editable draft and subject alternatives",
@@ -3113,9 +3157,11 @@
       "original_status": "partial",
       "original_audit": "PARTIALLY_IMPLEMENTED",
       "student_outcome": "Attachment selection",
-      "current": "partial",
-      "implementation": "partial",
-      "verified_modes": [],
+      "current": "offline_verified",
+      "implementation": "local",
+      "verified_modes": [
+        "offline"
+      ],
       "live_enabled": false,
       "disposition": "local_verification",
       "priority": "P0",
@@ -3128,14 +3174,34 @@
       "source": "backend/app/workbench/drafts.py",
       "symbol": "prepare",
       "baseline_test_context": "backend/tests/test_workbench.py",
-      "evidence": "scripts/evaluate_outreach.py",
-      "reachable": "Partial local path · Attachment selection",
-      "gap": "Show immutable attachment hash and require new review on every change",
+      "evidence": "scripts/verify_policy_review.py",
+      "reachable": "Aurora displayed the selected PDF digest across withdrawal and reload. Changed file bytes blocked a prepared attempt.",
+      "gap": "Verified for the recorded local scope only. Recorded effects only, no provider delivery evidence",
       "acceptance": "Show immutable attachment hash and require new review on every change",
-      "next_test": "Show immutable attachment hash and require new review on every change",
+      "next_test": "Repeat after any change to attachment selection.",
       "blocked_by": [],
       "release_impact": "Recorded effects only, no provider delivery evidence",
-      "last_verified_revision": null
+      "last_verified_revision": "2b550d35b37ba64934f5f004951724db3a2405c8",
+      "evidence_history": [
+        {
+          "current": "partial",
+          "evidence": "scripts/evaluate_outreach.py",
+          "reachable": "Partial local path · Attachment selection",
+          "gap": "Show immutable attachment hash and require new review on every change",
+          "next_test": "Show immutable attachment hash and require new review on every change",
+          "last_verified_revision": null
+        }
+      ],
+      "proof": {
+        "result": "passed",
+        "mode": "offline",
+        "report": "docs/v2/COMPLETION_STATUS.md",
+        "test": "scripts/verify_policy_review.py",
+        "assertion": "expect(area).to_contain_text(docs[1][\"document_id\"])",
+        "command": "python -B scripts/offline_quality.py --full",
+        "expected": "Show immutable attachment hash and require new review on every change",
+        "observed": "Aurora displayed the selected PDF digest across withdrawal and reload. Changed file bytes blocked a prepared attempt."
+      }
     },
     "CP092": {
       "name": "Portal and invited-email separation",
@@ -3173,9 +3239,11 @@
       "original_status": "partial",
       "original_audit": "PARTIALLY_IMPLEMENTED",
       "student_outcome": "Review queue",
-      "current": "partial",
-      "implementation": "partial",
-      "verified_modes": [],
+      "current": "offline_verified",
+      "implementation": "local",
+      "verified_modes": [
+        "offline"
+      ],
       "live_enabled": false,
       "disposition": "local_connection",
       "priority": "P0",
@@ -3188,14 +3256,34 @@
       "source": "backend/app/workbench/drafts.py",
       "symbol": "prepare",
       "baseline_test_context": "backend/tests/test_workbench.py",
-      "evidence": "scripts/evaluate_outreach.py",
-      "reachable": "Partial local path · Review queue",
-      "gap": "Connect an assistant proposal to one review item and audit pause",
+      "evidence": "backend/tests/test_review_admission.py",
+      "reachable": "A second operation for the same assistant turn is rejected. Pause records the bound revision and removes the pending review.",
+      "gap": "Verified for the recorded local scope only. Recorded effects only, no provider delivery evidence",
       "acceptance": "Connect an assistant proposal to one review item and audit pause",
-      "next_test": "Connect an assistant proposal to one review item and audit pause",
+      "next_test": "Repeat after any change to review queue.",
       "blocked_by": [],
       "release_impact": "Recorded effects only, no provider delivery evidence",
-      "last_verified_revision": null
+      "last_verified_revision": "2b550d35b37ba64934f5f004951724db3a2405c8",
+      "evidence_history": [
+        {
+          "current": "partial",
+          "evidence": "scripts/evaluate_outreach.py",
+          "reachable": "Partial local path · Review queue",
+          "gap": "Connect an assistant proposal to one review item and audit pause",
+          "next_test": "Connect an assistant proposal to one review item and audit pause",
+          "last_verified_revision": null
+        }
+      ],
+      "proof": {
+        "result": "passed",
+        "mode": "offline",
+        "report": "docs/v2/COMPLETION_STATUS.md",
+        "test": "backend/tests/test_review_admission.py",
+        "assertion": "assert c.get(PATH).json()[\"activeReviews\"] == 1",
+        "command": "python -B scripts/offline_quality.py --full",
+        "expected": "Connect an assistant proposal to one review item and audit pause",
+        "observed": "A second operation for the same assistant turn is rejected. Pause records the bound revision and removes the pending review."
+      }
     },
     "CP094": {
       "name": "Desk-to-authorised email handoff",
@@ -3300,7 +3388,8 @@
       "current": "simulated",
       "implementation": "fixture",
       "verified_modes": [
-        "synthetic"
+        "synthetic",
+        "offline"
       ],
       "live_enabled": false,
       "disposition": "local_verification",
@@ -3313,14 +3402,34 @@
       "source": "backend/app/outreach/execution_ledger.py",
       "symbol": "dispatch",
       "baseline_test_context": "backend/tests/test_controlled_outreach_executor.py",
-      "evidence": "scripts/evaluate_assistant.py, scripts/evaluate_outreach.py or scripts/student_journey.py according to area",
-      "reachable": "Synthetic only · Combined dispatch safety",
-      "gap": "Race a final capacity slot against STOP, removal and uncertain acknowledgement",
+      "evidence": "scripts/verify_review_fences.py",
+      "reachable": "Six controlled interleavings. One held attempt persisted through replay and reconciled once.",
+      "gap": "Verified for the recorded local scope only. Only recorded input or synthetic outcomes are covered",
       "acceptance": "Race a final capacity slot against STOP, removal and uncertain acknowledgement",
-      "next_test": "Race a final capacity slot against STOP, removal and uncertain acknowledgement",
+      "next_test": "Repeat after any change to combined dispatch safety.",
       "blocked_by": [],
       "release_impact": "Only recorded input or synthetic outcomes are covered",
-      "last_verified_revision": "f43e87ce01f8eef45fcba695da2fcb2649953b0d"
+      "last_verified_revision": "2b550d35b37ba64934f5f004951724db3a2405c8",
+      "evidence_history": [
+        {
+          "current": "simulated",
+          "evidence": "scripts/evaluate_assistant.py, scripts/evaluate_outreach.py or scripts/student_journey.py according to area",
+          "reachable": "Synthetic only · Combined dispatch safety",
+          "gap": "Race a final capacity slot against STOP, removal and uncertain acknowledgement",
+          "next_test": "Race a final capacity slot against STOP, removal and uncertain acknowledgement",
+          "last_verified_revision": "f43e87ce01f8eef45fcba695da2fcb2649953b0d"
+        }
+      ],
+      "proof": {
+        "result": "passed",
+        "mode": "offline",
+        "report": "docs/v2/COMPLETION_STATUS.md",
+        "test": "scripts/verify_review_fences.py",
+        "assertion": "assert c.post(SIM, json=action).json()[\"status\"] == \"uncertain\"",
+        "command": "python -B scripts/offline_quality.py --full",
+        "expected": "Race a final capacity slot against STOP, removal and uncertain acknowledgement",
+        "observed": "Six controlled interleavings. One held attempt persisted through replay and reconciled once."
+      }
     },
     "CP098": {
       "name": "OAuth, token verification and send transport",
@@ -3394,9 +3503,11 @@
       "original_status": "partial",
       "original_audit": "PARTIALLY_IMPLEMENTED",
       "student_outcome": "Reviewed policy changes in Aurora",
-      "current": "partial",
-      "implementation": "partial",
-      "verified_modes": [],
+      "current": "offline_verified",
+      "implementation": "local",
+      "verified_modes": [
+        "offline"
+      ],
       "live_enabled": false,
       "disposition": "local_connection",
       "priority": "P0",
@@ -3408,14 +3519,34 @@
       "source": "backend/app/campaigns/followups.py",
       "symbol": "process_due",
       "baseline_test_context": "backend/tests/test_campaign_followups.py",
-      "evidence": "scripts/evaluate_outreach.py",
-      "reachable": "Partial local path · Reviewed policy changes in Aurora",
-      "gap": "Review and revoke a bounded follow-up policy without send permission",
+      "evidence": "scripts/verify_policy_review.py",
+      "reachable": "Both viewport checks retained Day 4 and Day 9 limits, pause and withdrawal with no dispatch permission.",
+      "gap": "Verified for the recorded local scope only. Recorded effects only, no provider delivery evidence",
       "acceptance": "Review and revoke a bounded follow-up policy without send permission",
-      "next_test": "Review and revoke a bounded follow-up policy without send permission",
+      "next_test": "Repeat after any change to reviewed policy changes in aurora.",
       "blocked_by": [],
       "release_impact": "Recorded effects only, no provider delivery evidence",
-      "last_verified_revision": null
+      "last_verified_revision": "2b550d35b37ba64934f5f004951724db3a2405c8",
+      "evidence_history": [
+        {
+          "current": "partial",
+          "evidence": "scripts/evaluate_outreach.py",
+          "reachable": "Partial local path · Reviewed policy changes in Aurora",
+          "gap": "Review and revoke a bounded follow-up policy without send permission",
+          "next_test": "Review and revoke a bounded follow-up policy without send permission",
+          "last_verified_revision": null
+        }
+      ],
+      "proof": {
+        "result": "passed",
+        "mode": "offline",
+        "report": "docs/v2/COMPLETION_STATUS.md",
+        "test": "scripts/verify_policy_review.py",
+        "assertion": "assert saved[\"permission\"] == \"none\" and saved[\"status\"] == \"withdrawn\"",
+        "command": "python -B scripts/offline_quality.py --full",
+        "expected": "Review and revoke a bounded follow-up policy without send permission",
+        "observed": "Both viewport checks retained Day 4 and Day 9 limits, pause and withdrawal with no dispatch permission."
+      }
     },
     "CP101": {
       "name": "Monitoring, bounces and suppression",

@@ -365,6 +365,7 @@
   "backend/tests/test_incremental_contacts.py",
   "backend/tests/test_independent_dashboard_ui.py",
   "backend/tests/test_independent_executor.py",
+  "backend/tests/test_inference_admission.py",
   "backend/tests/test_investigation.py",
   "backend/tests/test_local_chat_recovery.py",
   "backend/tests/test_local_qwen.py",

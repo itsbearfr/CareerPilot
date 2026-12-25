@@ -4,6 +4,7 @@ import json
 import os
 import time
 from datetime import UTC, datetime, timedelta
+from decimal import ROUND_CEILING, Decimal
 from pathlib import Path
 from threading import Lock
 from typing import Literal
@@ -41,8 +42,8 @@ class ModelConfig(StrictModel):
     typed_chat_authorized: bool = False
     requests_per_day: int = Field(default=60, ge=1, le=500)
     daily_budget_microusd: int = Field(default=0, ge=0, le=100_000_000)
-    input_microusd_per_token: float = Field(default=0, ge=0)
-    output_microusd_per_token: float = Field(default=0, ge=0)
+    input_microusd_per_token: float = Field(default=0, ge=0, allow_inf_nan=False)
+    output_microusd_per_token: float = Field(default=0, ge=0, allow_inf_nan=False)
     requests_per_minute: int = Field(default=5, ge=1, le=30)
 
 
@@ -50,6 +51,14 @@ def openai_provider(config, api_key, client):
     if config.provider != "openai" or not config.paid_authorized:
         raise ValueError("paid_inference_not_authorized")
     return OpenAIProvider(api_key, config.model, client, system_prompt=SYSTEM)
+
+
+def usage_cost(config, prompt, completion):
+    """Round up once per inference in the ledger's integral microdollar units."""
+    amount = prompt * Decimal(str(config.input_microusd_per_token)) + completion * Decimal(
+        str(config.output_microusd_per_token)
+    )
+    return int(amount.to_integral_value(rounding=ROUND_CEILING))
 
 
 class Intelligence:
@@ -101,13 +110,10 @@ class Intelligence:
         )
         if input_cap > 40000:
             return self.fallback(task, payload, "input_limit")
-        reserved = int(
-            input_cap * config.input_microusd_per_token
-            + 1500 * config.output_microusd_per_token
-            + 1
-        )
-        if config.provider in {"local", "groq"}:
-            reserved = 0
+        output_cap = getattr(self.provider, "max_completion_tokens", 1500)
+        if type(output_cap) is not int or not 1 <= output_cap <= 2**31 - 1:
+            return self.fallback(task, payload, "invalid_output_limit")
+        reserved = usage_cost(config, input_cap, output_cap) if config.provider == "openai" else 0
         identity = digest(
             {
                 "task": task,
@@ -201,7 +207,7 @@ class Intelligence:
                     status="dispatching",
                     created_at=now,
                     input_tokens=input_cap,
-                    output_tokens=getattr(self.provider, "max_completion_tokens", 1500),
+                    output_tokens=output_cap,
                     reserved_microusd=reserved,
                 )
             )
@@ -237,9 +243,10 @@ class Intelligence:
                         usage["prompt_tokens"],
                         usage["completion_tokens"],
                     )
-                    row.actual_microusd = int(
-                        row.input_tokens * config.input_microusd_per_token
-                        + row.output_tokens * config.output_microusd_per_token
+                    row.actual_microusd = (
+                        usage_cost(config, row.input_tokens, row.output_tokens)
+                        if config.provider == "openai"
+                        else 0
                     )
                 elif config.provider in {"local", "groq"}:
                     row.actual_microusd = 0
