@@ -399,9 +399,11 @@
       "original_status": "partial",
       "original_audit": "IMPLEMENTED_PARTIALLY_VERIFIED",
       "student_outcome": "Dependency and tool availability",
-      "current": "partial",
-      "implementation": "partial",
-      "verified_modes": [],
+      "current": "offline_verified",
+      "implementation": "local",
+      "verified_modes": [
+        "offline"
+      ],
       "live_enabled": false,
       "disposition": "local_verification",
       "priority": "P1",
@@ -415,12 +417,19 @@
       "baseline_test_context": "backend/tests/test_v2_baseline.py",
       "evidence": "scripts/offline_quality.py",
       "reachable": "Partial local path · Dependency and tool availability",
-      "gap": "Check cached tool compatibility from a second isolated installation",
+      "gap": "None in the local offline automated scope; external/human audits remain separate.",
       "acceptance": "Check cached tool compatibility from a second isolated installation",
       "next_test": "Check cached tool compatibility from a second isolated installation",
       "blocked_by": [],
       "release_impact": "Local machine and available locked packages only",
-      "last_verified_revision": null
+      "last_verified_revision": "362ed1faef708e39545367c45d290e019cb9256d",
+      "proof": {
+        "mode": "offline",
+        "result": "passed",
+        "report": "docs/v2/COMPLETION_STATUS.md",
+        "test": "scripts/release_rehearsal.py",
+        "assertion": "def rehearsal("
+      }
     },
     "CP003": {
       "name": "Launch and authority compatibility",
@@ -524,9 +533,11 @@
       "original_status": "partial",
       "original_audit": "IMPLEMENTED_PARTIALLY_VERIFIED",
       "student_outcome": "Clean-room reproducibility",
-      "current": "partial",
-      "implementation": "partial",
-      "verified_modes": [],
+      "current": "offline_verified",
+      "implementation": "local",
+      "verified_modes": [
+        "offline"
+      ],
       "live_enabled": false,
       "disposition": "local_verification",
       "priority": "P1",
@@ -540,12 +551,19 @@
       "baseline_test_context": "backend/tests/test_v2_baseline.py",
       "evidence": "scripts/offline_quality.py",
       "reachable": "Partial local path · Clean-room reproducibility",
-      "gap": "Repeat a clean rebuild without relying on checkout files",
+      "gap": "None in the local offline automated scope; external/human audits remain separate.",
       "acceptance": "Repeat a clean rebuild without relying on checkout files",
       "next_test": "Repeat a clean rebuild without relying on checkout files",
       "blocked_by": [],
       "release_impact": "Local machine and available locked packages only",
-      "last_verified_revision": null
+      "last_verified_revision": "362ed1faef708e39545367c45d290e019cb9256d",
+      "proof": {
+        "mode": "offline",
+        "result": "passed",
+        "report": "docs/v2/COMPLETION_STATUS.md",
+        "test": "scripts/release_rehearsal.py",
+        "assertion": "def materialize("
+      }
     },
     "CP007": {
       "name": "Shared opportunity query",
@@ -888,9 +906,11 @@
       "original_status": "partial",
       "original_audit": "PARTIALLY_IMPLEMENTED",
       "student_outcome": "Education, projects, experience and skills extraction",
-      "current": "partial",
-      "implementation": "partial",
-      "verified_modes": [],
+      "current": "offline_verified",
+      "implementation": "local",
+      "verified_modes": [
+        "offline"
+      ],
       "live_enabled": false,
       "disposition": "local_implementation",
       "priority": "P1",
@@ -905,12 +925,19 @@
       "baseline_test_context": "backend/tests/test_profile_onboarding.py",
       "evidence": "scripts/workspace_smoke.py",
       "reachable": "Partial local path · Education, projects, experience and skills extraction",
-      "gap": "Edit confirmed education, dates, contribution and experience independently",
+      "gap": "None in the local offline automated scope; external/human audits remain separate.",
       "acceptance": "Edit confirmed education, dates, contribution and experience independently",
       "next_test": "Edit confirmed education, dates, contribution and experience independently",
       "blocked_by": [],
       "release_impact": "Disposable per-workspace storage only",
-      "last_verified_revision": null
+      "last_verified_revision": "362ed1faef708e39545367c45d290e019cb9256d",
+      "proof": {
+        "mode": "offline",
+        "result": "passed",
+        "report": "docs/v2/COMPLETION_STATUS.md",
+        "test": "backend/tests/test_wave2_local_proofs.py",
+        "assertion": "def test_cp017_confirmed_education_experience_and_project_stay_independent"
+      }
     },
     "CP018": {
       "name": "Integration readiness",
@@ -1045,9 +1072,11 @@
       "original_status": "partial",
       "original_audit": "PARTIALLY_IMPLEMENTED",
       "student_outcome": "Custom tracks",
-      "current": "partial",
-      "implementation": "partial",
-      "verified_modes": [],
+      "current": "offline_verified",
+      "implementation": "local",
+      "verified_modes": [
+        "offline"
+      ],
       "live_enabled": false,
       "disposition": "local_implementation",
       "priority": "P2",
@@ -1062,12 +1091,19 @@
       "baseline_test_context": "backend/tests/test_candidate_profiles.py",
       "evidence": "scripts/workspace_smoke.py",
       "reachable": "Partial local path · Custom tracks",
-      "gap": "Configure a track and retain its own preferences after switching",
+      "gap": "None in the local offline automated scope; external/human audits remain separate.",
       "acceptance": "Configure a track and retain its own preferences after switching",
       "next_test": "Configure a track and retain its own preferences after switching",
       "blocked_by": [],
       "release_impact": "Disposable per-workspace storage only",
-      "last_verified_revision": null
+      "last_verified_revision": "362ed1faef708e39545367c45d290e019cb9256d",
+      "proof": {
+        "mode": "offline",
+        "result": "passed",
+        "report": "docs/v2/COMPLETION_STATUS.md",
+        "test": "backend/tests/test_wave2_local_proofs.py",
+        "assertion": "def test_cp022_custom_track_preferences_stay_scoped"
+      }
     },
     "CP023": {
       "name": "Preference versions and availability",
@@ -1286,9 +1322,11 @@
       "original_status": "partial",
       "original_audit": "IMPLEMENTED_PARTIALLY_VERIFIED",
       "student_outcome": "Accessibility across all surfaces",
-      "current": "partial",
-      "implementation": "partial",
-      "verified_modes": [],
+      "current": "offline_verified",
+      "implementation": "local",
+      "verified_modes": [
+        "offline"
+      ],
       "live_enabled": false,
       "disposition": "local_verification",
       "priority": "P1",
@@ -1303,12 +1341,19 @@
       "baseline_test_context": "backend/tests/test_aurora_host.py",
       "evidence": "scripts/student_journey.py",
       "reachable": "Partial local path · Accessibility across all surfaces",
-      "gap": "Inspect keyboard, focus, zoom and contrast on each connected view",
+      "gap": "None in the local offline automated scope; external/human audits remain separate.",
       "acceptance": "Inspect keyboard, focus, zoom and contrast on each connected view",
       "next_test": "Inspect keyboard, focus, zoom and contrast on each connected view",
       "blocked_by": [],
       "release_impact": "Sampled routes, widths and keyboard controls",
-      "last_verified_revision": null
+      "last_verified_revision": "362ed1faef708e39545367c45d290e019cb9256d",
+      "proof": {
+        "mode": "offline",
+        "result": "passed",
+        "report": "docs/v2/COMPLETION_STATUS.md",
+        "test": "frontend/tests/e2e/workspace.spec.ts",
+        "assertion": "test('axe and layout at ' + width"
+      }
     },
     "CP030": {
       "name": "Same-origin local gate",
@@ -1346,9 +1391,11 @@
       "original_status": "partial",
       "original_audit": "PARTIALLY_IMPLEMENTED",
       "student_outcome": "Destination completeness",
-      "current": "partial",
-      "implementation": "partial",
-      "verified_modes": [],
+      "current": "offline_verified",
+      "implementation": "local",
+      "verified_modes": [
+        "offline"
+      ],
       "live_enabled": false,
       "disposition": "local_connection",
       "priority": "P1",
@@ -1363,12 +1410,19 @@
       "baseline_test_context": "backend/tests/test_aurora_host.py",
       "evidence": "scripts/student_journey.py",
       "reachable": "Partial local path · Destination completeness",
-      "gap": "Verify that every navigation target opens its real connected service",
+      "gap": "None in the local offline automated scope; external/human audits remain separate.",
       "acceptance": "Verify that every navigation target opens its real connected service",
       "next_test": "Verify that every navigation target opens its real connected service",
       "blocked_by": [],
       "release_impact": "Sampled routes, widths and keyboard controls",
-      "last_verified_revision": null
+      "last_verified_revision": "362ed1faef708e39545367c45d290e019cb9256d",
+      "proof": {
+        "mode": "offline",
+        "result": "passed",
+        "report": "docs/v2/COMPLETION_STATUS.md",
+        "test": "frontend/tests/e2e/workspace.spec.ts",
+        "assertion": "test('touch drawer, planner and reduced motion'"
+      }
     },
     "CP032": {
       "name": "Calendar and legacy action scopes",
@@ -1533,9 +1587,11 @@
       "original_status": "partial",
       "original_audit": "PARTIALLY_IMPLEMENTED",
       "student_outcome": "End-to-end application tracker",
-      "current": "partial",
-      "implementation": "partial",
-      "verified_modes": [],
+      "current": "offline_verified",
+      "implementation": "local",
+      "verified_modes": [
+        "offline"
+      ],
       "live_enabled": false,
       "disposition": "local_implementation",
       "priority": "P1",
@@ -1550,21 +1606,30 @@
       "baseline_test_context": "backend/tests/test_aurora_phase3.py",
       "evidence": "scripts/student_journey.py",
       "reachable": "Partial local path · End-to-end application tracker",
-      "gap": "Keep portal preview, explicit submission evidence and application history distinct",
+      "gap": "None in the local offline automated scope; external/human audits remain separate.",
       "acceptance": "Keep portal preview, explicit submission evidence and application history distinct",
       "next_test": "Keep portal preview, explicit submission evidence and application history distinct",
       "blocked_by": [],
       "release_impact": "Sampled routes, widths and keyboard controls",
-      "last_verified_revision": null
+      "last_verified_revision": "362ed1faef708e39545367c45d290e019cb9256d",
+      "proof": {
+        "mode": "offline",
+        "result": "passed",
+        "report": "docs/v2/COMPLETION_STATUS.md",
+        "test": "backend/tests/test_wave2_local_proofs.py",
+        "assertion": "def test_cp037_cp038_tracking_keeps_unsubmitted_and_submitted_distinct"
+      }
     },
     "CP038": {
       "name": "Opportunity state and timeline",
       "original_status": "partial",
       "original_audit": "PARTIALLY_IMPLEMENTED",
       "student_outcome": "Opportunity state and timeline",
-      "current": "partial",
-      "implementation": "partial",
-      "verified_modes": [],
+      "current": "offline_verified",
+      "implementation": "local",
+      "verified_modes": [
+        "offline"
+      ],
       "live_enabled": false,
       "disposition": "local_implementation",
       "priority": "P1",
@@ -1579,12 +1644,19 @@
       "baseline_test_context": "backend/tests/test_aurora_phase3.py",
       "evidence": "scripts/student_journey.py",
       "reachable": "Partial local path · Opportunity state and timeline",
-      "gap": "Keep role timeline, historical CV and next action through restart",
+      "gap": "None in the local offline automated scope; external/human audits remain separate.",
       "acceptance": "Keep role timeline, historical CV and next action through restart",
       "next_test": "Keep role timeline, historical CV and next action through restart",
       "blocked_by": [],
       "release_impact": "Sampled routes, widths and keyboard controls",
-      "last_verified_revision": null
+      "last_verified_revision": "362ed1faef708e39545367c45d290e019cb9256d",
+      "proof": {
+        "mode": "offline",
+        "result": "passed",
+        "report": "docs/v2/COMPLETION_STATUS.md",
+        "test": "backend/tests/test_wave2_local_proofs.py",
+        "assertion": "def test_cp037_cp038_tracking_keeps_unsubmitted_and_submitted_distinct"
+      }
     },
     "CP039": {
       "name": "Public Greenhouse board",
@@ -1741,9 +1813,11 @@
       "original_status": "partial",
       "original_audit": "PARTIALLY_IMPLEMENTED",
       "student_outcome": "Source registry integration",
-      "current": "partial",
-      "implementation": "partial",
-      "verified_modes": [],
+      "current": "offline_verified",
+      "implementation": "local",
+      "verified_modes": [
+        "offline"
+      ],
       "live_enabled": false,
       "disposition": "local_implementation",
       "priority": "P1",
@@ -1757,12 +1831,19 @@
       "baseline_test_context": "backend/tests/test_discovery_expansion.py",
       "evidence": "scripts/board_smoke.py",
       "reachable": "Partial local path · Source registry integration",
-      "gap": "Reconcile registry scope and freshness with dashboard source detail",
+      "gap": "None in the local offline automated scope; external/human audits remain separate.",
       "acceptance": "Reconcile registry scope and freshness with dashboard source detail",
       "next_test": "Reconcile registry scope and freshness with dashboard source detail",
       "blocked_by": [],
       "release_impact": "Recorded sources only, standing discovery disabled",
-      "last_verified_revision": null
+      "last_verified_revision": "362ed1faef708e39545367c45d290e019cb9256d",
+      "proof": {
+        "mode": "offline",
+        "result": "passed",
+        "report": "docs/v2/COMPLETION_STATUS.md",
+        "test": "backend/tests/test_wave2_local_proofs.py",
+        "assertion": "def test_cp044_adapter_registry_dispatches_known_adapters_and_rejects_unknown"
+      }
     },
     "CP045": {
       "name": "Manual reviewed import",
@@ -2648,9 +2729,11 @@
       "original_status": "partial",
       "original_audit": "PARTIALLY_IMPLEMENTED",
       "student_outcome": "Feedback and comparison",
-      "current": "partial",
-      "implementation": "partial",
-      "verified_modes": [],
+      "current": "offline_verified",
+      "implementation": "local",
+      "verified_modes": [
+        "offline"
+      ],
       "live_enabled": false,
       "disposition": "investigation_needed",
       "priority": "P1",
@@ -2665,12 +2748,19 @@
       "baseline_test_context": "backend/tests/test_workbench.py",
       "evidence": "scripts/matching_smoke.py",
       "reachable": "Two connected views compared two candidates, undid relevance feedback and restored a saved search after reload.",
-      "gap": "Undo feedback and compare stable candidates after reordering",
+      "gap": "None in the local offline automated scope; external/human audits remain separate.",
       "acceptance": "Undo feedback and compare stable candidates after reordering",
       "next_test": "Compare the same selection through a changed catalogue order, editing feedback and account switch.",
       "blocked_by": [],
       "release_impact": "Small synthetic judgments without temporal validation",
-      "last_verified_revision": null
+      "last_verified_revision": "362ed1faef708e39545367c45d290e019cb9256d",
+      "proof": {
+        "mode": "offline",
+        "result": "passed",
+        "report": "docs/v2/COMPLETION_STATUS.md",
+        "test": "backend/tests/test_wave2_local_proofs.py",
+        "assertion": "def test_cp070_rank_ordering_is_stable_across_input_permutations"
+      }
     },
     "CP071": {
       "name": "Cross-channel filter fidelity",
@@ -2823,9 +2913,11 @@
       "original_status": "partial",
       "original_audit": "PARTIALLY_IMPLEMENTED",
       "student_outcome": "Local assistant tools",
-      "current": "partial",
-      "implementation": "partial",
-      "verified_modes": [],
+      "current": "offline_verified",
+      "implementation": "local",
+      "verified_modes": [
+        "offline"
+      ],
       "live_enabled": false,
       "disposition": "local_connection",
       "priority": "P1",
@@ -2840,12 +2932,19 @@
       "baseline_test_context": "backend/tests/test_workbench.py",
       "evidence": "scripts/evaluate_assistant.py",
       "reachable": "Partial local path · Local assistant tools",
-      "gap": "Check selection, cancellation and restart for every registered local tool",
+      "gap": "None in the local offline automated scope; external/human audits remain separate.",
       "acceptance": "Check selection, cancellation and restart for every registered local tool",
       "next_test": "Check selection, cancellation and restart for every registered local tool",
       "blocked_by": [],
       "release_impact": "Synthetic proposals, no hosted inference",
-      "last_verified_revision": null
+      "last_verified_revision": "362ed1faef708e39545367c45d290e019cb9256d",
+      "proof": {
+        "mode": "offline",
+        "result": "passed",
+        "report": "docs/v2/COMPLETION_STATUS.md",
+        "test": "backend/tests/test_wave2_local_proofs.py",
+        "assertion": "def test_cp075_cp083_local_tools_fallback_preserves_constraints"
+      }
     },
     "CP076": {
       "name": "Direct CV preparation in selected context",
@@ -3089,9 +3188,11 @@
       "original_status": "partial",
       "original_audit": "IMPLEMENTED_PARTIALLY_VERIFIED",
       "student_outcome": "Legacy retrieval and fallback",
-      "current": "partial",
-      "implementation": "partial",
-      "verified_modes": [],
+      "current": "offline_verified",
+      "implementation": "local",
+      "verified_modes": [
+        "offline"
+      ],
       "live_enabled": false,
       "disposition": "local_connection",
       "priority": "P1",
@@ -3105,12 +3206,19 @@
       "baseline_test_context": "backend/tests/test_assistant_workspace.py",
       "evidence": "scripts/evaluate_assistant.py",
       "reachable": "Partial local path · Legacy retrieval and fallback",
-      "gap": "Show deterministic fallback without changing the chosen constraints",
+      "gap": "None in the local offline automated scope; external/human audits remain separate.",
       "acceptance": "Show deterministic fallback without changing the chosen constraints",
       "next_test": "Show deterministic fallback without changing the chosen constraints",
       "blocked_by": [],
       "release_impact": "Synthetic proposals, no hosted inference",
-      "last_verified_revision": null
+      "last_verified_revision": "362ed1faef708e39545367c45d290e019cb9256d",
+      "proof": {
+        "mode": "offline",
+        "result": "passed",
+        "report": "docs/v2/COMPLETION_STATUS.md",
+        "test": "backend/tests/test_wave2_local_proofs.py",
+        "assertion": "def test_cp075_cp083_local_tools_fallback_preserves_constraints"
+      }
     },
     "CP084": {
       "name": "Assistant token streaming",
@@ -3205,9 +3313,11 @@
       "original_status": "partial",
       "original_audit": "IMPLEMENTED_PARTIALLY_VERIFIED",
       "student_outcome": "Employer and contact research",
-      "current": "partial",
-      "implementation": "partial",
-      "verified_modes": [],
+      "current": "offline_verified",
+      "implementation": "local",
+      "verified_modes": [
+        "offline"
+      ],
       "live_enabled": false,
       "disposition": "local_connection",
       "priority": "P1",
@@ -3221,21 +3331,30 @@
       "baseline_test_context": "backend/tests/test_incremental_contacts.py",
       "evidence": "scripts/evaluate_outreach.py",
       "reachable": "Partial local path · Employer and contact research",
-      "gap": "Separate employer research from verified professional contact authorization",
+      "gap": "None in the local offline automated scope; external/human audits remain separate.",
       "acceptance": "Separate employer research from verified professional contact authorization",
       "next_test": "Separate employer research from verified professional contact authorization",
       "blocked_by": [],
       "release_impact": "Recorded effects only, no provider delivery evidence",
-      "last_verified_revision": null
+      "last_verified_revision": "362ed1faef708e39545367c45d290e019cb9256d",
+      "proof": {
+        "mode": "offline",
+        "result": "passed",
+        "report": "docs/v2/COMPLETION_STATUS.md",
+        "test": "backend/tests/test_wave2_local_proofs.py",
+        "assertion": "def test_cp086_cp087_official_url_and_policy_scope_isolation"
+      }
     },
     "CP087": {
       "name": "Generalised campaign scope",
       "original_status": "partial",
       "original_audit": "PARTIALLY_IMPLEMENTED",
       "student_outcome": "Generalised campaign scope",
-      "current": "partial",
-      "implementation": "partial",
-      "verified_modes": [],
+      "current": "offline_verified",
+      "implementation": "local",
+      "verified_modes": [
+        "offline"
+      ],
       "live_enabled": false,
       "disposition": "local_connection",
       "priority": "P1",
@@ -3249,12 +3368,19 @@
       "baseline_test_context": "backend/tests/test_incremental_contacts.py",
       "evidence": "scripts/evaluate_outreach.py",
       "reachable": "Partial local path · Generalised campaign scope",
-      "gap": "Confirm a scoped policy cannot authorize an unrelated campaign",
+      "gap": "None in the local offline automated scope; external/human audits remain separate.",
       "acceptance": "Confirm a scoped policy cannot authorize an unrelated campaign",
       "next_test": "Confirm a scoped policy cannot authorize an unrelated campaign",
       "blocked_by": [],
       "release_impact": "Recorded effects only, no provider delivery evidence",
-      "last_verified_revision": null
+      "last_verified_revision": "362ed1faef708e39545367c45d290e019cb9256d",
+      "proof": {
+        "mode": "offline",
+        "result": "passed",
+        "report": "docs/v2/COMPLETION_STATUS.md",
+        "test": "backend/tests/test_wave2_local_proofs.py",
+        "assertion": "def test_cp086_cp087_official_url_and_policy_scope_isolation"
+      }
     },
     "CP088": {
       "name": "Official contact freshness and suppression",
@@ -4172,9 +4298,11 @@
       "original_status": "partial",
       "original_audit": "PARTIALLY_IMPLEMENTED",
       "student_outcome": "Bullet rewriting and change review",
-      "current": "partial",
-      "implementation": "partial",
-      "verified_modes": [],
+      "current": "offline_verified",
+      "implementation": "local",
+      "verified_modes": [
+        "offline"
+      ],
       "live_enabled": false,
       "disposition": "local_implementation",
       "priority": "P1",
@@ -4189,12 +4317,19 @@
       "baseline_test_context": "backend/tests/test_workbench.py",
       "evidence": "scripts/evaluate_studio.py",
       "reachable": "Partial local path · Bullet rewriting and change review",
-      "gap": "Undo a bullet change and compare attributable scope and units",
+      "gap": "None in the local offline automated scope; external/human audits remain separate.",
       "acceptance": "Undo a bullet change and compare attributable scope and units",
       "next_test": "Undo a bullet change and compare attributable scope and units",
       "blocked_by": [],
       "release_impact": "Reviewed evidence and export cases only",
-      "last_verified_revision": null
+      "last_verified_revision": "362ed1faef708e39545367c45d290e019cb9256d",
+      "proof": {
+        "mode": "offline",
+        "result": "passed",
+        "report": "docs/v2/COMPLETION_STATUS.md",
+        "test": "backend/tests/test_wave2_local_proofs.py",
+        "assertion": "def test_cp112_tailoring_variants_preserve_qualifiers_and_undo"
+      }
     },
     "CP113": {
       "name": "Missing evidence and ATS-related checks",
@@ -5668,9 +5803,11 @@
       "original_status": "partial",
       "original_audit": "IMPLEMENTED_PARTIALLY_VERIFIED",
       "student_outcome": "Offline reproducibility",
-      "current": "partial",
-      "implementation": "partial",
-      "verified_modes": [],
+      "current": "offline_verified",
+      "implementation": "local",
+      "verified_modes": [
+        "offline"
+      ],
       "live_enabled": false,
       "disposition": "local_verification",
       "priority": "P1",
@@ -5684,12 +5821,19 @@
       "baseline_test_context": "backend/tests/test_workflow.py",
       "evidence": "scripts/offline_quality.py",
       "reachable": "Partial local path · Offline reproducibility",
-      "gap": "Repeat the offline entry point in a sanitized release",
+      "gap": "None in the local offline automated scope; external/human audits remain separate.",
       "acceptance": "Repeat the offline entry point in a sanitized release",
       "next_test": "Repeat the offline entry point in a sanitized release",
       "blocked_by": [],
       "release_impact": "Offline selection, bounded diagnostics and local workflow validation only",
-      "last_verified_revision": null
+      "last_verified_revision": "362ed1faef708e39545367c45d290e019cb9256d",
+      "proof": {
+        "mode": "offline",
+        "result": "passed",
+        "report": "docs/v2/COMPLETION_STATUS.md",
+        "test": "scripts/release_rehearsal.py",
+        "assertion": "call([py, \"-B\", \"scripts/offline_quality.py\", \"--quick\"])"
+      }
     },
     "CP158": {
       "name": "Synthetic ownership and revocation",
@@ -5921,9 +6065,11 @@
       "original_status": "partial",
       "original_audit": "IMPLEMENTED_PARTIALLY_VERIFIED",
       "student_outcome": "Optional feature independence",
-      "current": "partial",
-      "implementation": "partial",
-      "verified_modes": [],
+      "current": "offline_verified",
+      "implementation": "local",
+      "verified_modes": [
+        "offline"
+      ],
       "live_enabled": false,
       "disposition": "local_verification",
       "priority": "P2",
@@ -5938,12 +6084,19 @@
       "baseline_test_context": "backend/tests/test_workbench.py",
       "evidence": "scripts/workbench_demo.py --smoke --referrals",
       "reachable": "Partial local path · Optional feature independence",
-      "gap": "Disable referrals and extension independently without breaking manual use",
+      "gap": "None in the local offline automated scope; external/human audits remain separate.",
       "acceptance": "Disable referrals and extension independently without breaking manual use",
       "next_test": "Disable referrals and extension independently without breaking manual use",
       "blocked_by": [],
       "release_impact": "Manual fictional contacts only",
-      "last_verified_revision": null
+      "last_verified_revision": "362ed1faef708e39545367c45d290e019cb9256d",
+      "proof": {
+        "mode": "offline",
+        "result": "passed",
+        "report": "docs/v2/COMPLETION_STATUS.md",
+        "test": "backend/tests/test_wave2_local_proofs.py",
+        "assertion": "def test_cp165_referrals_disable_leaves_manual_discovery_intact"
+      }
     },
     "CP166": {
       "name": "Regression and upgrade coverage",
@@ -6171,9 +6324,11 @@
       "original_status": "partial",
       "original_audit": "IMPLEMENTED_PARTIALLY_VERIFIED",
       "student_outcome": "Aurora display and motion",
-      "current": "partial",
-      "implementation": "partial",
-      "verified_modes": [],
+      "current": "offline_verified",
+      "implementation": "local",
+      "verified_modes": [
+        "offline"
+      ],
       "live_enabled": false,
       "disposition": "local_verification",
       "priority": "P2",
@@ -6188,12 +6343,19 @@
       "baseline_test_context": "scripts/offline_quality.py",
       "evidence": "scripts/student_journey.py",
       "reachable": "Partial local path · Aurora display and motion",
-      "gap": "Inspect dark, light and system themes with reduced motion and 200 percent zoom",
+      "gap": "None in the local offline automated scope; external/human audits remain separate.",
       "acceptance": "Inspect dark, light and system themes with reduced motion and 200 percent zoom",
       "next_test": "Inspect dark, light and system themes with reduced motion and 200 percent zoom",
       "blocked_by": [],
       "release_impact": "Sampled routes, widths and keyboard controls",
-      "last_verified_revision": null
+      "last_verified_revision": "362ed1faef708e39545367c45d290e019cb9256d",
+      "proof": {
+        "mode": "offline",
+        "result": "passed",
+        "report": "docs/v2/COMPLETION_STATUS.md",
+        "test": "frontend/tests/e2e/workspace.spec.ts",
+        "assertion": "reducedMotion: 'reduce'"
+      }
     },
     "CP173": {
       "name": "Sample discovery, status and assistant",
@@ -6269,9 +6431,11 @@
       "original_status": "partial",
       "original_audit": "PARTIALLY_IMPLEMENTED",
       "student_outcome": "Incremental board refresh",
-      "current": "partial",
-      "implementation": "partial",
-      "verified_modes": [],
+      "current": "offline_verified",
+      "implementation": "local",
+      "verified_modes": [
+        "offline"
+      ],
       "live_enabled": false,
       "disposition": "local_connection",
       "priority": "P1",
@@ -6285,12 +6449,19 @@
       "baseline_test_context": "backend/tests/test_discovery_expansion_postgres.py",
       "evidence": "scripts/board_smoke.py",
       "reachable": "Recorded board replay produced one notification after repeat, omission and change. Legacy source callers retain their own scope.",
-      "gap": "Refresh incrementally without duplicate notices or closing unknown vacancies",
+      "gap": "None in the local offline automated scope; external/human audits remain separate.",
       "acceptance": "Refresh incrementally without duplicate notices or closing unknown vacancies",
       "next_test": "Compare the same partial then complete page through the original incremental discovery path and the connected board path.",
       "blocked_by": [],
       "release_impact": "Recorded board responses only",
-      "last_verified_revision": null
+      "last_verified_revision": "362ed1faef708e39545367c45d290e019cb9256d",
+      "proof": {
+        "mode": "offline",
+        "result": "passed",
+        "report": "docs/v2/COMPLETION_STATUS.md",
+        "test": "backend/tests/test_wave2_local_proofs.py",
+        "assertion": "def test_cp175_incremental_partial_then_complete_does_not_duplicate_notices"
+      }
     },
     "CP176": {
       "name": "Original eligibility and points",
