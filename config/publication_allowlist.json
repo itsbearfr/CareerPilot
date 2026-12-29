@@ -779,6 +779,7 @@
   "scripts/verify_stream.py",
   "scripts/verify_studio.py",
   "scripts/verify_studio_restore.py",
+  "scripts/verify_toolbar.py",
   "scripts/verify_trace.py",
   "scripts/verify_upgrade_replay.py",
   "scripts/verify_view_recovery.py",

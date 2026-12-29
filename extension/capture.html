@@ -22,6 +22,12 @@ button {background:#125253;color:white;cursor:pointer}
 <label>Copy to Companies → Receive from extension<input id="link" readonly autocomplete="off"></label>
 <button id="revoke">Revoke unused code</button>
 </details>
-<button id="assist">Fill local practice role only</button>
+<button id="assist">Review local practice fill</button>
+<section id="confirm" aria-label="Confirm practice fill" hidden>
+<p>Only the role on the local practice page will change. No form will be submitted.</p>
+<p>Role <strong id="preview"></strong></p>
+<button id="cancel">Cancel</button>
+<button id="apply">Fill local practice role only</button>
+</section>
 <p role="status" id="notice"></p>
 <script type="module" src="popup.mjs"></script></html>

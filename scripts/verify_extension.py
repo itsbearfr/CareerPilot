@@ -130,6 +130,17 @@ def main():
             window.submitted=0
             document.querySelector('form').onsubmit=e=>{e.preventDefault();window.submitted++}
         }""")
+        popup.locator("#assist").click()
+        expect(popup.locator("#preview")).to_have_text("Backend intern")
+        expect(popup.locator("#cancel")).to_be_focused()
+        popup.locator("#cancel").press("Enter")
+        expect(popup.locator("#notice")).to_contain_text("Cancelled")
+        expect(popup.locator("#apply")).to_be_hidden()
+        assert practice.locator("input").input_value() == ""
+        assert not practice.evaluate("window.submitted")
+        popup.locator("#assist").click()
+        popup.locator("#role").fill("Another role")
+        expect(popup.locator("#apply")).to_be_hidden()
         function = popup.evaluate("async()=> (await import('./logic.mjs')).fillPractice.toString()")
         assert practice.evaluate("(" + function + ")", "Backend intern")
         assert practice.locator("input").input_value() == "Backend intern"

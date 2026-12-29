@@ -97,3 +97,31 @@ def test_existing_unapproved_link_does_not_expand_export(release, monkeypatch):
     (release.ROOT / "operator.md").write_text("Local-only evidence")
     monkeypatch.setattr(sys, "argv", [str(SCRIPT), "--audit-only"])
     assert release.main() == 1
+
+
+def test_audit_preserves_binary_content_and_checks_batch_boundaries(release, monkeypatch):
+    history = [
+        (f"{n:040x}", ("blob", "commit", "tag")[n % 3], bytes([n, 0, 10])) for n in range(130)
+    ]
+    payloads = {oid: f"{oid} {kind} 3\n".encode() + data + b"\n" for oid, kind, data in history}
+    sizes = []
+
+    def batch(args, **kwargs):
+        assert args == ["git", "cat-file", "--batch"] and kwargs["check"]
+        ids = kwargs["input"].decode().splitlines()
+        sizes.append(len(ids))
+        return SimpleNamespace(stdout=b"".join(payloads[oid] for oid in ids))
+
+    monkeypatch.setattr(release.subprocess, "run", batch)
+    listing = [f"{oid} {kind} 3" for oid, kind, _ in history]
+    assert list(release.audit_objects(listing)) == [(oid, data) for oid, _, data in history]
+    assert sizes == [128, 2]
+
+
+@pytest.mark.parametrize(
+    "output", [b"", b"a missing\n", b"b blob 2\nhi\n", b"a blob 2\nh\n", b"a blob 2\nhi\nx"]
+)
+def test_audit_does_not_accept_missing_or_changed_objects(release, monkeypatch, output):
+    monkeypatch.setattr(release.subprocess, "run", lambda *a, **k: SimpleNamespace(stdout=output))
+    with pytest.raises(ValueError):
+        list(release.audit_objects(["a blob 2"]))

@@ -23,9 +23,36 @@ el('save').onclick=()=>{
     el('notice').textContent='Copy the selection and confirm the preview in Companies.'
   } catch { el('notice').textContent='Use a public HTTPS URL without a query and enter a company and role.' }
 }
-el('assist').onclick=async()=>{
+function resetPractice(){
+  el('confirm').hidden=true
+  el('preview').textContent=''
+}
+document.addEventListener('input',resetPractice)
+el('read').addEventListener('click',resetPractice)
+el('assist').onclick=()=>{
+  const role=el('role').value.trim()
+  if (!role) {
+    el('notice').textContent='Enter a role first.'
+    el('role').focus()
+    return
+  }
+  el('preview').textContent=role
+  el('notice').textContent=''
+  el('confirm').hidden=false
+  el('cancel').focus()
+}
+el('cancel').onclick=()=>{
+  resetPractice()
+  el('notice').textContent='Cancelled. No field was changed.'
+  el('assist').focus()
+}
+el('apply').onclick=async()=>{
+  const role=el('preview').textContent
+  if (el('confirm').hidden || !role || role!==el('role').value.trim()) return
+  resetPractice()
+  el('assist').focus()
   let ok=false
-  try { ok=await run(fillPractice,[el('role').value]) } catch { ok=false }
+  try { ok=await run(fillPractice,[role]) } catch { ok=false }
   el('notice').textContent=ok?'Practice field filled.':'Requires the local practice page.'
 }
 

@@ -83,6 +83,48 @@ def arguments():
     return args
 
 
+def audit_objects(objects):
+    """Scan all history and unreachable objects, with bounded Git subprocess overhead."""
+    pending = []
+    total = 0
+    for line in objects:
+        oid, kind, size = line.split()
+        if kind == "tree":
+            continue
+        if kind not in {"blob", "tag", "commit"} or not size.isdecimal():
+            raise ValueError("unexpected_git_object")
+        if pending and (len(pending) >= 128 or total + int(size) > 4 * 1024 * 1024):
+            yield from _read_objects(pending)
+            pending = []
+            total = 0
+        pending.append((oid, kind, int(size)))
+        total += int(size)
+    if pending:
+        yield from _read_objects(pending)
+
+
+def _read_objects(batch):
+    ids = "".join(oid + "\n" for oid, _, _ in batch)
+    output = subprocess.run(
+        ["git", "cat-file", "--batch"],
+        cwd=ROOT,
+        input=ids.encode("ascii"),
+        check=True,
+        capture_output=True,
+    ).stdout
+    cursor = 0
+    for oid, kind, length in batch:
+        header = f"{oid} {kind} {length}\n".encode("ascii")
+        start = cursor + len(header)
+        end = start + length
+        if not output.startswith(header, cursor) or output[end : end + 1] != b"\n":
+            raise ValueError("git_object_read_failed")
+        yield oid, output[start:end]
+        cursor = end + 1
+    if cursor != len(output):
+        raise ValueError("unexpected_git_output")
+
+
 def main():
     args = arguments()
     personal = needles()
@@ -101,13 +143,7 @@ def main():
         text=True,
     ).stdout.splitlines()
     findings, checked = [], 0
-    for line in objects:
-        oid, kind, size = line.split()
-        if kind not in {"blob", "commit", "tag"}:
-            continue
-        raw = subprocess.run(
-            ["git", "cat-file", kind, oid], cwd=ROOT, capture_output=True, check=True
-        ).stdout
+    for oid, raw in audit_objects(objects):
         checked += 1
         if scan(raw, personal):
             findings.append({"kind": "git_object", "id": oid})
