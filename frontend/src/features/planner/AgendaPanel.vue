@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { keepView } from '@/composables/viewInputs'
 import { computed, nextTick, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import type { AgendaEntry, LocalSnapshot } from '@/types/local'
@@ -23,6 +24,7 @@ const notice = ref(''),
   offset = ref(0),
   editing = ref(''),
   minutes = ref(60)
+keepView('agenda', { kind, title, newKind, value, zone, offset, minutes })
 const entries = computed(() => props.local.agenda?.entries ?? [])
 const kinds = ['interview', 'assessment', 'deadline', 'availability', 'document', 'review']
 const month = computed(() => {

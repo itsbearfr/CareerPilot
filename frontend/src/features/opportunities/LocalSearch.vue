@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { keepView } from '@/composables/viewInputs'
 import { computed, ref, watch, onBeforeUnmount } from 'vue'
 import { useQuery, useQueryClient } from '@tanstack/vue-query'
 import { Search } from '@lucide/vue'
@@ -35,6 +36,12 @@ const mode = ref(
 const cards = ref(share && route.query.view === 'cards')
 const filters = ref<Filters>({ sort: 'rank' })
 const applied = ref<Filters>({ employer: props.company })
+const page = ref(1)
+if (share) {
+  keepView(props.savedOnly ? 'saved' : 'discover', { term, filters, page, mode, cards })
+  text.value = term.value.trim()
+  applied.value = { ...filters.value, employer: props.company }
+}
 const selected = ref<Opportunity[]>([])
 const comparing = ref(false)
 function clearSelection() {
@@ -71,7 +78,6 @@ watch(
   },
   { deep: true },
 )
-const page = ref(1)
 let timer: ReturnType<typeof setTimeout>
 watch(term, (value) => {
   clearTimeout(timer)

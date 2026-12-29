@@ -1,7 +1,8 @@
 <script setup lang="ts">
+import { keepView } from '@/composables/viewInputs'
 import { ref, watch } from 'vue'
-import { useQuery } from '@tanstack/vue-query'
-import { api } from '@/api/local'
+import { useQuery, useQueryClient } from '@tanstack/vue-query'
+import { api, WorkspaceError } from '@/api/local'
 import { useWorkspace } from '@/stores/workspace'
 import Sources from '../workbench/Sources.vue'
 import LocalSearch from './LocalSearch.vue'
@@ -20,6 +21,8 @@ const name = ref(''),
   term = ref(''),
   page = ref(1),
   selected = ref('')
+keepView('companies', { name, page })
+term.value = name.value.trim()
 watch(name, (v, _, cleanup) => {
   const timer = setTimeout(() => {
     term.value = v.trim()
@@ -31,9 +34,10 @@ watch(name, (v, _, cleanup) => {
 const {
   data: result,
   isError,
+  error,
   refetch,
 } = useQuery({
-  queryKey: ['companies', term, page, () => store.versions?.version],
+  queryKey: ['companies', term, page, () => store.versions],
   gcTime: 0,
   retry: false,
   queryFn: ({ signal }) =>
@@ -43,6 +47,15 @@ const {
       { ...store.versions, text: term.value, page: page.value },
       signal,
     ),
+})
+const client = useQueryClient()
+watch(error, (e) => {
+  if (e instanceof WorkspaceError && e.status === 409)
+    void client.invalidateQueries({ queryKey: ['aurora'] })
+})
+watch(result, (data) => {
+  if (data && page.value > 1 && (page.value - 1) * 12 >= data.total)
+    page.value = Math.max(1, Math.ceil(data.total / 12))
 })
 function go(n: number) {
   page.value += n

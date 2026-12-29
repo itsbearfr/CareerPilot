@@ -109,6 +109,29 @@ def interruptions(sessions, demo, item):
     assert counts(sessions, op) == (1, 1)
     with sessions() as s:
         assert digest(item["recipient"]) in ledger.control(s, demo.sender).data["optouts"]
+    # Polling stays conservative until a complete replacement cursor is supplied.
+    history.renewal_failure = False
+    history.expired = True
+    history.snapshots[op] = dict(cursor=11, events=[event], complete=False)
+    assert poll(11)["coverage"] == "partial"
+    assert observed(sessions, op).data["monitoring"]["cursor"] == 7
+    history.snapshots[op]["complete"] = True
+    recovered = poll(11)
+    assert recovered["watch"] == "active" and recovered["coverage"] == "current"
+    assert observed(sessions, op).data["monitoring"]["cursor"] == 11
+    assert_stopped(recovered)
+    assert counts(sessions, op) == (1, 1)
+    history.expired = False
+    history.pages[op] = [(11, 11, [], False)]
+    prior = demo.now
+    try:
+        demo.now = datetime.fromisoformat(recovered["watchExpiry"]) - timedelta(minutes=30)
+        renewed = poll()
+        assert renewed["watchExpiry"] > recovered["watchExpiry"]
+        assert_stopped(renewed)
+        assert counts(sessions, op) == (1, 1)
+    finally:
+        demo.now = prior
     history.subscription = None
     history.renewal_failure = False
     print(

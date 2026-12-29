@@ -11,15 +11,15 @@ from app.opportunities.identity import legacy_key
 from app.opportunities.search import listing_text
 from app.workbench.benchmark import offline_weight
 from app.workbench.common import Revision, clock, confirmed, edit
-from app.workbench.constraints import Policy
+from app.workbench.constraints import POLICY, Policy
 from app.workbench.discovery import monitored
 from app.workbench.ranking import Spec, active_track, retrieval, tokens
 
 
 class Experiment(Revision):
     action: Literal["label", "forget", "evaluate", "clear"]
-    consent: bool = False
-    value: int | None = Field(None, ge=0, le=1)
+    consent: bool = Field(False, strict=True)
+    value: int | None = Field(None, ge=0, le=1, strict=True)
     profileVersion: int | None = Field(None, ge=1)
     spec: Spec | None = None
     key: str = Field("", max_length=128)
@@ -57,11 +57,36 @@ def evaluate(samples):
     return dict(info, train=len(train), test=len(test), **trial)
 
 
-def feature(jobs, spec, key, view, now):
+def trial_report(samples):
+    # Historical rows have no reliable review lineage. They can be withdrawn or relabelled.
+    if len(samples) >= 100:
+        for sample in samples.values():
+            provenance = sample.get("provenance", {})
+            if (
+                provenance.get("origin") != "personal_manual_v1"
+                or provenance.get("policy") != POLICY
+                or "revision" not in provenance
+            ):
+                return dict(count=len(samples), held="provenance", applied=False)
+    result = evaluate(samples)
+    if "train" in result:
+        split = sorted(s["at"] for s in samples.values())
+        cut = result["train"]
+        result.update(
+            trainThrough=split[cut - 1],
+            testFrom=split[cut],
+            independent_review=False,
+            origin="personal_manual_v1",
+            policy=POLICY,
+        )
+    return result
+
+
+def feature(jobs, spec, key, view, now, contacts=None):
     query = " ".join(spec.roles + spec.preferred + spec.required)
     if not tokens(query):
         raise HTTPException(422, "experiment_terms_required")
-    policy = Policy(spec, confirmed(view), view, active_track(view), now, None)
+    policy = Policy(spec, confirmed(view), view, active_track(view), now, contacts)
     docs = {}
     group = ""
     for j in jobs:
@@ -93,7 +118,7 @@ def run(app, body):
         dataset = "relevance_trial_v1"
         samples = local.get(dataset, {})
         if body.action == "evaluate":
-            return evaluate(samples)
+            return trial_report(samples)
         if body.action == "clear":
             local.pop(dataset, None)
             return dict(count=0)
@@ -106,9 +131,19 @@ def run(app, body):
             if (view.version if view else None) != body.profileVersion:
                 raise HTTPException(409, "stale_profile")
             now = clock()
-            stats = feature(monitored(local), body.spec, body.key, view, now)
+            from app.repositories.planning import PlanningState
+
+            row = session.get(PlanningState, "automation-history")
+            stats = feature(
+                monitored(local), body.spec, body.key, view, now, row.data if row else None
+            )
             samples[body.key] = dict(
-                stats, label=body.value, at=now.isoformat(timespec="microseconds")
+                stats,
+                label=body.value,
+                at=now.isoformat(timespec="microseconds"),
+                provenance=dict(
+                    origin="personal_manual_v1", policy=POLICY, revision=body.profileVersion
+                ),
             )
             local[dataset] = samples
         return dict(count=len(samples))

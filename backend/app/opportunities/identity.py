@@ -29,7 +29,8 @@ class OpportunityIdentity:
     aliases: tuple[str, ...]
 
 
-def identify(job: dict) -> OpportunityIdentity:
+def canonical_id(job: dict) -> str:
+    """Stable ranking identity without URL expansion or alias construction."""
     source, board, external = (job.get(k) for k in ("source", "board", "external_id"))
     fixture = job.get("is_fixture")
     url = job["application_url"]
@@ -37,7 +38,13 @@ def identify(job: dict) -> OpportunityIdentity:
     basis = {"provider": [source, board, external], "fixture": fixture}
     if not all((source, board, external)):
         basis.update(url=url, company=job["company"].casefold(), title=job.get("title"))
-    canonical_id = "opportunity:v1:" + digest(basis)
+    return "opportunity:v1:" + digest(basis)
+
+
+def identify(job: dict) -> OpportunityIdentity:
+    source, board, external = (job.get(k) for k in ("source", "board", "external_id"))
+    fixture = job.get("is_fixture")
+    url = job["application_url"]
     try:
         canonical = canonical_url(url)
     except (ValueError, TypeError):
@@ -49,7 +56,7 @@ def identify(job: dict) -> OpportunityIdentity:
     if job.get("id") is not None:
         aliases.append("database:" + str(job["id"]))
     return OpportunityIdentity(
-        canonical_id,
+        canonical_id(job),
         source,
         board,
         external,

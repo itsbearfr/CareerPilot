@@ -346,3 +346,6 @@ class Readiness(Model):
     listings: int
     campaign_authorized: bool = False
     gmail_connected: bool = False
+    connections: dict[
+        str, Literal["disconnected", "unavailable", "expired", "insufficient_scope", "available"]
+    ] = Field(default_factory=dict)

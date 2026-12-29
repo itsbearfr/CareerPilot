@@ -171,7 +171,16 @@ def install(app, sessions, engine, projection):
 
     @router.get("/readiness")
     def readiness() -> m.Readiness:
+        from app.profiles.connections import snapshot
+
+        connections = snapshot(app)
         return m.Readiness(
+            connections=connections,
+            gmail_connected=any(
+                state == "available"
+                for name, state in connections.items()
+                if name.startswith("gmail_")
+            ),
             approved_projection=bool(projection and projection.get("candidate")),
             model_available=app.state.assistant.intelligence.provider is not None,
             upload_limit=app.state.assistant_upload_limit,

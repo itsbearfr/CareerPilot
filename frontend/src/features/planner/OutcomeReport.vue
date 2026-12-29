@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { keepView } from '@/composables/viewInputs'
 import { ref, onBeforeUnmount } from 'vue'
 import { api, message, stamp } from '@/api/local'
 import type { ActivityReport } from '@/types/local'
@@ -24,6 +25,7 @@ const shown = ref('source'),
   group = ref('source'),
   page = ref(1),
   detail = ref<Detail>()
+keepView('report', { start, end, zone, group })
 const data = ref(props.initial),
   issue = ref(''),
   busy = ref(false)
@@ -48,7 +50,8 @@ onBeforeUnmount(() => controller?.abort())
 function time(at: string) {
   return stamp(at, data.value.zone, { dateStyle: 'medium', timeStyle: 'short' })
 }
-async function load(kind = metric.value, n = 1) {
+async function load(kind = metric.value, requestedPage?: number) {
+  const n = requestedPage ?? 1
   controller?.abort()
   const req = new window.AbortController()
   controller = req
@@ -57,14 +60,14 @@ async function load(kind = metric.value, n = 1) {
   detail.value = undefined
   try {
     const query = new window.URLSearchParams({
-      start: start.value,
-      end: end.value,
-      zone: zone.value,
+      start: requestedPage === undefined ? start.value : data.value.start,
+      end: requestedPage === undefined ? end.value : data.value.end,
+      zone: requestedPage === undefined ? zone.value : data.value.zone,
       metric: kind,
-      dimension: group.value,
+      dimension: requestedPage === undefined ? group.value : shown.value,
       page: String(n),
     })
-    const dimension = group.value
+    const dimension = requestedPage === undefined ? group.value : shown.value
     const r = await api<Detail>('/reports/records?' + query, 'GET', undefined, req.signal)
     if (!req.signal.aborted) {
       detail.value = r

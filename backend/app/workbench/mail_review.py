@@ -220,12 +220,29 @@ class History:
     readable: bool = True
     expired: bool = False
     renewal_failure: bool = False
+    # Only explicitly supplied, complete snapshots for this known operation can
+    # bridge lost history. A notification alone is never proof of coverage.
+    snapshots: dict = field(default_factory=dict)
     acknowledged: list = field(default_factory=list)
     after_commit: object = None
 
     def page(self, op, cursor):
-        if not self.readable or self.expired:
+        if not self.readable:
             return None
+        if self.expired:
+            snapshot = self.snapshots.get(op)
+            if not isinstance(snapshot, dict) or snapshot.get("complete") is not True:
+                return None
+            end = snapshot.get("cursor")
+            events = snapshot.get("events")
+            if (
+                type(end) is not int
+                or not cursor < end < 10**20
+                or not isinstance(events, list)
+                or len(events) > 10
+            ):
+                return None
+            return cursor, end, events, False
         pages = self.pages.get(op, [])
         if not pages and not cursor:
             return (0, 0, [], False)
@@ -312,8 +329,17 @@ def consume(sessions, demo, key, *, trigger=None):
             if history.subscription:
                 if history.renewal_failure:
                     m["renewal"] = "failed · use polling"
-                elif not m.get("watch_expiry") or datetime.fromisoformat(m["watch_expiry"]) <= now:
-                    m.update(watch_expiry=(now + timedelta(days=1)).isoformat(), renewal="active")
+                else:
+                    try:
+                        renew = datetime.fromisoformat(m.get("watch_expiry")) <= now + timedelta(
+                            hours=1
+                        )
+                    except (TypeError, ValueError):
+                        renew = True
+                    if renew or m.get("renewal") != "active":
+                        m.update(
+                            watch_expiry=(now + timedelta(days=1)).isoformat(), renewal="active"
+                        )
             if target is not None:
                 m["target"] = max(target, m.get("target", 0))
             page = history.page(op, cursor)

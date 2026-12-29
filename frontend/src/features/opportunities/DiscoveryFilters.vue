@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { keepView } from '@/composables/viewInputs'
 import { ref, computed } from 'vue'
 import { useQueryClient } from '@tanstack/vue-query'
 import { api } from '@/api/local'
@@ -15,6 +16,7 @@ const name = ref(''),
   id = ref(''),
   busy = ref(false),
   confirm = ref(false)
+keepView(props.savedOnly ? 'savedName' : 'discoverName', { name })
 const free = ['role', 'company', 'location', 'skill', 'source', 'category', 'track'] as const
 const options = {
   stipend: ['paid', 'unpaid', 'unknown'],

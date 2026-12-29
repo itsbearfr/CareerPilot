@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { keepView } from '@/composables/viewInputs'
 import AgendaPanel from './AgendaPanel.vue'
 import { computed, ref } from 'vue'
 import { useQueryClient } from '@tanstack/vue-query'
@@ -17,6 +18,7 @@ const monthly = ref(false),
   kind = ref('interview'),
   busy = ref(false),
   error = ref('')
+keepView('calendar', { monthly, offset, title, at, kind })
 function key(instant: string) {
   return new Intl.DateTimeFormat('sv-SE', { timeZone: props.local.timezone }).format(new Date(instant))
 }

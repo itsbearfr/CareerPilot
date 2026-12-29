@@ -1,10 +1,10 @@
 """Atomic, private artifact publication. Only reviewed PDFs join the existing registry."""
 
+import json
 import os
 import tempfile
 from copy import deepcopy
 from pathlib import Path
-from threading import Lock
 from typing import Literal
 
 from fastapi import HTTPException, Response
@@ -92,8 +92,6 @@ class PrivateObjects:
         self.expires = expires
         self.authorize = authorize
         self.now = now
-        self._copies = {}
-        self._guard = Lock()
 
     def key(self, entry):
         require(
@@ -147,46 +145,83 @@ class PrivateObjects:
         require(len(raw) == entry["size"] and sha(raw) == entry["sha256"], "private_object_changed")
         return raw
 
+    def _journal(self, root, entry):
+        # The trusted host supplies one private export directory for each workspace.
+        # Bind all formats of the same content to the same remote key.
+        uid = fingerprint([self.bucket, self.key(entry)])
+        path = Path(root).resolve() / (".transfer-" + uid)
+        require(not path.is_symlink() and path.resolve() == path, "private_object_held")
+        return path
+
+    def _claim(self, path):
+        try:
+            path.mkdir(mode=0o700)
+        except FileExistsError:
+            raise HTTPException(409, "private_object_held") from None
+
+    def _record(self, path, record):
+        # Single writer after an exclusive directory claim. A torn receipt stays held.
+        with path.open("xb") as stream:
+            stream.write(json.dumps(dict(record=record, checksum=fingerprint(record))).encode())
+            stream.flush()
+            os.fsync(stream.fileno())
+
+    def receipt(self, root, entry, fmt):
+        key = self.key(entry)
+        journal = self._journal(root, entry)
+        path = journal / "verified"
+        try:
+            require(not (journal / "removal").exists() and not (journal / "removal").is_symlink())
+            require(path.is_file() and not path.is_symlink() and path.stat().st_size <= 32768)
+            data = json.loads(path.read_bytes())
+            record = data["record"]
+            require(data["checksum"] == fingerprint(record))
+            require(
+                record["bucket"] == self.bucket and record["key"] == key and record["format"] == fmt
+            )
+            version = record["version"]
+            require(isinstance(version, str) and 0 < len(version) <= 1024 and version != "null")
+        except (OSError, KeyError, TypeError, ValueError, HTTPException):
+            raise HTTPException(409, "private_copy_not_verified") from None
+        self.key(entry)
+        return record
+
     def backup(self, root, entry, fmt):
-        """Trusted caller supplies a published entry. Only an exact read-back issues a receipt."""
+        """A fresh claim is required even across process restarts and lost acknowledgements."""
         key = self.key(entry)
         require(fmt in MIME)
         raw = read(root, entry, fmt)
-        with self._guard:
-            require(key not in self._copies, "private_object_held")
-            self._copies[key] = None
+        journal = self._journal(root, entry)
+        self._claim(journal)
         try:
             response = self.put(entry, raw)
             version = response["VersionId"]
             require(version is not None and self.get(entry, version=version) == raw)
+            receipt = dict(bucket=self.bucket, key=key, version=version, format=fmt)
+            self._record(journal / "verified", receipt)
+            self.key(entry)
+            return receipt
         except Exception:
             raise HTTPException(409, "private_object_outcome_unknown") from None
-        receipt = dict(bucket=self.bucket, key=key, version=version, format=fmt)
-        self._copies[key] = receipt.copy()
-        return receipt
 
     def remove_copy(self, root, entry, fmt, receipt):
         """One attempt for the verified remote version only. Never delete a local export."""
         key = self.key(entry)
-        require(
-            type(receipt) is dict
-            and self._copies.get(key) == receipt
-            and receipt["bucket"] == self.bucket
-            and receipt["format"] == fmt,
-            "private_copy_not_verified",
-        )
-        version = receipt["version"]
+        require(type(receipt) is dict and fmt in MIME, "private_copy_not_verified")
+        saved = self.receipt(root, entry, fmt)
+        require(saved == receipt, "private_copy_not_verified")
+        version = saved["version"]
         require(
             read(root, entry, fmt) == self.get(entry, version=version), "private_object_changed"
         )
-        self.key(entry)
-        with self._guard:
-            require(self._copies.get(key) == receipt, "private_copy_not_verified")
-            self._copies[key] = None
+        path = self._journal(root, entry) / "removal"
+        self._claim(path)
         try:
+            self.key(entry)
             result = self.client.delete_object(Bucket=self.bucket, Key=key, VersionId=version)
             require(result.get("VersionId") == version and not result.get("DeleteMarker"))
             self.key(entry)
+            self._record(path / "confirmed", saved)
         except Exception:
             raise HTTPException(409, "private_object_outcome_unknown") from None
 

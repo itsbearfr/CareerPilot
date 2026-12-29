@@ -30,6 +30,7 @@ TASKS = {
     "r3readers": "scripts/benchmark_ingestion_readers.py {stamp} --sizes 10000",
     "command_replay": "scripts/verify_rollback_commands.py",
     "upgrade_replay": "scripts/verify_upgrade_replay.py",
+    "view_recovery": "scripts/verify_view_recovery.py",
     "open_views": "scripts/verify_open_views.py",
     "board": "scripts/board_smoke.py",
     "matching": "scripts/matching_smoke.py",

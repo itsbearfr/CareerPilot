@@ -313,7 +313,10 @@ def opportunities(catalog, data, view, now, query, filters, statuses, *, contact
 
 
 def install(app):
+    from app.dashboard import view_inputs
+
     router = APIRouter(prefix="/api/v2/aurora", route_class=PrivateRoute)
+    view_inputs.install(router)
     profiles = app.state.profiles
     sessions = app.state.sessions
 

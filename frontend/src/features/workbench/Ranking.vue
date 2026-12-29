@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { keepView } from '@/composables/viewInputs'
 import { computed, ref, watch } from 'vue'
 import { useQuery } from '@tanstack/vue-query'
 import { api, personal, scope } from '@/api/local'
@@ -79,6 +80,7 @@ const expanded = ref(false),
   name = ref(''),
   message = ref(''),
   results = ref<Results>()
+keepView('ranking', { values, name })
 const pair = ref<Item[]>([])
 const preview = ref<{ matches: Item[]; sends: number }>()
 const { data, isError, refetch } = useQuery({
@@ -106,6 +108,7 @@ const opted = ref(false)
 const erase = ref(false)
 const trialStatus = ref('')
 const held: Record<string, string> = {
+  provenance: 'Earlier labels lack current policy evidence. Relabel them or clear this trial.',
   minimum: 'At least 100 distinct labels are needed.',
   time: 'The oldest 80% must end before the newest 20% begins.',
   company: 'An employer appears on both sides of the split. Withdraw overlapping labels.',
@@ -304,13 +307,13 @@ function compare(item: Item) {
         <summary>Local relevance experiment</summary>
         <p>
           Choose a role or skill term and check matches. Label current manual matches below. Each choice
-          saves a listing key, employer hash, time, two scores and your answer privately until you
-          withdraw it. A new answer replaces the old one.
+          saves a listing key, employer hash, time, policy and profile revision, two scores and your
+          answer privately until you withdraw it. A new answer replaces the old one.
         </p>
         <p>
           Use at least 100 listings, with both answers in each time period and different employers across
           the split. The trial fits a keyword and BM25 blend on the earliest 80% and checks the rest.
-          Search stays unchanged.
+          These are your own labels. Search stays unchanged.
         </p>
         <label
           ><input v-model="opted" type="checkbox" :disabled="busy" /> Allow local experiment labels and

@@ -15,7 +15,7 @@ from pydantic import Field, field_validator, model_validator
 
 from app.campaigns.prospects import normalized_company
 from app.intelligence.cross_encoder import approved
-from app.opportunities.identity import identify, legacy_key
+from app.opportunities.identity import canonical_id, legacy_key
 from app.opportunities.search import (
     fresh,
     listing_text,
@@ -165,31 +165,36 @@ def rank(
     skills = " ".join(f.value for f in facts if f.kind == "skill")
     candidates = []
     if references is None:
-        unique = {legacy_key(j): j for j in jobs}.values()
+        unique = {legacy_key(j): j for j in jobs}.items()
     else:
         references.update((legacy_key(j), (j, i)) for i, j in enumerate(jobs))
-        unique = (j for j, _ in references.values())
-    for j in unique:
+        unique = ((key, j) for key, (j, _) in references.items())
+
+    # Keep profile data local to this request. Listings commonly share requirements.
+    @lru_cache(maxsize=512)
+    def supported(skill):
+        return contains(skills, [skill])
+
+    for key, j in unique:
         doc = listing_text(j)
         decision = policy.assess(j, doc)
-        candidates.append((j, doc, decision, identify(j)))
+        candidates.append((j, doc, decision, key, canonical_id(j)))
     q = " ".join(spec.roles + spec.preferred + spec.required)
     info = {}
-    pool = [
-        (identity.canonical_id, doc) for _, doc, d, identity in candidates if d.bucket == "matches"
-    ]
+    pool = [(uid, doc) for _, doc, d, _, uid in candidates if d.bucket == "matches"]
     scores = iter(retrieve(pool, q, spec.retrieval, getattr(view, "version", None), info))
-    for j, doc, d, identity in candidates:
+    for j, doc, d, key, uid in candidates:
         score = next(scores) if d.bucket == "matches" else 0
         required = j.get("required_skills") or []
-        matched = [s for s in required if contains(skills, [s])]
+        matched = [s for s in required if supported(s)]
         terms = set(tokens(doc)) if (project_terms or experience_terms) else set()
         projects = [uid for uid, values in project_terms.items() if terms & values]
         experiences = [uid for uid, values in experience_terms.items() if terms & values]
         signals = [x for x in spec.preferred if contains(doc, [x])]
         fit = round(len(matched) / len(required), 3) if required else None
         try:
-            days = (date.fromisoformat(str(j.get("deadline"))[:10]) - now.date()).days
+            deadline = j.get("deadline")
+            days = (date.fromisoformat(str(deadline)[:10]) - now.date()).days if deadline else None
         except ValueError:
             days = None
         urgency = 0.25 if days is not None and 0 <= days <= 7 else 0
@@ -215,8 +220,8 @@ def rank(
                 tags.append("Preferred company")
         buckets[d.bucket].append(
             dict(
-                key=identity.legacy_key,
-                canonicalId=identity.canonical_id,
+                key=key,
+                canonicalId=uid,
                 company=j["company"],
                 title=j["title"],
                 source=source,
@@ -272,7 +277,7 @@ def rank(
     for name, items in buckets.items():
         items.sort(key=lambda i: (-i["priority"], i["canonicalId"], i["key"]))
         if name == "matches" and spec.rerank_k:
-            texts = {i.legacy_key: doc for _, doc, d, i in candidates if d.bucket == "matches"}
+            texts = {key: doc for _, doc, d, key, _ in candidates if d.bucket == "matches"}
             scorer = encoder if encoder is not None else approved()
             report = details if details is not None else {}
             rerank(items, q, texts, spec.rerank_k, scorer, report)

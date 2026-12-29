@@ -99,6 +99,7 @@ def create_dashboard(
     accounts=None,
     principal=None,
     storage_root=None,
+    connection_status=None,
 ):
     from app.dashboard.ownership import (
         OPERATOR,
@@ -200,6 +201,7 @@ def create_dashboard(
     app.state.personal = local_personal
     app.state.principal = principal
     app.state.accounts = accounts
+    app.state.connection_status = connection_status
     app.state.sessions = sessions
     app.state.public_discovery_enabled = public_discovery_enabled
     app.state.production_review = production_review

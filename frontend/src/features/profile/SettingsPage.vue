@@ -6,20 +6,36 @@ import type { WorkspaceData } from '@/types/demo'
 import ThemeSwitcher from '@/components/ThemeSwitcher.vue'
 import { ref, watch } from 'vue'
 defineProps<{ data: WorkspaceData }>()
+const labels = {
+  gmail_read: 'Gmail · read',
+  gmail_compose: 'Gmail · compose',
+  gmail_send: 'Gmail · send only',
+  calendar: 'Calendar · owned events',
+} as const
+const statuses = {
+  disconnected: 'Disconnected',
+  expired: 'Expired · reconnect through the authorized host',
+  insufficient_scope: 'Scope mismatch · review permissions',
+  unavailable: 'Status unavailable',
+  available: 'Grant current · action checks still required',
+} as const
 const {
   data: state,
   isError,
+  isFetching,
   refetch,
 } = useQuery({
-  queryKey: ['readiness'],
+  queryKey: ['readiness', scope],
   queryFn: ({ signal }) =>
     api<{
       upload_limit: number
-      gmail_connected: boolean
+      connections: Record<keyof typeof labels, keyof typeof statuses>
       model_available: boolean
       campaign_authorized: boolean
     }>('/api/v2/readiness', 'GET', undefined, signal),
   retry: false,
+  refetchInterval: 30000,
+  refetchOnWindowFocus: 'always',
   gcTime: 0,
 })
 const reduced = ref(document.documentElement.classList.contains('low-motion'))
@@ -56,10 +72,23 @@ watch(reduced, (v) => document.documentElement.classList.toggle('low-motion', v)
         Private documents and approved facts stay in the local workspace. Theme and rail choices are
         saved in the browser.
       </p>
-      <button v-if="isError" @click="refetch()">Status unavailable · Try again</button>
-      <dl v-if="state" class="facts">
-        <dt>Gmail</dt>
-        <dd>{{ state.gmail_connected ? 'Reported connected · delivery untested' : 'Disconnected' }}</dd>
+      <p>
+        These permissions are separate from sign-in. No message or calendar change is authorized here.
+      </p>
+      <button :disabled="isFetching" @click="refetch()">
+        {{
+          isFetching
+            ? 'Checking permissions…'
+            : isError
+              ? 'Status unavailable · Try again'
+              : 'Refresh permissions'
+        }}
+      </button>
+      <dl v-if="state && !isError" class="facts" aria-label="Integration permissions">
+        <template v-for="(label, key) in labels" :key="key">
+          <dt>{{ label }}</dt>
+          <dd>{{ statuses[state.connections?.[key]] ?? statuses.unavailable }}</dd>
+        </template>
         <dt>AI</dt>
         <dd>{{ state.model_available ? 'Provider configured · health unverified' : 'Unavailable' }}</dd>
         <dt>Uploads</dt>
