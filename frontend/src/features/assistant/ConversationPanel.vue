@@ -8,7 +8,7 @@ import type { WorkspaceData } from '@/types/demo'
 import { api, message, WorkspaceError, scope } from '@/api/local'
 import type { LocalSnapshot } from '@/types/local'
 import LocalMessage from './LocalMessage.vue'
-defineProps<{ local: LocalSnapshot }>()
+const props = defineProps<{ local: LocalSnapshot }>()
 const client = useQueryClient(),
   store = useWorkspace(),
   chat = useConversation()
@@ -101,13 +101,41 @@ async function refreshThread() {
   )
 }
 let composerVersion = 0
+const followUp = ref<{ revision: number; input: string }>()
+const originalQuestion = ref('')
+const canFollow = computed(
+  () =>
+    !!partial.value &&
+    !!chat.input.trim() &&
+    chat.input.trim() !== originalQuestion.value &&
+    !followUp.value,
+)
+function takeFollowUp() {
+  const request = followUp.value
+  followUp.value = undefined
+  return request
+}
+function edited() {
+  composerVersion++
+  followUp.value = undefined
+}
+function submitQuestion() {
+  if (!chat.busy) return change('ask')
+  if (canFollow.value && activeOperation)
+    followUp.value = { revision: composerVersion, input: chat.input }
+}
 async function change(action: 'ask' | 'rename' | 'delete', prompt?: string) {
   const text = (
     prompt ?? (action === 'ask' ? chat.input : action === 'rename' ? title.value : 'Delete')
   ).trim()
   if (!text || chat.busy || !store.versions || isError.value) return
+  // Read-only conversation remains available under STOP. Never carry an
+  // explicit follow-up across a change in the workspace's stop state.
+  const initialStop = props.local.planningStopped
   const submitted = chat.input,
     submittedVersion = composerVersion
+  originalQuestion.value = text
+  followUp.value = undefined
   chat.busy = true
   notice.value = ''
   const ctx = chat.context
@@ -155,8 +183,30 @@ async function change(action: 'ask' | 'rename' | 'delete', prompt?: string) {
     partial.value = ''
     if (updated.isError) notice.value = 'Check history before trying again.'
     const turn = updated.data?.turns.find((t) => t.id === result.id)
+    const request = takeFollowUp()
+    const confirmed =
+      request &&
+      request.revision > submittedVersion &&
+      request.revision === composerVersion &&
+      request.input === chat.input &&
+      turn &&
+      turn.thread === thread &&
+      chat.context === ctx &&
+      action === 'ask' &&
+      !updated.isError &&
+      updated.data?.turns.filter((t) => t.thread === thread).at(-1)?.id === result.id &&
+      chat.opened &&
+      props.local.planningStopped === initialStop &&
+      pending === guard &&
+      store.versions?.version === result.version
     if (turn && action === 'ask') chat.context = turn.context
     chat.busy = false
+    if (confirmed) {
+      void change('ask')
+      return
+    }
+    if (request && !notice.value)
+      notice.value = 'Check the conversation before sending the next question.'
     if (action === 'delete') select()
     else focus()
   } catch (error) {
@@ -173,6 +223,7 @@ async function change(action: 'ask' | 'rename' | 'delete', prompt?: string) {
     } else store.fail(error)
   } finally {
     if (pending === guard) {
+      followUp.value = undefined
       partial.value = ''
       chat.busy = false
       pending = undefined
@@ -181,6 +232,7 @@ async function change(action: 'ask' | 'rename' | 'delete', prompt?: string) {
   }
 }
 function cancel() {
+  followUp.value = undefined
   if (!pending) return
   if (activeOperation) {
     void api('/assistant/cancel', 'POST', { operation: activeOperation }).catch(() => {
@@ -362,27 +414,27 @@ function rename(name: string) {
                 <X :size="16" />
               </button>
             </div>
-            <form class="question-box" @submit.prevent="change('ask')">
+            <form class="question-box" @submit.prevent="submitQuestion">
               <textarea
                 ref="composer"
                 rows="2"
                 aria-label="Ask local assistant"
                 v-model="chat.input"
-                @input="composerVersion++"
+                @input="edited"
                 maxlength="3000"
                 placeholder="Ask about your workspace…"
                 @keydown.enter.exact="
                   (e) => {
                     if (!e.isComposing) {
                       e.preventDefault()
-                      change('ask')
+                      submitQuestion()
                     }
                   }
                 "
               />
               <button
                 aria-label="Ask question"
-                :disabled="!data || isError || !chat.input.trim() || chat.busy"
+                :disabled="!data || isError || !chat.input.trim() || (chat.busy && !canFollow)"
               >
                 <ArrowUp :size="18" />
               </button>
@@ -391,11 +443,13 @@ function rename(name: string) {
               <button v-if="chat.busy" @click="cancel">Stop waiting</button>
               <span role="status"
                 >{{
-                  chat.busy
-                    ? 'Updating conversation…'
-                    : isFetching
-                      ? 'Loading messages…'
-                      : 'Local tools · Live AI and sending disabled'
+                  followUp
+                    ? 'Waiting for this reply. Edit your next question to cancel.'
+                    : chat.busy
+                      ? 'Updating conversation…'
+                      : isFetching
+                        ? 'Loading messages…'
+                        : 'Local tools · Live AI and sending disabled'
                 }}{{ local.planningStopped ? ' · STOP' : '' }}</span
               >
               <input

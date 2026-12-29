@@ -150,6 +150,10 @@ def main():
                 page, box, response = ask(member)
                 assert seen.wait(8)
                 expect(box.locator(".partial-reply")).to_be_visible()
+                pending = box.get_by_label("Ask local assistant", exact=True)
+                pending.fill("Upcoming interviews")
+                pending.press("Enter")
+                expect(box).to_contain_text("Waiting for this reply")
                 grant(a, "Reader", "removed")
             finally:
                 gate.set()
@@ -159,6 +163,37 @@ def main():
         assert len(owner.get(API + "/assistant").json()["turns"]) == 2
         assert own.get(API + "/assistant").json()["turns"] == []
         print("Revoked after first frame. No receipt delivered. Owner retained committed turn.")
+        # A submitted follow-up can wait on the same thread only while its
+        # text is unchanged and the preceding turn has not failed.
+        for alter in (True, False):
+            count = len(owner.get(API + "/assistant").json()["turns"])
+            seen.clear()
+            gate.clear()
+            emitted.clear()
+            with patch.object(api, "frames", delayed):
+                try:
+                    current, panel, _ = ask(owner)
+                    assert seen.wait(8)
+                    expect(panel.locator(".partial-reply")).to_be_visible()
+                    field = panel.get_by_label("Ask local assistant", exact=True)
+                    field.fill("Upcoming interviews")
+                    field.press("Enter")
+                    field.press("Enter")
+                    expect(panel).to_contain_text("Waiting for this reply")
+                    if alter:
+                        field.fill("Keep this unsent")
+                finally:
+                    gate.set()
+            expect(panel.locator(".partial-reply")).to_have_count(0)
+            if alter:
+                expect(field).to_have_value("Keep this unsent")
+                expect(panel.get_by_role("button", name="Ask question")).to_be_enabled()
+            else:
+                expect(panel.locator(".question").last).to_have_text("Upcoming interviews")
+                expect(field).to_have_value("")
+            assert len(owner.get(API + "/assistant").json()["turns"]) == count + (1 if alter else 2)
+            current.close()
+        print("One explicit follow-up only after confirmation. Edits cancel the pending request.")
         parallel_turns(stack, host, apps, [a, b])
     assert not net
     print("External attempts", len(net))
