@@ -764,6 +764,7 @@
   "scripts/verify_mvp_ui.py",
   "scripts/verify_occurrences.py",
   "scripts/verify_open_views.py",
+  "scripts/verify_paging.py",
   "scripts/verify_personal.py",
   "scripts/verify_phase4_n8n.py",
   "scripts/verify_policy_review.py",

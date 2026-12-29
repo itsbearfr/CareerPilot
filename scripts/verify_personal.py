@@ -1,5 +1,6 @@
 """Reopen one private installation twice, then discard only the owned test cluster."""
 
+import os
 import secrets
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -532,8 +533,16 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--extension", action="store_true")
     parser.add_argument("--ocr", action="store_true")
+    parser.add_argument(
+        "--browsers", type=Path, help="Reviewed offline Playwright cache for a clean-room test"
+    )
     args = parser.parse_args()
     private = environment()
+    if args.browsers is not None:
+        cache = args.browsers
+        if not cache.is_absolute() or cache.resolve() != cache or not cache.is_dir():
+            parser.error("Use the absolute directory of a reviewed local browser cache")
+        os.environ["PLAYWRIGHT_BROWSERS_PATH"] = str(cache)
     blocked = []
     offline(blocked)
     with TemporaryDirectory(dir=private, prefix="personal-check-") as name:

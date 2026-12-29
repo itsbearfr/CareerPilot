@@ -215,13 +215,15 @@ async function useText() {
   const spec = await run<Spec>('/ranking/interpret', { text: props.text }, 'POST', false)
   if (spec) restore(spec)
 }
-async function find(index = 1) {
+async function find(requestedPage?: number) {
+  const index = requestedPage ?? 1
+  const requestedName = requestedPage === undefined ? name.value.trim() : ''
   const spec = form(),
     stamp = JSON.stringify(spec)
   clear()
   const response = await run<Results>('/ranking', {
     spec,
-    save_as: index === 1 ? name.value.trim() : '',
+    save_as: requestedName,
     page: index,
     details: true,
     profileVersion: store.versions?.profileVersion,
@@ -232,7 +234,7 @@ async function find(index = 1) {
     response.profileVersion === store.versions?.profileVersion
   ) {
     results.value = response
-    if (index === 1 && name.value.trim()) message.value = 'Search saved privately.'
+    if (requestedName) message.value = 'Search saved privately.'
   }
 }
 async function simulate() {

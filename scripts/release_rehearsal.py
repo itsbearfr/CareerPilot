@@ -127,6 +127,8 @@ def rehearsal(root, cache, pg, browsers):
         for line in text.splitlines():
             if line.startswith(
                 (
+                    "Application instance",
+                    "Removed test installation",
                     "Shutdown verified",
                     "Restore matched",
                     "1440 connected",
@@ -182,6 +184,10 @@ def rehearsal(root, cache, pg, browsers):
         checks.append(call([py, "-B", "scripts/offline_quality.py", "--quick"]))
         if node_ok:
             checks.append(call([py, "-B", "scripts/rehearse_student.py", "--verify"]))
+            checks.append(
+                call([py, "-B", "scripts/verify_personal.py", "--browsers", str(browsers)])
+            )
+            checks.append(call([py, "-B", "scripts/student_journey.py", "--rollback"]))
     paths(root)
     assert not (root / ".git").exists()
     return all(checks)
