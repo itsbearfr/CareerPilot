@@ -944,9 +944,11 @@
       "original_status": "partial",
       "original_audit": "PARTIALLY_IMPLEMENTED",
       "student_outcome": "Integration readiness",
-      "current": "partial",
-      "implementation": "partial",
-      "verified_modes": [],
+      "current": "offline_verified",
+      "implementation": "local",
+      "verified_modes": [
+        "offline"
+      ],
       "live_enabled": false,
       "disposition": "local_connection",
       "priority": "P1",
@@ -959,14 +961,30 @@
       "source": "backend/app/profiles/api.py",
       "symbol": "install",
       "baseline_test_context": "backend/tests/test_profile_onboarding.py",
-      "evidence": "scripts/workspace_smoke.py",
-      "reachable": "Partial local path · Integration readiness",
-      "gap": "Show scoped integration state after a token expires or is disconnected",
+      "evidence": "scripts/verify_view_recovery.py",
+      "reachable": "Settings refreshed the scoped metadata, showed expiry and disconnect, then denied access after revocation.",
+      "gap": "No remaining defect in the verified local scope. A live grant still needs a host source with separately approved OAuth access.",
       "acceptance": "Show scoped integration state after a token expires or is disconnected",
-      "next_test": "Show scoped integration state after a token expires or is disconnected",
+      "next_test": "A live grant still needs a host source with separately approved OAuth access.",
       "blocked_by": [],
       "release_impact": "Disposable per-workspace storage only",
-      "last_verified_revision": null
+      "last_verified_revision": "f76ba067a9e839bce5d6c801369e601f02f5228f",
+      "evidence_history": [
+        {
+          "current": "partial",
+          "gap": "Show scoped integration state after a token expires or is disconnected",
+          "reachable": "Partial local path · Integration readiness",
+          "next_test": "Show scoped integration state after a token expires or is disconnected",
+          "evidence": "scripts/workspace_smoke.py"
+        }
+      ],
+      "proof": {
+        "test": "scripts/verify_view_recovery.py",
+        "assertion": "expect(panel).to_contain_text(label)",
+        "report": "docs/v2/COMPLETION_STATUS.md",
+        "mode": "offline",
+        "result": "passed"
+      }
     },
     "CP019": {
       "name": "Fact approval and provenance",
@@ -1498,9 +1516,11 @@
       "original_status": "partial",
       "original_audit": "PARTIALLY_IMPLEMENTED",
       "student_outcome": "Paging and refresh",
-      "current": "partial",
-      "implementation": "partial",
-      "verified_modes": [],
+      "current": "offline_verified",
+      "implementation": "local",
+      "verified_modes": [
+        "offline"
+      ],
       "live_enabled": false,
       "disposition": "local_connection",
       "priority": "P1",
@@ -1513,14 +1533,30 @@
       "source": "frontend/src/features/opportunities/LocalSearch.vue",
       "symbol": "searchPauses",
       "baseline_test_context": "backend/tests/test_aurora_phase3.py",
-      "evidence": "scripts/verify_personal.py and frontend/tests/unit/searchWrites.test.ts",
-      "reachable": "Filters remain available during experiment edits. Discover pauses obsolete background searches across workbench writes and resumes on completion or failure.",
-      "gap": "Preserve filters and pending edits across paging, cancellation and reload",
+      "evidence": "scripts/verify_paging.py",
+      "reachable": "Connected search, saved results, ranking and report paging protect pending inputs. Reload recovery lasts up to 30 minutes in the same authenticated tab. Open-view and identity tests cover cancellation and stale workspace responses.",
+      "gap": "No remaining defect in the verified local scope. Repeat paging and delayed workspace changes if navigation or session binding changes.",
       "acceptance": "Preserve filters and pending edits across paging, cancellation and reload",
-      "next_test": "Repeat pending edits, cancellation and reload for each paged view, including workspace switches during refresh.",
+      "next_test": "Repeat paging and delayed workspace changes if navigation or session binding changes.",
       "blocked_by": [],
       "release_impact": "Sampled routes, widths and keyboard controls",
-      "last_verified_revision": null
+      "last_verified_revision": "5fbf6e6ace0732339178dc56210110650644b0ef",
+      "evidence_history": [
+        {
+          "current": "partial",
+          "gap": "Preserve filters and pending edits across paging, cancellation and reload",
+          "reachable": "Filters remain available during experiment edits. Discover pauses obsolete background searches across workbench writes and resumes on completion or failure.",
+          "next_test": "Repeat pending edits, cancellation and reload for each paged view, including workspace switches during refresh.",
+          "evidence": "scripts/verify_personal.py and frontend/tests/unit/searchWrites.test.ts"
+        }
+      ],
+      "proof": {
+        "test": "scripts/verify_paging.py",
+        "assertion": "assert not sent.value.post_data_json.get(\"save_as\")",
+        "report": "docs/v2/COMPLETION_STATUS.md",
+        "mode": "offline",
+        "result": "passed"
+      }
     },
     "CP035": {
       "name": "Regression journey breadth",
@@ -1542,14 +1578,21 @@
       "source": "scripts/verify_connected_journey.py",
       "symbol": "run",
       "baseline_test_context": "backend/tests/test_aurora_phase3.py",
-      "evidence": "scripts/verify_connected_journey.py and scripts/student_identity.py",
-      "reachable": "Blank account, two widths, another isolated owner, restart and restore exercised via combined API and browser checks.",
+      "evidence": "scripts/verify_connected_journey.py and scripts/student_identity.py | docs/v2/LOCAL_ACCEPTANCE.md",
+      "reachable": "A connected keyboard pass reached the nine sidebar destinations from skip-link focus and opened and dismissed the assistant in both themes. An independent screen reader still needs to exercise each destination.",
       "gap": "Rehearse blank to returning student with two independent contexts",
       "acceptance": "Rehearse blank to returning student with two independent contexts",
       "next_test": "Repeat all destinations by keyboard and with an independent screen reader across both themes.",
       "blocked_by": [],
       "release_impact": "Sampled routes, widths and keyboard controls",
-      "last_verified_revision": null
+      "last_verified_revision": null,
+      "evidence_history": [
+        {
+          "current": "partial",
+          "reachable": "Blank account, two widths, another isolated owner, restart and restore exercised via combined API and browser checks.",
+          "evidence": "scripts/verify_connected_journey.py and scripts/student_identity.py"
+        }
+      ]
     },
     "CP036": {
       "name": "Guarded status transitions",
@@ -3949,8 +3992,8 @@
       "source": "backend/app/workbench/optional.py",
       "symbol": "monitor",
       "baseline_test_context": "backend/tests/test_workbench.py",
-      "evidence": "scripts/evaluate_outreach.py",
-      "reachable": "Partial local path · Watch renewal, recovery and cursor",
+      "evidence": "scripts/evaluate_outreach.py | docs/v2/LOCAL_ACCEPTANCE.md",
+      "reachable": "Synthetic watch renewal, cursor expiry and bounded snapshot recovery passed. A real mailbox watch and grant remain unverified.",
       "gap": "Renew an expiring watch and recover a missing cursor without duplicate notices",
       "acceptance": "Renew an expiring watch and recover a missing cursor without duplicate notices",
       "next_test": "Renew an expiring watch and recover a missing cursor without duplicate notices",
@@ -3958,7 +4001,14 @@
         "mailbox watch scope"
       ],
       "release_impact": "Recorded effects only, no provider delivery evidence",
-      "last_verified_revision": null
+      "last_verified_revision": null,
+      "evidence_history": [
+        {
+          "current": "partial",
+          "reachable": "Partial local path · Watch renewal, recovery and cursor",
+          "evidence": "scripts/evaluate_outreach.py"
+        }
+      ]
     },
     "CP103": {
       "name": "Recruiter notices and suggested replies",
@@ -4220,8 +4270,8 @@
       "source": "backend/app/workbench/exports.py",
       "symbol": "PrivateObjects",
       "baseline_test_context": "backend/tests/test_workbench.py",
-      "evidence": "backend/tests/test_completion_objects.py",
-      "reachable": "Version-specific transfer and verified cleanup with an injected private recording client. Local documents stay authoritative.",
+      "evidence": "backend/tests/test_completion_objects.py | docs/v2/LOCAL_ACCEPTANCE.md",
+      "reachable": "Local exclusive transfer claims and read-back receipts survived a restart. No live object store was contacted.",
       "gap": "No live versioned store or persistent transfer receipts. Restricted to adapter tests.",
       "acceptance": "Verify scoped private object storage with corrupt, deleted and revoked objects",
       "next_test": "Test a private disposable versioned bucket with one synthetic artifact, read-back hash, revoked scope, remote version deletion and confirmed cleanup.",
@@ -4229,7 +4279,14 @@
         "isolated object store"
       ],
       "release_impact": "Synthetic documents and local storage only",
-      "last_verified_revision": null
+      "last_verified_revision": null,
+      "evidence_history": [
+        {
+          "current": "partial",
+          "reachable": "Version-specific transfer and verified cleanup with an injected private recording client. Local documents stay authoritative.",
+          "evidence": "backend/tests/test_completion_objects.py"
+        }
+      ]
     },
     "CP110": {
       "name": "Deterministic project selection",
@@ -4411,9 +4468,11 @@
       "original_status": "partial",
       "original_audit": "IMPLEMENTED_PARTIALLY_VERIFIED",
       "student_outcome": "DOCX output",
-      "current": "partial",
-      "implementation": "partial",
-      "verified_modes": [],
+      "current": "offline_verified",
+      "implementation": "local",
+      "verified_modes": [
+        "offline"
+      ],
       "live_enabled": false,
       "disposition": "local_verification",
       "priority": "P1",
@@ -4426,14 +4485,30 @@
       "source": "backend/app/workbench/studio.py",
       "symbol": "build",
       "baseline_test_context": "backend/tests/test_workbench.py",
-      "evidence": "scripts/studio_handoff.py",
-      "reachable": "Partial local path · DOCX output",
-      "gap": "Render DOCX and compare page flow and link targets against reviewed text",
+      "evidence": "scripts/verify_word_layout.py",
+      "reachable": "Word rendered both synthetic DOCX controls. Each produced one page, the exact reviewed text and one matching link. The fresh document parts were identical.",
+      "gap": "No remaining defect in the verified local scope. Re-render when templates, fonts or the target Word version change.",
       "acceptance": "Render DOCX and compare page flow and link targets against reviewed text",
-      "next_test": "Render DOCX and compare page flow and link targets against reviewed text",
+      "next_test": "Re-render when templates, fonts or the target Word version change.",
       "blocked_by": [],
       "release_impact": "Synthetic documents and local storage only",
-      "last_verified_revision": null
+      "last_verified_revision": "952dfac477f02b1d8f5fa68489907e91518b4276",
+      "evidence_history": [
+        {
+          "current": "partial",
+          "gap": "Render DOCX and compare page flow and link targets against reviewed text",
+          "reachable": "Partial local path · DOCX output",
+          "next_test": "Render DOCX and compare page flow and link targets against reviewed text",
+          "evidence": "scripts/studio_handoff.py"
+        }
+      ],
+      "proof": {
+        "test": "scripts/verify_word_layout.py",
+        "assertion": "assert page.extract_text().split() == expected",
+        "report": "docs/v2/COMPLETION_STATUS.md",
+        "mode": "offline",
+        "result": "passed"
+      }
     },
     "CP116": {
       "name": "Escaped LaTeX",
@@ -5242,8 +5317,8 @@
       "source": "backend/app/workbench/calendar_adapter.py",
       "symbol": "GoogleCalendar",
       "baseline_test_context": "backend/tests/test_workbench.py",
-      "evidence": "backend/tests/test_r11_calendar.py and the F17 recording check",
-      "reachable": "Recorded calendar projection reused one mapping after serialization, moved a slot, rejected wrong scope and unresolved times and cancelled without invitations.",
+      "evidence": "backend/tests/test_r11_calendar.py and the F17 recording check | docs/v2/LOCAL_ACCEPTANCE.md",
+      "reachable": "The durable local adapter holds uncertain calendar writes and stale revisions across restarts. No Google calendar was used.",
       "gap": "Sync reschedules and cancellations idempotently to a separate test calendar",
       "acceptance": "Sync reschedules and cancellations idempotently to a separate test calendar",
       "next_test": "Prove independent account binding, persisted event mapping, lost acknowledgement hold, revocation and an explicitly permitted private event.",
@@ -5251,7 +5326,14 @@
         "test calendar"
       ],
       "release_impact": "Live identity, source or provider behavior has no current acceptance result",
-      "last_verified_revision": null
+      "last_verified_revision": null,
+      "evidence_history": [
+        {
+          "current": "externally_unverified",
+          "reachable": "Recorded calendar projection reused one mapping after serialization, moved a slot, rejected wrong scope and unresolved times and cancelled without invitations.",
+          "evidence": "backend/tests/test_r11_calendar.py and the F17 recording check"
+        }
+      ]
     },
     "CP140": {
       "name": "Interview practice",
@@ -5557,14 +5639,21 @@
       "source": "backend/app/workbench/benchmark.py",
       "symbol": "compare",
       "baseline_test_context": "backend/tests/test_workbench.py",
-      "evidence": "scripts/offline_quality.py",
-      "reachable": "Partial local path · Evaluation versioning and labels",
+      "evidence": "scripts/offline_quality.py | docs/v2/LOCAL_ACCEPTANCE.md",
+      "reachable": "Frozen evaluation inputs are checked byte for byte. Opt-in labels capture profile and policy context, enforce temporal separation and keep independent review false. Independent, consented labels remain unavailable.",
       "gap": "Preserve frozen splits and record independent temporal label provenance",
       "acceptance": "Preserve frozen splits and record independent temporal label provenance",
       "next_test": "Preserve frozen splits and record independent temporal label provenance",
       "blocked_by": [],
       "release_impact": "Offline selection, bounded diagnostics and local workflow validation only",
-      "last_verified_revision": null
+      "last_verified_revision": null,
+      "evidence_history": [
+        {
+          "current": "partial",
+          "reachable": "Partial local path · Evaluation versioning and labels",
+          "evidence": "scripts/offline_quality.py"
+        }
+      ]
     },
     "CP150": {
       "name": "Offline lexical benchmark",
@@ -5930,9 +6019,11 @@
       "original_status": "partial",
       "original_audit": "IMPLEMENTED_PARTIALLY_VERIFIED",
       "student_outcome": "Explicit selection and practice field",
-      "current": "partial",
-      "implementation": "partial",
-      "verified_modes": [],
+      "current": "offline_verified",
+      "implementation": "local",
+      "verified_modes": [
+        "offline"
+      ],
       "live_enabled": false,
       "disposition": "local_connection",
       "priority": "P2",
@@ -5945,14 +6036,30 @@
       "source": "extension/logic.mjs",
       "symbol": "listing + fillPractice",
       "baseline_test_context": "backend/tests/test_workbench.py",
-      "evidence": "backend/tests/capture.mjs",
-      "reachable": "Isolated Edge package and service worker plus a programmatic renderer test of selection and the permitted practice field.",
-      "gap": "Exercise extension selection and permitted field assistance in an isolated profile",
+      "evidence": "scripts/verify_toolbar.py",
+      "reachable": "Real Edge toolbar selection and practice gestures in disposable profiles. Cancel left the field blank, confirmation filled the local role, and submissions stayed at zero.",
+      "gap": "No remaining defect in the verified local scope. Recheck selection and cancellation when the browser, popup or permissions change.",
       "acceptance": "Exercise extension selection and permitted field assistance in an isolated profile",
-      "next_test": "Invoke the actual toolbar gesture in a temporary profile on a controlled local page and verify permissions, one capture, a cancelled fill and no submission.",
+      "next_test": "Recheck selection and cancellation when the browser, popup or permissions change.",
       "blocked_by": [],
       "release_impact": "Fixture compatibility only",
-      "last_verified_revision": null
+      "last_verified_revision": "952dfac477f02b1d8f5fa68489907e91518b4276",
+      "evidence_history": [
+        {
+          "current": "partial",
+          "gap": "Exercise extension selection and permitted field assistance in an isolated profile",
+          "reachable": "Isolated Edge package and service worker plus a programmatic renderer test of selection and the permitted practice field.",
+          "next_test": "Invoke the actual toolbar gesture in a temporary profile on a controlled local page and verify permissions, one capture, a cancelled fill and no submission.",
+          "evidence": "backend/tests/capture.mjs"
+        }
+      ],
+      "proof": {
+        "test": "scripts/verify_toolbar.py",
+        "assertion": "assert not page.evaluate(\"window.submitted\")",
+        "report": "docs/v2/COMPLETION_STATUS.md",
+        "mode": "offline",
+        "result": "passed"
+      }
     },
     "CP162": {
       "name": "Scoped direct save capability",
@@ -6191,9 +6298,11 @@
       "original_status": "partial",
       "original_audit": "IMPLEMENTED_PARTIALLY_VERIFIED",
       "student_outcome": "Setup, rollback and architecture guide",
-      "current": "partial",
-      "implementation": "partial",
-      "verified_modes": [],
+      "current": "offline_verified",
+      "implementation": "local",
+      "verified_modes": [
+        "offline"
+      ],
       "live_enabled": false,
       "disposition": "local_verification",
       "priority": "P1",
@@ -6206,14 +6315,30 @@
       "source": "scripts/workbench_demo.py",
       "symbol": "main",
       "baseline_test_context": "backend/tests/test_aurora_host.py",
-      "evidence": "scripts/rehearse_student.py and scripts/release_rehearsal.py",
-      "reachable": "Partial local path · Setup, rollback and architecture guide",
-      "gap": "Follow the setup and recovery guides in a clean installation",
+      "evidence": "scripts/release_rehearsal.py",
+      "reachable": "The reviewed tree rebuilt from local caches outside Git. Student recovery, two personal restarts and the rollback command ran in the isolated install.",
+      "gap": "No remaining defect in the verified local scope. Repeat on each supported OS before distribution. The Windows desktop installation has separate evidence in docs/v2/LOCAL_ACCEPTANCE.md.",
       "acceptance": "Follow the setup and recovery guides in a clean installation",
-      "next_test": "Follow the setup and recovery guides in a clean installation",
+      "next_test": "Repeat on each supported OS before distribution. The Windows desktop installation has separate evidence in docs/v2/LOCAL_ACCEPTANCE.md.",
       "blocked_by": [],
       "release_impact": "Synthetic local demo only",
-      "last_verified_revision": null
+      "last_verified_revision": "5fbf6e6ace0732339178dc56210110650644b0ef",
+      "evidence_history": [
+        {
+          "current": "partial",
+          "gap": "Follow the setup and recovery guides in a clean installation",
+          "reachable": "Partial local path · Setup, rollback and architecture guide",
+          "next_test": "Follow the setup and recovery guides in a clean installation",
+          "evidence": "scripts/rehearse_student.py and scripts/release_rehearsal.py"
+        }
+      ],
+      "proof": {
+        "test": "scripts/release_rehearsal.py",
+        "assertion": "\"scripts/verify_personal.py\", \"--browsers\"",
+        "report": "docs/v2/COMPLETION_STATUS.md",
+        "mode": "offline",
+        "result": "passed"
+      }
     },
     "CP169": {
       "name": "Capability status and hygiene",
@@ -6310,14 +6435,21 @@
       "source": "scripts/workbench_demo.py",
       "symbol": "main",
       "baseline_test_context": "backend/tests/test_aurora_host.py",
-      "evidence": "scripts/rehearse_student.py and scripts/release_rehearsal.py",
-      "reachable": "Alternating R11C, R12D and candidate control comparisons and full retained Python identities.",
+      "evidence": "scripts/rehearse_student.py and scripts/release_rehearsal.py | docs/v2/LOCAL_ACCEPTANCE.md",
+      "reachable": "Eight alternating warm pairs per case at 500 and 10,000 records plus cold calls and separate instrumentation. See docs/v2/LOCAL_ACCEPTANCE.md. Target review on intended hardware is still pending.",
       "gap": "Reconcile paired performance, retained coverage and clean release hashes",
       "acceptance": "Reconcile paired performance, retained coverage and clean release hashes",
-      "next_test": "Repeat the slower search and rehearsal cases in alternating order with pool, policy and projection timings and review a performance target.",
+      "next_test": "Agree on acceptance targets and repeat the paired workload on the intended hardware and membership source.",
       "blocked_by": [],
       "release_impact": "Synthetic local demo only",
-      "last_verified_revision": null
+      "last_verified_revision": null,
+      "evidence_history": [
+        {
+          "current": "partial",
+          "reachable": "Alternating R11C, R12D and candidate control comparisons and full retained Python identities.",
+          "evidence": "scripts/rehearse_student.py and scripts/release_rehearsal.py"
+        }
+      ]
     },
     "CP172": {
       "name": "Aurora display and motion",
@@ -6738,7 +6870,8 @@
       "state": "local_improvement_pending_pilot_acceptance",
       "evidence": [
         "docs/v2/READ_PERFORMANCE.md",
-        "backend/tests/test_completion_reads.py"
+        "backend/tests/test_completion_reads.py",
+        "docs/v2/LOCAL_ACCEPTANCE.md"
       ]
     },
     "F003": {

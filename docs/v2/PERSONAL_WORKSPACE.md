@@ -1,5 +1,34 @@
 # Personal Aurora on one computer
 
+## Windows daily use
+
+For an existing installation in `D:\CareerPilot-Personal`, press **Start**, type **CareerPilot** and open the shortcut. Wait for the private browser to show the workspace. You do not need Codex, a terminal or a password. Access depends on your Windows account. Lock the computer when you step away.
+
+1. In **Profile**, review résumé facts, preferences and the time zone. Only confirm information you can substantiate.
+2. In **Companies**, paste a permitted listing or preview a CSV. Confirm the rows you want to keep. A new installation starts empty.
+3. Use **Discover** to compare and save roles. Open **Résumé Studio** to select evidence and review drafts. The assistant can use local tools. Live model calls, automatic discovery, mail, calendar sync, submissions and schedules are off.
+4. When you export a file, wait for the saved path. Open `D:\CareerPilot-Personal\exports` in File Explorer. The launcher creates this folder on the first successful export and keeps timestamped copies. Treat diagnostics, résumés and calendar files as private.
+5. Save your edits and close the original tab. The web server and database stop. Saved records and documents remain. Start the app again to return. Sessions have an eight-hour limit. Unsaved forms and tab state can expire.
+
+The shortcut starts the app only on request. It uses installed Python 3.11, Chrome or Edge, a dedicated virtual environment and the local PostgreSQL 17 runtime. Keep the installation folder in place and outside synced folders. Do not start a rehearsal or another instance on the same ports. If launch fails, check `state\status.txt` and look for an existing window. If a port is busy or a binding check fails, preserve the folder and investigate before restarting. Never delete a lock, a database file or an ownership marker to bypass an error.
+
+### Back up after making changes
+
+Close the original tab and wait for `state\status.txt` to say the session closed. Run the following in PowerShell.
+
+~~~powershell
+& 'D:\CareerPilot-Personal\app\.venv\Scripts\python.exe' -E -s -B 'D:\CareerPilot-Personal\app\scripts\personal_desktop.py' backup
+if ($LASTEXITCODE) { throw 'Backup failed. Preserve the installation and check the error.' }
+~~~
+
+The command creates and verifies a new ZIP in `D:\CareerPilot-Personal\backups`. It contains the stopped database, matching document tree and marker, local database credentials and any exported files. These archives are **unencrypted**. Keep them within protected storage. Do not attach them to bug reports or commit them. The initial backup covers only the new empty workspace. Backups are manual. A copy on the same drive does not protect against drive failure.
+
+For recovery, preserve the original installation. Have an authorized operator extract a verified archive into a separate empty protected installation with the matching app and PostgreSQL version. Keep the original closed. Use the restored copy's launcher in `check` then `verify` mode and confirm records and files before choosing a replacement. Never run `setup` on an existing workspace. A ZIP integrity check alone cannot prove that recovery works.
+
+## Separate operator-managed installation
+
+The commands below describe an alternative installation with a separately managed database. The Windows shortcut above does not need these commands. Optional command-line features such as the extension, reranker and OCR require their own prerequisites.
+
 Use this mode for one trusted local OS user with a separate local PostgreSQL installation. It saves changes. The disposable student rehearsal deletes its own data. Both run on 127.0.0.1 port 8022 and must not run together. For practice use the [disposable walkthrough](R12D_RELEASE_READINESS.md). Personal mode has no hosted sign-in, shared access, operator access, broker, outgoing transport or scheduler. It does not prove private pilot readiness.
 
 ## Preparation by the local operator
@@ -19,7 +48,7 @@ if ($LASTEXITCODE) { throw 'Check the installation before launching.' }
 
 The check expects the ownership marker, document directory, five schema heads and frontend entry point. No login, URL or provider credentials are printed. A missing passfile, wrong role, conflicting directory, occupied application port, stale schema or a second active host must stop startup. Close the other local application first. Keep the existing folder for recovery. Never point this command at someone else's installation.
 
-## Daily launch
+## Operator-managed daily launch
 
 ~~~powershell
 & .\.venv\Scripts\python.exe -B .\scripts\personal_workspace.py --run --port $port --passfile $passfile

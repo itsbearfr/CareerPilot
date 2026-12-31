@@ -54,8 +54,19 @@ def database(port, passfile):
         engine.dispose()
 
 
+def installed_browser():
+    """Only use an existing machine browser from a standard Windows installation."""
+    for executable in (
+        Path(r"C:\Program Files\Google\Chrome\Application\chrome.exe"),
+        Path(r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"),
+    ):
+        if executable.is_file() and executable.resolve() == executable:
+            return str(executable)
+    raise RuntimeError("installed_browser_required")
+
+
 @contextmanager
-def window(host, token, blocked, *, headless, extension=False):
+def window(host, token, blocked, *, headless, extension=False, desktop=False):
     from benchmark_ingestion import ROOT
     from extension_profile import isolated_extension
     from playwright.sync_api import sync_playwright
@@ -76,15 +87,20 @@ def window(host, token, blocked, *, headless, extension=False):
             )
         else:
             prefix = ""
+            options = {"executable_path": installed_browser()} if desktop else {}
             browser = pw.chromium.launch(
+                **options,
                 headless=headless,
                 args=[
                     "--disable-background-networking",
+                    "--disable-component-update",
+                    "--disable-sync",
+                    "--no-first-run",
                     "--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1",
                 ],
             )
             resources.callback(browser.close)
-            ctx = browser.new_context(service_workers="block")
+            ctx = browser.new_context(service_workers="block", no_viewport=desktop and not headless)
         ctx.route("**/*", guard)
         ctx.route_web_socket("**/*", lambda ws: ws.close())
         ctx.add_cookies(

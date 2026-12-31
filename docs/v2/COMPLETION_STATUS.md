@@ -276,3 +276,11 @@ For CP161, two temporary Edge sessions exercised the real toolbar with the uncha
 The automation editor occasionally lost the next Enter press between a streamed clarification and its confirmation. The normal check and a controlled 750 ms delay before the final frame both reproduced this. A new explicit submission can now wait on the active reply in the same composer. It must be different, still unedited and still in the current conversation and workspace revision. It requires the exact latest confirmed turn. Editing, closing, cancellation, a STOP transition, expiry, interrupted streams or a failed read prevent continuation. Only the existing local assistant route handles the question. The follow-up does not confer execution authority.
 
 The stream test exercises revocation, editing and double Enter. Both normal and delayed editor checks passed at 1440 and 390 pixels with zero outside attempts. The saved rule was inactive. The browser tests made no change to a deployed service.
+
+## Windows daily use and current evidence
+
+The [local verification record](LOCAL_ACCEPTANCE.md) separates the full suite on `8771d80` from the subsequent desktop launcher checks. Use [the personal guide](PERSONAL_WORKSPACE.md) for the shortcut, recovery and export location.
+
+Five additional offline proofs bring the count to 137. CP018 covers scoped grant metadata, expiry and denial. CP034 covers paging, pending edits and scoped reload recovery. CP115 passed rendering in Word 16 with two synthetic DOCX controls. Each retained the expected document parts, one page, reviewed words and one intended link. CP161 passed the Edge selection and practice controls with zero submissions. CP168 passed clean setup, repeated personal launch and rollback. Live grants and distribution to other systems remain separate.
+
+A keyboard pass reached all nine sidebar destinations from the skip link and opened and dismissed the assistant in both themes. Independent screen-reader testing remains open for CP035. CP149 lacks independent temporal labels. CP171 still needs target hardware acceptance. The remaining integration dependencies are listed per capability.

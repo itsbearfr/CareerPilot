@@ -4,11 +4,13 @@
 
 Work on the careerpilot-v2 branch. Read README.md, ARCHITECTURE.md, docs/SECURITY.md and docs/PRE_V2_CHECKPOINT.md first. Read docs/v2/PROGRESS.md and docs/v2/COMPLETION_STATUS.md for the latest checkpoints and limitations. The authoritative per-capability record is evaluation/capabilities_final.json. It retains all 182 IDs and their evidence history.
 
-The comprehensive completion run started at 2faac78. A1, A2, A3, A4, the rollback and Word verification checkpoint, and the B1/B3/B4 shared-decisions, Studio-gaps and rule-compilation fixes (`7f605e88bcac8682a5b6da7676aade00270ef686`) are complete and verified by a full `scripts/offline_quality.py --full` run (`2,440` Python, `21` Vitest, `15` Playwright, `50/50` assistant, `59 passed` / `1 known_findings`, `0` external attempts). The matrix (`evaluation/capabilities_final.json`) records `97 offline_verified`, `52 partial`, `19 simulated`, `8 externally_unverified`, `4 disabled` and `2 configuration_required`.
+The latest [local checks](LOCAL_ACCEPTANCE.md) cover reader performance, recovery, Windows installation and known limitations. Revision `8771d80` passed 2,479 Python, 21 Vitest, 15 Playwright and 50 synthetic assistant cases in the full run. Eight historical formatting findings remain. The subsequent desktop changes have separate targeted verification.
 
 ## Next work
 
-All locally automatable capabilities through Wave 2 are implemented, verified and committed (`132 offline_verified` after proof binding at this checkpoint, including clean-room `release_rehearsal.py --stage` and Playwright axe/theme/motion checks). Remaining items are: (1) human/manual or device-specific audits (`CP018`, `CP034`, `CP035`, `CP115`, `CP149`, `CP161`, `CP168`, `CP171`), and (2) externally gated capabilities requiring separate credentials, assets, hardware or authorization (`9` blocked `partial`, `19` `simulated`, `8` `externally_unverified`, `4` `disabled`, `2` `configuration_required`).
+The [personal workspace](PERSONAL_WORKSPACE.md) starts on demand from the Windows Start menu. Keep development and tests isolated from a running installation. Use disposable targets only. Never include personal databases, documents, exports, passfiles, backups or browser sessions in Git.
+
+The register records 137 offline verifications. Of the 45 remaining rows, 12 are partial, 19 simulated, eight externally unverified, four disabled and two require configuration. CP035 needs screen-reader validation, CP149 needs independent temporal labels and CP171 needs an agreed performance target. See each row for the exact test or approval required. Live systems remain off.
 
 ## Verification and checkpoints
 

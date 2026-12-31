@@ -378,3 +378,7 @@ The local release candidate includes a two-user student walkthrough, isolated ta
 - A2 at 753ebe6 bounded output and fixed fractional charges. Next came ownership recovery.
 - A3 and A4 at 7928b94 verified upgrades, open views and historical Studio exports. The subsequent original-command replay and Word checks are recorded in the linked log.
 - B1 starts with one shared source of company history and route decisions. All external services remain off.
+
+## Windows daily use and local evidence
+
+A private local workspace now opens from a Windows shortcut and keeps its database, documents and exports across sessions. The initial backup passed a separate restore. Follow [the daily guide](PERSONAL_WORKSPACE.md). The [current verification record](LOCAL_ACCEPTANCE.md) covers the scoped recovery, ranking, toolbar, paging, stream and desktop changes. The register records 137 offline verifications and 45 other statuses. No live action or schedule is enabled.
