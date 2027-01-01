@@ -157,7 +157,8 @@ def check_repository(page, host):
 
     import httpx
     from app.workbench.library import Repository
-    from app.workbench.project_reader import PublicReader
+    from app.workbench.project_reader import PreparedPreview, PublicReader
+    from personal_desktop import bind_preview
     from playwright.sync_api import expect
 
     page.goto("http://127.0.0.1:8022/v2/#/studio")
@@ -187,7 +188,9 @@ def check_repository(page, host):
         )
 
     (app,) = host.products.values()
-    app.state.studio_repository_reader = PublicReader(picked, httpx.MockTransport(fixture))
+    prepared = PreparedPreview(PublicReader(picked, httpx.MockTransport(fixture)))
+    assert len(calls) == 2 and prepared.available()
+    bind_preview(host, prepared)
     page.reload()
     page.get_by_text("Selected GitHub project", exact=True).click()
     page.get_by_role("button", name="Preview selected project").click()
@@ -201,6 +204,49 @@ def check_repository(page, host):
     expect(page.locator(".library summary").filter(has_text=url)).to_contain_text("proposed")
     assert len(calls) == 2 and not app.state.studio_repository_reader.available()
     print("Recorded repository and README, two fake GETs, proposed link only", flush=True)
+
+
+def check_matching(page):
+    """Prove real cold and cached ranking through the personal browser and database."""
+    from time import perf_counter
+
+    from app.intelligence.semantic import MODEL_REVISION
+    from app.workbench.ranking import model
+
+    page.goto("http://127.0.0.1:8022/v2/#/discover")
+    page.get_by_text("Personalised search & match evidence", exact=True).click()
+    page.get_by_label("Preferred terms", exact=True).fill("Backend")
+    page.get_by_role("combobox", name="Other unknowns").select_option("include")
+    page.get_by_role("combobox", name="unknown pay").select_option("include")
+    retrieval = page.get_by_role("combobox", name="retrieval", exact=True)
+    first = None
+    hits = misses = 0
+    model.cache_clear()
+    for method in ("minilm", "minilm", "hybrid", "rrf"):
+        retrieval.select_option(method)
+        start = perf_counter()
+        with page.expect_response(
+            lambda r: r.request.method == "POST" and r.url.endswith("/aurora/ranking")
+        ) as reply:
+            page.get_by_role("button", name="Check matches", exact=True).click()
+        assert reply.value.ok
+        result = reply.value.json()
+        info = result["info"]
+        assert info["method"] == method and info["revision"] == MODEL_REVISION
+        assert not info.get("fallback") and info["totals"]["matches"] > 0
+        current = [r["key"] for r in result["groups"]["matches"]]
+        if first is not None:
+            assert model().hits > hits and model().misses == misses
+            assert set(current) == set(first)
+            if method == "minilm":
+                assert first == current
+        else:
+            hits, misses = model().hits, model().misses
+            assert misses >= 2
+            first = current
+        print("Local matching", method, "ms", round(1000 * (perf_counter() - start), 1))
+    retrieval.select_option("keyword")
+    page.reload()
 
 
 def check_trial(page):
@@ -513,6 +559,10 @@ def run(private, folder, blocked, extension, ocr):
                         page.get_by_label("Search local opportunities", exact=True)
                     ).to_be_visible()
                     if launch == 2:
+                        # Search intentionally writes private history. Keep both restart
+                        # comparisons unchanged and exercise new searches afterwards.
+                        if os.getenv("CAREERPILOT_LOCAL_MINILM") == "1":
+                            check_matching(page)
                         check_trial(page)
                         check_repository(page, host)
                         check_advice(page, host)
@@ -533,6 +583,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--extension", action="store_true")
     parser.add_argument("--ocr", action="store_true")
+    parser.add_argument("--models", action="store_true", help="Verify preinstalled MiniLM assets")
     parser.add_argument(
         "--browsers", type=Path, help="Reviewed offline Playwright cache for a clean-room test"
     )
@@ -545,6 +596,11 @@ def main():
         os.environ["PLAYWRIGHT_BROWSERS_PATH"] = str(cache)
     blocked = []
     offline(blocked)
+    if args.models:
+        from app.intelligence.semantic import ROOT, verified_assets
+
+        verified_assets(ROOT / "private/models/minilm")
+        os.environ["CAREERPILOT_LOCAL_MINILM"] = "1"
     with TemporaryDirectory(dir=private, prefix="personal-check-") as name:
         run(private, Path(name).resolve(), blocked, args.extension, args.ocr)
     assert not Path(name).exists()

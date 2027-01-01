@@ -262,18 +262,53 @@ def backup():
     temp.rename(dest / (name + ".zip"))
 
 
-def main():
+def desktop_matching():
+    """The explicit local install marker is separate from the developer model cache."""
+    from app.intelligence.semantic import MODEL_REVISION, verified_assets
+
+    os.environ.pop("CAREERPILOT_LOCAL_MINILM", None)
+    root = ROOT / "private/models/minilm"
+    marker = root / "desktop.enabled"
+    try:
+        if (
+            not marker.is_file()
+            or marker.resolve() != marker
+            or marker.stat().st_size != 40
+            or marker.read_text("ascii") != MODEL_REVISION
+        ):
+            return False
+        verified_assets(root)
+    except (OSError, ValueError, RuntimeError):
+        return False
+    os.environ["CAREERPILOT_LOCAL_MINILM"] = "1"
+    return True
+
+
+def bind_preview(host, preview):
+    if preview is None:
+        return
+    from app.workbench.project_reader import PreparedPreview
+
+    require(type(preview) is PreparedPreview and preview.available())
+    (product,) = host.products.values()
+    product.state.studio_repository_reader = preview
+
+
+def main(argv=None, *, preview=None):
     from playwright.sync_api import TimeoutError as BrowserTimeout
 
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("mode", choices=["setup", "check", "verify", "open", "backup"])
-    mode = parser.parse_args().mode
+    mode = parser.parse_args(argv).mode
+    require(preview is None or mode == "open")
     validate()
     environment()
     blocked = []
     offline(blocked)
     from app.dashboard import personal
 
+    if mode in ("open", "verify"):
+        desktop_matching()
     with exclusive():
         check_port(PORT)
         if mode == "backup":
@@ -296,6 +331,7 @@ def main():
                 if mode in ("open", "verify"):
                     stage("The private browser did not open correctly. Close it and try again.")
                     with personal.open_workspace(engine, STORE) as (host, token):
+                        bind_preview(host, preview)
                         with window(
                             host, token, blocked, headless=mode == "verify", desktop=True
                         ) as page:

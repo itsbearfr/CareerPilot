@@ -13,7 +13,7 @@ from google.oauth2.credentials import Credentials
 from pydantic import Field
 
 from app.integrations import gmail_compose_consent, gmail_readonly_oauth
-from app.integrations.google_readonly import client_config, secure_vault
+from app.integrations.google_readonly import client_config, effective_scopes, secure_vault
 from app.matching.schemas import StrictModel
 from app.outreach.execution_domain import ID, SHA, mime, require, sha, utcnow
 
@@ -56,7 +56,7 @@ def load_capability(path, approval, client, capability, *, clock=utcnow):
         require(
             cred.client_id == cid
             and cred.token_uri == "https://oauth2.googleapis.com/token"
-            and set(cred.granted_scopes or cred.scopes or []) == set(module.SCOPES)
+            and effective_scopes(cred) == set(module.SCOPES)
             and bool(cred.refresh_token),
             "credential_binding_mismatch",
         )
@@ -195,6 +195,7 @@ class ControlledGmail:
         self.assets = dict(assets or {})
 
     def prepare(self, approval, package, raw):
+        self.bound = None
         approval.bind(package, raw, self.clock())
         require(
             raw == mime(package, approval.operation_id, self.assets), "mime_bytes_not_canonical"
@@ -204,10 +205,8 @@ class ControlledGmail:
         require(
             self.compose.valid
             and self.readonly.valid
-            and set(self.compose.granted_scopes or self.compose.scopes or [])
-            == set(gmail_compose_consent.SCOPES)
-            and set(self.readonly.granted_scopes or self.readonly.scopes or [])
-            == set(gmail_readonly_oauth.SCOPES),
+            and effective_scopes(self.compose) == set(gmail_compose_consent.SCOPES)
+            and effective_scopes(self.readonly) == set(gmail_readonly_oauth.SCOPES),
             "credential_scope_mismatch",
         )
         # Loader verifies account independently for each capability.
@@ -232,6 +231,11 @@ class ControlledGmail:
                 and params == {"format": "raw", "fields": "id,threadId,labelIds,raw"}
             ),
             "controlled_gmail_endpoint_rejected",
+        )
+        scopes = gmail_compose_consent.SCOPES if method == "POST" else gmail_readonly_oauth.SCOPES
+        require(
+            credentials.valid and effective_scopes(credentials) == set(scopes),
+            "credential_scope_mismatch",
         )
         try:
             with self.client.stream(
@@ -260,6 +264,12 @@ class ControlledGmail:
         )
         require(self.send_requests == 0, "one_http_send_attempt_only")
         require(self.compose.valid, "compose_expired_after_preflight")
+        require(
+            self.readonly.valid
+            and effective_scopes(self.compose) == set(gmail_compose_consent.SCOPES)
+            and effective_scopes(self.readonly) == set(gmail_readonly_oauth.SCOPES),
+            "credential_scope_mismatch",
+        )
         self.send_requests += 1  # Before HTTP, including timeouts or uncertain failures.
         result = self._json(
             "POST",
@@ -308,8 +318,7 @@ class ControlledGmail:
         )
         cred = self.loader(approval, "readonly")
         require(
-            cred.valid
-            and set(cred.granted_scopes or cred.scopes or []) == set(gmail_readonly_oauth.SCOPES),
+            cred.valid and effective_scopes(cred) == set(gmail_readonly_oauth.SCOPES),
             "readonly_credential_required",
         )
         approval.check(self.clock())

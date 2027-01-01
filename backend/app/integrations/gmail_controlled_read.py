@@ -7,7 +7,7 @@ from typing import Literal
 from pydantic import Field, model_validator
 
 from app.integrations.gmail_readonly_oauth import SCOPES, ConsentApproval, verify_account
-from app.integrations.google_readonly import GoogleReadError
+from app.integrations.google_readonly import GoogleReadError, effective_scopes
 from app.matching.schemas import StrictModel
 
 
@@ -44,12 +44,14 @@ class MessageReadApproval(StrictModel):
 
 def fetch_approved_messages(client, credentials, approval: MessageReadApproval):
     approval.check()
-    if set(credentials.granted_scopes or credentials.scopes or []) != set(SCOPES):
+    if effective_scopes(credentials) != set(SCOPES):
         raise GoogleReadError("gmail_readonly_scope_required")
     verify_account(credentials, approval.expected_account, client)
     results = []
     for target in approval.targets:
         approval.check()
+        if effective_scopes(credentials) != set(SCOPES):
+            raise GoogleReadError("gmail_readonly_scope_required")
         url = "https://gmail.googleapis.com/gmail/v1/users/me/messages/" + target.message_id
         try:
             with client.stream(
@@ -79,6 +81,9 @@ def fetch_approved_messages(client, credentials, approval: MessageReadApproval):
                 and message["threadId"] != target.expected_thread_id
             ):
                 raise GoogleReadError("approved_gmail_message_identity_mismatch")
+            approval.check()
+            if effective_scopes(credentials) != set(SCOPES):
+                raise GoogleReadError("gmail_readonly_scope_required")
             results.append(message)
         except GoogleReadError:
             raise

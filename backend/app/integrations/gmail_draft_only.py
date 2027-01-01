@@ -13,7 +13,12 @@ from google.oauth2.credentials import Credentials
 
 from app.integrations.gmail_compose_consent import SCOPES, SERVICE, validate
 from app.integrations.gmail_readonly_oauth import account_key, verify_account
-from app.integrations.google_readonly import GoogleReadError, client_config, secure_vault
+from app.integrations.google_readonly import (
+    GoogleReadError,
+    client_config,
+    effective_scopes,
+    secure_vault,
+)
 from app.outreach.domain import CommunicationError
 from app.outreach.draft_preparation import package_hash, verify_attachment_bytes
 
@@ -34,7 +39,7 @@ def load_credentials(path, approval, client):
     if (
         cred.client_id != cid
         or cred.token_uri != "https://oauth2.googleapis.com/token"
-        or set(cred.granted_scopes or cred.scopes or []) != set(SCOPES)
+        or effective_scopes(cred) != set(SCOPES)
         or not cred.refresh_token
     ):
         raise GoogleReadError("unexpected_compose_consent_credential")
@@ -154,10 +159,7 @@ def verify_resource(resource, proposal, marker, draft_id=None, message_id=None):
 
 class DraftOnlyGmail:
     def __init__(self, client, credentials):
-        if (
-            set(credentials.granted_scopes or credentials.scopes or []) != set(SCOPES)
-            or not credentials.valid
-        ):
+        if effective_scopes(credentials) != set(SCOPES) or not credentials.valid:
             raise GoogleReadError("valid_exact_compose_scope_required")
         self.client = client
         self.credentials = credentials
@@ -183,6 +185,8 @@ class DraftOnlyGmail:
         )
         if not allowed or method == "GET" and body is not None:
             raise CommunicationError("draft_only_endpoint_rejected")
+        if not self.credentials.valid or effective_scopes(self.credentials) != set(SCOPES):
+            raise GoogleReadError("valid_exact_compose_scope_required")
         if method == "POST":
             if self.create_requests:
                 raise CommunicationError("one_create_request_per_operation")

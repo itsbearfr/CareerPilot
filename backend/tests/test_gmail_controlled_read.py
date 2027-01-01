@@ -98,3 +98,24 @@ def test_expired_operation_has_no_network_access():
             fetch_approved_messages(
                 client, token(), approval(expires_at=datetime(2000, 1, 1, tzinfo=UTC))
             )
+
+
+def test_explicit_empty_scope_does_not_allow_account_check():
+    cred = SimpleNamespace(token="fixture", scopes=SCOPES, granted_scopes=[])
+    with httpx.Client(transport=httpx.MockTransport(lambda r: pytest.fail("Unexpected GET"))) as c:
+        with pytest.raises(GoogleReadError, match="scope_required"):
+            fetch_approved_messages(c, cred, approval())
+
+
+def test_scope_withdrawal_during_profile_check_blocks_message_get():
+    cred = SimpleNamespace(token="fixture", scopes=SCOPES, granted_scopes=SCOPES)
+    req = approval()
+
+    def respond(r):
+        assert r.url.path.endswith("/profile")
+        cred.granted_scopes = []
+        return httpx.Response(200, json={"emailAddress": req.expected_account})
+
+    with httpx.Client(transport=httpx.MockTransport(respond)) as c:
+        with pytest.raises(GoogleReadError, match="scope_required"):
+            fetch_approved_messages(c, cred, req)

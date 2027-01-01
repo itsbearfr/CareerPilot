@@ -13,6 +13,7 @@ from app.integrations.google_readonly import (
     BoundedInstalledAppFlow,
     GoogleReadError,
     client_config,
+    effective_scopes,
     secure_vault,
 )
 from app.matching.schemas import StrictModel
@@ -53,7 +54,7 @@ def validate(credentials, client_id):
     if (
         credentials.client_id != client_id
         or credentials.token_uri != "https://oauth2.googleapis.com/token"
-        or set(credentials.granted_scopes or credentials.scopes or []) != set(SCOPES)
+        or effective_scopes(credentials) != set(SCOPES)
     ):
         raise GoogleReadError("unexpected_gmail_readonly_credential")
 
@@ -112,6 +113,8 @@ def authorize(path, approval: ConsentApproval, client):
     validate(credentials, config["installed"]["client_id"])
     approval.check()
     verify_account(credentials, approval.expected_account, client)
+    approval.check()
+    validate(credentials, config["installed"]["client_id"])
     vault.set_password(
         SERVICE,
         account_key(credentials.client_id, approval.expected_account),

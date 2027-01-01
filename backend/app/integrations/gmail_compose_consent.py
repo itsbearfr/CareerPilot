@@ -10,6 +10,7 @@ from app.integrations.google_readonly import (
     BoundedInstalledAppFlow,
     GoogleReadError,
     client_config,
+    effective_scopes,
     secure_vault,
 )
 
@@ -27,7 +28,7 @@ def validate(credentials, client_id):
     if (
         credentials.client_id != client_id
         or credentials.token_uri != "https://oauth2.googleapis.com/token"
-        or set(credentials.granted_scopes or credentials.scopes or []) != set(SCOPES)
+        or effective_scopes(credentials) != set(SCOPES)
         or not credentials.valid
         or not credentials.refresh_token
     ):
@@ -59,6 +60,8 @@ def authorize(path, approval: ComposeConsentApproval, client):
     validate(credentials, cid)
     approval.check()
     verify_account(credentials, approval.expected_account, client)
+    approval.check()
+    validate(credentials, cid)
     key = account_key(cid, approval.expected_account)
     serialized = credentials.to_json()
     vault.set_password(SERVICE, key, serialized)
@@ -73,7 +76,7 @@ def authorize(path, approval: ComposeConsentApproval, client):
     validate(readback, cid)
     return {
         "requested_scopes": list(SCOPES),
-        "granted_scopes": list(credentials.granted_scopes or credentials.scopes),
+        "granted_scopes": sorted(effective_scopes(credentials)),
         "designated_account_verified": True,
         "windows_vault_readback_verified": True,
         "separate_capability_namespace": SERVICE,

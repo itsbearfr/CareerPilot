@@ -373,3 +373,15 @@ def test_concurrent_workers_create_at_most_one_draft(db):  # noqa: F811
         results = list(pool.map(worker, range(5)))
     assert server.posts == 1 and any(results)
     assert service.run(db, p, PDF, a, server.adapter())["replay"]
+
+
+@pytest.mark.parametrize("change", [{"granted_scopes": []}, {"valid": False}])
+def test_draft_permission_lost_before_write(change):
+    with httpx.Client(transport=httpx.MockTransport(lambda r: pytest.fail("Unexpected POST"))) as c:
+        cred = credentials()
+        adapter = gmail.DraftOnlyGmail(c, cred)
+        for name, value in change.items():
+            setattr(cred, name, value)
+        with pytest.raises(GoogleReadError, match="exact_compose_scope"):
+            adapter._request("POST", "/drafts", body={"message": {"raw": "synthetic"}})
+        assert adapter.create_requests == 0

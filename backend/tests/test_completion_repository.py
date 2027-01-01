@@ -109,3 +109,30 @@ def test_expiry(monkeypatch):
     with pytest.raises(Conflict):
         repository(target, reader)
     assert not calls
+
+
+def test_prepared_preview_only_serves_exact_snapshot_once(monkeypatch):
+    from app.workbench import project_reader as project
+
+    monkeypatch.setattr(project, "monotonic", lambda: 1.0)
+    live, calls = supply(responses())
+    preview = project.PreparedPreview(live)
+    assert not live.available() and len(calls) == 2
+    preview.selection["name"] = "different/source"
+    with pytest.raises(Conflict):
+        repository(target.model_copy(update={"path": "README.txt"}), preview)
+    assert preview.available()
+    with pytest.raises(Conflict):
+        preview(**target.model_dump(), limit=128)
+    assert repository(target, preview)["excerpts"] == text.splitlines()
+    with pytest.raises(Conflict):
+        repository(target, preview)
+    assert not preview.available() and len(calls) == 2
+
+    second, calls = supply(responses())
+    expired = project.PreparedPreview(second)
+    monkeypatch.setattr(project, "monotonic", lambda: 301.0)
+    assert not expired.available()
+    with pytest.raises(Conflict):
+        repository(target, expired)
+    assert len(calls) == 2

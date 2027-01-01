@@ -71,13 +71,24 @@ def client_config(path: Path) -> dict:
         raise GoogleReadError("invalid_desktop_oauth_client") from None
 
 
+def effective_scopes(credentials):
+    """Only an omitted grant field can fall back to the stored OAuth scope list."""
+    granted = credentials.granted_scopes
+    scopes = credentials.scopes if granted is None else granted
+    if not isinstance(scopes, (tuple, list, set, frozenset)) or not all(
+        isinstance(s, str) and s for s in scopes
+    ):
+        return frozenset()
+    return frozenset(scopes)
+
+
 def validate_credentials(credentials, expected_client_id):
     if (
         credentials.client_id != expected_client_id
         or credentials.token_uri != "https://oauth2.googleapis.com/token"
     ):
         raise GoogleReadError("credential_client_mismatch")
-    granted = set(credentials.granted_scopes or credentials.scopes or [])
+    granted = effective_scopes(credentials)
     if granted != set(SCOPES):
         raise GoogleReadError("unexpected_oauth_scopes")
 

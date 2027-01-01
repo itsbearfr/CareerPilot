@@ -11,6 +11,54 @@ MODEL_SHA = "b941bf19f1f1283680f449fa6a7336bb5600bdcd5f84d10ddc5cd72218a0fd21"
 ROOT = Path(__file__).resolve().parents[3]
 
 
+PINS = {
+    "onnx/model_quint8_avx2.onnx": (23046789, MODEL_SHA),
+    "tokenizer.json": (466247, "be50c3628f2bf5bb5e3a7f17b1f74611b2561a3a27eeab05e5aa30f411572037"),
+    "config.json": (612, "953f9c0d463486b10a6871cc2fd59f223b2c70184f49815e7efbcab5d8908b41"),
+    "1_Pooling/config.json": (
+        190,
+        "4be450dde3b0273bb9787637cfbd28fe04a7ba6ab9d36ac48e92b11e350ffc23",
+    ),
+    "README.md": (10502, "dcd602d2fd35c203a247304a06fec6654a12f7941b739f9221a064fe8dc3b7f0"),
+}
+
+
+def verified_assets(directory):
+    """Pin all bytes, including the tokenizer. The local manifest cannot add filenames."""
+    root = Path(directory).absolute()
+    manifest_path = root / "manifest.json"
+    if manifest_path.resolve(strict=True) != manifest_path or manifest_path.stat().st_size > 8192:
+        raise ValueError("embedding_manifest_path")
+    manifest = json.loads(manifest_path.read_text("utf8"))
+    if not isinstance(manifest, dict) or manifest.get("revision") != MODEL_REVISION:
+        raise ValueError("embedding_revision_mismatch")
+    if (
+        manifest.get("repository") != "sentence-transformers/all-MiniLM-L6-v2"
+        or manifest.get("remote_code") is not False
+        or manifest.get("network_during_inference") is not False
+        or manifest.get("license") != "Apache-2.0"
+        or manifest.get("max_tokens") != 256
+    ):
+        raise ValueError("embedding_manifest_mismatch")
+    entries = manifest.get("files")
+    if not isinstance(entries, list) or len(entries) != len(PINS):
+        raise ValueError("incomplete_embedding_manifest")
+    contents = {}
+    for name, (size, digest) in PINS.items():
+        if {"path": name, "bytes": size, "sha256": digest} not in entries:
+            raise ValueError("embedding_manifest_mismatch")
+        path = root / name
+        if path.resolve(strict=True) != path or not path.is_file() or path.stat().st_size != size:
+            raise ValueError("embedding_asset_path")
+        with path.open("rb") as stream:
+            data = stream.read(size + 1)
+        if len(data) != size or hashlib.sha256(data).hexdigest() != digest:
+            raise ValueError("embedding_asset_integrity")
+        if name in ("tokenizer.json", "onnx/model_quint8_avx2.onnx"):
+            contents[name] = data
+    return contents["onnx/model_quint8_avx2.onnx"], contents["tokenizer.json"]
+
+
 CACHE_SIZE = 10240
 
 
@@ -22,26 +70,13 @@ class LocalEmbeddings:
 
         self.np = np
         directory = Path(directory or ROOT / "private/models/minilm")
-        manifest = json.loads((directory / "manifest.json").read_text("utf-8"))
-        if manifest["revision"] != MODEL_REVISION:
-            raise ValueError("embedding_revision_mismatch")
-        assets = {row["path"] for row in manifest["files"]}
-        if not {"onnx/model_quint8_avx2.onnx", "tokenizer.json"} <= assets:
-            raise ValueError("incomplete_embedding_manifest")
-        for row in manifest["files"]:
-            path = (directory / row["path"]).resolve()
-            if not path.is_relative_to(directory.resolve()):
-                raise ValueError("embedding_asset_path")
-            if hashlib.sha256(path.read_bytes()).hexdigest() != row["sha256"]:
-                raise ValueError("embedding_asset_integrity")
-        graph = directory / "onnx/model_quint8_avx2.onnx"
-        if hashlib.sha256(graph.read_bytes()).hexdigest() != MODEL_SHA:
-            raise ValueError("embedding_model_integrity")
+        graph, tokenizer = verified_assets(directory)
+        ort.disable_telemetry_events()
         options = ort.SessionOptions()
         options.intra_op_num_threads = 2
         options.inter_op_num_threads = 1
-        self.session = ort.InferenceSession(str(graph), options, providers=["CPUExecutionProvider"])
-        self.tokenizer = Tokenizer.from_file(str(directory / "tokenizer.json"))
+        self.session = ort.InferenceSession(graph, options, providers=["CPUExecutionProvider"])
+        self.tokenizer = Tokenizer.from_str(tokenizer.decode("utf8"))
         self.tokenizer.enable_truncation(max_length=256)
         self.tokenizer.enable_padding(pad_id=0, pad_token="[PAD]")
         self.revision = MODEL_REVISION

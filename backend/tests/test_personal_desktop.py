@@ -131,3 +131,61 @@ def test_identical_timestamp_cannot_replace_an_export(desktop, monkeypatch):
     with pytest.raises(FileExistsError):
         desktop.keep_export(item(BLOB, "CV-v1.pdf", b"changed"))
     assert first.read_bytes() == b"synthetic"
+
+
+def test_desktop_requires_explicit_matching_selection(desktop, monkeypatch):
+    from app.intelligence import semantic
+
+    monkeypatch.setattr(desktop, "ROOT", desktop.HOME)
+    monkeypatch.setenv("CAREERPILOT_LOCAL_MINILM", "1")
+    assert not desktop.desktop_matching()
+    assert "CAREERPILOT_LOCAL_MINILM" not in desktop.os.environ
+    folder = desktop.HOME / "private/models/minilm"
+    folder.mkdir(parents=True)
+    marker = folder / "desktop.enabled"
+    marker.write_text(semantic.MODEL_REVISION)
+    assert not desktop.desktop_matching()  # Explicit choice, missing assets.
+    verified = []
+    monkeypatch.setattr(semantic, "verified_assets", verified.append)
+    marker.write_text("0" * 40)
+    assert not desktop.desktop_matching() and not verified
+    marker.write_text(semantic.MODEL_REVISION)
+    assert desktop.desktop_matching() and verified == [folder]
+    assert desktop.os.environ["CAREERPILOT_LOCAL_MINILM"] == "1"
+
+
+def test_tampered_assets_cannot_approve_themselves(tmp_path, monkeypatch):
+    import hashlib
+    import json
+
+    from app.intelligence import semantic
+
+    files = {"onnx/model_quint8_avx2.onnx": b"fixture", "tokenizer.json": b"sample"}
+    (tmp_path / "onnx").mkdir()
+    for name, value in files.items():
+        (tmp_path / name).write_bytes(value)
+    pins = {n: (len(v), hashlib.sha256(v).hexdigest()) for n, v in files.items()}
+    monkeypatch.setattr(semantic, "PINS", pins)
+    manifest = dict(
+        repository="sentence-transformers/all-MiniLM-L6-v2",
+        revision=semantic.MODEL_REVISION,
+        license="Apache-2.0",
+        remote_code=False,
+        network_during_inference=False,
+        max_tokens=256,
+        files=[dict(path=k, bytes=size, sha256=sha) for k, (size, sha) in pins.items()],
+    )
+    meta = tmp_path / "manifest.json"
+    meta.write_text(json.dumps(manifest))
+    assert semantic.verified_assets(tmp_path) == (b"fixture", b"sample")
+    (tmp_path / "tokenizer.json").write_bytes(b"edited")
+    with pytest.raises(ValueError, match="asset_integrity"):
+        semantic.verified_assets(tmp_path)
+    manifest["files"][1]["sha256"] = hashlib.sha256(b"edited").hexdigest()
+    meta.write_text(json.dumps(manifest))
+    with pytest.raises(ValueError, match="manifest_mismatch"):
+        semantic.verified_assets(tmp_path)
+    manifest["files"][1]["path"] = "../sample"
+    meta.write_text(json.dumps(manifest))
+    with pytest.raises(ValueError, match="manifest_mismatch"):
+        semantic.verified_assets(tmp_path)

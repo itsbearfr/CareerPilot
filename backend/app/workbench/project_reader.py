@@ -106,3 +106,36 @@ class PublicReader:
                 return result
         except (httpx.HTTPError, ValueError, RecursionError, UnicodeError, OSError):
             raise Conflict("repository_unavailable") from None
+
+
+class PreparedPreview:
+    """One short-lived in-memory snapshot. The browser host never gets a network client."""
+
+    def __init__(self, reader: PublicReader):
+        self._until = monotonic() + 300
+        self._lock = Lock()
+        self._selection = reader.selection
+        self._body = reader(**self._selection, limit=32768)
+
+    @property
+    def selection(self):
+        return self._selection.copy()
+
+    def available(self):
+        with self._lock:
+            if monotonic() >= self._until:
+                self._body = None
+            return self._body is not None
+
+    def __call__(self, name, revision, path, limit):
+        with self._lock:
+            if monotonic() >= self._until:
+                self._body = None
+            if (
+                not self._body
+                or self._selection != dict(name=name, revision=revision, path=path)
+                or limit != 32768
+            ):
+                raise Conflict("repository_unavailable")
+            body, self._body = self._body, None
+            return body

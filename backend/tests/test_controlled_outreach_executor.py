@@ -884,3 +884,24 @@ def test_original_acceptance_import_replay_preserves_newer_bounce(db):
         assert s.get(Legacy, key).data["delivery"] == "bounced"
         assert ledger.usage(s, ACCOUNT, "2026-12-01") == 1
         assert s.scalar(select(func.count()).select_from(Audit)) == count
+
+
+@pytest.mark.parametrize("capability", ["compose", "readonly"])
+def test_scope_change_after_preflight_denies_send(capability):
+    message, grant, provider = package(), approval(), Provider()
+    raw = mime(message, grant.operation_id)
+    adapter = provider.adapter()
+    adapter.prepare(grant, message, raw)
+    getattr(adapter, capability).granted_scopes = []
+    with pytest.raises(CommunicationError, match="scope_mismatch"):
+        adapter.send(grant, message, raw)
+    assert provider.calls == [] and adapter.send_requests == 0
+
+
+def test_explicit_empty_grant_cannot_read_back():
+    provider = Provider()
+    readonly = credential("readonly")
+    readonly.granted_scopes = []
+    with pytest.raises(CommunicationError, match="scope_mismatch"):
+        provider.adapter()._get("abc", readonly)
+    assert provider.calls == []

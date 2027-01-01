@@ -9,6 +9,7 @@ from app.integrations.google_readonly import (
     BoundedInstalledAppFlow,
     GoogleReadError,
     client_config,
+    effective_scopes,
     secure_vault,
 )
 
@@ -20,7 +21,7 @@ def validate(credentials, client_id):
     if (
         credentials.client_id != client_id
         or credentials.token_uri != "https://oauth2.googleapis.com/token"
-        or set(credentials.granted_scopes or credentials.scopes or []) != set(SCOPES)
+        or effective_scopes(credentials) != set(SCOPES)
     ):
         raise GoogleReadError("unexpected_sheets_credential")
 
