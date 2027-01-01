@@ -2639,11 +2639,13 @@
       "original_status": "configuration_required",
       "original_audit": "CONFIGURATION_REQUIRED",
       "student_outcome": "Local MiniLM and hybrid",
-      "current": "configuration_required",
-      "implementation": "adapter",
-      "verified_modes": [],
+      "current": "offline_verified",
+      "implementation": "local",
+      "verified_modes": [
+        "offline"
+      ],
       "live_enabled": false,
-      "disposition": "integration_required",
+      "disposition": "local_connection",
       "priority": "P1",
       "package": "matching",
       "owner": "Ranking and eligibility",
@@ -2654,16 +2656,30 @@
       "source": "backend/app/workbench/ranking.py",
       "symbol": "rank",
       "baseline_test_context": "backend/tests/test_workbench.py",
-      "evidence": "Offline fallback and adapter coverage only",
-      "reachable": "Blocked on configuration · Local MiniLM and hybrid",
-      "gap": "Verify pinned local ONNX and tokenizer assets with cold and warm reads",
+      "evidence": "scripts/verify_personal.py | docs/v2/LOCAL_INTEGRATIONS.md",
+      "reachable": "Five verified local model assets. Real MiniLM, hybrid and RRF in personal mode with cold and cached browser and PostgreSQL reads.",
+      "gap": "No remaining defect in the verified local scope. Recheck all five hashes and run the personal browser and frozen ranking checks on any model or runtime change.",
       "acceptance": "Verify pinned local ONNX and tokenizer assets with cold and warm reads",
-      "next_test": "Verify pinned local ONNX and tokenizer assets with cold and warm reads",
-      "blocked_by": [
-        "ONNX and tokenizer"
+      "next_test": "Recheck all five hashes and run the personal browser and frozen ranking checks on any model or runtime change.",
+      "blocked_by": [],
+      "release_impact": "Recheck all five hashes and run the personal browser and frozen ranking checks on any model or runtime change.",
+      "last_verified_revision": "6c37804e7d754dc26e8c88cc219bf6c492097578",
+      "evidence_history": [
+        {
+          "current": "configuration_required",
+          "gap": "Verify pinned local ONNX and tokenizer assets with cold and warm reads",
+          "reachable": "Blocked on configuration · Local MiniLM and hybrid",
+          "next_test": "Verify pinned local ONNX and tokenizer assets with cold and warm reads",
+          "evidence": "Offline fallback and adapter coverage only"
+        }
       ],
-      "release_impact": "Optional assets or independent service required",
-      "last_verified_revision": null
+      "proof": {
+        "test": "scripts/verify_personal.py",
+        "assertion": "assert info[\"method\"] == method and info[\"revision\"] == MODEL_REVISION",
+        "report": "docs/v2/LOCAL_INTEGRATIONS.md",
+        "mode": "offline",
+        "result": "passed"
+      }
     },
     "CP067": {
       "name": "Cross-encoder reranker",
@@ -3842,8 +3858,8 @@
       "source": "backend/app/integrations/gmail_controlled_send.py",
       "symbol": "ControlledGmail",
       "baseline_test_context": "backend/tests/test_gmail_controlled_read.py",
-      "evidence": "Local guards and recorded contract only",
-      "reachable": "No provider proof · OAuth, token verification and send transport",
+      "evidence": "Local guards and recorded contract only | docs/v2/LOCAL_INTEGRATIONS.md",
+      "reachable": "An empty grant cannot inherit requested scopes. Fake transports deny withdrawal after preflight before draft, send, read and receipt requests. No actual OAuth grant was used.",
       "gap": "Link a separately approved test mailbox with minimal scopes and disconnect",
       "acceptance": "Link a separately approved test mailbox with minimal scopes and disconnect",
       "next_test": "Link a separately approved test mailbox with minimal scopes and disconnect",
@@ -3851,7 +3867,16 @@
         "dedicated OAuth project"
       ],
       "release_impact": "Live identity, source or provider behavior has no current acceptance result",
-      "last_verified_revision": null
+      "last_verified_revision": null,
+      "evidence_history": [
+        {
+          "current": "externally_unverified",
+          "gap": "Link a separately approved test mailbox with minimal scopes and disconnect",
+          "reachable": "No provider proof · OAuth, token verification and send transport",
+          "next_test": "Link a separately approved test mailbox with minimal scopes and disconnect",
+          "evidence": "Local guards and recorded contract only"
+        }
+      ]
     },
     "CP099": {
       "name": "Weekday and authorised all-days follow-ups",
@@ -4223,11 +4248,13 @@
       "original_status": "partial",
       "original_audit": "SCAFFOLDING_ONLY",
       "student_outcome": "Selected repository evidence",
-      "current": "partial",
-      "implementation": "partial",
-      "verified_modes": [],
+      "current": "offline_verified",
+      "implementation": "local",
+      "verified_modes": [
+        "offline"
+      ],
       "live_enabled": false,
-      "disposition": "local_implementation",
+      "disposition": "local_connection",
       "priority": "P2",
       "package": "studio",
       "owner": "Studio and approved documents",
@@ -4237,16 +4264,30 @@
       "source": "backend/app/workbench/artifacts.py",
       "symbol": "repository_proposal",
       "baseline_test_context": "backend/tests/test_workbench.py",
-      "evidence": "backend/tests/test_completion_repository.py and scripts/verify_personal.py",
-      "reachable": "Studio displays a selected README preview and proposes its pinned link for review when a scoped reader is present.",
-      "gap": "Only an injected public reader has been exercised. No real provider approval or persistent live reader.",
+      "evidence": "scripts/verify_personal.py | docs/v2/LOCAL_INTEGRATIONS.md",
+      "reachable": "Single-use pinned public README preview and unconfirmed Studio link. Two separately permitted anonymous GETs verified the public adapter. The browser used a recording.",
+      "gap": "No remaining defect in the verified local scope. Any new public README request needs a fresh user selection. The ordinary launcher remains offline.",
       "acceptance": "Import selected repository metadata as unconfirmed proposals with provenance",
-      "next_test": "One explicitly selected public repository and pinned README under a separate bounded read approval.",
-      "blocked_by": [
-        "selected repository consent"
+      "next_test": "Any new public README request needs a fresh user selection. The ordinary launcher remains offline.",
+      "blocked_by": [],
+      "release_impact": "Any new public README request needs a fresh user selection. The ordinary launcher remains offline.",
+      "last_verified_revision": "6c37804e7d754dc26e8c88cc219bf6c492097578",
+      "evidence_history": [
+        {
+          "current": "partial",
+          "gap": "Only an injected public reader has been exercised. No real provider approval or persistent live reader.",
+          "reachable": "Studio displays a selected README preview and proposes its pinned link for review when a scoped reader is present.",
+          "next_test": "One explicitly selected public repository and pinned README under a separate bounded read approval.",
+          "evidence": "backend/tests/test_completion_repository.py and scripts/verify_personal.py"
+        }
       ],
-      "release_impact": "Synthetic documents and local storage only",
-      "last_verified_revision": null
+      "proof": {
+        "test": "scripts/verify_personal.py",
+        "assertion": "expect(page.locator(\".library summary\").filter(has_text=url)).to_contain_text(\"proposed\")",
+        "report": "docs/v2/LOCAL_INTEGRATIONS.md",
+        "mode": "offline",
+        "result": "passed"
+      }
     },
     "CP109": {
       "name": "S3-compatible storage",
@@ -4647,16 +4688,25 @@
       "source": "backend/app/workbench/worker.py",
       "symbol": "run",
       "baseline_test_context": "backend/tests/test_workbench.py",
-      "evidence": "scripts/workbench_lock.py and backend/tests/test_completion_lock.py. Windows overlay reproduced. Independent Redis and Linux proof pending.",
-      "reachable": "Blocked on configuration · Celery and Redis transport",
-      "gap": "Exercise independent broker delivery with inline fallback disabled",
+      "evidence": "scripts/workbench_lock.py and backend/tests/test_completion_lock.py. Windows overlay reproduced. Independent Redis and Linux proof pending. | docs/v2/LOCAL_INTEGRATIONS.md",
+      "reachable": "A distinct non-eager Celery worker consumed a disposable SQLite queue. Stale work was denied and duplicate delivery executed once against PostgreSQL.",
+      "gap": "Redis publication, queue recovery and supported container deployment are still unverified.",
       "acceptance": "Exercise independent broker delivery with inline fallback disabled",
       "next_test": "Verify a separate non-eager Redis consumer and replay with no inline path. Review Linux lock compatibility and isolation before a container run.",
       "blocked_by": [
         "broker, worker locks and container engine"
       ],
       "release_impact": "Optional assets or independent service required",
-      "last_verified_revision": null
+      "last_verified_revision": null,
+      "evidence_history": [
+        {
+          "current": "configuration_required",
+          "gap": "Exercise independent broker delivery with inline fallback disabled",
+          "reachable": "Blocked on configuration · Celery and Redis transport",
+          "next_test": "Verify a separate non-eager Redis consumer and replay with no inline path. Review Linux lock compatibility and isolation before a container run.",
+          "evidence": "scripts/workbench_lock.py and backend/tests/test_completion_lock.py. Windows overlay reproduced. Independent Redis and Linux proof pending."
+        }
+      ]
     },
     "CP120": {
       "name": "Real task queues",
@@ -5704,16 +5754,25 @@
       "source": "backend/app/workbench/benchmark.py",
       "symbol": "compare",
       "baseline_test_context": "backend/tests/test_workbench.py",
-      "evidence": "scripts/offline_quality.py",
-      "reachable": "Partial local path · Model and rerank comparison",
-      "gap": "Compare per-query ranking wins, losses and fallback against the frozen pools",
+      "evidence": "scripts/offline_quality.py | docs/v2/LOCAL_INTEGRATIONS.md",
+      "reachable": "Measured keyword, BM25, MiniLM, hybrid and RRF on frozen development and held-out queries. The connected checks exercised 15 method and policy combinations.",
+      "gap": "Missing approved cross-encoder weights for the separate rerank comparison.",
       "acceptance": "Compare per-query ranking wins, losses and fallback against the frozen pools",
-      "next_test": "Compare per-query ranking wins, losses and fallback against the frozen pools",
+      "next_test": "Run the same frozen queries with the approved cross-encoder, compare wins and losses, and verify fallback on withdrawal.",
       "blocked_by": [
-        "verified ranking assets"
+        "approved reranker weights"
       ],
       "release_impact": "Local counters and fixtures, no hosted CI",
-      "last_verified_revision": null
+      "last_verified_revision": null,
+      "evidence_history": [
+        {
+          "current": "partial",
+          "gap": "Compare per-query ranking wins, losses and fallback against the frozen pools",
+          "reachable": "Partial local path · Model and rerank comparison",
+          "next_test": "Compare per-query ranking wins, losses and fallback against the frozen pools",
+          "evidence": "scripts/offline_quality.py"
+        }
+      ]
     },
     "CP152": {
       "name": "Feedback training experiment",

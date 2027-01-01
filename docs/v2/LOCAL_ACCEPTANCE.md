@@ -20,7 +20,9 @@ The focused run passed 48 tests across the desktop launcher, personal binding an
 
 ## What still requires evidence
 
-The current register has 137 offline verifications across 182 capabilities. The 45 other rows include 12 partial, 19 simulated, eight externally unverified, four disabled and two requiring configuration. This leaves 62 additional offline verifications since the 75 at version 2.0.45.
+See [subsequent integration checks](LOCAL_INTEGRATIONS.md) for updated model, project, worker and permission evidence.
+
+At this checkpoint the register had 137 offline verifications across 182 capabilities. The 45 other rows include 12 partial, 19 simulated, eight externally unverified, four disabled and two requiring configuration. This leaves 62 additional offline verifications since the 75 at version 2.0.45.
 
 - An independent screen-reader journey (CP035), consented independent temporal labels (CP149) and performance acceptance on target hardware (CP171) remain open.
 - The other partial items need approved model assets or inference, a mailbox watch, selected-repository consent, a private versioned object store, an isolated n8n instance or a hosted runner. See the per-ID prerequisites in [the register](../../evaluation/capabilities_final.json).

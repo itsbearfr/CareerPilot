@@ -12,6 +12,10 @@ For an existing installation in `D:\CareerPilot-Personal`, press **Start**, type
 
 The shortcut starts the app only on request. It uses installed Python 3.11, Chrome or Edge, a dedicated virtual environment and the local PostgreSQL 17 runtime. Keep the installation folder in place and outside synced folders. Do not start a rehearsal or another instance on the same ports. If launch fails, check `state\status.txt` and look for an existing window. If a port is busy or a binding check fails, preserve the folder and investigate before restarting. Never delete a lock, a database file or an ownership marker to bypass an error.
 
+### Local semantic matching and public projects
+
+Open **Discover**, expand **Personalised search & match evidence**, enter preferred terms, select **minilm** under **retrieval** and choose **Check matches**. Use **hybrid** to combine keyword and semantic scores. Models run locally. For a one-time public README preview, use the [separate project preview command](LOCAL_INTEGRATIONS.md). The ordinary Start shortcut stays offline.
+
 ### Back up after making changes
 
 Close the original tab and wait for `state\status.txt` to say the session closed. Run the following in PowerShell.

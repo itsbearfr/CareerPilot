@@ -382,3 +382,7 @@ The local release candidate includes a two-user student walkthrough, isolated ta
 ## Windows daily use and local evidence
 
 A private local workspace now opens from a Windows shortcut and keeps its database, documents and exports across sessions. The initial backup passed a separate restore. Follow [the daily guide](PERSONAL_WORKSPACE.md). The [current verification record](LOCAL_ACCEPTANCE.md) covers the scoped recovery, ranking, toolbar, paging, stream and desktop changes. The register records 137 offline verifications and 45 other statuses. No live action or schedule is enabled.
+
+## Local model and integration checks
+
+Revision `6c37804` verified CP066 with the pinned CPU model and CP108 with an offline Studio preview and a separately authorized two-read public GitHub check. The [integration report](LOCAL_INTEGRATIONS.md) records per-method results, the Google permission fix, independent Celery delivery and remaining gates. The register now lists 139 offline verifications and 43 other statuses. No recurring job, external provider grant or public deployment was activated.

@@ -284,3 +284,7 @@ The [local verification record](LOCAL_ACCEPTANCE.md) separates the full suite on
 Five additional offline proofs bring the count to 137. CP018 covers scoped grant metadata, expiry and denial. CP034 covers paging, pending edits and scoped reload recovery. CP115 passed rendering in Word 16 with two synthetic DOCX controls. Each retained the expected document parts, one page, reviewed words and one intended link. CP161 passed the Edge selection and practice controls with zero submissions. CP168 passed clean setup, repeated personal launch and rollback. Live grants and distribution to other systems remain separate.
 
 A keyboard pass reached all nine sidebar destinations from the skip link and opened and dismissed the assistant in both themes. Independent screen-reader testing remains open for CP035. CP149 lacks independent temporal labels. CP171 still needs target hardware acceptance. The remaining integration dependencies are listed per capability.
+
+## Local model and integration checks
+
+Revision `6c37804` verified CP066 with the pinned CPU model and CP108 with an offline Studio preview and a separately authorized two-read public GitHub check. The [integration report](LOCAL_INTEGRATIONS.md) records per-method results, the Google permission fix, independent Celery delivery and remaining gates. The register now lists 139 offline verifications and 43 other statuses. No recurring job, external provider grant or public deployment was activated.
